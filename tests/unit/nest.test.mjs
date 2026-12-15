@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crosses, levels, fit, formal, layout } from '../../js/nest.js';
+import { crosses, levels, fit, formal, layout, rightArc } from '../../js/nest.js';
 
 test('niveles de corchetes anidados', () => {
   const l = [{ a: 1, b: 8 }, { a: 2, b: 5 }, { a: 3, b: 4 }, { a: 6, b: 7 }];
@@ -40,9 +40,8 @@ test('registro con forma y signos de las puntas', () => {
   assert.equal(formal({ a: 1, b: 3, kind: 'llave', h0: 'sube', h1: 'baja' }, 0), '{↑ v1 … v3 ↓}^0');
 });
 
-test('los dos márgenes se ordenan por separado', () => {
-  const l = [{ a: 1, b: 6 }, { a: 2, b: 3 }, { a: 1, b: 4, side: 'der' }, { a: 2, b: 3, side: 'der' }];
-  const { items } = layout(l, { step: 10, gutter: 30, gutterRight: 8 });
-  assert.deepEqual(items.map((x) => [x.level, x.spine]), [[0, 50], [1, 40], [0, 28], [1, 18]]);
-  assert.equal(formal({ a: 1, b: 4, side: 'der', kind: 'llave' }, 0), 'v1 … v4}^0');
+test('conexión por la derecha: curva que pasa por fuera del verso más largo', () => {
+  const d = rightArc({ x: 100, y: 10 }, { x: 140, y: 70 }, 300);
+  assert.equal(d, 'M100 10 C318 10 318 40 318 40 C318 40 318 70 140 70');
+  assert.ok(rightArc({ x: 0, y: 0 }, { x: 0, y: 9 }, 300, { level: 2 }).includes('C342 '));
 });

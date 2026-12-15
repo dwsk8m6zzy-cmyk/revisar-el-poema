@@ -31,8 +31,7 @@ export function fit(list, nb) {
   return list.some((x) => crosses(x, c)) ? null : c;
 }
 
-// Signo de anidación: { a, b, kind: 'corchete'|'parentesis'|'llave', side: 'izq'|'der', h0, h1, color }
-// A la derecha la espina se mide desde el final del verso más largo del tramo.
+// Signo de anidación: { a, b, kind: 'corchete'|'parentesis'|'llave', h0, h1, color }. Va siempre a la izquierda de los versos.
 
 /**
  * Disposición en el margen. Devuelve, para cada signo, la distancia de su
@@ -40,20 +39,7 @@ export function fit(list, nb) {
  * cuando otro signo termina en el mismo verso, para que no se superpongan.
  * step: separación entre niveles; gutter: espacio para el número del verso.
  */
-export function layout(list, opts = {}) {
-  // cada margen se ordena por separado: izquierda y derecha no se mezclan
-  const sides = { izq: [], der: [] };
-  list.forEach((x, i) => sides[x.side === 'der' ? 'der' : 'izq'].push(i));
-  if (!sides.der.length) return layoutSide(list, opts);
-  const L = layoutSide(sides.izq.map((i) => list[i]), opts);
-  const R = layoutSide(sides.der.map((i) => list[i]), { ...opts, gutter: opts.gutterRight ?? 12 });
-  const items = [];
-  sides.izq.forEach((i, k) => { items[i] = L.items[k]; });
-  sides.der.forEach((i, k) => { items[i] = R.items[k]; });
-  return { items, width: L.width, widthRight: R.width };
-}
-
-function layoutSide(list, { step = 14, gutter = 34 } = {}) {
+export function layout(list, { step = 14, gutter = 34 } = {}) {
   const { levels: lv, depth } = levels(list);
   const out = list.map((x, i) => ({ ...x, level: lv[i], spine: gutter + (depth - lv[i]) * step, shift0: 0, shift1: 0 }));
   // puntas en el mismo verso: la del signo de afuera se corre medio renglón hacia afuera del tramo
@@ -81,7 +67,20 @@ const SIGN = { ninguno: '', barra: '|', 'doble-barra': '‖', vertice: '>', 'dob
 export function formal(x, n) {
   const k = x.kind || 'corchete';
   const s0 = SIGN[x.h0] || '', s1 = SIGN[x.h1] || '';
-  const body = `${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}`;
-  // a la izquierda abre «[», a la derecha cierra «]»
-  return x.side === 'der' ? `${body}${CLOSE[k]}^${n}` : `${OPEN[k]}${body}${CLOSE[k]}^${n}`;
+  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+}
+
+/**
+ * Conexión por la derecha entre dos palabras: una curva suave que sale del
+ * final de una palabra, se abre hacia el margen derecho y vuelve a la otra.
+ * p0, p1: {x, y} (puntos a la derecha de cada palabra); edge: x del margen
+ * por donde pasa (a la derecha del verso más largo del tramo); level: para
+ * que conexiones que se envuelven no se toquen.
+ * Devuelve el camino SVG (dos curvas cúbicas).
+ */
+export function rightArc(p0, p1, edge, { level = 0, step = 12, bulge = 18 } = {}) {
+  const x = Math.max(edge, p0.x, p1.x) + bulge + level * step;
+  const my = (p0.y + p1.y) / 2;
+  const r = (v) => Math.round(v * 10) / 10;
+  return `M${r(p0.x)} ${r(p0.y)} C${r(x)} ${r(p0.y)} ${r(x)} ${r(my)} ${r(x)} ${r(my)} C${r(x)} ${r(my)} ${r(x)} ${r(p1.y)} ${r(p1.x)} ${r(p1.y)}`;
 }
