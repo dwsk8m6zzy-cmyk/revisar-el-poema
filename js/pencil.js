@@ -608,8 +608,8 @@ export function createPencil(api) {
       stroke(g, bandsPath(bands), s);
       const L = (e) => normEnd(s.look?.[e]);
       const first = bands[0], last = bands[bands.length - 1];
-      row(g, L('h0'), first.x1 + 5, first.y0, 1, color(s)); // arriba a la derecha
-      row(g, [...L('h1'), ...L('hm')], last.x1 + 5, last.y1, 1, color(s)); // abajo a la derecha
+      // todo abajo a la derecha, en orden de lectura: inicio, medio, final
+      row(g, [...L('h0'), ...L('hm'), ...L('h1')], last.x1 + 5, last.y1, 1, color(s));
       return g;
     }
     if (s.type === 'corte') {
@@ -652,9 +652,8 @@ export function createPencil(api) {
         const { box, pad } = geo.boxes.get(s.id);
         stroke(g, figurePath('rect', box, pad), s);
         const L = (e) => normEnd(s.look?.[e]);
-        row(g, L('h0'), box.x1 + pad + 5, box.y0 - pad, 1, color(s)); // arriba a la derecha
-        // abajo a la derecha: primero se lee el poema, después el análisis
-        row(g, [...L('h1'), ...L('hm')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
+        // todo abajo a la derecha (primero se lee el poema, después el análisis), en orden de lectura: inicio, medio, final
+        row(g, [...L('h0'), ...L('hm'), ...L('h1')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
         return g;
       }
       const box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
