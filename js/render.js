@@ -129,5 +129,28 @@ export function registro(doc, strokeRegister) {
   return h('section', { class: 'registro', 'aria-label': t('registro') },
     h('h3', { text: t('registro') }),
     r.themes ? h('p', { class: 'rtemas' }, h('span', { text: t('formaTematica') + ': ' }), h('b', { text: r.themes })) : null,
-    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id }, x.text.split(/\^(\d+)/).map((part, i) => (i % 2 ? h('sup', { text: part }) : part))))));
+    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id }, sups(x.text)))));
+}
+
+const sups = (s) => s.split(/\^(\d+)/).map((part, i) => (i % 2 ? h('sup', { text: part }) : part));
+const day = (iso) => { const d = new Date(iso); return [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, '0')).join('-'); };
+
+/** Trayectoria de la revisión: cómo nacieron y cambiaron las marcas, sesión por sesión. */
+export function trayectoria(doc, { trajectory, summary, THEMES }) {
+  const tr = doc.trayectoria || [];
+  if (tr.length < 2) return null;
+  const sm = summary(tr);
+  const all = trajectory(tr);
+  const moved = all.filter((x) => x.steps.length > 1 || x.steps[0].s > 1);
+  const still = all.length - moved.length;
+  const step = (x) => h('li', { class: 'tr-' + x.kind.replace(' ', '') },
+    h('span', { class: 'tses', text: t('sesionN', { n: x.s }) + ' (' + day(x.at) + ')' }), ' ',
+    h('span', { class: 'tkind', text: t('tr_' + x.kind.replace(' ', '')) }),
+    x.text ? [' ', h('span', { class: 'ttext' }, sups(x.text))] : null);
+  return h('details', { class: 'registro trayectoria' },
+    h('summary', {}, h('h3', { text: t('trayectoria') }), h('span', { class: 'tsum', text: t('trayResumen', { s: sm.sessions, m: moved.length }) })),
+    h('ol', {}, moved.map((m) => h('li', { 'data-stroke-ref': m.id === THEMES ? null : m.id },
+      m.id === THEMES ? h('span', { class: 'tname', text: t('formaTematica') }) : null,
+      h('ol', { class: 'tsteps' }, m.steps.map(step))))),
+    still ? h('p', { class: 'tstill', text: still === 1 ? t('trayQuieta1') : t('trayQuietas', { n: still }) }) : null);
 }

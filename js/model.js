@@ -81,6 +81,7 @@ export function createDoc(text, meta = {}) {
     notes: [],
     stamps: [],
     schemas: [],
+    trayectoria: [],
     items: {},
     legend: null,
     relations: null,
@@ -103,6 +104,8 @@ export function normalize(doc) {
   d.elab = d.elab.map((e) => ({ ...e, doc: normalize(e.doc) }));
   // trazos del lápiz con el formato anterior de puntas (un signo, tema y relevancia aparte)
   d.strokes = d.strokes.map(migrateStroke);
+  // trayectoria de la revisión: instantáneas del Registro por sesión (js/trayectoria.js)
+  if (!Array.isArray(d.trayectoria)) d.trayectoria = [];
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   d.v = FORMAT;

@@ -147,7 +147,14 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
   - Se engancha a la primera y a la última palabra: si se agregan palabras en el medio, quedan adentro.
   - En el Registro: ▭(«Uno» … v2 «yo»), con sus etiquetas.
 - **Verso a verso y el dibujo** (16-12-2026). Verso a verso es para mirar un verso solo: el dibujo del lápiz se oculta. Si se abre el lápiz, el dibujo vuelve, para poder editarlo en ese modo.
-- **Trayectoria de las observaciones** (propuesta, 16-12-2026; sin hacer). Además del Registro del estado final, un registro genético: cómo nacen, cambian y se quitan las marcas y sus explicaciones a lo largo de las sesiones de revisión (crítica genética aplicada a la propia lectura). Cada sesión guarda una instantánea del Registro; el PDF puede sumar una página «Trayectoria de la revisión» que, para cada marca, muestra su primera versión, sus cambios y su forma final. Sirve en el Laboratorio para estudiar cómo uno corrige sus propias observaciones.
+- **Trayectoria de la revisión** (hecha el 16-12-2026): además del Registro del estado final, un registro genético de las observaciones (crítica genética aplicada a la propia lectura).
+  - Cada sesión de trabajo deja una instantánea del Registro: renglón por renglón, por trazo, más la forma temática. Una sesión termina tras una hora sin cambios, como en Elaborar.
+  - Dentro de una sesión la instantánea se reemplaza: lo que se prueba y se deshace en el momento no deja rastro. Si una sesión termina igual que la anterior, tampoco.
+  - Deshacer no borra la trayectoria: si se deshace una marca de una sesión anterior, queda anotado que se quitó.
+  - Debajo del Registro, plegada, «Trayectoria de la revisión»: cuántas sesiones hubo y, para cada marca con historia, cuándo nace, cambia, se quita o vuelve. Las marcas que siguen como nacieron en la primera sesión solo se cuentan. Aparece desde la segunda sesión.
+  - Se guarda dentro del poema (`trayectoria`), así viaja en las copias de seguridad. Tope de 120 sesiones: se funden las intermedias, nunca la primera.
+  - Falta: la página «Trayectoria de la revisión» en el PDF.
+  - En términos formales: si $R_k$ es el Registro al cerrar la sesión $k$, la trayectoria de una marca $m$ es la sucesión $\bigl(R_1(m), R_2(m), \dots, R_n(m)\bigr)$, donde $R_k(m) = \varnothing$ si la marca no está; se muestran solo los pasos donde $R_k(m) \neq R_{k-1}(m)$.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.

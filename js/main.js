@@ -4,8 +4,9 @@ import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, h } from './render.js';
 import { strokeRegister } from './registro.js';
+import * as TR from './trayectoria.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 
@@ -146,7 +147,10 @@ function open(doc) {
 
 function makeHist(doc) {
   const hh = new History(doc);
+  // la trayectoria no se deshace: deshacer cambia el Registro, y eso también queda anotado
+  let genesis = doc.trayectoria || [];
   hh.on((d, label) => {
+    if (label !== 'reset') { d.trayectoria = TR.record(genesis, strokeRegister(d)); genesis = d.trayectoria; }
     // dentro de un segmento, cada cambio se escribe en el poema que lo contiene
     if (ui.stack.length) writeBack();
     draw();
@@ -223,12 +227,12 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
   pencil.render(curPoem(), doc);
