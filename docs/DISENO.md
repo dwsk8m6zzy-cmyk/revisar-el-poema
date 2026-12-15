@@ -179,6 +179,7 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - columnas: número, inicio, final si cambió, operador y fundamento;
   - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
 - **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
+- **Sin zoom accidental:** tocar varias veces con el dedo o el lápiz nunca agranda la página (en la versión de Grok, el doble toque de Safari la agranda entera). El tamaño de letra se cambia con A− y A+; el pellizco con dos dedos sigue disponible.
 - **Subir a Drive:** en el iPad, Archivos no se conecta con Google Drive, así que no se sincroniza: se sube. Un programa de Google (Apps Script) en la cuenta de la mentora recibe el archivo y lo guarda en una carpeta de Drive. Un botón, sin pasar por Archivos.
 - **Compartir** usa la hoja de compartir del sistema (Mail, mensajes, la aplicación de Drive si está instalada). Es la salida de respaldo si no hay conexión con el programa.
 - **Entregar al mentor:** un programa de Google (Apps Script) en la cuenta del mentor guarda la revisión en Drive/Alumnos/nombre. Lo protege la clave del enlace del campus.

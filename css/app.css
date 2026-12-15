@@ -21,6 +21,9 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
+/* Sin zoom por doble toque en ninguna parte: el doble toque es un gesto de la
+   aplicación (cortar, unir, verso nuevo). El pellizco con dos dedos sigue andando. */
+html { touch-action: manipulation; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
@@ -60,7 +63,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .cols.two { grid-template-columns: 1fr 1fr; max-width: 1200px; margin: 0 auto; }
 .col h2 { margin: 0 0 8px; font: 500 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .poem { font: var(--poem-size)/2 var(--serif); position: relative; }
-.line { position: relative; display: flex; align-items: baseline; min-height: 2em; padding-left: 2.6em; touch-action: pan-y; }
+.line { position: relative; display: flex; align-items: baseline; min-height: 2em; padding-left: 2.6em; touch-action: pan-y pinch-zoom; }
 .line .num {
   position: absolute; left: 0; top: 0; width: 2em; text-align: right; font: 12px/calc(2 * var(--poem-size)) var(--sans); color: var(--mute);
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; padding-right: .2em;
