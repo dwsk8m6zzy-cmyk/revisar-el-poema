@@ -105,16 +105,15 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - Las leyendas se guardan en el navegador y dentro de cada guardado.
 - **Solo este color:** lo demás baja casi a transparente y el resaltado se vuelve suave.
 - **Hilo:** una línea en el margen une las apariciones de un color.
-- **Cadena isotópica:** se arma sola en el Cuaderno a partir de lo resaltado con ese color.
+- **Cadena isotópica:** se elabora sola en el Cuaderno a partir de lo resaltado con ese color.
 - **Sellos** (nombres editables):
   - tilde: acierto;
   - espiral: seguir trabajando;
-  - círculo con guion: aligerar;
+  - círculo punteado gris con guion: aligerar (distinto de negativo, ⊖);
   - lupa: para explorar;
   - pregunta: duda;
   - destello: hallazgo;
-  - sube y baja;
-  - positivo y negativo.
+  - además, tocando una palabra con un signo elegido de la paleta del lápiz: sube, baja, positivo, negativo, abstracto, saturación, concreto (no se repiten como botones aparte).
 - Los sellos se enganchan a la palabra y van en el blanco de arriba, nunca encima de las letras.
 - Elegir un sello no cambia el color de las demás herramientas.
 
