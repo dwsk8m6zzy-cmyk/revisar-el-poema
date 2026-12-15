@@ -312,3 +312,33 @@ export function wave(pts, { amp = 2.2, period = 9 } = {}) {
 }
 
 export const polyPath = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${r1(p.x)} ${r1(p.y)}`).join(' ');
+
+/**
+ * Contorno de un recorte que sigue el texto (como una selección): una franja
+ * por verso, de arriba abajo, cada una pegada a la siguiente (y1 de una = y0
+ * de la otra). Devuelve un solo contorno con vértices rectos (la forma de
+ * escalera de una selección de texto); si dos franjas seguidas no se tocan a
+ * lo ancho, el recorte se parte en dos contornos.
+ * bands: [{ x0, x1, y0, y1 }]
+ */
+export function bandsPath(bands) {
+  const groups = [];
+  for (const b of bands) {
+    const g = groups[groups.length - 1];
+    const prev = g && g[g.length - 1];
+    if (prev && b.x0 < prev.x1 && prev.x0 < b.x1) g.push(b); else groups.push([b]);
+  }
+  return groups.map((g) => {
+    const pts = [[g[0].x0, g[0].y0]];
+    for (const b of g) pts.push([b.x1, b.y0], [b.x1, b.y1]);
+    for (let i = g.length - 1; i >= 0; i--) pts.push([g[i].x0, g[i].y1], [g[i].x0, g[i].y0]);
+    let clean = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
+    if (clean.length > 1 && clean[0][0] === clean[clean.length - 1][0] && clean[0][1] === clean[clean.length - 1][1]) clean.pop();
+    // sin vértices de más: un punto en medio de un tramo recto no es una esquina
+    clean = clean.filter((p, i) => {
+      const a = clean[(i - 1 + clean.length) % clean.length], c = clean[(i + 1) % clean.length];
+      return !((a[0] === p[0] && p[0] === c[0]) || (a[1] === p[1] && p[1] === c[1]));
+    });
+    return 'M' + clean.map(([x, y]) => `${r1(x)} ${r1(y)}`).join(' L') + 'Z';
+  }).join(' ');
+}

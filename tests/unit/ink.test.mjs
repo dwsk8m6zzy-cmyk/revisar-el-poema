@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, nestKind, corners, resample, toLocal, fromLocal, simplify, nestPath, wordLink, figurePath, wave, isScribble } from '../../js/ink.js';
+import { classify, nestKind, corners, resample, toLocal, fromLocal, simplify, nestPath, wordLink, figurePath, wave, isScribble, bandsPath } from '../../js/ink.js';
 
 // cuatro versos de 40 px; cada uno con tres palabras de 60 px desde x = 60
 const ctx = { textLeft: 60, em: 20, lines: [], words: [] };
@@ -92,4 +92,12 @@ test('corte: una raya horizontal en el blanco entre versos', () => {
   assert.deepEqual(classify(seg([50, 165], [260, 166]), ctx), { type: 'corte', la: 'l3', lb: null });
   // sobre las palabras no es un corte
   assert.notEqual(classify(seg([50, 60], [260, 61]), ctx)?.type, 'corte');
+});
+
+test('recorte que sigue el texto: un contorno en escalera, o dos si no se tocan', () => {
+  // verso 1 desde la mitad, verso 2 entero, verso 3 hasta la mitad
+  const d = bandsPath([{ x0: 100, x1: 300, y0: 0, y1: 30 }, { x0: 50, x1: 300, y0: 30, y1: 60 }, { x0: 50, x1: 180, y0: 60, y1: 90 }]);
+  assert.equal(d, 'M100 0 L300 0 L300 60 L180 60 L180 90 L50 90 L50 30 L100 30Z');
+  // la mitad final de un verso y el comienzo del siguiente, sin superponerse a lo ancho: dos piezas
+  assert.equal(bandsPath([{ x0: 200, x1: 300, y0: 0, y1: 30 }, { x0: 50, x1: 120, y0: 30, y1: 60 }]).split('M').length - 1, 2);
 });

@@ -4,7 +4,7 @@
 // «Libertad ante el sistema».
 
 import { uid } from './model.js';
-import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, wave, polyPath, bbox } from './ink.js';
+import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, wave, polyPath, bbox, bandsPath } from './ink.js';
 import { layout, fit, crosses, rightArc, resolveThemes, LETTERS } from './nest.js';
 import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
@@ -134,6 +134,7 @@ export function createPencil(api) {
     const tools = row('tools',
       btn(t('lapiz'), pen.tool === 'lapiz', () => set({ tool: 'lapiz' })),
       btn(t('sello'), pen.tool === 'sello', () => set({ tool: pen.tool === 'sello' ? 'lapiz' : 'sello' })),
+      btn(t('recorte'), pen.tool === 'recorte', () => set({ tool: pen.tool === 'recorte' ? 'lapiz' : 'recorte' })),
       btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
       btn(t('borrarTodo'), null, () => clearAll(), null, { disabled: api.doc().strokes.length ? null : true }),
       h('span', { class: 'psp' }),
@@ -141,7 +142,7 @@ export function createPencil(api) {
       btn(t('cerrarLapiz'), null, () => set({ on: false })));
     if (pen.compact) return h('div', { class: 'penpanel compact', role: 'toolbar', 'aria-label': t('lapiz') }, tools);
     const styles = row('styles', h('span', { class: 'plabel', text: t('estilo') }),
-      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: 'lapiz' }), icon(STYLE_ICON[s]))),
+      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: pen.tool === 'goma' ? 'lapiz' : pen.tool }), icon(STYLE_ICON[s]))),
       h('span', { class: 'psep' }),
       h('span', { class: 'plabel', text: t('margen') }),
       ['corchete', 'llave', 'parentesis'].map((k) => btn(t('nk_' + k), pen.nestKind === k, () => set({ nestKind: k }), icon(NEST_ICON[k]))));
@@ -295,6 +296,19 @@ export function createPencil(api) {
       api.redraw();
       return;
     }
+    if (pen.tool === 'recorte') {
+      // recorte: como un resaltador; encierra el texto desde la palabra donde empieza el trazo hasta donde termina
+      const a = nearestWord(geo, c.pts[0]), b = nearestWord(geo, c.pts[c.pts.length - 1]);
+      if (!a || !b) return;
+      const doc = api.doc();
+      const flat = doc.cur.filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
+      const [w0, w1] = flat.indexOf(a.id) <= flat.indexOf(b.id) ? [a.id, b.id] : [b.id, a.id];
+      const st = { id: uid('k'), at: Date.now(), type: 'recorte', color: pen.color || null, w0, w1, look: currentLook('recorte') };
+      fixAuto(st, doc);
+      api.apply(t('op_lapiz'), (d) => { d.strokes.push(st); return true; });
+      api.redraw();
+      return;
+    }
     const shape = classify(c.pts, geo.ctx);
     if (!shape) return; // un toque en el blanco no deja nada
     const doc = api.doc();
@@ -371,6 +385,7 @@ export function createPencil(api) {
    */
   function fixAuto(s, doc) {
     const ends = s.type === 'sello' ? ['items'] : ['h0', 'h1', 'hm'];
+    if (s.type !== 'sello') s.look = { ...s.look };
     const get = (k) => (k === 'items' ? s.items : s.look?.[k]);
     if (!ends.some((k) => normEnd(get(k)).some((x) => x.tema === 'auto'))) return;
     const used = new Set();
@@ -543,6 +558,7 @@ export function createPencil(api) {
       row(g, normEnd(s.look.hm), m.x + 6, m.y, 1, color(s));
     });
 
+    geo.flat = doc.cur.filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
     // cajas: cada una abarca sus versos de punta a punta; las que encierran a otras, con más aire
     geo.boxes = new Map();
     const rects = strokes.filter((s) => s.type === 'figura' && s.shape === 'rect').map((s) => ({ id: s.id, box: boxOf(s, geo) })).filter((r) => r.box);
@@ -562,6 +578,18 @@ export function createPencil(api) {
       if (!w) return false;
       const g = group(svg, s);
       row(g, normEnd(s.items), w.x0, w.y0 - 7, 1, color(s));
+      return g;
+    }
+    if (s.type === 'recorte') {
+      const bands = flowBands(s, geo);
+      if (!bands) return false;
+      const g = group(svg, s);
+      stroke(g, bandsPath(bands), s);
+      const L = (e) => normEnd(s.look?.[e]);
+      const first = bands[0], last = bands[bands.length - 1];
+      row(g, L('h0'), first.x1 + 5, first.y0, 1, color(s)); // arriba a la derecha
+      row(g, L('h1'), last.x1 + 5, last.y1, 1, color(s)); // abajo a la derecha
+      row(g, L('hm'), last.x0, last.y1 + 8, 1, color(s)); // abajo a la izquierda
       return g;
     }
     if (s.type === 'corte') {
@@ -653,6 +681,50 @@ export function createPencil(api) {
       row(g, normEnd(s.look?.hm), m.x + 6, m.y - 6, 1, color(s));
     }
     return g;
+  }
+
+  /**
+   * Franjas de un recorte, una por verso. El primer verso empieza en la
+   * palabra elegida y el último termina en la suya; los del medio, y los
+   * extremos completos, van de punta a punta del bloque. Los bordes caen en
+   * el blanco entre palabras y entre versos, sin tocar las letras, y dejan
+   * un poco de aire: dos recortes vecinos nunca se pegan.
+   */
+  function flowBands(s, geo) {
+    const i0 = geo.flat.indexOf(s.w0), i1 = geo.flat.indexOf(s.w1);
+    if (i0 < 0 || i1 < 0) return null;
+    const ws = geo.flat.slice(Math.min(i0, i1), Math.max(i0, i1) + 1).map((id) => geo.byWord.get(id)).filter(Boolean);
+    if (!ws.length) return null;
+    const lineIds = [...new Set(ws.map((w) => w.line))];
+    const verses = geo.ctx.lines.filter((l) => geo.ctx.words.some((w) => w.line === l.id));
+    const wordsOf = (id) => geo.ctx.words.filter((w) => w.line === id).sort((a, b) => a.x0 - b.x0);
+    const PAD = 5, AIR = 3;
+    const rows = lineIds.map((id) => {
+      const all = wordsOf(id), sel = ws.filter((w) => w.line === id).sort((a, b) => a.x0 - b.x0);
+      const a = sel[0], z = sel[sel.length - 1];
+      const prev = all[all.indexOf(a) - 1], next = all[all.indexOf(z) + 1];
+      return {
+        id, fromStart: !prev, toEnd: !next,
+        left: prev ? a.x0 - Math.min(PAD, (a.x0 - prev.x1) / 2 - AIR / 2) : a.x0 - PAD,
+        right: next ? z.x1 + Math.min(PAD, (next.x0 - z.x1) / 2 - AIR / 2) : z.x1 + PAD,
+        y0: Math.min(...all.map((w) => w.y0)), y1: Math.max(...all.map((w) => w.y1)),
+        lineLeft: all[0].x0, lineRight: all[all.length - 1].x1,
+      };
+    });
+    const n = rows.length;
+    const blockLeft = Math.min(...rows.map((r) => r.lineLeft)) - PAD, blockRight = Math.max(...rows.map((r) => r.lineRight)) + PAD;
+    const vi = (id) => verses.findIndex((l) => l.id === id);
+    const yOf = (k) => { const ww = k >= 0 && k < verses.length ? wordsOf(verses[k].id) : []; return ww.length ? { y0: Math.min(...ww.map((w) => w.y0)), y1: Math.max(...ww.map((w) => w.y1)) } : null; };
+    return rows.map((r, k) => {
+      const x0 = k > 0 || (n > 1 && r.fromStart) ? blockLeft : r.left;
+      const x1 = k < n - 1 || (n > 1 && r.toEnd) ? blockRight : r.right;
+      let y0, y1;
+      if (k > 0) y0 = (rows[k - 1].y1 + r.y0) / 2;
+      else { const p = yOf(vi(r.id) - 1); y0 = p ? Math.max((p.y1 + r.y0) / 2 + AIR, r.y0 - PAD - 2) : r.y0 - PAD; }
+      if (k < n - 1) y1 = (r.y1 + rows[k + 1].y0) / 2;
+      else { const q = yOf(vi(r.id) + 1); y1 = q ? Math.min((r.y1 + q.y0) / 2 - AIR, r.y1 + PAD + 2) : r.y1 + PAD; }
+      return { x0, x1, y0, y1 };
+    });
   }
 
   /** Punto medio de un camino SVG. */

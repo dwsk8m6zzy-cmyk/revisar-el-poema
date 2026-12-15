@@ -59,7 +59,11 @@ export function strokeRegister(doc) {
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && v(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && v(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
-    else if (s.type === 'corte' && (order.has(s.la) || order.has(s.lb))) {
+    else if (s.type === 'recorte' && v(s.w0) && v(s.w1)) {
+      at = v(s.w0);
+      const one = s.w0 === s.w1;
+      line = `v${at} ▭(${q(doc, s.w0)}${one ? '' : ` … v${v(s.w1)} ${q(doc, s.w1)}`})` + marks(s.look);
+    } else if (s.type === 'corte' && (order.has(s.la) || order.has(s.lb))) {
       const a = order.get(s.la), b = order.get(s.lb);
       at = a || b;
       const st = s.look?.style || 'continuo';
