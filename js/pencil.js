@@ -284,13 +284,17 @@ export function createPencil(api) {
       return;
     }
     const geo = measure(c.poemEl);
-    if (pen.tool === 'sello') {
-      // herramienta Sello: cualquier toque o trazo sobre una palabra pone ahí los signos elegidos, sin línea
-      const w = nearestWord(geo, c.pts[0]);
+    const tiny = bbox(c.pts).w < 10 && bbox(c.pts).h < 10;
+    const verse = (pen.tool === 'sello' || tiny) ? verseAt(geo, c.pts[0]) : null;
+    if (pen.tool === 'sello' || (verse && shown().length)) {
+      // herramienta Sello: cualquier toque o trazo sobre una palabra pone ahí los signos elegidos, sin línea;
+      // un toque a la izquierda del verso (entre el número y la primera letra) los pone en todo el verso
+      const w = verse ? null : nearestWord(geo, c.pts[0]);
       const items = shown();
-      if (!w || Math.hypot(Math.max(w.x0 - c.pts[0].x, 0, c.pts[0].x - w.x1), Math.max(w.y0 - c.pts[0].y, 0, c.pts[0].y - w.y1)) > geo.em) return;
+      if (!verse && (!w || Math.hypot(Math.max(w.x0 - c.pts[0].x, 0, c.pts[0].x - w.x1), Math.max(w.y0 - c.pts[0].y, 0, c.pts[0].y - w.y1)) > geo.em)) return;
       if (!items.length) { api.toast(t('elegiSignos')); return; }
-      const st = { id: uid('k'), at: Date.now(), type: 'sello', color: pen.color || null, w: w.id, items };
+      const st = { id: uid('k'), at: Date.now(), type: 'sello', color: pen.color || null, items };
+      if (verse) st.line = verse; else st.w = w.id;
       fixAuto(st, api.doc());
       api.apply(t('op_lapiz'), (d) => { d.strokes.push(st); return true; });
       api.redraw();
@@ -574,10 +578,27 @@ export function createPencil(api) {
   function drawOther(svg, s, geo) {
     const W = (id) => geo.byWord.get(id);
     if (s.type === 'sello') {
+      // las marcas del editor (✓ ✗ ?) van como en el análisis lingüístico: inmediatamente a la
+      // izquierda de lo que juzgan; en una palabra, arriba a la izquierda de su primera letra;
+      // en un verso, antes de su primera letra (después del número). Los demás signos, encima.
+      const items = normEnd(s.items);
+      const judge = items.filter((x) => JUDGE.includes(x.s)), rest = items.filter((x) => !JUDGE.includes(x.s));
+      if (s.line) {
+        const ws = geo.ctx.words.filter((w) => w.line === s.line);
+        if (!ws.length) return false;
+        const first = ws.reduce((a, b) => (b.x0 < a.x0 ? b : a)), last = ws.reduce((a, b) => (b.x1 > a.x1 ? b : a));
+        const y = (first.y0 + first.y1) / 2;
+        const g = group(svg, s);
+        // el juicio, antes de la primera letra; los demás signos, al final del verso (primero el poema, después el análisis)
+        row(g, judge.slice().reverse(), first.x0 - 4, y, -1, color(s));
+        row(g, rest, last.x1 + 8, y, 1, color(s));
+        return g;
+      }
       const w = W(s.w);
       if (!w) return false;
       const g = group(svg, s);
-      row(g, normEnd(s.items), w.x0, w.y0 - 7, 1, color(s));
+      if (judge.length) row(g, judge.slice().reverse(), w.x0 + 2, w.y0 + 5, -1, color(s), '', 0.85);
+      if (rest.length) row(g, rest, w.x0, w.y0 - 7, 1, color(s));
       return g;
     }
     if (s.type === 'recorte') {
@@ -588,8 +609,7 @@ export function createPencil(api) {
       const L = (e) => normEnd(s.look?.[e]);
       const first = bands[0], last = bands[bands.length - 1];
       row(g, L('h0'), first.x1 + 5, first.y0, 1, color(s)); // arriba a la derecha
-      row(g, L('h1'), last.x1 + 5, last.y1, 1, color(s)); // abajo a la derecha
-      row(g, L('hm'), last.x0, last.y1 + 8, 1, color(s)); // abajo a la izquierda
+      row(g, [...L('h1'), ...L('hm')], last.x1 + 5, last.y1, 1, color(s)); // abajo a la derecha
       return g;
     }
     if (s.type === 'corte') {
@@ -633,8 +653,8 @@ export function createPencil(api) {
         stroke(g, figurePath('rect', box, pad), s);
         const L = (e) => normEnd(s.look?.[e]);
         row(g, L('h0'), box.x1 + pad + 5, box.y0 - pad, 1, color(s)); // arriba a la derecha
-        row(g, L('h1'), box.x1 + pad + 5, box.y1 + pad, 1, color(s)); // abajo a la derecha
-        row(g, L('hm'), box.x0 - pad, box.y1 + pad + 8, 1, color(s)); // abajo a la izquierda
+        // abajo a la derecha: primero se lee el poema, después el análisis
+        row(g, [...L('h1'), ...L('hm')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
         return g;
       }
       const box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
@@ -725,6 +745,18 @@ export function createPencil(api) {
       else { const q = yOf(vi(r.id) + 1); y1 = q ? Math.min((r.y1 + q.y0) / 2 - AIR, r.y1 + PAD + 2) : r.y1 + PAD; }
       return { x0, x1, y0, y1 };
     });
+  }
+
+  /** El verso tocado a la izquierda de su primera letra (entre el número y el texto), si lo hay. */
+  function verseAt(geo, p) {
+    for (const l of geo.ctx.lines) {
+      const ws = geo.ctx.words.filter((w) => w.line === l.id);
+      if (!ws.length) continue;
+      const y0 = Math.min(...ws.map((w) => w.y0)) - 4, y1 = Math.max(...ws.map((w) => w.y1)) + 4;
+      const x0 = Math.min(...ws.map((w) => w.x0));
+      if (p.y >= y0 && p.y <= y1 && p.x < x0 - 1 && p.x > geo.digitsLeft - 14) return l.id;
+    }
+    return null;
   }
 
   /** Punto medio de un camino SVG. */
@@ -839,6 +871,7 @@ export function createPencil(api) {
   }
 
   // ancho de cada signo en una fila
+  const JUDGE = ['funciona', 'no-funciona', 'a-revisar'];
   const WIDTH = { sube: 7, baja: 7, 'rel-alta': 10, 'rel-baja': 10, funciona: 11, 'no-funciona': 10, 'a-revisar': 9 };
 
   const itemWidth = (it, auto) => {
@@ -850,7 +883,14 @@ export function createPencil(api) {
   const rowWidth = (items, auto) => items.reduce((n, it) => n + itemWidth(it, auto), 0);
 
   /** Una fila de signos desde (x, y), hacia la derecha (sx = 1) o la izquierda (sx = −1). */
-  function row(g, items, x, y, sx, col, auto = '') {
+  function row(g0, items, x, y, sx, col, auto = '', scale = 1) {
+    if (!items.length) return;
+    let g = g0;
+    if (scale !== 1) {
+      // en tamaño de exponente: se escala alrededor del punto de partida
+      g = sv('g', { transform: `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})` });
+      g0.append(g);
+    }
     for (const it of items) {
       if (it.s) {
         const w = isShape(it) ? 12 : WIDTH[it.s] || 10;
@@ -909,7 +949,7 @@ export function createPencil(api) {
       case 'rel-alta': g.append(sv('path', { d: `M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5}Z`, fill: HIGH, stroke: HIGH, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
       case 'funciona': line(`M${x - 4} ${y} L${x - 1} ${y + 3.5} L${x + 4.5} ${y - 4}`, GOOD, 1.9); break;
       case 'no-funciona': line(`M${x - 3.5} ${y - 3.5} L${x + 3.5} ${y + 3.5} M${x + 3.5} ${y - 3.5} L${x - 3.5} ${y + 3.5}`, SOFT, 1.6); break;
-      case 'a-revisar': { const tx = sv('text', { x, y: y + 4.5, 'text-anchor': 'middle', class: 'inklabel', fill: LOW }); tx.textContent = '?'; g.append(tx); break; }
+      case 'a-revisar': { const tx = sv('text', { x, y: y + 5, 'text-anchor': 'middle', class: 'inklabel juicio', fill: LOW }); tx.textContent = '?'; g.append(tx); break; }
       case 'rel-baja': g.append(sv('path', { d: `M${x} ${y + 4.5} L${x + 4.5} ${y - 3.5} L${x - 4.5} ${y - 3.5}Z`, fill: LOW, stroke: LOW, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
       default: break;
     }

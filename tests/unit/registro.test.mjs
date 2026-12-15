@@ -48,11 +48,13 @@ test('Registro: corte entre estrofas, leyenda en el medio y marcas del editor', 
     { id: 'b', type: 'nido', kind: 'corchete', la: L[0], lb: L[1], look: { h0: [], h1: [], hm: [{ texto: 'eje' }] } },
     { id: 'c', type: 'linea', w0: w(0, 0), w1: w(2, 1), look: { h0: [], hm: [{ texto: 'eco' }], h1: [{ s: 'vertice' }] } },
     { id: 'e', type: 'sello', w: w(1, 1), items: [{ s: 'no-funciona' }, { s: 'a-revisar' }] },
+    { id: 'f', type: 'sello', line: L[2], items: [{ s: 'funciona' }] },
   );
   assert.deepEqual(strokeRegister(d).lines.map((x) => x.text), [
     '[v1 … «eje» … v2]^0',
     'v1 «uno» — «eco» → v3 «seis»',
     'corte entre v2 y v3 (podría no estar)',
     'v2 ✗ ? «cuatro»',
+    'v3 ✓ (todo el verso)',
   ]);
 });

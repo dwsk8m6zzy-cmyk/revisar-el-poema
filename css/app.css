@@ -214,6 +214,7 @@ svg.ink.erasing .hit { pointer-events: stroke; cursor: crosshair; }
 svg.ink .erased { opacity: .2; }
 svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .inklabel { font: 500 12px var(--sans); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.inklabel.juicio { font-size: 15px; }
 .poem.penon .w { cursor: crosshair; }
 /* en el teléfono (sin lápiz) el dedo dibuja: no desplaza mientras el lápiz está abierto */
 .poem.pen-finger, .poem.pen-finger .line, .poem.pen-finger .w { touch-action: none; }

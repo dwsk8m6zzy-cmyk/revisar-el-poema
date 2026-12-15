@@ -58,7 +58,8 @@ export function strokeRegister(doc) {
       if (s.type === 'tachar') line = `v${at} tachado: ${names}`;
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && v(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
-    } else if (s.type === 'sello' && v(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
+    } else if (s.type === 'sello' && s.line && order.has(s.line)) { at = order.get(s.line); line = `v${at} ${endText(s.items)} (todo el verso)`; }
+    else if (s.type === 'sello' && v(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
     else if (s.type === 'recorte' && v(s.w0) && v(s.w1)) {
       at = v(s.w0);
       const one = s.w0 === s.w1;
