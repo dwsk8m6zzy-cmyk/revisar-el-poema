@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../../js/model.js';
+
+const POEMA = 'Las palabras caen\ncomo lluvia sobre el mar\n\n    y el mar no las nombra';
+
+test('parse: versos, blanco entre estrofas y sangría', () => {
+  const d = M.createDoc(POEMA);
+  assert.equal(d.orig.length, 4);
+  assert.ok(d.orig[2].gap);
+  assert.equal(d.orig[3].ind, 1);
+  assert.equal(M.lineText(d, d.orig[1]), 'como lluvia sobre el mar');
+  assert.equal(d.title, 'Las palabras caen');
+  assert.equal(M.plain(d), POEMA);
+});
+
+test('parse: blancos repetidos, al principio y al final se ignoran', () => {
+  const { lines } = M.parse('\n\nuno\n\n\n\ndos\n\n');
+  assert.deepEqual(lines.map((l) => !!l.gap), [false, true, false]);
+});
+
+test('numeración: los blancos no cuentan', () => {
+  const d = M.createDoc(POEMA);
+  const n = M.verseNumbers(d.cur);
+  assert.equal(n[d.cur[3].id], 3);
+});
+
+test('mover palabra dentro del verso y a otro verso', () => {
+  const d = M.createDoc('a b c\nd e');
+  const [a, b, c] = d.cur[0].ws;
+  M.moveWord(d, a, d.cur[0].id, 3);
+  assert.equal(M.lineText(d, d.cur[0]), 'b c a');
+  M.moveWord(d, c, d.cur[1].id, 0);
+  assert.equal(M.lineText(d, d.cur[1]), 'c d e');
+  assert.equal(M.lineText(d, d.cur[0]), 'b a');
+  assert.ok(b);
+});
+
+test('espera: la palabra sale y vuelve', () => {
+  const d = M.createDoc('a b c');
+  const b = d.cur[0].ws[1];
+  M.toTray(d, b);
+  assert.deepEqual(d.tray, [b]);
+  M.moveWord(d, b, d.cur[0].id, 0);
+  assert.deepEqual(d.tray, []);
+  assert.equal(M.lineText(d, d.cur[0]), 'b a c');
+});
+
+test('cortar y unir versos', () => {
+  const d = M.createDoc('uno dos tres');
+  const id = M.splitLine(d, d.cur[0].id, 1);
+  assert.equal(d.cur.length, 2);
+  assert.equal(M.lineText(d, d.cur[1]), 'dos tres');
+  M.joinLine(d, id);
+  assert.equal(M.lineText(d, d.cur[0]), 'uno dos tres');
+});
+
+test('unir quita primero el blanco entre estrofas', () => {
+  const d = M.createDoc('uno\n\ndos');
+  M.joinLine(d, d.cur[2].id);
+  assert.equal(d.cur.length, 2);
+  M.joinLine(d, d.cur[1].id);
+  assert.equal(M.plain(d), 'uno dos');
+});
+
+test('reescribir una palabra le da otra identidad; el inicio no cambia', () => {
+  const d = M.createDoc('la noche');
+  const w = d.cur[0].ws[1];
+  const [nw] = M.editWord(d, w, 'tarde');
+  assert.notEqual(nw, w);
+  assert.equal(M.lineText(d, d.orig[0]), 'la noche');
+  assert.equal(M.lineText(d, d.cur[0]), 'la tarde');
+  assert.deepEqual(M.editWord(d, nw, 'tarde'), [nw]);
+  assert.equal(M.editWord(d, nw, 'tarde gris').length, 2);
+});
+
+test('mover verso y restaurar', () => {
+  const d = M.createDoc('a\nb\nc');
+  M.moveLine(d, d.cur[2].id, 0);
+  assert.equal(M.plain(d), 'c\na\nb');
+  M.restore(d);
+  assert.equal(M.plain(d), 'a\nb\nc');
+});
+
+test('normalize completa y rechaza versiones nuevas', () => {
+  const d = M.createDoc('a');
+  delete d.marks;
+  assert.deepEqual(M.normalize(d).marks, []);
+  assert.throws(() => M.normalize({ ...d, v: 99 }));
+});
+
+test('marcas: capas y borrado', () => {
+  const d = M.createDoc('a b');
+  const w = d.cur[0].ws[0];
+  const m1 = M.addMark(d, { type: 'subrayado', ws: [w], color: 'azul' });
+  M.addMark(d, { type: 'subrayado', ws: [w], color: 'rojo' });
+  assert.equal(d.marks.length, 2);
+  d.items[m1] = { kind: 'tarea', state: 'pendiente' };
+  M.removeAnnotation(d, m1);
+  assert.equal(d.marks.length, 1);
+  assert.equal(d.items[m1], undefined);
+});

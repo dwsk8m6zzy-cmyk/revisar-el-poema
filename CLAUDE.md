@@ -1,0 +1,19 @@
+# Revisar el poema
+
+Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobado está en `docs/DISENO.md`: es la referencia ante cualquier duda.
+
+## Técnica
+- Módulos ES sin paso de compilación. Se publica tal cual con GitHub Pages desde la raíz.
+- Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/i18n.js`. Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
+- Toda modificación del documento pasa por `History.apply` para que se pueda deshacer.
+- Las marcas se enganchan a identificadores de palabra, nunca a posiciones.
+- Formato de documento versionado (`FORMAT` en `model.js`): si cambia, `normalize` migra lo viejo.
+
+## Textos y vocabulario
+- Español rioplatense con voseo en la interfaz; todo texto visible va en `js/i18n.js` (es y en).
+- Sin emojis. Sin cruces como símbolo.
+- Decir «no satisface» (no «violar»), «elaborar/producir» (no «armar»), «inductor» (no «disparador»), «aprovechar» (no «explotar»). Nada de imágenes de muerte o violencia.
+
+## No tocar
+- La aplicación publicada por Grok en laboratoriodelpoeta.com: esta versión vive en otra dirección y no la reemplaza.
+- Sin claves, contraseñas ni datos de alumnos en el repositorio.

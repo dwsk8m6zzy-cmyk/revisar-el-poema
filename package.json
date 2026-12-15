@@ -1,0 +1,11 @@
+{
+  "name": "revisar-el-poema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Revisar el poema: herramienta de revisión de poemas del Laboratorio del Poeta",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}

@@ -1,0 +1,241 @@
+# Revisar el poema: diseño de la versión unificada
+
+Une la aplicación «Revisar el poema» de laboratoriodelpoeta.com (hecha con Grok) con la versión de Claude. Ninguna función de la versión de Grok se pierde. La versión de Grok queda de respaldo hasta que esta esté probada.
+
+Boceto aprobado: https://claude.ai/artifact/4NVRevbanZ9ggbSbcVhY3J
+
+## Principios
+
+- **Menos botones, más gestos.** La forma del gesto decide la acción.
+- **Dos voces.**
+  - El poema va en Latin Modern Roman 17, con interlineado 2.
+  - La voz del mentor va en Outfit:
+    - concepto sobre la palabra: 13 medium;
+    - nota: 15 regular, dos líneas como máximo;
+    - número de verso: 11, gris.
+  - El doble espacio entre versos es donde se escribe la palabra de arriba.
+- **Todo lo que se dibuja queda dicho en palabras**, en el Registro del Cuaderno.
+- **Todo tiene nombre editable y un Restaurar:** colores, sellos, relaciones, operadores.
+- **Nada se sustituye: se suma.** Las combinaciones libres del lápiz conviven con el diccionario de relaciones.
+- **Vocabulario:**
+  - «no satisface», nunca «viola»;
+  - «elaborar» o «producir», nunca «armar»;
+  - «inductor», nunca «disparador»;
+  - «aprovechar», nunca «explotar»;
+  - sin imágenes de violencia; nunca una cruz como símbolo.
+
+## Dispositivos
+
+- **iPad con lápiz** (principal):
+  - barra solo a la izquierda, que se oculta con ‹ y vuelve deslizando desde el borde izquierdo;
+  - el dedo mueve la hoja;
+  - el borde que muestra la barra no debe tragarse los trazos del lápiz.
+- **Teléfono, solo dedo:**
+  - una sola barra que se desliza de costado, pegada encima del teclado;
+  - las paletas se abren en hojas desde abajo.
+- **Computadora:** la misma barra lateral, más atajos de teclado.
+  - Herramientas: R resaltar, S subrayar, T tachar, N nota, E esquema.
+  - Ctrl+Z deshace.
+  - Las flechas avanzan en Verso a verso.
+
+Grupos de la barra: **Marcar, Dibujar, Concepto, Cuaderno**, más el color y deshacer/rehacer. Sin Mano (no tener herramienta ya es la mano), sin Cursor, sin Editar.
+
+## Gramática de gestos
+
+Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el teléfono deslizar sobre el texto sin herramienta mueve la hoja.
+
+| Dónde | Gesto | Acción |
+|---|---|---|
+| Palabra | Quieto y después mover | Levantar la palabra y llevarla a cualquier parte |
+| Palabra | Deslizar enseguida | Marcar con la herramienta elegida |
+| Palabra | Doble toque | Seleccionar: Copiar, Cortar, Escribir |
+| Palabra | Un toque | Abrir la ficha de su marca, si la tiene |
+| Blanco del verso | Quieto y mover arriba o abajo | Mover el verso; la numeración queda fija |
+| Blanco del verso | Quieto y mover al costado | Sangrar el verso |
+| Entre dos palabras | Doble toque | Cortar el verso |
+| A la derecha del verso | Doble toque | Verso nuevo vacío debajo |
+| Número del verso | Doble toque | Unir con el verso de arriba |
+| Palabra | Arrastrar fuera del poema | Dejarla en espera, que es la manera de quitarla |
+| Dos dedos | Pellizcar · tocar | Zoom · deshacer |
+| Tres dedos | Tocar | Rehacer |
+
+### Lápiz: la forma decide
+
+| Trazo | Resultado |
+|---|---|
+| Cerrado (fin cerca del inicio, en proporción al largo) | Círculo o elipse, sin cabeza |
+| Abierto | Flecha con la punta elegida |
+| Lazo al principio y cola | Círculo sobre la palabra y flecha |
+| Muy corto (menos de unos 8 mm) | Nada: cuenta como un toque |
+| Garabato de ida y vuelta sobre una palabra | Tachado |
+| Esquina marcada | Ángulo, no curva |
+
+- Los extremos se enganchan a la palabra más cercana. Un círculo se engancha a las palabras que encierra.
+- Las líneas llevan **etiqueta**.
+- **Relaciones:**
+  - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
+  - Cada relación es un nombre más un aspecto: línea, punta, posición de la punta y extremos.
+  - Las combinaciones libres de la versión de Grok se mantienen:
+    - 6 tipos de línea;
+    - 7 puntas;
+    - 3 posiciones;
+    - 5 extremos;
+    - sube y baja;
+    - positivo y negativo.
+  - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
+
+## Marcas y leyendas
+
+- Resaltado y subrayado se acumulan en capas: varios colores en la misma palabra, varios subrayados uno debajo del otro.
+- **Leyendas por análisis:**
+  - Cada color tiene un nombre editable. La leyenda de base es la de Revisión: rojo, problema de construcción; amarillo, observación; verde, acierto; azul, sugerencia; violeta, posibilidad compositiva.
+  - Hay leyendas propias: isotopías, líneas narrativas, energía.
+  - Las leyendas se guardan en el navegador y dentro de cada guardado.
+- **Solo este color:** lo demás baja casi a transparente y el resaltado se vuelve suave.
+- **Hilo:** una línea en el margen une las apariciones de un color.
+- **Cadena isotópica:** se arma sola en el Cuaderno a partir de lo resaltado con ese color.
+- **Sellos** (nombres editables):
+  - tilde: acierto;
+  - espiral: seguir trabajando;
+  - círculo con guion: aligerar;
+  - lupa: para explorar;
+  - pregunta: duda;
+  - destello: hallazgo;
+  - sube y baja;
+  - positivo y negativo.
+- Los sellos se enganchan a la palabra y van en el blanco de arriba, nunca encima de las letras.
+- Elegir un sello no cambia el color de las demás herramientas.
+
+## Concepto
+
+Sobre la palabra (titulillo), Recuadro con nombre, Conexión con nombre, Nota. Hay un menú de conceptos (anáfora, isotopía, encabalgamiento, foricidad, condensación, imagen, sinestesia, contraste) y también se puede escribir uno libre.
+
+## Cuaderno (panel inferior, pantalla dividida)
+
+Una línea divisoria que se arrastra. Tres pestañas:
+
+1. **Esquema:**
+   - árbol, llaves o cadena, dibujados desde una sola estructura;
+   - ramas libres; el rótulo «binario» aparece solo, y hay un binario estricto opcional;
+   - nombre en las ramas; varios esquemas por poema;
+   - nodos anclados a palabras, que muestran sus versos;
+   - se escribe sobre el dibujo o en la lista: Enter, Tab, Mayúscula + Tab.
+2. **Registro:**
+   - cada anotación escrita formalmente: verso, palabras, etiqueta;
+   - filtros por tipo, autor y guardado;
+   - edición en los dos sentidos, entre el poema y el registro.
+3. **Lista** para el alumno:
+   - Tarea: pendiente → hecha.
+   - Valoración: sin responder → de acuerdo · lo conversamos.
+   - La aplicación propone «¿ya está hecha?» cuando el verso de una tarea cambió.
+
+## Operadores
+
+| Operador | Símbolo |
+|---|---|
+| Supresión | − |
+| Adición | + |
+| Sustitución | ↦ |
+| Permutación | ↔ |
+| Negación | ¬ |
+| Corte de verso | / |
+| Unión de versos | ⌒ |
+
+Se proponen solos a partir de la comparación entre el inicio y el final. El mentor confirma y escribe el fundamento.
+
+## Vistas
+
+- Inicio, Los dos, Final.
+- Verso a verso: el verso activo nítido y el resto aclarado.
+- Poema anterior y Poema siguiente.
+- Letra más grande o más chica.
+- Buscar.
+- Noche.
+
+## Guardar, PDF y trayectoria
+
+- **Guardar** crea versiones numeradas, como en la versión de Grok.
+- **Guardado automático** de cada cambio, con «Recuperar lo que estabas haciendo».
+- **PDF de la revisión**, con el formato actual de la versión de Grok:
+  - Revisión;
+  - Revisión detallada;
+  - Tres niveles.
+
+  Le suma la página **Verso a verso**:
+  - columnas: número, inicio, final si cambió, operador y fundamento;
+  - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
+- **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
+- **Compartir** usa la hoja de compartir del sistema (Archivos, Drive, Mail).
+- **Entregar al mentor:** un programa de Google (Apps Script) en la cuenta del mentor guarda la revisión en Drive/Alumnos/nombre. Lo protege la clave del enlace del campus.
+- **Archivo de revisión:** se exporta y se abre de nuevo. Es la vía para pasar trabajos entre mentor y alumno sin servidor.
+
+## Cimientos
+
+1. Formato de datos único, con número de versión y anotaciones separadas del texto (standoff). Cada palabra tiene identidad propia, así las marcas viajan con ella.
+2. Importar los guardados de la versión de Grok: directamente si la aplicación vive en el mismo dominio, o por archivo.
+3. Base de datos del navegador (IndexedDB), almacenamiento persistente, instalable en la pantalla de inicio y con funcionamiento sin conexión. Safari borra los datos de un sitio a los 7 días sin uso si no está instalado.
+4. Copia de seguridad en archivo.
+5. Detección de dos pestañas con el mismo poema.
+6. Un solo historial para deshacer, que cubre todas las acciones.
+7. Pruebas automáticas antes de cada publicación.
+8. Un informe de errores que se copia; nada se envía solo.
+9. La aplicación es un bloque cerrado que el sitio solo inserta, con un contrato fijo: abrir poema, guardar, Llevar a, campus.
+10. Publicación en una dirección aparte, con un interruptor para cambiar de versión y la versión de Grok como respaldo.
+11. Accesibilidad:
+    - botones de al menos 44 puntos;
+    - VoiceOver;
+    - contraste también en Noche;
+    - sin animaciones para quien las desactiva;
+    - colores siempre con su nombre.
+12. Textos en español y en inglés desde el comienzo.
+13. Tipografías propias dentro de la aplicación.
+14. Un recorrido inicial de 30 segundos para aprender los gestos, y una hoja «Gestos» en Más.
+15. Preparada para la App Store: aprovecha el lápiz, funciona sin conexión, usa Archivos y la hoja de compartir. Hará falta una política de privacidad.
+
+## Etapas
+
+**Etapa 1:**
+- todo lo de la versión de Grok;
+- los cimientos;
+- gestos y barra;
+- marcas en capas, leyendas y sellos;
+- lápiz con relaciones, etiquetas y enganche;
+- Concepto;
+- Cuaderno (Esquema, Registro, Lista);
+- operadores;
+- los PDF, con la página Verso a verso;
+- Compartir y archivo de revisión;
+- Entregar al mentor (Apps Script).
+
+**Etapa 2:**
+- medida del verso y rima;
+- lupa de repeticiones;
+- comparar dos guardados cualesquiera;
+- plantillas de análisis;
+- devolución redactada;
+- modo clase;
+- vista de lectura;
+- historial de cada verso;
+- revisiones en el campus;
+- paquete para la App Store.
+
+## Problemas encontrados en la versión de Grok (para no repetirlos)
+
+- **Pantalla:**
+  - Un espacio vacío enorme arriba del poema: el poema empieza a mitad de pantalla.
+  - La barra de herramientas ocupa hasta seis filas y 270 px, con nombres cortados.
+  - En el teléfono, los versos se cortan a la derecha.
+- **Lápiz:**
+  - Una franja de 2 cm en el borde izquierdo y otra invisible debajo de la barra se tragan los trazos.
+  - Un trazo muy corto deja una flecha. El lazo con cola sale deforme.
+  - Los sellos tapan las letras, y elegirlos cambia el color de las demás herramientas.
+- **Marcas:**
+  - La Caja queda desalineada media línea.
+  - Los resaltados se reemplazan en lugar de apilarse.
+  - Un solo subrayado por palabra, y sale negro.
+  - El panel de colores no se cierra.
+- **Exportar:**
+  - La barra con PDF, Compartir y Trayectoria solo aparece con los poemas de la fila del encuentro.
+  - El botón de trayectoria no hace nada: el evento nunca se dispara.
+  - Compartir, sin hoja de compartir, descarga un archivo «poema.pdf» con el texto «[object Promise]».
+  - En el PDF de la trayectoria, las miniaturas de cada guardado salen chicas y desplazadas.
