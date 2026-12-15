@@ -31,7 +31,9 @@ export function fit(list, nb) {
   return list.some((x) => crosses(x, c)) ? null : c;
 }
 
-// Signo de anidación: { a, b, kind: 'corchete'|'parentesis'|'llave', h0, h1, color }. Va siempre a la izquierda de los versos.
+// Signo de anidación: { a, b, kind: 'corchete'|'parentesis'|'llave', h0, h1, color, tema, relevancia }.
+// Va siempre a la izquierda de los versos. El rótulo (tema y relevancia) encabeza
+// la punta de arriba y no ocupa el lugar de los signos de las puntas.
 
 /**
  * Disposición en el margen. Devuelve, para cada signo, la distancia de su
@@ -63,11 +65,56 @@ const CLOSE = { corchete: ']', parentesis: ')', llave: '}' };
 const SIGN = { ninguno: '', barra: '|', 'doble-barra': '‖', vertice: '>', 'doble-vertice': '»', media: '⇀', 'dos-copetes': '⇉',
   sube: '↑', baja: '↓', positivo: '⊕', negativo: '⊖', abstracto: '○', saturacion: '⊙', concreto: '●' };
 
-/** Forma del Registro: [v_i … v_j]^n, con los signos de las puntas si los hay. */
+// Rótulo del signo de anidación: una letra de tema (A–Z) y una relevancia.
+// «Fuera de tema» no lleva letra.
+export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+export const RELEVANCE = { alta: '▲', baja: '▼', fuera: '···' };
+
+/** Normaliza el rótulo: letra válida o nada; relevancia válida o nada; fuera de tema sin letra. */
+export function label(x = {}) {
+  const r = RELEVANCE[x.relevancia] ? x.relevancia : '';
+  const t = r === 'fuera' ? '' : LETTERS.includes(x.tema) ? x.tema : '';
+  return { tema: t, relevancia: r };
+}
+
+/** Texto del rótulo: «A», «A▲», «▼», «···». */
+export const labelText = (x) => { const l = label(x); return l.tema + (RELEVANCE[l.relevancia] || ''); };
+
+/** Forma del Registro: A▲[v_i … v_j]^n, con el rótulo y los signos de las puntas si los hay. */
 export function formal(x, n) {
   const k = x.kind || 'corchete';
   const s0 = SIGN[x.h0] || '', s1 = SIGN[x.h1] || '';
-  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+  return `${labelText(x)}${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+}
+
+/** Letra que se propone para un tema nuevo: la primera que todavía no se usó. */
+export function nextLetter(list) {
+  const used = new Set(list.map((x) => label(x).tema).filter(Boolean));
+  return LETTERS.find((c) => !used.has(c)) || 'A';
+}
+
+/**
+ * Forma temática del poema: los temas en orden de aparición, con los subtemas
+ * entre paréntesis. Una letra repetida es un tema que vuelve.
+ * Ej.: A(B C) A  →  el tema A, con B y C adentro, y A que regresa.
+ */
+export function themeForm(list) {
+  const th = list.filter((x) => label(x).tema).map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b), t: label(x).tema }));
+  th.sort((p, q) => p.a - q.a || q.b - p.b);
+  const walk = (items) => {
+    const out = [];
+    let i = 0;
+    while (i < items.length) {
+      const x = items[i];
+      const inner = [];
+      let j = i + 1;
+      while (j < items.length && items[j].a <= x.b) inner.push(items[j++]);
+      out.push(x.t + (inner.length ? '(' + walk(inner) + ')' : ''));
+      i = j;
+    }
+    return out.join(' ');
+  };
+  return walk(th);
 }
 
 /**

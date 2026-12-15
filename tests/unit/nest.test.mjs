@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crosses, levels, fit, formal, layout, rightArc } from '../../js/nest.js';
+import { crosses, levels, fit, formal, layout, rightArc, label, labelText, nextLetter, themeForm } from '../../js/nest.js';
 
 test('niveles de corchetes anidados', () => {
   const l = [{ a: 1, b: 8 }, { a: 2, b: 5 }, { a: 3, b: 4 }, { a: 6, b: 7 }];
@@ -44,4 +44,24 @@ test('conexión por la derecha: curva que pasa por fuera del verso más largo', 
   const d = rightArc({ x: 100, y: 10 }, { x: 140, y: 70 }, 300);
   assert.equal(d, 'M100 10 C318 10 318 40 318 40 C318 40 318 70 140 70');
   assert.ok(rightArc({ x: 0, y: 0 }, { x: 0, y: 9 }, 300, { level: 2 }).includes('C342 '));
+});
+
+test('rótulo: letra de tema y relevancia, sin quitar los signos de las puntas', () => {
+  assert.deepEqual(label({ tema: 'B', relevancia: 'alta' }), { tema: 'B', relevancia: 'alta' });
+  assert.deepEqual(label({ tema: 'B', relevancia: 'fuera' }), { tema: '', relevancia: 'fuera' });
+  assert.deepEqual(label({ tema: 'ab', relevancia: 'mucha' }), { tema: '', relevancia: '' });
+  assert.equal(labelText({ tema: 'A', relevancia: 'baja' }), 'A▼');
+  assert.equal(formal({ a: 1, b: 4, kind: 'corchete', h0: 'sube', h1: 'baja', tema: 'A', relevancia: 'alta' }, 0), 'A▲[↑ v1 … v4 ↓]^0');
+  assert.equal(formal({ a: 5, b: 5, kind: 'parentesis', relevancia: 'fuera' }, 1), '···(v5 … v5)^1');
+});
+
+test('letra que se propone y forma temática', () => {
+  const l = [
+    { a: 1, b: 8, tema: 'A' }, { a: 1, b: 4, tema: 'B' }, { a: 5, b: 8, tema: 'C' },
+    { a: 2, b: 3, relevancia: 'alta' }, { a: 9, b: 12, tema: 'A' },
+  ];
+  assert.equal(nextLetter(l), 'D');
+  assert.equal(nextLetter([]), 'A');
+  assert.equal(themeForm(l), 'A(B C) A');
+  assert.equal(themeForm([{ a: 4, b: 6, tema: 'B' }, { a: 1, b: 3, tema: 'A' }]), 'A B');
 });

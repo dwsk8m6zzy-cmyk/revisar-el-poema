@@ -104,6 +104,13 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - **Dos signos no se cruzan:** uno está dentro del otro o fuera de él; si un trazo cruzaría, se ajusta al verso más cercano que respete el anidamiento. Si dos signos terminan en el mismo verso, sus puntas se escalonan para que los signos no se superpongan.
   - Respeta el color elegido, también en la línea.
   - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
+  - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Encabeza la punta de arriba, a la izquierda del signo, y **no reemplaza los signos de las puntas**: un corchete puede ser «tema A» y llevar a la vez la flecha que sube y la que baja.
+    - Tema: una letra mayúscula, A a Z. El corchete se abre donde empieza el tema y se cierra donde termina; un tema dentro de otro es un subtema.
+    - Al elegir «Tema», se propone sola la primera letra que no se usó (A, después B…); el menú permite repetir una letra: un tema que vuelve.
+    - Relevancia: alta (▲), baja (▼), fuera de tema (···). Se combina con la letra («A▲»), salvo «fuera de tema», que no lleva letra.
+    - Vale para las tres formas (corchete, paréntesis, llave), también para un tramo de un solo verso: el rótulo no se pierde porque el trazo sea chico.
+    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve».
+    - El rótulo es del tramo de versos, no de una línea suelta: con un tema elegido, un trazo que no es de anidación lo avisa en vez de ignorarlo en silencio.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
@@ -283,6 +290,7 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - Una línea entre dos palabras no se engancha a ellas y cruza por encima de las letras.
   - Doble toque con el lápiz deja un punto suelto.
   - Con Selector, arrastrar un trazo seleccionado levanta el verso que está debajo en vez de mover el trazo.
+  - Tema y relevancia (botones nuevos): elegir una letra o un triángulo borra los signos de las puntas y al revés, así que un tema no puede llevar sube y baja; dos temas que empiezan en el mismo verso se pisan las letras («AB») y sus corchetes quedan en la misma columna, sin que se vea cuál está adentro; en un tramo chico el trazo se vuelve paréntesis y el triángulo desaparece; con un tema elegido, una línea suelta no muestra la letra y no avisa; el menú de letras queda en parte debajo de la franja del borde derecho y «Fuera de tema» y la última columna (G, N, U) no se pueden tocar; después de usar A hay que abrir el menú otra vez para B.
   - En el margen izquierdo: la franja de 2 cm se come la espina de los corchetes de afuera; los signos de las puntas tapan los números; dos signos que terminan en el mismo verso se superponen; el paréntesis se vuelve corchete; las cabezas de flecha no se aceptan en las puntas; la línea sale siempre negra.
 - **Marcas:**
   - La Caja queda desalineada media línea.
