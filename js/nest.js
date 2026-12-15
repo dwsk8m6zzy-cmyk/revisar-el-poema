@@ -113,7 +113,7 @@ const relText = (r) => (typeof r === 'object' ? r.texto : RELEVANCE[r] || '');
 export const labelText = (x) => { const l = label(x); return l.tema + (l.tema && typeof l.relevancia === 'object' ? ' ' : '') + relText(l.relevancia); };
 
 // Signo libre: el texto tal cual; un signo dibujado, como ✎.
-const signText = (h) => (h && typeof h === 'object' ? (h.texto ? '«' + h.texto + '»' : h.trazo ? '✎' : '') : SIGN[h] || '');
+export const signText = (h) => (h && typeof h === 'object' ? (h.texto ? '«' + h.texto + '»' : h.trazo ? '✎' : '') : SIGN[h] || '');
 
 /** Forma del Registro: A▲[v_i … v_j]^n, con el rótulo y los signos de las puntas si los hay. */
 export function formal(x, n) {

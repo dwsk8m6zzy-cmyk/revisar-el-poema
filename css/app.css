@@ -211,3 +211,7 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 /* en el teléfono (sin lápiz) el dedo dibuja: no desplaza mientras el lápiz está abierto */
 .poem.pen-finger, .poem.pen-finger .line, .poem.pen-finger .w { touch-action: none; }
 @media (max-width: 700px) { .penpanel { top: 52px; padding: 6px; } .prow { flex-wrap: nowrap; overflow-x: auto; } .prow .plabel { display: none; } .pb { min-width: 32px; height: 32px; flex: none; } }
+.registro { margin: 22px 0 8px; padding: 12px 16px; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); color: var(--mute); }
+.registro h3 { margin: 0 0 6px; font: 500 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.registro ol { margin: 0; padding-left: 1.4em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.registro .rtemas b { color: var(--ink); font-weight: 600; letter-spacing: .04em; }

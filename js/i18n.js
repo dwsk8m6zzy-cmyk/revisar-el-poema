@@ -4,7 +4,7 @@
 const STR = {
   es: {
     app: 'Revisar el poema',
-    lapiz: 'Lápiz', goma: 'Goma', comoLoDibuje: 'Como lo dibujé', cerrarLapiz: 'Cerrar', paleta: 'Paleta',
+    lapiz: 'Lápiz', goma: 'Goma', comoLoDibuje: 'Como lo dibujé', cerrarLapiz: 'Cerrar', paleta: 'Paleta', formaTematica: 'Forma temática',
     estilo: 'Estilo', punta: 'Punta', alPrincipio: 'Al principio', alFinal: 'Al final', enLosDos: 'En los dos',
     st_continuo: 'Continuo', st_punteado: 'Punteado', st_cortado: 'Cortado', st_gruesa: 'Gruesa', st_doble: 'Doble', st_ondulante: 'Ondulante',
     sg_ninguno: 'Sin signo', sg_barra: 'Barra', 'sg_doble-barra': 'Doble barra', sg_vertice: 'Vértice', 'sg_doble-vertice': 'Doble vértice',
@@ -52,7 +52,7 @@ const STR = {
   },
   en: {
     app: 'Revise the poem',
-    lapiz: 'Pencil', goma: 'Eraser', comoLoDibuje: 'As I drew it', cerrarLapiz: 'Close', paleta: 'Palette',
+    lapiz: 'Pencil', goma: 'Eraser', comoLoDibuje: 'As I drew it', cerrarLapiz: 'Close', paleta: 'Palette', formaTematica: 'Thematic form',
     estilo: 'Style', punta: 'End', alPrincipio: 'At the start', alFinal: 'At the end', enLosDos: 'Both',
     st_continuo: 'Solid', st_punteado: 'Dotted', st_cortado: 'Dashed', st_gruesa: 'Thick', st_doble: 'Double', st_ondulante: 'Wavy',
     sg_ninguno: 'No sign', sg_barra: 'Bar', 'sg_doble-barra': 'Double bar', sg_vertice: 'Vertex', 'sg_doble-vertice': 'Double vertex',

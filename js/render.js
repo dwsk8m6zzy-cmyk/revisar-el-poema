@@ -121,3 +121,13 @@ export function homeLines(doc) {
   for (const l of doc.orig) if (!l.gap) l.ws.forEach((w) => m.set(w, nums[l.id]));
   return m;
 }
+
+/** Registro del lápiz: cada trazo dicho en palabras, en el orden del poema. */
+export function registro(doc, strokeRegister) {
+  const r = strokeRegister(doc);
+  if (!r.lines.length) return null;
+  return h('section', { class: 'registro', 'aria-label': t('registro') },
+    h('h3', { text: t('registro') }),
+    r.themes ? h('p', { class: 'rtemas' }, h('span', { text: t('formaTematica') + ': ' }), h('b', { text: r.themes })) : null,
+    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id }, x.text.split(/\^(\d+)/).map((part, i) => (i % 2 ? h('sup', { text: part }) : part))))));
+}

@@ -4,7 +4,8 @@ import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
-import { poem, tray, elabZone, versoAVerso, homeLines, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, h } from './render.js';
+import { strokeRegister } from './registro.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 
@@ -222,12 +223,12 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
   pencil.render(curPoem(), doc);
