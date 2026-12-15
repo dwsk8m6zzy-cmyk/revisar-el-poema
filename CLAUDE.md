@@ -9,6 +9,9 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 - Las marcas se enganchan a identificadores de palabra, nunca a posiciones.
 - Formato de documento versionado (`FORMAT` en `model.js`): si cambia, `normalize` migra lo viejo.
 
+## Notación
+- Toda notación (signos, Registro, PDF, citas, fechas) sigue la skill `notacion` (`.claude/skills/notacion/SKILL.md`). Ningún signo con un sentido distinto del que ya tiene en una norma.
+
 ## Textos y vocabulario
 - Español rioplatense con voseo en la interfaz; todo texto visible va en `js/i18n.js` (es y en).
 - Sin emojis. Sin cruces como símbolo, salvo el aspa ✗ «No funciona» del lápiz, que pidió la persona el 16-12-2026.

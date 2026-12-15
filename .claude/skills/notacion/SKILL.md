@@ -1,0 +1,72 @@
+---
+name: notacion
+description: Convenciones de notación aprobadas del Laboratorio del Poeta (RAE, ISO, MLA, lingüística, métrica, retórica, semiótica). Usar siempre que se agregue o cambie un signo, una marca del lápiz, una línea del Registro, un texto del PDF, una cita o una fecha en Revisar el poema, o cuando se escriba notación formal sobre un poema.
+---
+
+# Notación del Laboratorio del Poeta
+
+Aprobada por la persona el 16-12-2026. El documento de referencia es «Normas y convenciones de notación · Laboratorio del Poeta» (Google Docs, carpeta «Formatos aprobados»); el diseño de la herramienta, `docs/DISENO.md`. Si algo de acá no coincide con ellos, rigen ellos: avisá y corregí esta skill.
+
+## Principio
+
+Primero la norma o la convención que ya existe. Lo propio del Laboratorio se agrega solo donde no hay nada, y se declara como propio. **Ningún signo se usa con un sentido distinto del que ya tiene en una norma o disciplina.** Antes de proponer un signo nuevo, buscá si ya significa otra cosa (AFI, métrica, lógica, ISO 80000-2) y, si choca, proponé otro.
+
+## Orden de las fuentes
+
+Si dos fuentes no coinciden, rige la de más arriba.
+
+1. RAE y ASALE: Ortografía (2010), Nueva gramática, Glosario de términos gramaticales (2019), Libro de estilo (2018), Diccionario panhispánico de dudas.
+2. Ortotipografía editorial en español: Martínez de Sousa.
+3. ISO: 80000-2:2019 (signos matemáticos y lógicos), ISO/IEC 10646 (Unicode), 5776:2022 y UNE 54051:2016 (corrección de textos), 8601-1:2019 (fechas), 690:2021 (referencias), 639 con BCP 47 (lenguas), 24612:2012 (anotación separada del texto: es el modelo de datos), 24617 (anotación semántica). TEI P5 para exportar verso y edición genética.
+4. Disciplinas: lingüística, AFI, métrica española (Navarro Tomás, Quilis, Domínguez Caparrós), retórica (cuadripartita ratio; Grupo μ), semiótica (Peirce, Saussure, Hjelmslev, Greimas, Jakobson), narratología (Genette).
+5. Citas y referencias: **MLA**, con la ortotipografía de la RAE.
+6. Notación propia del Laboratorio.
+
+## Ortotipografía
+
+- Comillas « » primero, “ ” dentro, ‘ ’ para un significado.
+- Versos en una línea: « / »; cambio de estrofa: « // ». Omisión: […].
+- Cursiva para títulos de libros; comillas para títulos de poemas.
+- Verso: v. 3, vv. 3-5 en el PDF y los materiales; v3 en la herramienta, por espacio.
+- Conceptos y temas en versalitas: LA VIDA ES UN VIAJE.
+- Fechas: 2026-12-16 en los datos (ISO 8601); 16-12-2026 o 16 de diciembre de 2026 a la vista.
+
+## Tres capas que no se mezclan
+
+1. **Diagnóstico lingüístico**: `*` no satisface la norma, `#` anomalía de sentido (sin juicio: en un poema puede ser un acierto), `%` variación regional o de registro. `?` y `??` dudoso.
+2. **Juicio estético** del mentor o del autor: `✓` funciona, `✗` no funciona, `?` a revisar.
+3. **Marca sobre el texto**: el resultado de una acción basada en ese juicio (operaciones de la retórica, signos de corrección de la ISO 5776).
+
+Nunca uses `*` para un juicio estético ni `✗` para la agramaticalidad. Las marcas de las capas 1 y 2 van como en lingüística: arriba a la izquierda de la palabra, en tamaño de exponente; para un verso, inmediatamente antes de su primera letra.
+
+## Signos de las puntas (en el orden de Peirce)
+
+| Grupo | Signo | Unicode | Nota |
+|---|---|---|---|
+| forma | barra, doble barra | ⊣ U+22A3, ⫤ U+2AE4 | En el Registro. No usar \| ni ‖: son pausa (AFI), cesura (métrica). Condiciones |
+| forma | media, dos copetes | ⇀ U+21C0, ⇉ U+21C9 | Habilitante, favorecedora |
+| forma | vértice, doble vértice | > U+003E, » U+00BB | Causa, creación; en el Registro el vértice final se escribe → |
+| tensión | sube, baja | ↑ U+2191, ↓ U+2193 | Repetibles hasta 3 |
+| densidad | abstracto, saturación, concreto | ○ U+25CB, ⊙ U+2299, ● U+25CF | Reservados para densidad; la métrica usa ó / o y ˈ |
+| valor | positivo, negativo | ⊕ U+2295, ⊖ U+2296 | |
+| relevancia | alta, baja | ▲ U+25B2, ▼ U+25BC | Sin relevancia = no poner nada |
+| norma | * # % | U+002A, U+0023, U+0025 | Capa 1 |
+| juicio | ✓ ✗ ? | U+2713, U+2717, U+003F | Capa 2 |
+| tema | letras, números, ··· | | ··· = fuera de tema |
+
+El orden de dibujo y de escritura sigue esta tabla. Los signos están en `js/heads.js` (`GROUPS`, `GLYPH`); los dibujos, en `js/pencil.js` (`ICON`, `glyph`).
+
+## Notación formal en el Registro
+
+- Anidación: superíndice para el nivel, subíndice para el tema, como en un corchete rotulado: `[_{A} ↑ v1 … v4 ↓]^0` se ve como $[_{A}\ \uparrow\ v_1 \ldots v_4\ \downarrow]^{0}$. El tema sale del inicio; si no tiene, del final o del medio. Con tema al inicio y al final, el del final queda en su punta: transición $A \to B$. Ver `formal` en `js/nest.js`; el render de `^n` y `_{…}` está en `js/render.js` (`sups`).
+- Palabras del poema entre « », siempre: son cita textual.
+- Corte entre versos: continuo = seguro, cortado = podría no estar, punteado = a evaluar.
+- Retórica: las operaciones son adición, supresión, sustitución y permutación (cuadripartita ratio), por nivel del Grupo μ (metaplasmo, metataxis, metasemema, metalogismo). Negación, corte y unión son operadores propios, declarados.
+- Semiótica y narratología, con su notación de origen: cuadrado semiótico S1, S2, S̄1, S̄2; programa narrativo PN = F [S1 → (S2 ∩ Ov)]; frecuencia de Genette 1R/1H, nR/1H, 1R/nH.
+
+## Cómo agregar o cambiar un signo
+
+1. Buscá si ya existe en una norma o disciplina; si existe, usalo con ese sentido.
+2. Si no existe, elegí un carácter Unicode que no choque y declaralo como propio, con nombre, código y sentido.
+3. Agregalo en `js/heads.js`, su dibujo en `js/pencil.js`, su nombre en `js/i18n.js` (es y en), su línea en `docs/DISENO.md` y una prueba en `tests/unit/`.
+4. Si cambia una convención aprobada, preguntá antes a la persona, y después actualizá esta skill, `docs/DISENO.md` y el documento de Normas.
