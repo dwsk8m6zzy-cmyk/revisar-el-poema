@@ -101,7 +101,7 @@ export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
  */
 export function resolveThemes(list) {
   const n = list.length;
-  const own = list.map((x) => themeOf(x.h0) || themeOf(x.h1));
+  const own = list.map((x) => themeOf(x.h0) || themeOf(x.h1) || themeOf(x.hm));
   const order = list.map((_, i) => i).sort((i, j) => list[i].a - list[j].a || list[j].b - list[i].b || i - j);
   const parent = list.map((x, j) => {
     let best = -1;
@@ -139,11 +139,11 @@ export function resolveThemes(list) {
   return label;
 }
 
-/** Forma del Registro: [↑ A v_i … v_j ↓ B]^n, con todos los signos de cada punta. */
+/** Forma del Registro: [↑ A v_i … «eje» … v_j ↓ B]^n, con todos los signos de cada punta y la leyenda del medio. */
 export function formal(x, n, auto = '') {
   const k = x.kind || 'corchete';
-  const s0 = endText(normEnd(x.h0), auto), s1 = endText(normEnd(x.h1), auto);
-  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+  const s0 = endText(normEnd(x.h0), auto), s1 = endText(normEnd(x.h1), auto), sm = endText(normEnd(x.hm), auto);
+  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … ${sm ? sm + ' … ' : ''}v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
 }
 
 /**

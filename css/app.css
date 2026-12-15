@@ -202,6 +202,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .pb.del { min-width: 22px; padding: 0 4px; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; color: var(--mute); }
 .prow.menu { padding-top: 4px; border-top: 1px solid var(--rule); }
 
+/* verso a verso: el dibujo se oculta para mirar el verso solo; con el lápiz abierto, vuelve para poder editarlo */
+.poem.veil:not(.penon) svg.ink { display: none; }
 svg.ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 0; }
 /* el dibujo pasa por detrás de las letras, que llevan un halo del color del papel: siempre se leen */
 .poem .line { z-index: 1; }

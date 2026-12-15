@@ -165,6 +165,17 @@ export function classify(pts, ctx) {
     if (a && z) return { type: 'nido', kind: nestKind(pts), la: a.id, lb: z.id };
   }
 
+  // corte: una raya casi recta y horizontal en el blanco entre versos (o entre estrofas)
+  if (b.h < em * 0.6 && b.w > em * 3 && len < b.w * 1.25) {
+    const y = (p0.y + p1.y) / 2;
+    const onWord = ctx.words.some((w) => y > w.y0 + 2 && y < w.y1 - 2 && b.x1 > w.x0 && b.x0 < w.x1);
+    if (!onWord) {
+      const verses = ctx.lines.filter((l) => ctx.words.some((w) => w.line === l.id));
+      const above = verses.filter((l) => l.mid < y).pop(), below = verses.find((l) => l.mid >= y);
+      if (above || below) return { type: 'corte', la: above ? above.id : null, lb: below ? below.id : null };
+    }
+  }
+
   const closed = len > 50 && dist(p0, p1) < Math.max(16, len * 0.18);
   if (closed) {
     const ws = wordsIn(ctx, b);

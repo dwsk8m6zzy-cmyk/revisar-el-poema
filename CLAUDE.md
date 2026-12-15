@@ -11,7 +11,7 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 
 ## Textos y vocabulario
 - Español rioplatense con voseo en la interfaz; todo texto visible va en `js/i18n.js` (es y en).
-- Sin emojis. Sin cruces como símbolo.
+- Sin emojis. Sin cruces como símbolo, salvo el aspa ✗ «No funciona» del lápiz, que pidió la persona el 16-12-2026.
 - Decir «no satisface» (no «violar»), «elaborar/producir» (no «armar»), «inductor» (no «disparador»), «aprovechar» (no «explotar»). Nada de imágenes de muerte o violencia.
 
 ## No tocar

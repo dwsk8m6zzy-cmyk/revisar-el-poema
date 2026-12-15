@@ -86,3 +86,10 @@ test('geometría', () => {
   assert.ok(resample(seg([0, 0], [40, 0]), 4).length >= 10);
   assert.equal(corners(seg([0, 0], [60, 0], [60, 60])).length, 1);
 });
+
+test('corte: una raya horizontal en el blanco entre versos', () => {
+  assert.deepEqual(classify(seg([50, 80], [260, 81]), ctx), { type: 'corte', la: 'l1', lb: 'l2' });
+  assert.deepEqual(classify(seg([50, 165], [260, 166]), ctx), { type: 'corte', la: 'l3', lb: null });
+  // sobre las palabras no es un corte
+  assert.notEqual(classify(seg([50, 60], [260, 61]), ctx)?.type, 'corte');
+});

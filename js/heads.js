@@ -19,6 +19,8 @@ export const GROUPS = [
   { id: 'densidad', items: ['abstracto', 'saturacion', 'concreto'], repeat: true },
   { id: 'valor', items: ['positivo', 'negativo'], repeat: true },
   { id: 'relevancia', items: ['rel-alta', 'rel-baja'], repeat: true },
+  // marcas del editor sobre la eficacia estética: funciona, no funciona, a revisar
+  { id: 'juicio', items: ['funciona', 'no-funciona', 'a-revisar'], repeat: false },
 ];
 export const SHAPES = GROUPS[0].items;
 export const ALL = GROUPS.flatMap((g) => g.items);
@@ -28,7 +30,7 @@ const groupOf = (s) => GROUPS.find((g) => g.items.includes(s));
 const GLYPH = {
   barra: '|', 'doble-barra': '‖', media: '⇀', 'dos-copetes': '⇉', vertice: '>', 'doble-vertice': '»',
   sube: '↑', baja: '↓', abstracto: '○', saturacion: '⊙', concreto: '●', positivo: '⊕', negativo: '⊖',
-  'rel-alta': '▲', 'rel-baja': '▼',
+  'rel-alta': '▲', 'rel-baja': '▼', funciona: '✓', 'no-funciona': '✗', 'a-revisar': '?',
 };
 
 const rank = (it) => {
@@ -39,7 +41,7 @@ const rank = (it) => {
 const MAXTXT = 24;
 const clean = (it) => {
   if (!it || typeof it !== 'object') return null;
-  if (typeof it.s === 'string' && ALL.includes(it.s)) return SHAPES.includes(it.s) ? { s: it.s } : { s: it.s, n: Math.max(1, Math.min(MAXN, it.n | 0 || 1)) };
+  if (typeof it.s === 'string' && ALL.includes(it.s)) return groupOf(it.s).repeat ? { s: it.s, n: Math.max(1, Math.min(MAXN, it.n | 0 || 1)) } : { s: it.s };
   if (typeof it.tema === 'string' && it.tema.trim()) return it.tema === 'auto' ? { tema: 'auto', estilo: it.estilo === 'numero' ? 'numero' : 'letra' } : { tema: it.tema.trim().slice(0, MAXTXT) };
   if (typeof it.texto === 'string' && it.texto.trim()) return { texto: it.texto.trim().slice(0, MAXTXT) };
   if (typeof it.trazo === 'string' && it.trazo.trim()) return it.nombre && String(it.nombre).trim() ? { trazo: it.trazo.trim(), nombre: String(it.nombre).trim().slice(0, MAXTXT) } : { trazo: it.trazo.trim() };
@@ -79,6 +81,9 @@ export function tap(end, item) {
     const had = e.some((x) => x.s === it.s);
     e = e.filter((x) => !SHAPES.includes(x.s));
     if (!had) e.push(it);
+  } else if (it.s && !groupOf(it.s).repeat) {
+    const k = e.findIndex((x) => x.s === it.s);
+    if (k >= 0) e.splice(k, 1); else e.push(it);
   } else if (it.s) {
     const k = e.findIndex((x) => x.s === it.s);
     if (k < 0) e.push(it);
@@ -98,17 +103,24 @@ export function tap(end, item) {
 /** Cuántas veces está un signo en la punta (0 si no está). */
 export const count = (end, s) => { const x = normEnd(end).find((i) => i.s === s); return x ? x.n || 1 : 0; };
 
-/** Toque aplicado a la punta elegida: 'inicio' (h0), 'final' (h1) o 'ambos'. */
+/**
+ * Toque aplicado al lugar elegido: 'inicio' (h0), 'final' (h1), 'ambos', o
+ * 'medio' (hm: la leyenda en el medio de la línea, o del lado de afuera del corchete).
+ */
 export function tapLook(lk, which, item) {
-  const out = { ...lk, h0: normEnd(lk.h0), h1: normEnd(lk.h1) };
+  const out = { ...lk, h0: normEnd(lk.h0), h1: normEnd(lk.h1), hm: normEnd(lk.hm) };
+  if (which === 'medio') { out.hm = tap(out.hm, item); return out; }
   if (which !== 'final') out.h0 = tap(out.h0, item);
   if (which !== 'inicio') out.h1 = tap(out.h1, item);
   return out;
 }
 
-/** Vacía la punta elegida (el botón «sin cabeza»). */
+/** Vacía el lugar elegido (el botón «sin cabeza»). */
 export function clearLook(lk, which) {
-  return { ...lk, h0: which === 'final' ? normEnd(lk.h0) : [], h1: which === 'inicio' ? normEnd(lk.h1) : [] };
+  const out = { ...lk, h0: normEnd(lk.h0), h1: normEnd(lk.h1), hm: normEnd(lk.hm) };
+  if (which === 'medio') out.hm = [];
+  else { if (which !== 'final') out.h0 = []; if (which !== 'inicio') out.h1 = []; }
+  return out;
 }
 
 /** El tema de una punta, si lo tiene. */
@@ -129,7 +141,8 @@ export function endText(end, auto = '') {
  * un solo signo por punta) al de ahora. No cambia lo que ya está al día.
  */
 export function migrateStroke(s) {
-  const out = { ...s, look: { ...(s.look || {}), h0: normEnd(s.look?.h0), h1: normEnd(s.look?.h1) } };
+  const out = { ...s, look: { ...(s.look || {}), h0: normEnd(s.look?.h0), h1: normEnd(s.look?.h1), hm: normEnd(s.look?.hm) } };
+  if (out.look.tm) { out.look.hm = tap(out.look.hm, { texto: out.look.tm }); delete out.look.tm; }
   const stamp = s.type === 'sello';
   if (stamp && !Array.isArray(s.items)) { out.items = normEnd(s.sign); delete out.sign; }
   // en un sello, lo que antes iba aparte se suma a sus signos; en un trazo, a su punta de inicio

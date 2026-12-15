@@ -9,15 +9,18 @@ import { endText, normEnd, migrateStroke, SHAPES } from './heads.js';
 const q = (doc, w) => '«' + text(doc, w) + '»';
 // el vértice al final se escribe como flecha
 const arrow = (lk = {}) => {
-  const a = endText(lk.h0), b = endText(lk.h1);
+  const a = endText(lk.h0), b = endText(lk.h1), m = endText(lk.hm);
+  const mid = m ? '— ' + m + ' ' : '';
   if (b === '>' || b.startsWith('> ')) {
     const rest = b.slice(1).trim();
-    return (a === '>' ? '↔' : (a ? a + ' ' : '') + '→') + (rest ? ' ' + rest : '');
+    return (a === '>' && !m ? '↔' : (a ? a + ' ' : '') + mid + '→') + (rest ? ' ' + rest : '');
   }
-  return (a ? a + ' ' : '') + '—' + (b ? ' ' + b : '');
+  return (a ? a + ' ' : '') + mid + '—' + (b ? ' ' + b : '');
 };
+// el corte entre versos: lo que dice cada estilo (una propuesta; se puede usar cualquier otro)
+const CUT = { continuo: 'seguro', cortado: 'podría no estar', punteado: 'a evaluar' };
 const marks = (lk = {}) => {
-  const s = endText([...normEnd(lk.h0), ...normEnd(lk.h1)].filter((x) => !SHAPES.includes(x.s)));
+  const s = endText([...normEnd(lk.h0), ...normEnd(lk.h1), ...normEnd(lk.hm)].filter((x) => !SHAPES.includes(x.s)));
   return s ? ' ' + s : '';
 };
 
@@ -34,7 +37,7 @@ export function strokeRegister(doc) {
   const out = [];
   const strokes = doc.strokes.map(migrateStroke);
   const nests = strokes.filter((s) => s.type === 'nido' && order.has(s.la) && order.has(s.lb));
-  const spans = nests.map((s) => { const a = order.get(s.la), b = order.get(s.lb); return { ...s, a: Math.min(a, b), b: Math.max(a, b), h0: s.look?.h0, h1: s.look?.h1 }; });
+  const spans = nests.map((s) => { const a = order.get(s.la), b = order.get(s.lb); return { ...s, a: Math.min(a, b), b: Math.max(a, b), h0: s.look?.h0, h1: s.look?.h1, hm: s.look?.hm }; });
   const { levels: lv, cruce } = levels(spans);
   const labels = resolveThemes(spans);
   spans.forEach((x, i) => out.push({ v: x.a, id: x.id, text: formal(x, lv[i], labels[i]) + (cruce[i] ? ' (cruzado)' : '') }));
@@ -46,14 +49,23 @@ export function strokeRegister(doc) {
     else if (s.type === 'linea' && v(s.w0) && (s.w1 ? v(s.w1) : true)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ${arrow(s.look)} ${s.w1 ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`; at = v(s.w0); }
     else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') && (s.ws || []).some(v)) {
       const ws = s.ws.filter(v);
-      const names = ws.map((w) => q(doc, w)).join(' ');
+      // versos enteros se dicen por sus números; parte de un verso, por sus palabras
+      const vs = [...new Set(ws.map(v))].sort((x, y) => x - y);
+      const whole = vs.length > 1 || doc.cur.find((l) => !l.gap && !l.slot && l.ws.includes(ws[0]))?.ws.every((w) => ws.includes(w));
+      const names = s.type === 'figura' && whole ? (vs.length > 1 ? `v${vs[0]} … v${vs[vs.length - 1]}` : `v${vs[0]}`) : ws.map((w) => q(doc, w)).join(' ');
       const shape = { ovalo: '◯', rect: '▭', triangulo: '△' }[s.shape] || '◯';
       at = v(ws[0]);
       if (s.type === 'tachar') line = `v${at} tachado: ${names}`;
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && v(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && v(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
-    else if (s.type === 'libre' && v(s.raw?.w)) { at = v(s.raw.w); line = `v${at} trazo libre junto a ${q(doc, s.raw.w)}`; }
+    else if (s.type === 'corte' && (order.has(s.la) || order.has(s.lb))) {
+      const a = order.get(s.la), b = order.get(s.lb);
+      at = a || b;
+      const st = s.look?.style || 'continuo';
+      const ends = [endText(s.look?.h0), endText(s.look?.hm), endText(s.look?.h1)].filter(Boolean).join(' ');
+      line = (a && b ? `corte entre v${a} y v${b}` : a ? `corte después de v${a}` : `corte antes de v${b}`) + ` (${CUT[st] || st})` + (ends ? ' ' + ends : '');
+    } else if (s.type === 'libre' && v(s.raw?.w)) { at = v(s.raw.w); line = `v${at} trazo libre junto a ${q(doc, s.raw.w)}`; }
     if (line) out.push({ v: at, id: s.id, text: line });
   }
   out.sort((a, b) => a.v - b.v);
