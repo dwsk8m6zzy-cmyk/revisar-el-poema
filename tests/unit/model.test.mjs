@@ -104,3 +104,30 @@ test('marcas: capas y borrado', () => {
   assert.equal(d.marks.length, 1);
   assert.equal(d.items[m1], undefined);
 });
+
+test('selección que cruza versos: final de uno, versos enteros y comienzo de otro', () => {
+  const d = M.createDoc('uno dos tres\ncuatro cinco\n\nseis siete ocho\nnueve');
+  const L = d.cur.filter((l) => !l.gap);
+  const ws = [L[0].ws[2], ...L[1].ws, ...L[2].ws.slice(0, 2)];
+  const id = M.selectionToTray(d, { words: ws });
+  assert.ok(id);
+  const u = d.tray[0];
+  assert.equal(u.kind, 'bloque');
+  assert.deepEqual(u.from, { a: 1, b: 3 });
+  assert.deepEqual(u.lines.map((l) => (l.gap ? '/' : l.ws.map((w) => d.words[w].t).join(' '))), ['tres', 'cuatro cinco', '/', 'seis siete']);
+  assert.equal(M.plain(d), 'uno dos\n\nocho\nnueve');
+});
+
+test('elaborar un tramo que cruza versos deja la marca después del verso parcial', () => {
+  const d = M.createDoc('uno dos\ntres cuatro\ncinco');
+  const L = d.cur;
+  const id = M.elaborate(d, { words: [L[0].ws[1], L[1].ws[0]] });
+  assert.ok(id);
+  assert.deepEqual(d.cur.map((l) => (l.slot ? '#' : l.ws.map((w) => d.words[w].t).join(' '))), ['uno', '#', 'cuatro', 'cinco']);
+});
+
+test('elaborar una sola palabra', () => {
+  const d = M.createDoc('uno dos\ntres');
+  assert.ok(M.elaborate(d, { words: [d.cur[0].ws[0]] }));
+  assert.equal(d.elab[0].doc.cur[0].ws.length, 1);
+});

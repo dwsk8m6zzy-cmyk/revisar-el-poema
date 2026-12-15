@@ -55,25 +55,30 @@ Grupos de la barra: **Marcar, Dibujar, Concepto, Cuaderno**, más el color y des
 
 ## Gramática de gestos
 
-Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el teléfono deslizar sobre el texto sin herramienta mueve la hoja.
+Umbral: medio segundo quieto (antes 0,35 s; cambiado el 16-12-2026, cuando el toque rápido pasó a seleccionar). El lápiz y el dedo funcionan igual; para mover la hoja con el dedo se desliza por el blanco o el margen, no sobre una palabra.
+
+Selección como en cualquier texto (16-12-2026, pedido de la persona: «el clic rápido no está ocupado por una función»):
 
 | Dónde | Gesto | Acción |
 |---|---|---|
-| Palabra | Quieto y después mover | Levantar la palabra y llevarla a cualquier parte |
-| Palabra | Deslizar enseguida | Marcar con la herramienta elegida |
-| Palabra | Doble toque | Seleccionar: Copiar, Cortar, Escribir |
-| Palabra | Doble toque y deslizar | Extender la selección a varias palabras del verso |
+| Palabra | Un toque | Seleccionarla. Otro toque sobre la única seleccionada la suelta |
+| Palabra | Doble toque | Seleccionar todo el verso |
+| Palabra | Tocar y deslizar enseguida | Seleccionar de esa palabra hasta donde está el dedo o el lápiz: palabra a palabra en el verso; al bajar a otro verso, sin levantar, entra todo lo de entre medio (el resto del verso de arriba y el comienzo del de abajo hasta el dedo). Si al final quedan versos enteros, se seleccionan como versos. Cerca del borde de la pantalla, la hoja se desplaza sola |
+| Selección | Tocar sobre ella y deslizar | Extenderla: queda fijo el extremo más lejano y se mueve el más cercano |
+| Palabra | Quieto medio segundo y después mover | Levantar la palabra (o la selección, si está en ella) y llevarla a cualquier parte: a otro lugar, a En espera o a Elaborar |
+| Palabra | Quieto medio segundo y soltar sin mover | Reescribirla |
 | Número del verso | Un toque | Seleccionar ese verso (otro toque lo quita) |
 | Número del verso | Apoyar y deslizar por la columna de números | Seleccionar varios versos |
 | Selección | Quieto y después mover | Llevarse toda la selección: a otro lugar, a En espera o a Elaborar |
-| Palabra | Un toque | Abrir la ficha de su marca, si la tiene |
 | Blanco del verso | Quieto y mover arriba o abajo | Mover el verso; la numeración queda fija |
 | Blanco del verso | Quieto y mover al costado | Sangrar el verso |
 | Entre dos palabras | Doble toque | Cortar el verso |
 | A la derecha del verso | Doble toque | Verso nuevo vacío debajo |
 | Número del verso | Doble toque | Unir con el verso de arriba |
 | Palabra, verso o selección | Soltar en En espera | Sacarlo del poema sin perderlo |
-| Verso o selección | Soltar en Elaborar | Abrir una unidad de trabajo con ese segmento |
+| Palabra, verso o selección | Soltar en Elaborar | Abrir una unidad de trabajo con ese segmento (desde el 16-12-2026 también una palabra sola) |
+
+Un tramo que cruza versos, en En espera o en Elaborar, conserva sus cortes de verso; los versos de los que se tomó solo una parte quedan en el poema con lo que no se tomó.
 | Dos dedos | Pellizcar · tocar | Zoom · deshacer |
 | Tres dedos | Tocar | Rehacer |
 

@@ -332,6 +332,14 @@ function lineRange(doc, ids) {
   return { a, b };
 }
 
+/** Índices de los versos de doc.cur que tienen alguna de esas palabras. */
+function spanLines(doc, wids) {
+  const set = new Set(wids);
+  const out = [];
+  doc.cur.forEach((l, i) => { if (isVerse(l) && l.ws.some((w) => set.has(w))) out.push(i); });
+  return out;
+}
+
 /** Saca del poema lo seleccionado y lo devuelve como unidad (con su tipo). */
 export function takeSelection(doc, sel) {
   const nums = verseNumbers(doc.cur);
@@ -343,6 +351,30 @@ export function takeSelection(doc, sel) {
     if (!verses.length) { doc.cur.splice(r.a, 0, ...lines); return null; }
     tidy(doc);
     return { id: uid('u'), kind: verses.length > 1 ? 'bloque' : 'verso', lines, from: { a: nums[verses[0].id], b: nums[verses.at(-1).id] }, at: r.a };
+  }
+  if (sel.words?.length && spanLines(doc, sel.words).length > 1) {
+    // un tramo que cruza versos (como al seleccionar texto): el final de un verso,
+    // los versos enteros del medio y el comienzo de otro. Los versos parciales
+    // quedan en el poema con lo que no se tomó; el tramo conserva sus cortes de verso.
+    const set = new Set(sel.words);
+    const idx = spanLines(doc, sel.words);
+    const a = idx[0], b = idx.at(-1);
+    if (doc.cur.slice(a, b + 1).some((l) => l.slot)) return null;
+    const from = { a: nums[doc.cur[a].id], b: nums[doc.cur[b].id] };
+    const lines = [], drop = new Set();
+    for (let li = a; li <= b; li++) {
+      const l = doc.cur[li];
+      if (l.gap) { lines.push({ id: uid('l'), gap: true }); continue; }
+      if (l.ws.every((w) => set.has(w))) { lines.push(l); drop.add(li); continue; }
+      const ws = l.ws.filter((w) => set.has(w));
+      if (!ws.length) continue;
+      l.ws = l.ws.filter((w) => !set.has(w));
+      lines.push({ id: uid('l'), ws, ind: l.ind || 0 });
+    }
+    const at = drop.has(a) ? a : a + 1;
+    doc.cur = doc.cur.filter((_, i) => !drop.has(i));
+    tidy(doc);
+    return { id: uid('u'), kind: 'bloque', lines, from, at };
   }
   if (sel.words?.length) {
     const f = findWord(doc.cur, sel.words[0]);
