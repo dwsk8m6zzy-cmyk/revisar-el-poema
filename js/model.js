@@ -22,6 +22,7 @@
 // Elab = { id, from: {a,b}|null, variant, slot: lineId|null, source: lineId[], doc, sessions, created }
 
 import { migrateStroke } from './heads.js';
+import { tipoValido, TIPO_INICIAL } from './biblioteca.js';
 
 export const FORMAT = 2;
 
@@ -68,6 +69,8 @@ export function createDoc(text, meta = {}) {
     id: meta.id || uid('d'),
     title: meta.title || firstLine(words, lines),
     author: meta.author || '',
+    tipo: tipoValido(meta.tipo) || TIPO_INICIAL, // visitante, alumno, mentor o autor (js/biblioteca.js)
+    origen: meta.origen || 'pegado',
     created: now,
     updated: now,
     words,
@@ -106,6 +109,7 @@ export function normalize(doc) {
   d.strokes = d.strokes.map(migrateStroke);
   // trayectoria de la revisión: instantáneas del Registro por sesión (js/trayectoria.js)
   if (!Array.isArray(d.trayectoria)) d.trayectoria = [];
+  d.tipo = tipoValido(d.tipo) || TIPO_INICIAL;
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   d.v = FORMAT;

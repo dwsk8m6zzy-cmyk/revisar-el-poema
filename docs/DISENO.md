@@ -265,14 +265,15 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
 - Buscar.
 - Noche.
 
-## Biblioteca y entrada de poemas (propuesta, 16-12-2026)
+## Biblioteca y entrada de poemas (hecha, 16-12-2026)
 
 Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por tipo de participante, y que se pueda pasar de uno a otro dentro de la misma caja de edición.
 
 - **Cuatro tipos de participante**: Visitante, Alumno, Mentor, Autor (consagrado, para análisis). Cada poema guarda su tipo, el nombre de quien lo escribió (si corresponde) y de dónde vino (campus, sitio, pegado, archivo, Drive).
-- **Biblioteca** (pantalla de inicio): arriba, ‹ Tipo › para cambiar de tipo; debajo, los poemas de ese tipo. Tocar uno lo abre.
-- **Dentro del poema**: ‹ › en la barra superior para pasar al poema anterior o siguiente del mismo tipo, sin volver a la Biblioteca. El tipo se cambia desde el título.
-- **Entrada desde el sitio** (contrato con la versión de Grok): el botón «Revisar» del campus o del sitio abre esta aplicación con el poema en la dirección, después de `#` (`#nuevo=…&tipo=alumno&autor=…`). Lo que va después de `#` no se manda a ningún servidor. La aplicación crea el poema, lo clasifica y lo abre. Si el sitio la inserta en un marco, lo mismo por `postMessage`.
+- **Biblioteca** (pantalla de inicio): arriba, ‹ Tipo › para cambiar de tipo, con la cantidad de poemas; debajo, cuatro botones para ir directo a un tipo; después, los poemas de ese tipo, del más nuevo al más viejo. Tocar uno lo abre. Al final, «Poema nuevo · Tipo»: lo que se pega ahí queda en ese tipo. La aplicación recuerda el último tipo abierto. Al empezar por primera vez, Mentor.
+- **Dentro del poema**: ‹ › en la barra superior pasan al poema anterior o siguiente del mismo tipo, sin volver a la Biblioteca; al lado, «2 de 5» y un selector para cambiar el tipo del poema (el cambio se puede deshacer). En el teléfono quedan solo las flechas; el tipo se cambia desde la Biblioteca. Dentro de un segmento en Elaborar las flechas se ocultan: primero se vuelve al poema.
+- **Poemas repetidos**: si llega un poema que ya está (mismo texto, sin contar espacios ni líneas en blanco de más, y mismo autor), se abre el que estaba y se avisa.
+- **Entrada desde el sitio** (contrato con la versión de Grok): el botón «Revisar» del campus o del sitio abre esta aplicación con el poema en la dirección, después de `#` (`#nuevo=<texto>&tipo=alumno&autor=<nombre>&titulo=<título>`, cada valor con `encodeURIComponent`; `tipo` es `visitante`, `alumno`, `mentor` o `autor`, y si falta, `visitante`). Lo que va después de `#` no se manda a ningún servidor. La aplicación crea el poema, lo clasifica, lo abre y borra el texto de la dirección. Si el sitio la inserta en un marco, lo mismo por `postMessage` con `{tipo: 'revisar-el-poema:nuevo', texto, participante, autor, titulo}`, aceptado solo desde laboratoriodelpoeta.com.
 - **Límite**: sin servidor, un poema queda en el navegador de quien aprieta «Revisar». Para que el mentor reciba en su iPad los poemas de alumnos y visitantes hace falta un buzón: el mismo programa de Google (Apps Script) de «Entregar al mentor», que guarda en Drive, y una «Bandeja» en la Biblioteca que los trae de ahí.
 
 ## Guardar, PDF y trayectoria

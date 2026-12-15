@@ -5,10 +5,14 @@
 // Qué se guarda:
 //   doc:<id>       el estado actual de cada poema (autoguardado)
 //   saves:<id>     los guardados numerados del poema [{n, at, label, doc}]
-//   index          lista de poemas [{id, title, author, updated}]
+//   index          lista de poemas [{id, title, author, updated, tipo, firma}]
 //   settings       preferencias, leyendas, relaciones, sellos con nombre
 
-import { clone, normalize, FORMAT } from './model.js';
+import { clone, normalize, FORMAT, plain } from './model.js';
+import { firma } from './biblioteca.js';
+
+// lo que se compara para no abrir dos veces el mismo poema que llega del sitio
+const firmaDe = (doc) => firma(plain(doc, 'orig'));
 
 // ---------- backends ----------
 
@@ -103,7 +107,7 @@ export class Store {
   async put(doc) {
     await this.b.set('doc:' + doc.id, doc);
     const idx = (await this.list()).filter((x) => x.id !== doc.id);
-    idx.unshift({ id: doc.id, title: doc.title, author: doc.author, updated: doc.updated });
+    idx.unshift({ id: doc.id, title: doc.title, author: doc.author, updated: doc.updated, created: doc.created, tipo: doc.tipo, firma: firmaDe(doc) });
     await this.b.set('index', idx);
   }
 

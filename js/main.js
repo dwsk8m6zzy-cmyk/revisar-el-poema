@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, h } from './render.js';
 import { strokeRegister } from './registro.js';
 import * as TR from './trayectoria.js';
+import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 
@@ -14,7 +15,7 @@ const $ = (s) => document.querySelector(s);
 const main = $('#main');
 const app = $('#app');
 
-const ui = { view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
+const ui = { tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
@@ -54,7 +55,11 @@ addEventListener('unhandledrejection', (e) => report(e.reason));
 // ---------- textos fijos ----------
 
 function labels() {
-  $('#toList').textContent = '‹ ' + t('poemas');
+  $('#toList').textContent = '‹ ' + t('biblioteca');
+  $('#prev').setAttribute('aria-label', t('poemaAnterior')); $('#prev').title = t('poemaAnterior');
+  $('#next').setAttribute('aria-label', t('poemaSiguiente')); $('#next').title = t('poemaSiguiente');
+  $('#tipo').setAttribute('aria-label', t('tipoDelPoema'));
+  $('#tipo').replaceChildren(...B.TIPOS.map((x) => h('option', { value: x, text: t('tp_' + x) })));
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
@@ -69,15 +74,41 @@ function labels() {
 
 // ---------- pantalla de inicio ----------
 
-async function showStart() {
+async function showStart(tipo = ui.tipo) {
   hist = null;
+  ui.tipo = B.tipoValido(tipo) || B.TIPO_INICIAL;
+  store.setSettings({ tipo: ui.tipo });
   tabs?.open(null);
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = true;
-  $('#title').textContent = t('app');
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = true;
+  $('#title').textContent = t('biblioteca');
   document.title = t('app');
+
+  // tipo de participante: ‹ › en ronda, o directo
+  const index = await store.list();
+  const n = B.cuenta(index);
+  const cnt = (k) => (k === 1 ? t('unPoema') : t('nPoemas', { n: k }));
+  const arrow = (paso, label, d) => {
+    const b = h('button', { class: 'ib', 'aria-label': label, title: label });
+    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    b.onclick = () => showStart(B.otroTipo(ui.tipo, paso));
+    return b;
+  };
+  const nav = h('div', { class: 'tiponav' },
+    arrow(-1, t('tipoAnterior'), 'M15 5l-7 7 7 7'),
+    h('h2', {}, t('tps_' + ui.tipo), h('small', { text: cnt(n[ui.tipo]) })),
+    arrow(1, t('tipoSiguiente'), 'M9 5l7 7-7 7'));
+  const chips = h('div', { class: 'tipos', role: 'group', 'aria-label': t('tipoDelPoema') },
+    B.TIPOS.map((x) => { const b = h('button', { 'aria-pressed': String(x === ui.tipo) }, t('tps_' + x), h('small', { text: String(n[x]) })); b.onclick = () => showStart(x); return b; }));
+
+  const list = h('ul', { class: 'list' });
+  for (const d of B.deTipo(index, ui.tipo)) {
+    const b = h('button', { class: 'open' }, d.title || '—', ' ', h('small', { text: (d.author ? d.author + ' · ' : '') + new Date(d.updated).toLocaleString() }));
+    b.onclick = async () => open(await store.load(d.id));
+    list.append(h('li', {}, b));
+  }
 
   const ta = h('textarea', { 'aria-label': t('pegaPoema'), placeholder: t('pegaPoema') });
   const ti = h('input', { class: 'btn', style: 'flex:1;min-width:180px', placeholder: t('tituloOpc') });
@@ -85,19 +116,11 @@ async function showStart() {
   const go = h('button', { class: 'btn primary', text: t('empezar') });
   go.onclick = async () => {
     if (!ta.value.trim()) return toast(t('poemaVacio'));
-    const doc = M.createDoc(ta.value, { title: ti.value.trim(), author: au.value.trim() });
+    const doc = M.createDoc(ta.value, { title: ti.value.trim(), author: au.value.trim(), tipo: ui.tipo, origen: 'pegado' });
     await store.put(doc);
     askPersistence();
     open(doc);
   };
-
-  const list = h('ul', { class: 'list' });
-  const docs = await store.list();
-  for (const d of docs) {
-    const b = h('button', { class: 'open' }, d.title || '—', ' ', h('small', { text: (d.author ? d.author + ' · ' : '') + new Date(d.updated).toLocaleString() }));
-    b.onclick = async () => open(await store.load(d.id));
-    list.append(h('li', {}, b));
-  }
 
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
   dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
@@ -106,18 +129,53 @@ async function showStart() {
   up.onclick = () => file.click();
   file.onchange = async () => {
     try {
-      const n = await store.restoreBackup(JSON.parse(await file.files[0].text()));
-      toast(t('copiaRecuperada', { n }));
+      const k = await store.restoreBackup(JSON.parse(await file.files[0].text()));
+      toast(t('copiaRecuperada', { n: k }));
       showStart();
     } catch { toast(t('copiaMala')); }
   };
 
   main.replaceChildren(h('div', { class: 'start' },
-    h('h2', { text: t('nuevo') }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
-    h('h2', { text: t('tusPoemas'), style: 'margin-top:32px' }),
-    docs.length ? list : h('p', { style: 'color:var(--mute)', text: t('ningunPoema') }),
-    h('div', { class: 'row', style: 'margin-top:20px' }, dl, up, file),
+    nav, chips,
+    n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
+    h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
+    h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
+}
+
+/** Un poema que llega del sitio por la dirección (#nuevo=…) o por mensaje desde la página que la inserta. */
+async function receive(e) {
+  if (!e) return false;
+  const docs = await store.list();
+  const dup = B.repetido(docs, { texto: e.texto, autor: e.autor });
+  if (dup) { open(await store.load(dup.id)); toast(t('yaEstaba')); return true; }
+  const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio' });
+  await store.put(doc);
+  askPersistence();
+  ui.tipo = doc.tipo;
+  open(doc);
+  toast(t('llegoPoema', { x: t('tp_' + doc.tipo) }));
+  return true;
+}
+
+/** Flechas ‹ › y tipo del poema abierto, en la barra de arriba. */
+async function navUpdate() {
+  if (!hist || ui.stack.length) { $('#nav').hidden = true; return; }
+  const doc = rootDoc();
+  const v = B.vecinos(await store.list(), doc.id);
+  $('#nav').hidden = false;
+  $('#prev').disabled = !v.prev;
+  $('#next').disabled = !v.next;
+  $('#prev').dataset.id = v.prev || '';
+  $('#next').dataset.id = v.next || '';
+  $('#pos').textContent = v.total ? t('posicion', { i: v.pos, n: v.total }) : '';
+  $('#tipo').value = doc.tipo;
+}
+
+async function goTo(id) {
+  if (!id || !hist) return;
+  await store.flush(rootDoc());
+  open(await store.load(id));
 }
 
 function download(name, data) {
@@ -142,7 +200,10 @@ function open(doc) {
   app.classList.remove('norail');
   $('#rail').hidden = false;
   $('#views').hidden = $('#save').hidden = $('#toList').hidden = false;
+  ui.tipo = doc.tipo;
   draw();
+  // el índice se pone al día antes de calcular el anterior y el siguiente
+  store.put(M.clone(doc)).then(navUpdate).catch(report);
 }
 
 function makeHist(doc) {
@@ -181,6 +242,7 @@ function openElab(id) {
   clearSel();
   scrollTo(0, 0);
   draw();
+  navUpdate();
 }
 
 function closeElab() {
@@ -190,6 +252,7 @@ function closeElab() {
   hist = top.hist;
   clearSel();
   draw();
+  navUpdate();
   store.autosave(rootDoc()).catch(report);
 }
 
@@ -212,7 +275,7 @@ function draw() {
   const inElab = ui.stack.length > 0;
   $('#title').textContent = inElab ? `${doc.title} · ${t('componenteDe', { t: ui.stack.at(-1).title })}` : doc.title || t('app');
   document.title = (doc.title ? doc.title + ' · ' : '') + t('app');
-  $('#toList').textContent = '‹ ' + (inElab ? t('volverAlPoema') : t('poemas'));
+  $('#toList').textContent = '‹ ' + (inElab ? t('volverAlPoema') : t('biblioteca'));
   document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
   $('#undo').disabled = !hist.canUndo;
   $('#redo').disabled = !hist.canRedo;
@@ -317,6 +380,24 @@ function wire() {
     if (hist) await store.flush(rootDoc());
     showStart();
   };
+  $('#prev').onclick = () => goTo($('#prev').dataset.id);
+  $('#next').onclick = () => goTo($('#next').dataset.id);
+  $('#tipo').onchange = () => {
+    const v = $('#tipo').value;
+    if (!hist || ui.stack.length) return;
+    apply(t('op_tipo'), (d) => { if (d.tipo === v) return false; d.tipo = v; });
+    ui.tipo = v;
+    store.flush(rootDoc()).then(navUpdate).catch(report);
+  };
+  addEventListener('hashchange', () => { const e = B.entrada(location.hash); if (e) receive(e).catch(report); });
+  // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
+  addEventListener('message', (ev) => {
+    if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;
+    const m = ev.data;
+    if (m?.tipo !== 'revisar-el-poema:nuevo' || typeof m.texto !== 'string') return;
+    const e = B.entrada(B.enlace('', { texto: m.texto, tipo: m.participante, autor: m.autor || '', titulo: m.titulo || '' }));
+    receive(e).catch(report);
+  });
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
     try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { report(e); }
@@ -417,8 +498,10 @@ async function boot() {
   const s = await store.settings();
   if (s.size) { ui.size = s.size; document.documentElement.style.setProperty('--poem-size', s.size + 'px'); }
   if (s.night) setNight(true);
+  if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
+  if (await receive(B.entrada(location.hash))) return;
   const id = decodeURIComponent((location.hash.match(/p=([^&]+)/) || [])[1] || '');
   const doc = id ? await store.load(id) : null;
   doc ? open(doc) : showStart();

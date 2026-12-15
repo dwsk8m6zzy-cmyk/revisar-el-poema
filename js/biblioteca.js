@@ -1,0 +1,88 @@
+// Biblioteca: los poemas ordenados por tipo de participante, y la entrada de
+// poemas desde el sitio por la dirección (docs/DISENO.md, «Biblioteca y entrada
+// de poemas»). Módulo puro: recibe la lista de poemas o la dirección y devuelve datos.
+
+/** Los cuatro tipos de participante, en este orden. */
+export const TIPOS = ['visitante', 'alumno', 'mentor', 'autor'];
+export const TIPO_INICIAL = 'mentor';
+export const ORIGENES = ['pegado', 'sitio', 'archivo'];
+
+export const tipoValido = (x) => (TIPOS.includes(x) ? x : null);
+
+/** El tipo siguiente (paso = 1) o anterior (paso = −1), en ronda. */
+export function otroTipo(tipo, paso) {
+  const i = Math.max(0, TIPOS.indexOf(tipo));
+  return TIPOS[(i + paso + TIPOS.length) % TIPOS.length];
+}
+
+const tipoDe = (d) => tipoValido(d.tipo) || TIPO_INICIAL;
+
+/**
+ * Los poemas de un tipo, del más nuevo al más viejo según cuándo llegaron
+ * (no según el último cambio: así el orden no salta mientras se pasa de uno a otro).
+ */
+export function deTipo(index, tipo) {
+  const k = (d) => d.created || d.updated || '';
+  return index.filter((d) => tipoDe(d) === tipo).sort((a, b) => (k(a) < k(b) ? 1 : k(a) > k(b) ? -1 : 0));
+}
+
+/** Cuántos poemas hay de cada tipo. */
+export function cuenta(index) {
+  const n = Object.fromEntries(TIPOS.map((x) => [x, 0]));
+  for (const d of index) n[tipoDe(d)]++;
+  return n;
+}
+
+/**
+ * El poema anterior y el siguiente del mismo tipo, en el orden de la Biblioteca.
+ * Devuelve { prev, next, pos, total } con identificadores o null.
+ */
+export function vecinos(index, id) {
+  const yo = index.find((d) => d.id === id);
+  if (!yo) return { prev: null, next: null, pos: 0, total: 0 };
+  const lista = deTipo(index, tipoDe(yo));
+  const i = lista.findIndex((d) => d.id === id);
+  return { prev: lista[i - 1]?.id || null, next: lista[i + 1]?.id || null, pos: i + 1, total: lista.length };
+}
+
+const MAXTEXTO = 20000;
+
+/**
+ * Lee un poema que llega por la dirección, después de #:
+ *   #nuevo=<texto>&tipo=alumno&autor=<nombre>&titulo=<título>
+ * Todo va codificado con encodeURIComponent. Lo que va después de # no se manda a ningún servidor.
+ * Devuelve { texto, tipo, autor, titulo } o null si no hay poema.
+ */
+export function entrada(hash) {
+  const h = String(hash || '').replace(/^#/, '');
+  if (!/(^|&)nuevo=/.test(h)) return null;
+  const q = {};
+  for (const par of h.split('&')) {
+    const i = par.indexOf('=');
+    if (i < 0) continue;
+    try { q[par.slice(0, i)] = decodeURIComponent(par.slice(i + 1).replace(/\+/g, ' ')); } catch { return null; }
+  }
+  const texto = String(q.nuevo || '').slice(0, MAXTEXTO);
+  if (!texto.trim()) return null;
+  return {
+    texto,
+    tipo: tipoValido(q.tipo) || 'visitante',
+    autor: String(q.autor || '').trim().slice(0, 120),
+    titulo: String(q.titulo || '').trim().slice(0, 160),
+  };
+}
+
+/** La dirección que abre esta aplicación con un poema (la usa el sitio). */
+export function enlace(base, { texto, tipo = 'visitante', autor = '', titulo = '' }) {
+  const c = encodeURIComponent;
+  return `${base}#nuevo=${c(texto)}&tipo=${c(tipo)}${autor ? '&autor=' + c(autor) : ''}${titulo ? '&titulo=' + c(titulo) : ''}`;
+}
+
+/** La firma de un texto: lo que se compara para no duplicar un poema. */
+export const firma = (texto) => String(texto || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n\n').trim();
+
+/** ¿Ya hay en la lista un poema con el mismo texto y la misma autoría? (para no duplicar al recargar) */
+export function repetido(docs, { texto, autor }) {
+  const t0 = firma(texto);
+  return docs.find((d) => d.firma && firma(d.firma) === t0 && (d.author || '') === (autor || '')) || null;
+}
