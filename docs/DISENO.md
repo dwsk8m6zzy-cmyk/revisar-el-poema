@@ -265,6 +265,16 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
 - Buscar.
 - Noche.
 
+## Biblioteca y entrada de poemas (propuesta, 16-12-2026)
+
+Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por tipo de participante, y que se pueda pasar de uno a otro dentro de la misma caja de edición.
+
+- **Cuatro tipos de participante**: Visitante, Alumno, Mentor, Autor (consagrado, para análisis). Cada poema guarda su tipo, el nombre de quien lo escribió (si corresponde) y de dónde vino (campus, sitio, pegado, archivo, Drive).
+- **Biblioteca** (pantalla de inicio): arriba, ‹ Tipo › para cambiar de tipo; debajo, los poemas de ese tipo. Tocar uno lo abre.
+- **Dentro del poema**: ‹ › en la barra superior para pasar al poema anterior o siguiente del mismo tipo, sin volver a la Biblioteca. El tipo se cambia desde el título.
+- **Entrada desde el sitio** (contrato con la versión de Grok): el botón «Revisar» del campus o del sitio abre esta aplicación con el poema en la dirección, después de `#` (`#nuevo=…&tipo=alumno&autor=…`). Lo que va después de `#` no se manda a ningún servidor. La aplicación crea el poema, lo clasifica y lo abre. Si el sitio la inserta en un marco, lo mismo por `postMessage`.
+- **Límite**: sin servidor, un poema queda en el navegador de quien aprieta «Revisar». Para que el mentor reciba en su iPad los poemas de alumnos y visitantes hace falta un buzón: el mismo programa de Google (Apps Script) de «Entregar al mentor», que guarda en Drive, y una «Bandeja» en la Biblioteca que los trae de ahí.
+
 ## Guardar, PDF y trayectoria
 
 - **Guardar** crea versiones numeradas, como en la versión de Grok.
