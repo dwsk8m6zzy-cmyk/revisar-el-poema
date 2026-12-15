@@ -8,14 +8,22 @@
 //   words: { [wid]: { t } },          registro de palabras
 //   orig:  Line[],                    el poema como llegó (no se toca)
 //   cur:   Line[],                    la versión trabajada
-//   tray:  wid[],                     palabras en espera (sacadas del poema)
+//   tray:  Unit[],                    unidades en espera (sacadas del poema)
+//   elab:  Elab[],                    segmentos en elaboración (unidades de trabajo)
+//   elabLog: [{ id, from, sessions }] segmentos ya reintegrados
 //   marks, strokes, notes, stamps, schemas: anotaciones
 //   items: { [annotationId]: { kind:'tarea'|'valoracion', state } }
 //   legend, relations: copia de las leyendas usadas (viajan con el documento)
 // }
-// Line = { id, ws: wid[], ind: número de sangría } | { id, gap: true } (blanco entre estrofas)
+// Line = { id, ws: wid[], ind: número de sangría }
+//      | { id, gap: true }                 blanco entre estrofas
+//      | { id, slot: elabId, ws: [] }      marca «en elaboración» en el lugar del segmento
+// Unit = { id, kind: 'palabra'|'fragmento'|'verso'|'bloque', lines: Line[], from: {a,b}|null }
+// Elab = { id, from: {a,b}|null, variant, slot: lineId|null, source: lineId[], doc, sessions, created }
 
-export const FORMAT = 1;
+export const FORMAT = 2;
+
+export const isVerse = (l) => !l.gap && !l.slot;
 
 let seq = 0;
 export function uid(prefix = '') {
@@ -64,6 +72,8 @@ export function createDoc(text, meta = {}) {
     orig: lines,
     cur: clone(lines),
     tray: [],
+    elab: [],
+    elabLog: [],
     marks: [],
     strokes: [],
     notes: [],
@@ -85,7 +95,10 @@ export function normalize(doc) {
   if (!doc || typeof doc !== 'object') throw new Error('No es un documento de revisión');
   if (doc.v > FORMAT) throw new Error('El documento es de una versión más nueva de la aplicación');
   const d = { ...doc };
-  for (const k of ['marks', 'strokes', 'notes', 'stamps', 'schemas', 'tray']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ['marks', 'strokes', 'notes', 'stamps', 'schemas', 'tray', 'elab', 'elabLog']) if (!Array.isArray(d[k])) d[k] = [];
+  // formato 1: la espera guardaba identificadores de palabra sueltos
+  d.tray = d.tray.map((u) => (typeof u === 'string' ? { id: uid('u'), kind: 'palabra', lines: [{ id: uid('l'), ws: [u], ind: 0 }], from: null } : u));
+  d.elab = d.elab.map((e) => ({ ...e, doc: normalize(e.doc) }));
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   d.v = FORMAT;
@@ -95,14 +108,14 @@ export function normalize(doc) {
 // ---------- lectura ----------
 
 export const text = (doc, wid) => doc.words[wid]?.t ?? '';
-export const lineText = (doc, line) => (line.gap ? '' : line.ws.map((w) => text(doc, w)).join(' '));
+export const lineText = (doc, line) => (line.gap || line.slot ? '' : line.ws.map((w) => text(doc, w)).join(' '));
 export const plain = (doc, which = 'cur') => doc[which].map((l) => (l.gap ? '' : ' '.repeat((l.ind || 0) * 4) + lineText(doc, l))).join('\n');
 
 /** Número de verso de cada línea (los blancos no cuentan). */
 export function verseNumbers(lines) {
   const n = {};
   let k = 0;
-  for (const l of lines) if (!l.gap) n[l.id] = ++k;
+  for (const l of lines) if (isVerse(l)) n[l.id] = ++k;
   return n;
 }
 
@@ -125,17 +138,25 @@ const lineIndex = (doc, id) => doc.cur.findIndex((l) => l.id === id);
 function takeWord(doc, wid) {
   const f = findWord(doc.cur, wid);
   if (f) { f.line.ws.splice(f.wi, 1); return f; }
-  const t = doc.tray.indexOf(wid);
-  if (t >= 0) { doc.tray.splice(t, 1); return { tray: t }; }
+  for (let i = 0; i < doc.tray.length; i++) {
+    const u = doc.tray[i];
+    const g = findWord(u.lines, wid);
+    if (!g) continue;
+    g.line.ws.splice(g.wi, 1);
+    if (!unitWords(u).length) doc.tray.splice(i, 1);
+    return { tray: i };
+  }
   return null;
 }
+
+export const unitWords = (u) => u.lines.flatMap((l) => (l.gap ? [] : l.ws));
 
 /** Mueve una palabra a otro lugar del poema (o desde la espera). */
 export function moveWord(doc, wid, toLineId, index) {
   const from = takeWord(doc, wid);
   if (!from) return false;
   const li = lineIndex(doc, toLineId);
-  if (li < 0 || doc.cur[li].gap) { doc.tray.push(wid); return false; }
+  if (li < 0 || !isVerse(doc.cur[li])) { doc.tray.push(wordUnit(wid)); return false; }
   const ws = doc.cur[li].ws;
   // `index` es el hueco entre palabras tal como se veía antes de levantar la palabra.
   let at = index;
@@ -144,10 +165,12 @@ export function moveWord(doc, wid, toLineId, index) {
   return true;
 }
 
+const wordUnit = (wid) => ({ id: uid('u'), kind: 'palabra', lines: [{ id: uid('l'), ws: [wid], ind: 0 }], from: null });
+
 /** Saca una palabra del poema y la deja en espera. */
 export function toTray(doc, wid, index = doc.tray.length) {
   if (!takeWord(doc, wid)) return false;
-  doc.tray.splice(Math.max(0, Math.min(index, doc.tray.length)), 0, wid);
+  doc.tray.splice(Math.max(0, Math.min(index, doc.tray.length)), 0, wordUnit(wid));
   return true;
 }
 
@@ -163,7 +186,7 @@ export function moveLine(doc, lineId, toIndex) {
 /** Corta el verso antes de la palabra número `at`. */
 export function splitLine(doc, lineId, at) {
   const i = lineIndex(doc, lineId);
-  if (i < 0 || doc.cur[i].gap) return null;
+  if (i < 0 || !isVerse(doc.cur[i])) return null;
   const l = doc.cur[i];
   if (at <= 0 || at >= l.ws.length) return null;
   const nl = { id: uid('l'), ws: l.ws.splice(at), ind: l.ind || 0 };
@@ -177,6 +200,7 @@ export function joinLine(doc, lineId) {
   if (i <= 0) return false;
   const prev = doc.cur[i - 1];
   if (prev.gap) { doc.cur.splice(i - 1, 1); return true; }
+  if (prev.slot || doc.cur[i].slot) return false;
   prev.ws.push(...doc.cur[i].ws);
   doc.cur.splice(i, 1);
   return true;
@@ -201,7 +225,7 @@ export function toggleGap(doc, afterLineId) {
 
 export function indent(doc, lineId, delta) {
   const l = doc.cur[lineIndex(doc, lineId)];
-  if (!l || l.gap) return false;
+  if (!l || !isVerse(l)) return false;
   l.ind = Math.max(0, Math.min(8, (l.ind || 0) + delta));
   return true;
 }
@@ -230,7 +254,7 @@ export function editWord(doc, wid, value) {
 /** Escribe palabras nuevas en un verso, en la posición `index`. */
 export function insertWords(doc, lineId, index, value) {
   const l = doc.cur[lineIndex(doc, lineId)];
-  if (!l || l.gap) return [];
+  if (!l || !isVerse(l)) return [];
   const ids = String(value).normalize('NFC').trim().split(/\s+/).filter(Boolean).map((t) => { const id = uid('w'); doc.words[id] = { t }; return id; });
   l.ws.splice(Math.max(0, Math.min(index, l.ws.length)), 0, ...ids);
   return ids;
@@ -240,6 +264,7 @@ export function insertWords(doc, lineId, index, value) {
 export function restore(doc) {
   doc.cur = clone(doc.orig);
   doc.tray = [];
+  doc.elab = [];
   return doc;
 }
 
@@ -270,7 +295,172 @@ export function findAnnotation(doc, id) {
 
 /** Palabras de un documento que viven en la versión trabajada o en la espera. */
 export function liveWords(doc) {
-  const s = new Set(doc.tray);
-  for (const l of doc.cur) if (!l.gap) l.ws.forEach((w) => s.add(w));
+  const s = new Set();
+  for (const l of doc.cur) if (isVerse(l)) l.ws.forEach((w) => s.add(w));
+  for (const u of doc.tray) unitWords(u).forEach((w) => s.add(w));
+  for (const e of doc.elab || []) liveWords(e.doc).forEach((w) => s.add(w));
   return s;
+}
+
+/** Palabras que están ahora en elaboración (para la comparación). */
+export function elabWords(doc) {
+  const s = new Set();
+  for (const e of doc.elab || []) liveWords(e.doc).forEach((w) => s.add(w));
+  return s;
+}
+
+// ---------- selección, unidades, elaboración ----------
+// Una selección es { lines: [lineId, …] } (versos) o { words: [wid, …] } (palabras de un mismo verso).
+
+/** Tramo contiguo de la versión trabajada que va del primer al último verso elegido. */
+function lineRange(doc, ids) {
+  const idx = ids.map((id) => lineIndex(doc, id)).filter((i) => i >= 0);
+  if (!idx.length) return null;
+  let a = Math.min(...idx), b = Math.max(...idx);
+  while (a < b && doc.cur[a].gap) a++;
+  while (b > a && doc.cur[b].gap) b--;
+  if (doc.cur.slice(a, b + 1).some((l) => l.slot)) return null; // no se toma una marca de elaboración
+  return { a, b };
+}
+
+/** Saca del poema lo seleccionado y lo devuelve como unidad (con su tipo). */
+export function takeSelection(doc, sel) {
+  const nums = verseNumbers(doc.cur);
+  if (sel.lines?.length) {
+    const r = lineRange(doc, sel.lines);
+    if (!r) return null;
+    const lines = doc.cur.splice(r.a, r.b - r.a + 1);
+    const verses = lines.filter(isVerse);
+    if (!verses.length) { doc.cur.splice(r.a, 0, ...lines); return null; }
+    tidy(doc);
+    return { id: uid('u'), kind: verses.length > 1 ? 'bloque' : 'verso', lines, from: { a: nums[verses[0].id], b: nums[verses.at(-1).id] }, at: r.a };
+  }
+  if (sel.words?.length) {
+    const f = findWord(doc.cur, sel.words[0]);
+    if (!f) return null;
+    const ws = f.line.ws.filter((w) => sel.words.includes(w));
+    f.line.ws = f.line.ws.filter((w) => !sel.words.includes(w));
+    return { id: uid('u'), kind: ws.length > 1 ? 'fragmento' : 'palabra', lines: [{ id: uid('l'), ws, ind: 0 }], from: { a: nums[f.line.id], b: nums[f.line.id] }, at: f.li };
+  }
+  return null;
+}
+
+/** Lleva lo seleccionado a En espera. */
+export function selectionToTray(doc, sel, index = doc.tray.length) {
+  const u = takeSelection(doc, sel);
+  if (!u) return false;
+  delete u.at;
+  doc.tray.splice(Math.max(0, Math.min(index, doc.tray.length)), 0, u);
+  return u.id;
+}
+
+/**
+ * Devuelve una unidad de En espera al poema.
+ * target = { at } entre versos (índice de doc.cur) o { line, index } dentro de un verso.
+ * Un verso o bloque soltado dentro de un verso deja de ser verso: solo con force.
+ */
+export function placeUnit(doc, unitId, target, force = false) {
+  const i = doc.tray.findIndex((u) => u.id === unitId);
+  if (i < 0) return false;
+  const u = doc.tray[i];
+  const isLines = u.kind === 'verso' || u.kind === 'bloque';
+  if (target.line) {
+    if (isLines && !force) return 'confirmar';
+    const li = lineIndex(doc, target.line);
+    if (li < 0 || !isVerse(doc.cur[li])) return false;
+    doc.cur[li].ws.splice(Math.max(0, Math.min(target.index, doc.cur[li].ws.length)), 0, ...unitWords(u));
+  } else {
+    const lines = isLines ? u.lines : [{ id: uid('l'), ws: unitWords(u), ind: 0 }];
+    doc.cur.splice(Math.max(0, Math.min(target.at, doc.cur.length)), 0, ...lines);
+  }
+  doc.tray.splice(i, 1);
+  tidy(doc);
+  return true;
+}
+
+/** Documento hijo con un tramo de versos: un poema propio que comparte las identidades de palabra. */
+function subDoc(doc, lines, title) {
+  const words = {};
+  for (const l of lines) if (isVerse(l)) for (const w of l.ws) words[w] = clone(doc.words[w]);
+  const now = new Date().toISOString();
+  return {
+    v: FORMAT, id: uid('d'), title, author: doc.author, created: now, updated: now,
+    words, orig: clone(lines), cur: clone(lines), tray: [], elab: [], elabLog: [],
+    marks: [], strokes: [], notes: [], stamps: [], schemas: [], items: {}, legend: null, relations: null,
+  };
+}
+
+/**
+ * Abre una unidad de trabajo. Por omisión saca el original y deja una marca;
+ * con variant: true el original queda en el poema y se trabaja una copia.
+ * También acepta una unidad de En espera: { unit: unitId }.
+ */
+export function elaborate(doc, sel, { variant = false } = {}) {
+  const id = uid('e');
+  const nums = verseNumbers(doc.cur);
+  let lines, from, slot = null, source = [];
+  if (sel.unit) {
+    const i = doc.tray.findIndex((u) => u.id === sel.unit);
+    if (i < 0) return null;
+    const [u] = doc.tray.splice(i, 1);
+    lines = u.lines; from = u.from;
+  } else if (variant) {
+    const r = lineRange(doc, sel.lines || []);
+    if (!r) return null;
+    lines = clone(doc.cur.slice(r.a, r.b + 1));
+    source = lines.filter(isVerse).map((l) => l.id);
+    if (!source.length) return null;
+    from = { a: nums[source[0]], b: nums[source.at(-1)] };
+    // la copia lleva palabras nuevas con el mismo texto: el original no se toca
+    for (const l of lines) {
+      l.id = uid('l');
+      if (isVerse(l)) l.ws = l.ws.map((w) => { const n = uid('w'); doc.words[n] = clone(doc.words[w]); return n; });
+    }
+  } else {
+    const u = takeSelection(doc, sel);
+    if (!u) return null;
+    lines = u.lines; from = u.from;
+    slot = uid('l');
+    doc.cur.splice(Math.min(u.at, doc.cur.length), 0, { id: slot, slot: id, ws: [] });
+  }
+  if (lines.length === 1 && lines[0].ind === undefined) lines[0].ind = 0;
+  const title = from ? (from.a === from.b ? `v. ${from.a}` : `vv. ${from.a}–${from.b}`) : '';
+  doc.elab.push({ id, from, variant, slot, source, doc: subDoc(doc, lines, title), sessions: 1, created: new Date().toISOString() });
+  return id;
+}
+
+/**
+ * Reintegra un segmento elaborado.
+ * keep: 'nuevo' (por omisión) o 'original' (solo para variantes: descarta la copia).
+ * at: índice de doc.cur, para soltarlo en otro lugar.
+ */
+export function reintegrate(doc, elabId, { keep = 'nuevo', at } = {}) {
+  const k = doc.elab.findIndex((e) => e.id === elabId);
+  if (k < 0) return false;
+  const e = doc.elab[k];
+  if (e.doc.elab.length) return 'pendientes'; // primero se reintegran sus propios segmentos
+  const log = { id: e.id, from: e.from, sessions: e.sessions, kept: keep };
+  if (e.variant && keep === 'original') {
+    doc.elab.splice(k, 1);
+    doc.elabLog.push(log);
+    return true;
+  }
+  Object.assign(doc.words, e.doc.words);
+  const lines = e.doc.cur.filter((l) => !l.slot);
+  let pos;
+  const si = e.slot ? lineIndex(doc, e.slot) : -1;
+  if (si >= 0) { doc.cur.splice(si, 1); pos = si; }
+  if (e.variant) {
+    const idx = e.source.map((id) => lineIndex(doc, id)).filter((i) => i >= 0);
+    if (idx.length) pos = Math.min(...idx);
+    doc.cur = doc.cur.filter((l) => !e.source.includes(l.id));
+  }
+  if (at !== undefined) pos = at;
+  if (pos === undefined) pos = doc.cur.length;
+  doc.cur.splice(Math.max(0, Math.min(pos, doc.cur.length)), 0, ...lines);
+  doc.tray.push(...e.doc.tray);
+  doc.elab.splice(k, 1);
+  doc.elabLog.push(log);
+  tidy(doc);
+  return true;
 }

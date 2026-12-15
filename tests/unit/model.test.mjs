@@ -40,7 +40,9 @@ test('espera: la palabra sale y vuelve', () => {
   const d = M.createDoc('a b c');
   const b = d.cur[0].ws[1];
   M.toTray(d, b);
-  assert.deepEqual(d.tray, [b]);
+  assert.equal(d.tray.length, 1);
+  assert.equal(d.tray[0].kind, 'palabra');
+  assert.deepEqual(M.unitWords(d.tray[0]), [b]);
   M.moveWord(d, b, d.cur[0].id, 0);
   assert.deepEqual(d.tray, []);
   assert.equal(M.lineText(d, d.cur[0]), 'b a c');

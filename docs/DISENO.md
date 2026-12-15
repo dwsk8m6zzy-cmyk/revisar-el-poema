@@ -49,13 +49,17 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 | Palabra | Quieto y después mover | Levantar la palabra y llevarla a cualquier parte |
 | Palabra | Deslizar enseguida | Marcar con la herramienta elegida |
 | Palabra | Doble toque | Seleccionar: Copiar, Cortar, Escribir |
+| Palabra | Doble toque y deslizar | Extender la selección a varias palabras del verso |
+| Número del verso | Apoyar y deslizar por la columna de números | Seleccionar varios versos |
+| Selección | Quieto y después mover | Llevarse toda la selección: a otro lugar, a En espera o a Elaborar |
 | Palabra | Un toque | Abrir la ficha de su marca, si la tiene |
 | Blanco del verso | Quieto y mover arriba o abajo | Mover el verso; la numeración queda fija |
 | Blanco del verso | Quieto y mover al costado | Sangrar el verso |
 | Entre dos palabras | Doble toque | Cortar el verso |
 | A la derecha del verso | Doble toque | Verso nuevo vacío debajo |
 | Número del verso | Doble toque | Unir con el verso de arriba |
-| Palabra | Arrastrar fuera del poema | Dejarla en espera, que es la manera de quitarla |
+| Palabra, verso o selección | Soltar en En espera | Sacarlo del poema sin perderlo |
+| Verso o selección | Soltar en Elaborar | Abrir una unidad de trabajo con ese segmento |
 | Dos dedos | Pellizcar · tocar | Zoom · deshacer |
 | Tres dedos | Tocar | Rehacer |
 
@@ -98,6 +102,28 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - Cada relación es un nombre más un aspecto $(e, h_0, h_1)$.
   - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
 - Equivalencias para importar lo hecho con la versión de Grok: cabeza más posición → $(h_0, h_1)$; «Sube y baja» → $(\uparrow, \downarrow)$; «Positivo y negativo» → $(\oplus, \ominus)$; extremos «Concreto y abstracto» → $(\bullet, \circ)$; «Abstracto en el extremo» → $h_1 = \circ$.
+
+## En espera y Elaborar (decidido el 15-12-2026)
+
+**En espera** guarda unidades que vuelven al poema tal como están. Cada unidad conserva su tipo:
+
+| Tipo | Qué es | Cómo se ve |
+|---|---|---|
+| Palabra | una palabra | ficha suelta |
+| Fragmento | varias palabras seguidas de un mismo verso | ficha larga, sin corte de verso |
+| Verso | un verso entero | una línea en la letra del poema, con su número de origen («v. 3») |
+| Bloque | varios versos | líneas con un corchete al costado («vv. 5–8») |
+
+- Al volver, cada unidad vuelve como lo que es: un verso o un bloque soltado entre versos es verso; una palabra o un fragmento soltado entre palabras entra en el verso. Un verso soltado dentro de otro pide confirmación, porque deja de ser verso.
+
+**Elaborar** abre una unidad de trabajo con un segmento: vuelve transformado.
+
+- Se comporta como un poema propio: inicio, final, marcas, lápiz, notas, guardados, comparación verso a verso. Arriba dice de dónde salió: «Componente de *título*, versos 5–8».
+- **Por omisión se saca el original** y en su lugar queda una marca fina: «vv. 5–8 en elaboración».
+- **Variante** (opción): el original queda en el poema y se trabaja una copia; al reintegrar se elige cuál queda.
+- **Reintegrar** devuelve el segmento elaborado al lugar de la marca, o adonde se lo arrastre.
+- Las palabras conservan su identidad: la comparación del poema muestra lo que cambió en el segmento y agrega «elaborado en *n* sesiones». En el PDF, la trayectoria del segmento va como página propia.
+- Formalmente: $P = \langle v_1,\ldots,v_n\rangle$, $S = \langle v_i,\ldots,v_j\rangle$; elaborar $\varepsilon(P,i,j) = (\langle v_1,\ldots,v_{i-1},\kappa,v_{j+1},\ldots,v_n\rangle, S)$; se trabaja $S \to S_1 \to \cdots \to S'$; reintegrar $\rho(P',S')$ pone $S'$ en el lugar de $\kappa$. En espera es el caso $S' = S$.
 
 ## Marcas y leyendas
 
