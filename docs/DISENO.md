@@ -88,7 +88,10 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
 - Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
 - **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
 - Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
-- **Corchete de anidación:** agrupa versos en el margen izquierdo y marca un nivel del árbol. Trae sube arriba y baja abajo, ya puestos, y se pueden sacar o cambiar como cualquier punta. Respeta el color elegido.
+- **Corchete de anidación:** agrupa versos en el margen izquierdo, como se anidan las suposiciones en una deducción del cálculo proposicional. Trae la flecha roja que sube arriba y la azul que baja abajo, ya puestas, y se pueden sacar o cambiar como cualquier punta. Respeta el color elegido.
+  - Un corchete dentro de otro es un nivel más hondo: se dibuja más cerca del texto y el de afuera se corre hacia el margen, sin que se toquen.
+  - Dos corchetes no pueden cruzarse: uno está dentro del otro o fuera de él. Si un trazo cruzaría otro corchete, se ajusta al verso más cercano que respete el anidamiento.
+  - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, versos $i$ a $j$, nivel $n$.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
@@ -176,7 +179,8 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - columnas: número, inicio, final si cambió, operador y fundamento;
   - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
 - **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
-- **Compartir** usa la hoja de compartir del sistema (Archivos, Drive, Mail).
+- **Subir a Drive:** en el iPad, Archivos no se conecta con Google Drive, así que no se sincroniza: se sube. Un programa de Google (Apps Script) en la cuenta de la mentora recibe el archivo y lo guarda en una carpeta de Drive. Un botón, sin pasar por Archivos.
+- **Compartir** usa la hoja de compartir del sistema (Mail, mensajes, la aplicación de Drive si está instalada). Es la salida de respaldo si no hay conexión con el programa.
 - **Entregar al mentor:** un programa de Google (Apps Script) en la cuenta del mentor guarda la revisión en Drive/Alumnos/nombre. Lo protege la clave del enlace del campus.
 - **Archivo de revisión:** se exporta y se abre de nuevo. Es la vía para pasar trabajos entre mentor y alumno sin servidor.
 
