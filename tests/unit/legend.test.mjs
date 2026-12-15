@@ -31,7 +31,7 @@ test('textos: los dos idiomas tienen las mismas claves', () => {
   setLang('es');
 });
 
-import { look, setEnd, fromGrok, nestLook, SIGNS } from '../../js/legend.js';
+import { look, setEnd, setLabel, isSign, fromGrok, nestLook, SIGNS } from '../../js/legend.js';
 
 test('lápiz: cada punta con su signo, cualquier combinación', () => {
   assert.equal(SIGNS.length, 14);
@@ -51,4 +51,18 @@ test('lápiz: traducción de los trazos de la versión de Grok', () => {
   assert.deepEqual(fromGrok({ end: 'fo', head: 'none' }), { style: 'continuo', h0: 'concreto', h1: 'abstracto' });
   assert.deepEqual(fromGrok({ head: 'disc', side: 'start' }), { style: 'continuo', h0: 'concreto', h1: 'ninguno' });
   assert.deepEqual(fromGrok({ arrow: true }), { style: 'continuo', h0: 'ninguno', h1: 'vertice' });
+});
+
+test('libertad: signos libres y rótulos que conviven con los signos', () => {
+  let l = setEnd(look(), 'principio', { texto: '  tesis ' });
+  assert.deepEqual(l.h0, { texto: 'tesis' });
+  l = setEnd(l, 'final', { trazo: 'M2 12 Q12 2 22 12' });
+  assert.deepEqual(l.h1, { trazo: 'M2 12 Q12 2 22 12' });
+  assert.equal(isSign({ texto: '' }), false);
+  assert.throws(() => setEnd(l, 'final', { texto: '   ' }));
+  l = setEnd(look(), 'ambos', 'sube');
+  l = setLabel(l, 'principio', 'A');
+  l = setLabel(l, 'medio', 'eco del agua');
+  assert.deepEqual(l, { style: 'continuo', h0: 'sube', h1: 'sube', t0: 'A', tm: 'eco del agua' });
+  assert.equal('t0' in setLabel(l, 'principio', ''), false);
 });

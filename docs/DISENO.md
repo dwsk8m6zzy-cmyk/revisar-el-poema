@@ -17,6 +17,11 @@ Boceto aprobado: https://claude.ai/artifact/4NVRevbanZ9ggbSbcVhY3J
 - **Todo lo que se dibuja queda dicho en palabras**, en el Registro del Cuaderno.
 - **Todo tiene nombre editable y un Restaurar:** colores, sellos, relaciones, operadores.
 - **Nada se sustituye: se suma.** Las combinaciones libres del lápiz conviven con el diccionario de relaciones.
+- **Libertad ante el sistema** (decidido el 15-12-2026). El sistema da atajos, propuestas y orden, pero nunca impide poner algo que no tiene previsto:
+  - **Todo lo sistemático tiene su versión libre.** Al lado de cada menú hay «Otro…»: se escribe un texto cualquiera o se dibuja un signo propio a mano. Lo que se crea así se puede nombrar y queda en la paleta personal, en el navegador de cada uno, como cualquier relación.
+  - **Las opciones se combinan, no se excluyen.** Elegir una no apaga otra: una punta puede llevar flecha y letra, un tramo puede ser tema A, de relevancia alta, con sube arriba y baja abajo.
+  - **Las propuestas no se imponen.** Lo que el sistema endereza o ajusta (la forma reconocida, el corchete que cruzaría, la letra que propone) se deshace con un toque, «Como lo dibujé», y queda el trazo tal cual.
+  - **Lo libre también se registra.** El Registro lo escribe tal como se puso, entre comillas si es texto ($[\,\text{«tesis»}\; v_1 \ldots v_2\,]^{0}$) o como ✎ si es un signo dibujado; nada se descarta por no estar en el catálogo.
 - **Vocabulario:**
   - «no satisface», nunca «viola»;
   - «elaborar» o «producir», nunca «armar»;
@@ -101,16 +106,16 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - **Cada punta lleva un signo** de la paleta, como cualquier línea: también vértices y barras, no solo sube, baja, positivo, negativo y esferas. Por omisión: la flecha roja que sube arriba y la azul que baja abajo.
   - **Las puntas se enganchan al centro del verso** y terminan antes del número: el signo nunca tapa la numeración.
   - **El nivel acomoda solo la separación:** un signo dentro de otro va más cerca del texto, a distancia fija; el de afuera se corre. El margen se ensancha lo que haga falta; no hay franja del borde que se trague el trazo.
-  - **Dos signos no se cruzan:** uno está dentro del otro o fuera de él; si un trazo cruzaría, se ajusta al verso más cercano que respete el anidamiento. Si dos signos terminan en el mismo verso, sus puntas se escalonan para que los signos no se superpongan.
+  - **Dos signos no se cruzan, salvo que se quiera:** uno está dentro del otro o fuera de él; si un trazo cruzaría, se propone ajustarlo al verso más cercano que respete el anidamiento (ver «Corchetes cruzados»). Si dos signos terminan en el mismo verso, sus puntas se escalonan para que los signos no se superpongan.
   - Respeta el color elegido, también en la línea.
   - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
-  - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Encabeza la punta de arriba, a la izquierda del signo, y **no reemplaza los signos de las puntas**: un corchete puede ser «tema A» y llevar a la vez la flecha que sube y la que baja.
-    - Tema: una letra mayúscula, A a Z. El corchete se abre donde empieza el tema y se cierra donde termina; un tema dentro de otro es un subtema.
-    - Al elegir «Tema», el rótulo se propone solo: afuera de todo tema, la primera letra que no se usó (A, después B…); adentro de un tema, un subtema numerado que dice de cuál depende (dentro de A: A1, A2; dentro de A1: A1.1, A1.2). El menú permite elegir otro o repetir uno: un tema que vuelve.
-    - Relevancia: alta (▲), baja (▼), fuera de tema (···). Se combina con la letra («A▲»), salvo «fuera de tema», que no lleva letra.
-    - Vale para las tres formas (corchete, paréntesis, llave), también para un tramo de un solo verso: el rótulo no se pierde porque el trazo sea chico.
-    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve»; con subtemas, $A\,(A_1\;A_2)\;B$.
-    - El rótulo es del tramo de versos, no de una línea suelta: con un tema elegido, un trazo que no es de anidación lo avisa en vez de ignorarlo en silencio.
+  - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Cada punta tiene dos lugares: un **signo** (de la paleta o libre) y un **rótulo** de texto; además, la línea puede llevar un rótulo en el medio. Elegir uno no borra el otro: un corchete puede llevar «A» y la flecha que sube en la misma punta.
+    - **Tema.** Lo que el sistema propone y ordena: una letra mayúscula, A a Z, y adentro de un tema, un subtema numerado que dice de cuál depende (dentro de A: A1, A2; dentro de A1: A1.1, A1.2). Fuera de todo tema se propone la primera letra sin usar. Pero el rótulo acepta **cualquier texto**: una minúscula, una palabra («la casa»), un número romano; lo libre se respeta tal cual y no altera la numeración propuesta.
+    - **Inicio y cierre.** El tema se pone en la punta de arriba, en la de abajo o en las dos, con la misma elección de punta que los signos (Al principio, Al final, En los dos). Inicio y cierre distintos dicen una transición: «A» arriba y «B» abajo es un tramo que pasa de A a B. La punta elegida se ve siempre, para no poner una letra en la punta que no se quería.
+    - **Relevancia.** Alta ▲, baja ▼, alta y después baja ▲▼, baja y después alta ▼▲, fuera de tema ···, o un texto libre («clave», «eje»). Se combina con la letra («A▲»).
+    - Vale para las tres formas (corchete, paréntesis, llave), también en un tramo de un solo verso, y en cualquier línea: en una línea entre palabras, el rótulo va junto a la punta sin tapar letras.
+    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve»; con subtemas, $A\,(A_1\;A_2)\;B$; con un tema libre, $\text{la casa}\;A$.
+  - **Corchetes cruzados.** Si un trazo cruzaría a otro, el sistema propone ajustarlo al verso más cercano; si se elige «Como lo dibujé», queda cruzado: cada corchete va en su columna, los dos se ven enteros, y el Registro anota el cruce.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
@@ -290,7 +295,16 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - Una línea entre dos palabras no se engancha a ellas y cruza por encima de las letras.
   - Doble toque con el lápiz deja un punto suelto.
   - Con Selector, arrastrar un trazo seleccionado levanta el verso que está debajo en vez de mover el trazo.
-  - Tema y relevancia (botones nuevos): elegir una letra o un triángulo borra los signos de las puntas y al revés, así que un tema no puede llevar sube y baja; dos temas que empiezan en el mismo verso se pisan las letras («AB») y sus corchetes quedan en la misma columna, sin que se vea cuál está adentro; en un tramo chico el trazo se vuelve paréntesis y el triángulo desaparece; con un tema elegido, una línea suelta no muestra la letra y no avisa; el menú de letras queda en parte debajo de la franja del borde derecho y «Fuera de tema» y la última columna (G, N, U) no se pueden tocar; después de usar A hay que abrir el menú otra vez para B.
+  - Tema y relevancia (botones nuevos, revisados dos veces el 15-12-2026):
+    - Elegir una letra o un triángulo apaga las flechas, los signos y las esferas, y al revés: un tema no puede llevar sube y baja.
+    - Solo hay letras mayúsculas y cinco relevancias: no se puede escribir un tema propio («la casa», una minúscula, un número) ni otra relevancia.
+    - «Inicio» o «Cierre» queda elegido después de cerrar el menú: una letra elegida más tarde va a la punta de abajo sin que se vea.
+    - Tocar dos veces la misma letra la quita: fácil de perder sin darse cuenta.
+    - Dos temas que empiezan o terminan en el mismo verso se pisan: la letra de uno queda encima de la flecha del otro («AB» en la primera prueba; «A» junto a ↑ y «B» sobre ↓ en la segunda).
+    - Una letra en una línea entre palabras se pone sobre las letras del verso.
+    - Un toque con una letra elegida no deja sello.
+    - En un tramo chico el trazo se vuelve paréntesis (en la primera revisión, además, el triángulo desaparecía).
+    - Ya corregido en la segunda revisión: el menú quedaba debajo de la franja del borde derecho; ahora se ve entero. También: después de usar A había que abrir el menú para B (sigue igual).
   - En el margen izquierdo: la franja de 2 cm se come la espina de los corchetes de afuera; los signos de las puntas tapan los números; dos signos que terminan en el mismo verso se superponen; el paréntesis se vuelve corchete; las cabezas de flecha no se aceptan en las puntas; la línea sale siempre negra.
 - **Marcas:**
   - La Caja queda desalineada media línea.

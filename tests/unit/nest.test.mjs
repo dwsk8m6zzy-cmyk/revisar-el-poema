@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crosses, levels, fit, formal, layout, rightArc, label, labelText, nextLetter, themeForm } from '../../js/nest.js';
+import { crosses, levels, fit, formal, layout, rightArc, label, labelText, nextLetter, themeForm, isSystemTheme } from '../../js/nest.js';
 
 test('niveles de corchetes anidados', () => {
   const l = [{ a: 1, b: 8 }, { a: 2, b: 5 }, { a: 3, b: 4 }, { a: 6, b: 7 }];
-  assert.deepEqual(levels(l), { levels: [0, 1, 2, 1], depth: 3 });
+  assert.deepEqual(levels(l), { levels: [0, 1, 2, 1], depth: 3, cruce: [false, false, false, false] });
   assert.equal(formal(l[2], 2), '[v3 … v4]^2');
 });
 
@@ -48,8 +48,9 @@ test('conexión por la derecha: curva que pasa por fuera del verso más largo', 
 
 test('rótulo: letra de tema y relevancia, sin quitar los signos de las puntas', () => {
   assert.deepEqual(label({ tema: 'B', relevancia: 'alta' }), { tema: 'B', relevancia: 'alta' });
-  assert.deepEqual(label({ tema: 'B', relevancia: 'fuera' }), { tema: '', relevancia: 'fuera' });
-  assert.deepEqual(label({ tema: 'ab', relevancia: 'mucha' }), { tema: '', relevancia: '' });
+  // lo que está fuera del sistema no se descarta: queda como texto libre
+  assert.deepEqual(label({ tema: 'B', relevancia: 'fuera' }), { tema: 'B', relevancia: 'fuera' });
+  assert.deepEqual(label({ tema: 'ab', relevancia: 'mucha' }), { tema: 'ab', relevancia: { texto: 'mucha' } });
   assert.equal(labelText({ tema: 'A', relevancia: 'baja' }), 'A▼');
   assert.equal(formal({ a: 1, b: 4, kind: 'corchete', h0: 'sube', h1: 'baja', tema: 'A', relevancia: 'alta' }, 0), 'A▲[↑ v1 … v4 ↓]^0');
   assert.equal(formal({ a: 5, b: 5, kind: 'parentesis', relevancia: 'fuera' }, 1), '···(v5 … v5)^1');
@@ -72,6 +73,24 @@ test('subtemas numerados dentro de un tema', () => {
   assert.equal(nextLetter(l, { a: 2, b: 3 }), 'A1.1');
   assert.equal(nextLetter(l, { a: 9, b: 10 }), 'B');
   assert.equal(label({ tema: 'A1.2' }).tema, 'A1.2');
-  assert.equal(label({ tema: 'a1' }).tema, '');
+  assert.equal(label({ tema: 'a1' }).tema, 'a1'); // libre, fuera de la numeración propuesta
+  assert.equal(isSystemTheme('a1'), false);
   assert.equal(themeForm([...l, { a: 5, b: 8, tema: 'A2' }]), 'A(A1 A2)');
+});
+
+test('libertad: temas y relevancias libres, y corchetes cruzados que se respetan', () => {
+  assert.deepEqual(label({ tema: ' la casa ' }), { tema: 'la casa', relevancia: '' });
+  assert.equal(labelText({ tema: 'A', relevancia: 'alta-baja' }), 'A▲▼');
+  assert.equal(labelText({ tema: 'A', relevancia: { texto: 'clave' } }), 'A clave');
+  assert.equal(formal({ a: 1, b: 2, h0: { texto: 'tesis' }, h1: { trazo: 'M0 0L4 4' } }, 0), '[«tesis» v1 … v2 ✎]^0');
+  // un tema libre no rompe la numeración propuesta
+  assert.equal(nextLetter([{ a: 1, b: 9, tema: 'la casa' }], { a: 2, b: 3 }), 'A');
+  assert.equal(themeForm([{ a: 1, b: 4, tema: 'la casa' }, { a: 5, b: 6, tema: 'A' }]), 'la casa A');
+  // cruce: 1–5 y 3–8 quedan en columnas distintas, marcados
+  const { levels: lv, cruce } = levels([{ a: 1, b: 5 }, { a: 3, b: 8 }, { a: 10, b: 12 }]);
+  assert.notEqual(lv[0], lv[1]);
+  assert.deepEqual(cruce, [true, true, false]);
+  const out = layout([{ a: 1, b: 5 }, { a: 3, b: 8 }, { a: 4, b: 4 }]).items;
+  assert.ok(out[2].level > out[0].level && out[2].level > out[1].level);
+  assert.notEqual(out[0].spine, out[1].spine);
 });

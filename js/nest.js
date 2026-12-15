@@ -6,15 +6,33 @@
 export const crosses = (x, y) => (x.a < y.a && y.a <= x.b && x.b < y.b) || (y.a < x.a && x.a <= y.b && y.b < x.b);
 const contains = (x, y) => x.a <= y.a && y.b <= x.b && (x.a !== y.a || x.b !== y.b);
 
-/** Nivel de cada corchete y profundidad total. */
+/**
+ * Nivel de cada corchete y profundidad total. Lo sistemático es una familia
+ * laminar; pero si la persona deja dos corchetes cruzados, se respeta: cada uno
+ * queda en su propia columna para que se vean los dos, y se marca el cruce.
+ */
 export function levels(list) {
   const lv = list.map((x) => list.filter((y) => y !== x && contains(y, x)).length);
-  return { levels: lv, depth: lv.length ? Math.max(...lv) + 1 : 0 };
+  const pairs = [];
+  list.forEach((x, i) => list.forEach((y, j) => { if (i < j && crosses(x, y)) pairs.push([i, j]); }));
+  for (let guard = 0; guard < list.length * list.length + 1; guard++) {
+    let changed = false;
+    for (const [i, j] of pairs) {
+      if (lv[i] === lv[j]) { const k = list[i].a <= list[j].a ? j : i; lv[k]++; changed = true; }
+    }
+    list.forEach((x, i) => list.forEach((y, j) => {
+      if (i !== j && contains(x, y) && lv[j] <= lv[i]) { lv[j] = lv[i] + 1; changed = true; }
+    }));
+    if (!changed) break;
+  }
+  const cruce = list.map((_, i) => pairs.some((p) => p.includes(i)));
+  return { levels: lv, depth: lv.length ? Math.max(...lv) + 1 : 0, cruce };
 }
 
 /**
- * Ajusta un corchete nuevo para que no cruce a los existentes: mueve el extremo
- * que cruza al verso más cercano que respete el anidamiento. Devuelve null si no hay forma.
+ * Propone un ajuste para que un corchete nuevo no cruce a los existentes: mueve
+ * el extremo que cruza al verso más cercano que respete el anidamiento.
+ * Es una propuesta: la persona puede dejarlo cruzado. Devuelve null si no hay forma.
  */
 export function fit(list, nb) {
   let c = { a: Math.min(nb.a, nb.b), b: Math.max(nb.a, nb.b) };
@@ -42,8 +60,8 @@ export function fit(list, nb) {
  * step: separación entre niveles; gutter: espacio para el número del verso.
  */
 export function layout(list, { step = 14, gutter = 34 } = {}) {
-  const { levels: lv, depth } = levels(list);
-  const out = list.map((x, i) => ({ ...x, level: lv[i], spine: gutter + (depth - lv[i]) * step, shift0: 0, shift1: 0 }));
+  const { levels: lv, depth, cruce } = levels(list);
+  const out = list.map((x, i) => ({ ...x, level: lv[i], cruce: cruce[i], spine: gutter + (depth - lv[i]) * step, shift0: 0, shift1: 0 }));
   // puntas en el mismo verso: la del signo de afuera se corre medio renglón hacia afuera del tramo
   const byVerse = new Map();
   out.forEach((x, i) => {
@@ -65,27 +83,36 @@ const CLOSE = { corchete: ']', parentesis: ')', llave: '}' };
 const SIGN = { ninguno: '', barra: '|', 'doble-barra': '‖', vertice: '>', 'doble-vertice': '»', media: '⇀', 'dos-copetes': '⇉',
   sube: '↑', baja: '↓', positivo: '⊕', negativo: '⊖', abstracto: '○', saturacion: '⊙', concreto: '●' };
 
-// Rótulo del signo de anidación: una letra de tema (A–Z) y una relevancia.
-// «Fuera de tema» no lleva letra.
+// Rótulo del signo de anidación: un tema y una relevancia.
+// Tema: lo sistemático es una letra (A) o un subtema (A1, A1.1), que el sistema
+// propone y ordena; pero vale cualquier texto que la persona escriba.
+// Relevancia: alta ▲, baja ▼, alta y después baja ▲▼, baja y después alta ▼▲,
+// fuera de tema ···, o un texto libre ({ texto }).
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-// Un subtema lleva la letra de su tema y un número: A1, A2; dentro de A1, A1.1.
 const THEME = /^[A-Z](\d+(\.\d+)*)?$/;
-export const RELEVANCE = { alta: '▲', baja: '▼', fuera: '···' };
+export const isSystemTheme = (t) => THEME.test(t || '');
+export const RELEVANCE = { alta: '▲', baja: '▼', 'alta-baja': '▲▼', 'baja-alta': '▼▲', fuera: '···' };
 
-/** Normaliza el rótulo: letra válida o nada; relevancia válida o nada; fuera de tema sin letra. */
+/** Normaliza el rótulo. Nada se descarta por no estar en el sistema: solo se recorta. */
 export function label(x = {}) {
-  const r = RELEVANCE[x.relevancia] ? x.relevancia : '';
-  const t = r === 'fuera' ? '' : THEME.test(x.tema || '') ? x.tema : '';
-  return { tema: t, relevancia: r };
+  const txt = (v) => (typeof v === 'string' ? v.trim().slice(0, 24) : '');
+  const rv = x.relevancia;
+  const free = typeof rv === 'object' && rv ? txt(rv.texto) : txt(rv);
+  const r = RELEVANCE[rv] ? rv : free ? { texto: free } : '';
+  return { tema: txt(x.tema), relevancia: r };
 }
+const relText = (r) => (typeof r === 'object' ? r.texto : RELEVANCE[r] || '');
 
 /** Texto del rótulo: «A», «A▲», «▼», «···». */
-export const labelText = (x) => { const l = label(x); return l.tema + (RELEVANCE[l.relevancia] || ''); };
+export const labelText = (x) => { const l = label(x); return l.tema + (l.tema && typeof l.relevancia === 'object' ? ' ' : '') + relText(l.relevancia); };
+
+// Signo libre: el texto tal cual; un signo dibujado, como ✎.
+const signText = (h) => (h && typeof h === 'object' ? (h.texto ? '«' + h.texto + '»' : h.trazo ? '✎' : '') : SIGN[h] || '');
 
 /** Forma del Registro: A▲[v_i … v_j]^n, con el rótulo y los signos de las puntas si los hay. */
 export function formal(x, n) {
   const k = x.kind || 'corchete';
-  const s0 = SIGN[x.h0] || '', s1 = SIGN[x.h1] || '';
+  const s0 = signText(x.h0), s1 = signText(x.h1);
   return `${labelText(x)}${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
 }
 
@@ -97,7 +124,7 @@ export function formal(x, n) {
 export function nextLetter(list, nb) {
   const used = new Set(list.map((x) => label(x).tema).filter(Boolean));
   const host = nb && list
-    .filter((x) => label(x).tema && Math.min(x.a, x.b) <= Math.min(nb.a, nb.b) && Math.max(nb.a, nb.b) <= Math.max(x.a, x.b))
+    .filter((x) => isSystemTheme(label(x).tema) && Math.min(x.a, x.b) <= Math.min(nb.a, nb.b) && Math.max(nb.a, nb.b) <= Math.max(x.a, x.b))
     .sort((p, q) => (Math.abs(p.b - p.a)) - (Math.abs(q.b - q.a)))[0];
   if (host) {
     const t = label(host).tema;
