@@ -34,56 +34,16 @@ export const STAMPS = [
   { id: 'hallazgo', glyph: '✦', name: 'Hallazgo', color: '#d4a017' },
 ];
 
-// Aspecto de una línea del lápiz: ℓ = (estilo, h0, h1). Un signo por punta,
-// de una sola paleta. Ver docs/DISENO.md, «una paleta, dos puntas».
+// Aspecto de una línea del lápiz: ℓ = (estilo, h0, h1). Cada punta es una lista
+// de signos: ver heads.js y docs/DISENO.md, «una paleta, dos puntas».
 export const STYLES = ['continuo', 'punteado', 'cortado', 'gruesa', 'doble', 'ondulante'];
+// Signos de una sola punta, como los trae la versión de Grok (para importar).
 export const SIGNS = [
-  'ninguno', 'barra', 'doble-barra', 'vertice', 'doble-vertice', 'media', 'dos-copetes', // cabezas
-  'sube', 'baja', // tensión
-  'positivo', 'negativo', // valor
-  'abstracto', 'saturacion', 'concreto', // esferas
+  'ninguno', 'barra', 'doble-barra', 'media', 'dos-copetes', 'vertice', 'doble-vertice',
+  'sube', 'baja', 'abstracto', 'saturacion', 'concreto', 'positivo', 'negativo',
 ];
-// Signos que también sirven de sello al tocar una palabra.
-export const STAMP_SIGNS = new Set(['sube', 'baja', 'positivo', 'negativo', 'abstracto', 'saturacion', 'concreto']);
 
 export const look = (style = 'continuo', h0 = 'ninguno', h1 = 'ninguno') => ({ style, h0, h1 });
-
-// Libertad ante el sistema: además de los 14 signos de la paleta, una punta
-// puede llevar un signo libre: un texto cualquiera ({ texto }) o un signo
-// dibujado a mano ({ trazo }: camino SVG en un cuadro de 24 × 24).
-const MAXTXT = 24;
-export function freeSign(v) {
-  if (v && typeof v === 'object') {
-    if (typeof v.texto === 'string' && v.texto.trim()) return { texto: v.texto.trim().slice(0, MAXTXT) };
-    if (typeof v.trazo === 'string' && v.trazo.trim()) return typeof v.nombre === 'string' && v.nombre.trim() ? { trazo: v.trazo.trim(), nombre: v.nombre.trim().slice(0, MAXTXT) } : { trazo: v.trazo.trim() };
-  }
-  return null;
-}
-export const isSign = (v) => (typeof v === 'string' ? SIGNS.includes(v) : !!freeSign(v));
-
-/** Elige un signo (de la paleta o libre) para la punta indicada ('principio' | 'final' | 'ambos'). */
-export function setEnd(lk, which, sign) {
-  if (!isSign(sign)) throw new Error('Signo desconocido: ' + JSON.stringify(sign));
-  const v = typeof sign === 'string' ? sign : freeSign(sign);
-  return { ...lk, h0: which === 'final' ? lk.h0 : v, h1: which === 'principio' ? lk.h1 : v };
-}
-
-/**
- * Rótulo de texto libre en una punta o en el medio de la línea ('principio' |
- * 'final' | 'medio'). Convive con el signo: una punta puede tener flecha y letra.
- * Texto vacío quita el rótulo.
- */
-export function setLabel(lk, where, text = '') {
-  const k = { principio: 't0', final: 't1', medio: 'tm' }[where];
-  if (!k) throw new Error('Lugar desconocido: ' + where);
-  const t = String(text).trim().slice(0, MAXTXT);
-  const out = { ...lk };
-  if (t) out[k] = t; else delete out[k];
-  return out;
-}
-
-/** Corchete de anidación: trae sube arriba y baja abajo, que se pueden cambiar. */
-export const nestLook = () => look('continuo', 'sube', 'baja');
 
 /** Traduce el aspecto de un trazo de la versión de Grok a (estilo, h0, h1). */
 export function fromGrok(t = {}) {

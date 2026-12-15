@@ -21,6 +21,8 @@
 // Unit = { id, kind: 'palabra'|'fragmento'|'verso'|'bloque', lines: Line[], from: {a,b}|null }
 // Elab = { id, from: {a,b}|null, variant, slot: lineId|null, source: lineId[], doc, sessions, created }
 
+import { migrateStroke } from './heads.js';
+
 export const FORMAT = 2;
 
 export const isVerse = (l) => !l.gap && !l.slot;
@@ -99,6 +101,8 @@ export function normalize(doc) {
   // formato 1: la espera guardaba identificadores de palabra sueltos
   d.tray = d.tray.map((u) => (typeof u === 'string' ? { id: uid('u'), kind: 'palabra', lines: [{ id: uid('l'), ws: [u], ind: 0 }], from: null } : u));
   d.elab = d.elab.map((e) => ({ ...e, doc: normalize(e.doc) }));
+  // trazos del lápiz con el formato anterior de puntas (un signo, tema y relevancia aparte)
+  d.strokes = d.strokes.map(migrateStroke);
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   d.v = FORMAT;

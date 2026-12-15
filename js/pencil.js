@@ -5,8 +5,9 @@
 
 import { uid } from './model.js';
 import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, wave, polyPath, bbox } from './ink.js';
-import { layout, fit, crosses, nextLetter, labelText, rightArc } from './nest.js';
-import { STYLES, SIGNS, COLORS, look, setEnd, setLabel, nestLook } from './legend.js';
+import { layout, fit, crosses, rightArc, resolveThemes, LETTERS } from './nest.js';
+import { STYLES, COLORS } from './legend.js';
+import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
 import { t } from './i18n.js';
 import { h } from './render.js';
 
@@ -17,26 +18,29 @@ const sv = (tag, attrs = {}) => {
   return e;
 };
 
-const RED = '#d0312d', BLUE = '#3b6fc6', GOLD = '#c99a06';
-const THEMES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const RELS = [['alta', '▲'], ['baja', '▼'], ['alta-baja', '▲▼'], ['baja-alta', '▼▲'], ['fuera', '···']];
+const RED = '#d0312d', BLUE = '#3b6fc6', GOLD = '#c99a06', HIGH = '#e08a3c', LOW = '#8a837a';
+const THEMES = LETTERS;
+const OFF_THEME = '···';
 
 // Dibujo chico de cada signo, para los botones de la paleta (cuadro 24 × 16, punta hacia la derecha).
+// En los signos dobles la línea llega al primero; el segundo queda más allá, con un poco de aire.
 const ICON = {
   ninguno: '<path d="M3 8h18"/>',
-  barra: '<path d="M3 8h16M19 3v10"/>',
-  'doble-barra': '<path d="M3 8h17M16 3v10M20 3v10"/>',
-  vertice: '<path d="M3 8h17M15 3l5 5-5 5"/>',
-  'doble-vertice': '<path d="M3 8h17M15 3l5 5-5 5M10 3l5 5-5 5"/>',
-  media: '<path d="M3 8h17M15 3l5 5"/>',
-  'dos-copetes': '<path d="M3 8h17M15 3l5 5M10 3l5 5"/>',
+  barra: '<path d="M3 8h13M16 3v10"/>',
+  'doble-barra': '<path d="M3 8h13M16 3v10M20 3v10"/>',
+  media: '<path d="M3 8h13M11 3l5 5"/>',
+  'dos-copetes': '<path d="M3 8h13M11 3l5 5M16 3l5 5"/>',
+  vertice: '<path d="M3 8h13M11 3l5 5-5 5"/>',
+  'doble-vertice': '<path d="M3 8h13M11 3l5 5-5 5M16 3l5 5-5 5"/>',
   sube: `<path d="M12 14V3M8 7l4-4 4 4" stroke="${RED}"/>`,
   baja: `<path d="M12 2v11M8 9l4 4 4-4" stroke="${BLUE}"/>`,
-  positivo: `<circle cx="12" cy="8" r="5" stroke="${GOLD}"/><path d="M12 5v6M9 8h6" stroke="${GOLD}"/>`,
-  negativo: '<circle cx="12" cy="8" r="5"/><path d="M9 8h6"/>',
   abstracto: '<circle cx="12" cy="8" r="5"/>',
   saturacion: '<circle cx="12" cy="8" r="5"/><circle cx="12" cy="8" r="1.4" fill="currentColor"/>',
   concreto: '<circle cx="12" cy="8" r="5" fill="currentColor"/>',
+  positivo: `<circle cx="12" cy="8" r="5" stroke="${GOLD}"/><path d="M12 5v6M9 8h6" stroke="${GOLD}"/>`,
+  negativo: '<circle cx="12" cy="8" r="5"/><path d="M9 8h6"/>',
+  'rel-alta': `<path d="M12 3l5 9H7z" fill="${HIGH}" stroke="${HIGH}"/>`,
+  'rel-baja': `<path d="M12 13l5-9H7z" fill="${LOW}" stroke="${LOW}"/>`,
 };
 const STYLE_ICON = {
   continuo: '<path d="M2 8h20"/>',
@@ -45,6 +49,11 @@ const STYLE_ICON = {
   gruesa: '<path d="M2 8h20" stroke-width="3.2"/>',
   doble: '<path d="M2 6h20M2 10h20"/>',
   ondulante: '<path d="M2 8q2.5-4 5 0t5 0 5 0 5 0"/>',
+};
+const NEST_ICON = {
+  corchete: '<path d="M16 2H9v12h7"/>',
+  llave: '<path d="M16 2q-4 0-4 3v1q0 2-3 2 3 0 3 2v1q0 3 4 3"/>',
+  parentesis: '<path d="M15 2q-6 6 0 12"/>',
 };
 const icon = (inner) => {
   const s = sv('svg', { viewBox: '0 0 24 16', width: 24, height: 16, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
@@ -56,11 +65,13 @@ const icon = (inner) => {
 const MINE = 'revisar.signos';
 const loadMine = () => { try { return JSON.parse(localStorage.getItem(MINE) || '[]').filter((x) => x && (x.texto || x.trazo)); } catch { return []; } };
 const saveMine = (list) => { try { localStorage.setItem(MINE, JSON.stringify(list.slice(0, 16))); } catch { /* sin lugar */ } };
+const mineKey = (x) => x.trazo || x.texto;
 function remember(sign) {
-  const list = loadMine().filter((x) => (x.trazo || x.texto) !== (sign.trazo || sign.texto));
+  const list = loadMine().filter((x) => mineKey(x) !== mineKey(sign));
   list.unshift(sign);
   saveMine(list);
 }
+function forget(sign) { saveMine(loadMine().filter((x) => mineKey(x) !== mineKey(sign))); }
 
 /** Un trazo hecho a mano, llevado a un cuadro de 24 × 24 para usarlo como signo. */
 function toSign(pts) {
@@ -70,11 +81,13 @@ function toSign(pts) {
   return polyPath(simplify(pts, 0.8).map((p) => ({ x: ox + (p.x - b.x0) * k, y: oy + (p.y - b.y0) * k })));
 }
 
+const isShape = (x) => x.s && SHAPES.includes(x.s);
+
 export function createPencil(api) {
   // api: { doc(), apply(label, fn), toast(msg, action), redraw(), poemEl() }
   const pen = {
-    on: false, tool: 'lapiz', style: 'continuo', h0: 'ninguno', h1: 'ninguno', end: 'final', chosen: false,
-    color: '', tema: '', relevancia: '', menu: '', lastSign: null, lastId: null, sawPen: false,
+    on: false, tool: 'lapiz', style: 'continuo', end: 'final', lk: { h0: [], h1: [] }, chosen: false,
+    nestKind: 'corchete', color: '', menu: '', lastId: null, sawPen: false,
     compact: typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches,
   };
 
@@ -86,13 +99,28 @@ export function createPencil(api) {
     return b;
   };
   const set = (patch) => { Object.assign(pen, patch); api.redraw(); };
-  const endSigns = () => (pen.end === 'principio' ? [pen.h0] : pen.end === 'final' ? [pen.h1] : [pen.h0, pen.h1]);
-  const sameSign = (a, b) => (typeof a === 'object' || typeof b === 'object' ? JSON.stringify(a) === JSON.stringify(b) : a === b);
+  // la punta que muestra la paleta: con «En los dos», la del final
+  const shown = () => (pen.chosen ? (pen.end === 'inicio' ? pen.lk.h0 : pen.lk.h1) : []);
+  const base = () => (pen.chosen ? pen.lk : { h0: [], h1: [] });
 
-  function chooseSign(sign) {
-    const lk = setEnd(look(pen.style, pen.h0, pen.h1), pen.end === 'principio' ? 'principio' : pen.end === 'final' ? 'final' : 'ambos', sign);
-    set({ h0: lk.h0, h1: lk.h1, chosen: true, lastSign: sign, tool: 'lapiz' });
+  /** Un toque en un signo: se suma a la punta elegida (repetirlo es intensidad). */
+  function chooseItem(item) {
+    const lk = tapLook(base(), pen.end, item);
+    set({ lk: { h0: lk.h0, h1: lk.h1 }, chosen: true, tool: pen.tool === 'goma' ? 'lapiz' : pen.tool, menu: '' });
   }
+  function clearEnd() {
+    const lk = clearLook(base(), pen.end);
+    set({ lk: { h0: lk.h0, h1: lk.h1 }, chosen: true, tool: pen.tool === 'goma' ? 'lapiz' : pen.tool });
+  }
+  function setTheme(item) {
+    const strip = (e) => normEnd(e).filter((x) => !x.tema);
+    const b = base();
+    let lk = { h0: pen.end === 'final' ? normEnd(b.h0) : strip(b.h0), h1: pen.end === 'inicio' ? normEnd(b.h1) : strip(b.h1) };
+    if (item) lk = tapLook(lk, pen.end, item);
+    set({ lk: { h0: lk.h0, h1: lk.h1 }, chosen: true, menu: '' });
+  }
+
+  const sameFree = (x, m) => (m.trazo ? x.trazo === m.trazo : x.texto === m.texto);
 
   function panel() {
     if (!pen.on) return null;
@@ -106,50 +134,60 @@ export function createPencil(api) {
       btn(t('cerrarLapiz'), null, () => set({ on: false })));
     if (pen.compact) return h('div', { class: 'penpanel compact', role: 'toolbar', 'aria-label': t('lapiz') }, tools);
     const styles = row('styles', h('span', { class: 'plabel', text: t('estilo') }),
-      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: 'lapiz' }), icon(STYLE_ICON[s]))));
+      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: 'lapiz' }), icon(STYLE_ICON[s]))),
+      h('span', { class: 'psep' }),
+      h('span', { class: 'plabel', text: t('margen') }),
+      ['corchete', 'llave', 'parentesis'].map((k) => btn(t('nk_' + k), pen.nestKind === k, () => set({ nestKind: k }), icon(NEST_ICON[k]))));
     const ends = row('ends', h('span', { class: 'plabel', text: t('punta') }),
-      [['principio', 'alPrincipio'], ['final', 'alFinal'], ['ambos', 'enLosDos']].map(([k, l]) => btn(t(l), pen.end === k, () => set({ end: k }), t(l), { class: 'pb wide' })));
+      [['inicio', 'alPrincipio'], ['final', 'alFinal'], ['ambos', 'enLosDos']].map(([k, l]) => btn(t(l), pen.end === k, () => set({ end: k }), t(l), { class: 'pb wide' })));
+    const cur = shown();
+    const signBtn = (s, repeat) => {
+      const n = count(cur, s);
+      return btn(t('sg_' + s), n > 0, () => chooseItem({ s }), [icon(ICON[s]), repeat && n ? h('span', { class: 'cnt', text: String(n) }) : null]);
+    };
+    const th = themeOf(cur);
+    const temaTxt = !th ? t('tema') : th.tema === 'auto' ? (th.estilo === 'numero' ? '1, 1.1…' : 'A, A.1…') : th.tema;
     const signs = row('signs',
-      SIGNS.map((s) => btn(t('sg_' + s), pen.chosen && endSigns().some((x) => sameSign(x, s)), () => chooseSign(s), icon(ICON[s]))),
+      btn(t('sg_ninguno'), pen.chosen && !cur.length, () => clearEnd(), icon(ICON.ninguno)),
+      GROUPS.flatMap((g) => [h('span', { class: 'psep' }), ...g.items.map((s) => signBtn(s, g.repeat))]),
+      h('span', { class: 'psep' }),
+      btn(t('tema'), !!th, () => set({ menu: pen.menu === 'tema' ? '' : 'tema' }), temaTxt, { class: 'pb wide', 'aria-expanded': String(pen.menu === 'tema') }));
+    const own = row('own',
       loadMine().map((m) => {
         const sign = m.trazo ? (m.nombre ? { trazo: m.trazo, nombre: m.nombre } : { trazo: m.trazo }) : { texto: m.texto };
         const name = m.nombre || m.texto || t('signoPropio');
-        return btn(name, pen.chosen && endSigns().some((x) => sameSign(x, sign)), () => chooseSign(sign),
+        const pick = btn(name, cur.some((x) => sameFree(x, m)), () => chooseItem(sign),
           m.trazo ? (() => { const i = icon(''); i.setAttribute('viewBox', '0 0 24 24'); i.setAttribute('width', 20); i.setAttribute('height', 20); i.append(sv('path', { d: m.trazo })); return i; })() : m.texto, { class: 'pb mine' });
+        const del = btn(t('quitarSigno') + ': ' + name, null, () => {
+          if (!confirm(t('confirmarQuitarSigno', { n: name }))) return;
+          forget(m);
+          api.redraw();
+        }, '−', { class: 'pb del' });
+        return h('span', { class: 'mineg' }, pick, del);
       }),
-      btn(t('otroSigno'), pen.chosen && endSigns().some((x) => typeof x === 'object'), () => {
+      btn(t('otroSigno'), null, () => {
         const v = prompt(t('escribiSigno'));
-        if (v && v.trim()) { remember({ texto: v.trim() }); chooseSign({ texto: v.trim() }); }
+        if (v && v.trim()) { remember({ texto: v.trim() }); chooseItem({ texto: v.trim() }); }
       }, t('otro'), { class: 'pb wide' }),
       btn(t('dibujarSigno'), pen.tool === 'signo', () => set({ tool: pen.tool === 'signo' ? 'lapiz' : 'signo' }), t('dibujarSigno'), { class: 'pb wide' }));
     const colors = row('colors',
       btn(t('tinta'), !pen.color, () => set({ color: '' }), h('span', { class: 'sw', style: 'background:var(--ink)' })),
       COLORS.map((c) => btn(c.name.es, pen.color === c.hex, () => set({ color: c.hex }), h('span', { class: 'sw', style: `background:${c.hex}` }))));
-    const temaTxt = pen.tema === 'auto' ? t('temaProponer') : pen.tema ? pen.tema : t('tema');
-    const relTxt = RELS.find(([k]) => k === pen.relevancia)?.[1] || (typeof pen.relevancia === 'object' ? pen.relevancia.texto : t('relevancia'));
-    const marks = row('marks',
-      btn(t('tema'), !!pen.tema, () => set({ menu: pen.menu === 'tema' ? '' : 'tema' }), temaTxt, { class: 'pb wide', 'aria-expanded': String(pen.menu === 'tema') }),
-      btn(t('relevancia'), !!pen.relevancia, () => set({ menu: pen.menu === 'rel' ? '' : 'rel' }), relTxt, { class: 'pb wide', 'aria-expanded': String(pen.menu === 'rel') }));
     let menu = null;
     if (pen.menu === 'tema') {
+      const is = (v) => th && th.tema === v;
       menu = row('menu',
-        btn(t('temaProponer'), pen.tema === 'auto', () => set({ tema: 'auto', menu: '' }), t('temaProponer'), { class: 'pb wide' }),
-        THEMES.map((c) => btn(t('tema') + ' ' + c, pen.tema === c, () => set({ tema: c, menu: '' }), c)),
-        btn(t('otro'), pen.tema && pen.tema !== 'auto' && !THEMES.includes(pen.tema), () => {
-          const v = prompt(t('escribiTema'), pen.tema === 'auto' ? '' : pen.tema);
-          if (v != null) set({ tema: v.trim(), menu: '' });
+        btn(t('temaLetras'), is('auto') && th.estilo !== 'numero', () => setTheme({ tema: 'auto', estilo: 'letra' }), t('temaLetras'), { class: 'pb wide' }),
+        btn(t('temaNumeros'), is('auto') && th.estilo === 'numero', () => setTheme({ tema: 'auto', estilo: 'numero' }), t('temaNumeros'), { class: 'pb wide' }),
+        THEMES.map((c) => btn(t('tema') + ' ' + c, is(c), () => setTheme({ tema: c }), c)),
+        btn(t('otro'), th && th.tema !== 'auto' && th.tema !== OFF_THEME && !THEMES.includes(th.tema), () => {
+          const v = prompt(t('escribiTema'), th && th.tema !== 'auto' ? th.tema : '');
+          if (v != null && v.trim()) setTheme({ tema: v.trim() });
         }, t('otro'), { class: 'pb wide' }),
-        btn(t('sinTema'), !pen.tema, () => set({ tema: '', menu: '' }), t('sinTema'), { class: 'pb wide' }));
-    } else if (pen.menu === 'rel') {
-      menu = row('menu',
-        RELS.map(([k, g]) => btn(t('rel_' + k), pen.relevancia === k, () => set({ relevancia: k, menu: '' }), g, { class: 'pb rel-' + k })),
-        btn(t('otro'), typeof pen.relevancia === 'object', () => {
-          const v = prompt(t('escribiRelevancia'));
-          if (v && v.trim()) set({ relevancia: { texto: v.trim() }, menu: '' });
-        }, t('otro'), { class: 'pb wide' }),
-        btn(t('sinRelevancia'), !pen.relevancia, () => set({ relevancia: '', menu: '' }), t('sinRelevancia'), { class: 'pb wide' }));
+        btn(t('fueraTema'), is(OFF_THEME), () => setTheme({ tema: OFF_THEME }), OFF_THEME),
+        btn(t('sinTema'), !th, () => setTheme(null), t('sinTema'), { class: 'pb wide' }));
     }
-    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, styles, ends, signs, colors, marks, menu);
+    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, styles, ends, signs, menu, own, colors);
   }
 
   // ---------- captura ----------
@@ -233,7 +271,7 @@ export function createPencil(api) {
       const nombre = prompt(t('nombreSigno')) || '';
       remember({ trazo, nombre: nombre.trim() });
       pen.tool = 'lapiz';
-      chooseSign(nombre.trim() ? { trazo, nombre: nombre.trim() } : { trazo });
+      chooseItem(nombre.trim() ? { trazo, nombre: nombre.trim() } : { trazo });
       api.toast(t('signoGuardado'));
       return;
     }
@@ -245,35 +283,37 @@ export function createPencil(api) {
     if (!anchor) return;
     const s = { id: uid('k'), at: Date.now(), type: shape.type, color: pen.color || null, look: currentLook(shape.type) };
     s.raw = { w: anchor.id, pts: toLocal(simplify(c.pts), anchor, geo.em) };
-    if (pen.tema) s.tema = pen.tema;
-    if (pen.relevancia) s.relevancia = pen.relevancia;
     let adjusted = null;
     switch (shape.type) {
-      case 'toque':
-        if (!pen.lastSign && !pen.tema && !pen.relevancia) return; // sin signo elegido, un toque no deja un punto suelto
+      case 'toque': {
+        // un toque sobre una palabra pone ahí los signos de la punta elegida; sin signos, no deja nada
+        const items = shown();
+        if (!items.length) return;
         s.type = 'sello';
         s.w = shape.w;
-        s.sign = pen.lastSign;
+        s.items = items;
+        delete s.look;
         break;
+      }
       case 'nido': {
         const order = verseOrder(doc);
         let a = order.get(shape.la), b = order.get(shape.lb);
         if (a == null || b == null) return;
         if (a > b) [a, b] = [b, a];
         const list = doc.strokes.filter((x) => x.type === 'nido')
-          .map((x) => ({ a: order.get(x.la), b: order.get(x.lb), tema: x.tema }))
+          .map((x) => ({ a: order.get(x.la), b: order.get(x.lb) }))
           .filter((x) => x.a != null && x.b != null)
-          .map((x) => ({ ...x, a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) }));
+          .map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) }));
         if (list.some((x) => crosses(x, { a, b }))) {
           const f = fit(list, { a, b });
           if (f) { adjusted = { la: shape.la, lb: shape.lb }; a = f.a; b = f.b; }
         }
         const ids = [...order.keys()];
-        s.kind = shape.kind;
+        // la clase de signo del margen la elige la persona en la paleta, no la mano
+        s.kind = pen.nestKind;
         s.la = ids[a - 1];
         s.lb = ids[b - 1];
         if (adjusted) s.drawn = adjusted;
-        if (pen.tema === 'auto') s.tema = nextLetter(list, { a, b });
         break;
       }
       case 'conexion': case 'linea':
@@ -295,20 +335,44 @@ export function createPencil(api) {
       default:
         s.type = 'libre';
     }
-    if (s.tema === 'auto') delete s.tema;
+    if (s.type !== 'nido') fixAuto(s, doc);
     api.apply(t('op_lapiz'), (d) => { d.strokes.push(s); return true; });
     pen.lastId = s.id;
     if (adjusted) api.toast(t('ajusteCruce'), { label: t('comoLoDibuje'), run: () => keepCrossing(s.id) });
     api.redraw();
   }
 
+  /**
+   * Fuera del margen no hay anidación de la que calcular el tema: el tema
+   * automático se resuelve al dibujar, con la primera letra (o número) libre.
+   */
+  function fixAuto(s, doc) {
+    const ends = s.type === 'sello' ? ['items'] : ['h0', 'h1'];
+    const get = (k) => (k === 'items' ? s.items : s.look?.[k]);
+    if (!ends.some((k) => normEnd(get(k)).some((x) => x.tema === 'auto'))) return;
+    const used = new Set();
+    const all = doc.strokes.map(migrateStroke);
+    for (const x of all) for (const e of [x.look?.h0, x.look?.h1, x.items]) for (const i of normEnd(e)) if (i.tema && i.tema !== 'auto') used.add(i.tema);
+    const order = verseOrder(doc);
+    const nests = all.filter((x) => x.type === 'nido' && order.has(x.la) && order.has(x.lb))
+      .map((x) => { const a = order.get(x.la), b = order.get(x.lb); return { a: Math.min(a, b), b: Math.max(a, b), h0: x.look?.h0, h1: x.look?.h1 }; });
+    resolveThemes(nests).forEach((l) => l && used.add(l));
+    const pick = (estilo) => {
+      if (estilo === 'numero') { let k = 1; while (used.has(String(k))) k++; return String(k); }
+      return LETTERS.find((c) => !used.has(c)) || 'A';
+    };
+    for (const k of ends) {
+      const list = normEnd(get(k)).map((i) => (i.tema === 'auto' ? { tema: pick(i.estilo) } : i));
+      if (k === 'items') s.items = list; else s.look[k] = list;
+    }
+  }
+
   function currentLook(type) {
-    let lk;
-    if (pen.chosen) lk = look(pen.style, pen.h0, pen.h1);
-    else if (type === 'nido') lk = { ...nestLook(), style: pen.style };
-    else if (type === 'linea' || type === 'lazo') lk = look(pen.style, 'ninguno', 'vertice');
-    else lk = look(pen.style);
-    return lk;
+    if (pen.chosen) return { style: pen.style, h0: pen.lk.h0, h1: pen.lk.h1 };
+    // lo que se propone sin elegir nada: el corchete sube y baja; la línea apunta al final
+    if (type === 'nido') return { style: pen.style, h0: [{ s: 'sube', n: 1 }], h1: [{ s: 'baja', n: 1 }] };
+    if (type === 'linea' || type === 'lazo') return { style: pen.style, h0: [], h1: [{ s: 'vertice' }] };
+    return { style: pen.style, h0: [], h1: [] };
   }
 
   /** Borra todo lo dibujado con el lápiz. Se puede deshacer. */
@@ -317,19 +381,6 @@ export function createPencil(api) {
     if (!n || !confirm(t('confirmarBorrarTodo', { n }))) return;
     api.apply(t('op_borrarTodo'), (d) => { d.strokes = []; return true; });
     api.toast(t('borradoTodo'));
-  }
-
-  /** «Como lo dibujé»: deshace el reconocimiento y deja el trazo tal cual. */
-  function asDrawn(id) {
-    if (!id) return;
-    api.apply(t('comoLoDibuje'), (d) => {
-      const s = d.strokes.find((x) => x.id === id);
-      if (!s || !s.raw) return false;
-      if (s.type === 'nido' && s.drawn) { s.la = s.drawn.la; s.lb = s.drawn.lb; delete s.drawn; return true; }
-      for (const k of ['kind', 'la', 'lb', 'w0', 'w1', 'ws', 'w', 'shape', 'free', 'drawn']) delete s[k];
-      s.type = 'libre';
-      return true;
-    });
   }
 
   function keepCrossing(id) {
@@ -415,34 +466,40 @@ export function createPencil(api) {
     const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
     poemEl.append(svg);
     const order = verseOrder(doc);
+    const strokes = doc.strokes.map(migrateStroke);
 
-    // anidación: niveles y escalonado
-    const nests = doc.strokes.filter((s) => s.type === 'nido' && geo.byLine.has(s.la) && geo.byLine.has(s.lb));
-    const items = nests.map((s) => { const a = order.get(s.la), b = order.get(s.lb); return { a: Math.min(a, b), b: Math.max(a, b) }; });
+    // anidación: niveles, escalonado y temas (los automáticos salen de la posición)
+    const nests = strokes.filter((s) => s.type === 'nido' && geo.byLine.has(s.la) && geo.byLine.has(s.lb));
+    const items = nests.map((s) => { const a = order.get(s.la), b = order.get(s.lb); return { a: Math.min(a, b), b: Math.max(a, b), h0: s.look.h0, h1: s.look.h1 }; });
     const lay = layout(items).items;
+    const labels = resolveThemes(items);
     const depth = lay.length ? Math.max(...lay.map((x) => x.level)) + 1 : 0;
     const tipBase = geo.digitsLeft - 15; // lugar para el signo antes del número
+    const ids = [...order.keys()];
     nests.forEach((s, i) => {
       const it = lay[i];
-      const ids = [...order.keys()];
       const la = geo.byLine.get(ids[it.a - 1]), lb = geo.byLine.get(ids[it.b - 1]);
       if (!la || !lb) return;
       const col = depth - 1 - it.level; // 0 = el más cercano al texto
       const spine = tipBase - ARM - col * STEP;
       const tip0 = tipBase - it.shift0 * 12, tip1 = tipBase - it.shift1 * 12;
       const tip = Math.min(tip0, tip1);
+      // un tramo muy corto (un verso, o versos muy juntos) se abre un poco para que se lea como signo
+      let y0 = la.mid, y1 = lb.mid;
+      if (y1 - y0 < 8) { const m = (y0 + y1) / 2; y0 = m - 4; y1 = m + 4; }
       const g = group(svg, s);
-      const d = nestPath(s.kind || 'corchete', spine, tip, la.mid, lb.mid);
-      stroke(g, d, s);
-      if (tip0 !== tip1) stroke(g, `M${tip} ${tip0 < tip1 ? lb.mid : la.mid} H${Math.max(tip0, tip1)}`, s);
-      ends(g, s, { x: tip0, y: la.mid, dir: [1, 0] }, { x: tip1, y: lb.mid, dir: [1, 0] });
-      const lab = labelText(s);
-      if (lab) text(g, lab, spine - 2, la.mid - geo.em * 0.55, s, 'start', rel(s));
+      stroke(g, nestPath(s.kind || 'corchete', spine, tip, y0, y1), s);
+      if (tip0 !== tip1) stroke(g, `M${tip} ${tip0 < tip1 ? y1 : y0} H${Math.max(tip0, tip1)}`, s);
+      // en el margen, los signos de cada punta van dentro del ángulo del brazo: arriba del de
+      // arriba, abajo del de abajo; si otro signo termina en el mismo verso, un renglón más afuera
+      nestEnd(g, normEnd(s.look.h0), tip0, y0, spine, -1, it.a, labels[i], color(s));
+      nestEnd(g, normEnd(s.look.h1), tip1, y1, spine, 1, it.b, labels[i], color(s));
       if (it.cruce) g.classList.add('cruce');
     });
+    placeRows();
 
     // conexiones por la derecha: las que envuelven a otras van más afuera
-    const cons = doc.strokes.filter((s) => s.type === 'conexion' && geo.byWord.has(s.w0) && geo.byWord.has(s.w1));
+    const cons = strokes.filter((s) => s.type === 'conexion' && geo.byWord.has(s.w0) && geo.byWord.has(s.w1));
     const span = (s) => { const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1); return [Math.min(a.y0, b.y0), Math.max(a.y0, b.y0)]; };
     cons.forEach((s) => {
       const [y0, y1] = span(s);
@@ -450,17 +507,17 @@ export function createPencil(api) {
       const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
       const lines = geo.ctx.lines.filter((l) => l.mid >= Math.min(a.y0, b.y0) - 1 && l.mid <= Math.max(a.y1, b.y1) + 1);
       const edge = Math.max(...lines.map((l) => l.right), a.x1, b.x1);
-      const p0 = { x: a.x1 + 3, y: (a.y0 + a.y1) / 2 }, p1 = { x: b.x1 + 3, y: (b.y0 + b.y1) / 2 };
+      // en los signos dobles, el segundo queda más allá de la punta: se le deja lugar antes de la palabra
+      const room = (e) => (normEnd(e).some((x) => ['doble-barra', 'doble-vertice', 'dos-copetes'].includes(x.s)) ? 7 : 0);
+      const p0 = { x: a.x1 + 3 + room(s.look.h0), y: (a.y0 + a.y1) / 2 }, p1 = { x: b.x1 + 3 + room(s.look.h1), y: (b.y0 + b.y1) / 2 };
       const g = group(svg, s);
       stroke(g, rightArc(p0, p1, edge, { level }), s);
       ends(g, s, { ...p0, dir: [-1, 0] }, { ...p1, dir: [-1, 0] });
-      label(g, s, p0, geo);
     });
 
-    for (const s of doc.strokes) {
+    for (const s of strokes) {
       if (s.type === 'nido' || s.type === 'conexion') continue;
-      const g = drawOther(svg, s, geo);
-      if (g === false) continue;
+      drawOther(svg, s, geo);
     }
   }
 
@@ -470,10 +527,7 @@ export function createPencil(api) {
       const w = W(s.w);
       if (!w) return false;
       const g = group(svg, s);
-      const cx = (w.x0 + w.x1) / 2, y = w.y0 - 4;
-      if (s.sign) glyph(g, s.sign, { x: cx, y: y - 4, dir: [0, -1] }, color(s), true);
-      const lab = labelText(s);
-      if (lab) text(g, lab, cx + (s.sign ? 9 : 0), y - 2, s, s.sign ? 'start' : 'middle', rel(s));
+      row(g, normEnd(s.items), w.x0, w.y0 - 7, 1, color(s));
       return g;
     }
     if (s.type === 'linea' && !s.free) {
@@ -483,7 +537,6 @@ export function createPencil(api) {
       const g = group(svg, s);
       stroke(g, k.d, s);
       ends(g, s, { ...k.p0, dir: k.dir0 }, { ...k.p1, dir: k.dir1 });
-      label(g, s, k.p0, geo);
       return g;
     }
     if (s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') {
@@ -513,9 +566,13 @@ export function createPencil(api) {
         }
         const dy = to.y - from.y;
         stroke(g, `M${from.x} ${from.y} C${from.x + 30} ${from.y} ${to.x} ${to.y - dy * 0.5} ${to.x} ${to.y}`, s);
+        // lo que se eligió para el inicio va sobre la figura
+        row(g, normEnd(s.look?.h0).filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
         ends(g, s, null, { ...to, dir: [0, Math.sign(dy) || 1] });
+      } else {
+        // una figura no tiene puntas: sus signos van arriba, a la izquierda
+        row(g, [...normEnd(s.look?.h0), ...normEnd(s.look?.h1)].filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
       }
-      label(g, s, { x: box.x0, y: box.y0 }, geo);
       return g;
     }
     // libre, o línea con una punta libre: el trazo tal cual, enganchado a su palabra
@@ -533,12 +590,10 @@ export function createPencil(api) {
       const dir = (p, q) => { const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
       ends(g, s, { ...pts[0], dir: dir(pts[Math.min(2, n - 1)], pts[0]) }, { ...pts[n - 1], dir: dir(pts[Math.max(n - 3, 0)], pts[n - 1]) });
     }
-    label(g, s, pts[0], geo);
     return g;
   }
 
   const color = (s) => s.color || 'var(--ink)';
-  const rel = (s) => (typeof s.relevancia === 'string' ? s.relevancia : '');
 
   function group(svg, s) {
     const g = sv('g', { 'data-stroke': s.id, class: 'stroke t-' + s.type });
@@ -573,54 +628,129 @@ export function createPencil(api) {
     g.append(sv('path', { d, class: 'hit', fill: 'none', stroke: 'transparent', 'stroke-width': 16 }));
   }
 
-  /** Signos en las puntas: p0 y p1 con dir = hacia dónde apunta el signo. */
+  /**
+   * Las dos puntas. En cada una, la forma de la cabeza va en la punta misma;
+   * los demás signos, en fila al costado, en el orden de Peirce, alejándose de
+   * la punta hacia el cuerpo del trazo.
+   */
   function ends(g, s, p0, p1) {
     const lk = s.look || {};
-    if (p0 && lk.h0 && lk.h0 !== 'ninguno') glyph(g, lk.h0, p0, color(s));
-    if (p1 && lk.h1 && lk.h1 !== 'ninguno') glyph(g, lk.h1, p1, color(s));
-    if (p0 && lk.t0) text(g, lk.t0, p0.x - p0.dir[0] * 10, p0.y - 8, s, 'middle');
-    if (p1 && lk.t1) text(g, lk.t1, p1.x - p1.dir[0] * 10, p1.y - 8, s, 'middle');
+    if (p0) tipSigns(g, normEnd(lk.h0), p0, color(s), '');
+    if (p1) tipSigns(g, normEnd(lk.h1), p1, color(s), '');
   }
 
-  function label(g, s, p, geo) {
-    const lab = labelText(s);
-    if (lab) text(g, lab, p.x, p.y - geo.em * 0.25, s, 'middle', rel(s));
+  // filas del margen pendientes: se ubican todas juntas para que no se pisen
+  let rows = [];
+  function nestEnd(g, list, tip, y, spine, side, verse, auto, col) {
+    if (!list.length) return;
+    const shape = list.find(isShape);
+    if (shape) glyph(g, shape.s, { x: tip, y, dir: [1, 0] }, col);
+    const items = list.filter((x) => x !== shape);
+    if (items.length) rows.push({ g, items, x: spine + 3, y, side, key: verse + (side < 0 ? 'a' : 'b'), w: rowWidth(items, auto), auto, col });
+  }
+  /**
+   * Cada fila va dentro del ángulo de su brazo. Si dos signos terminan en el
+   * mismo verso y sus filas se tocarían, la del signo de afuera pasa a un
+   * renglón más afuera; si la que estorba es de un verso vecino, se corre a la derecha.
+   */
+  function placeRows() {
+    const order = rows.slice().sort((p, q) => p.y - q.y || q.x - p.x);
+    const placed = [];
+    for (const r of order) {
+      let k = 0, x = r.x;
+      for (let guard = 0; guard < 24; guard++) {
+        const y = r.y + r.side * (11 + k * 12);
+        const hit = placed.find((o) => x < o.x + o.w + 3 && o.x < x + r.w + 3 && Math.abs(o.y - y) < 13);
+        if (!hit) { placed.push({ x, y, w: r.w, key: r.key }); row(r.g, r.items, x, y, 1, r.col, r.auto); break; }
+        if (hit.key === r.key) k++; else x = hit.x + hit.w + 4;
+      }
+    }
+    rows = [];
   }
 
-  function text(g, str, x, y, s, anchor = 'middle', relv = '') {
-    const tx = sv('text', { x, y, 'text-anchor': anchor, class: 'inklabel' + (relv ? ' rel-' + relv : ''), fill: s.color || 'var(--ink)' });
-    tx.textContent = str;
-    g.append(tx);
+  function tipSigns(g, list, p, col, auto) {
+    if (!list.length) return;
+    const shape = list.find(isShape);
+    if (shape) glyph(g, shape.s, p, col);
+    const rest = list.filter((x) => x !== shape);
+    if (!rest.length) return;
+    const [dx, dy] = p.dir || [1, 0];
+    // punta más bien horizontal: la fila va arriba, hacia el cuerpo del trazo;
+    // más bien vertical: a la derecha del trazo, un poco antes de la punta
+    if (Math.abs(dx) >= Math.abs(dy)) row(g, rest, p.x - dx * 4, p.y - 12, dx > 0 ? -1 : 1, col, auto);
+    else row(g, rest, p.x + 7, p.y - dy * 10, 1, col, auto);
   }
 
-  /** Un signo de la paleta (o libre) en una punta. */
+  // ancho de cada signo en una fila
+  const WIDTH = { sube: 7, baja: 7, 'rel-alta': 10, 'rel-baja': 10 };
+
+  const itemWidth = (it, auto) => {
+    if (it.s) return ((isShape(it) ? 12 : WIDTH[it.s] || 10) * (it.n || 1)) + 3;
+    if (it.trazo) return 18;
+    const str = it.tema ? (it.tema === 'auto' ? auto : it.tema) : it.texto;
+    return str ? str.length * 7 + 6 : 0;
+  };
+  const rowWidth = (items, auto) => items.reduce((n, it) => n + itemWidth(it, auto), 0);
+
+  /** Una fila de signos desde (x, y), hacia la derecha (sx = 1) o la izquierda (sx = −1). */
+  function row(g, items, x, y, sx, col, auto = '') {
+    for (const it of items) {
+      if (it.s) {
+        const w = isShape(it) ? 12 : WIDTH[it.s] || 10;
+        for (let k = 0; k < (it.n || 1); k++) {
+          const cx = x + sx * w / 2;
+          if (isShape(it)) glyph(g, it.s, { x: cx + 4, y, dir: [1, 0] }, col);
+          else glyph(g, it.s, { x: cx, y, dir: [1, 0] }, col, true);
+          x += sx * w;
+        }
+        x += sx * 3;
+      } else if (it.trazo) {
+        const cx = x + sx * 8;
+        g.append(sv('path', { d: it.trazo, transform: `translate(${(cx - 7).toFixed(1)} ${(y - 7).toFixed(1)}) scale(.58)`, fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        x += sx * 18;
+      } else {
+        const str = it.tema ? (it.tema === 'auto' ? auto : it.tema) : it.texto;
+        if (!str) continue;
+        const tx = sv('text', { x: x.toFixed(1), y: (y + 4).toFixed(1), 'text-anchor': sx < 0 ? 'end' : 'start', class: 'inklabel' + (it.tema ? ' tema' : ''), fill: col });
+        tx.textContent = str;
+        g.append(tx);
+        x += sx * (str.length * 7 + 6);
+      }
+    }
+  }
+
+  /**
+   * Un signo. Las formas de cabeza se dibujan con la punta en p y hacia dir;
+   * en las dobles, la línea llega a la primera y la segunda queda más allá.
+   * Los demás (stamp) van centrados en p.
+   */
   function glyph(g, sign, p, col, stamp = false) {
     const { x, y } = p;
     const [dx, dy] = p.dir || [1, 0];
     const nx = -dy, ny = dx; // perpendicular
-    const S = 6;
+    const S = 6, GAP = 5;
     const at = (a, b) => `${(x + dx * a + nx * b).toFixed(1)} ${(y + dy * a + ny * b).toFixed(1)}`;
     const line = (d, c = col, w = 1.5) => g.append(sv('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     const circ = (r, attrs) => g.append(sv('circle', { cx: (x + dx * (stamp ? 0 : r)).toFixed(1), cy: (y + dy * (stamp ? 0 : r)).toFixed(1), r, ...attrs }));
-    if (typeof sign === 'object') {
-      if (sign.texto) { const tx = sv('text', { x: x + dx * 6, y: y + 4, 'text-anchor': dx < 0 ? 'end' : 'start', class: 'inklabel', fill: col }); tx.textContent = sign.texto; g.append(tx); }
-      else if (sign.trazo) { const cx = stamp ? x : x + dx * 6, cy = stamp ? y : y + dy * 6; g.append(sv('path', { d: sign.trazo, transform: `translate(${(cx - 7).toFixed(1)} ${(cy - 7).toFixed(1)}) scale(.58)`, fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
-      return;
-    }
+    const vert = (o) => `M${at(o - S, -S * 0.8)} L${at(o, 0)} L${at(o - S, S * 0.8)}`;
+    const half = (o) => `M${at(o - S, -S * 0.9)} L${at(o, 0)}`;
+    const bar = (o) => `M${at(o, -S)} L${at(o, S)}`;
     switch (sign) {
-      case 'barra': line(`M${at(0, -S)} L${at(0, S)}`); break;
-      case 'doble-barra': line(`M${at(0, -S)} L${at(0, S)} M${at(-4, -S)} L${at(-4, S)}`); break;
-      case 'vertice': line(`M${at(-S, -S * 0.8)} L${at(0, 0)} L${at(-S, S * 0.8)}`); break;
-      case 'doble-vertice': line(`M${at(-S, -S * 0.8)} L${at(0, 0)} L${at(-S, S * 0.8)} M${at(-S - 5, -S * 0.8)} L${at(-5, 0)} L${at(-S - 5, S * 0.8)}`); break;
-      case 'media': line(`M${at(-S, -S * 0.9)} L${at(0, 0)}`); break;
-      case 'dos-copetes': line(`M${at(-S, -S * 0.9)} L${at(0, 0)} M${at(-S - 5, -S * 0.9)} L${at(-5, 0)}`); break;
-      case 'sube': { const ox = stamp ? x : x + dx * 5; line(`M${ox} ${y + 7} V${y - 7} M${ox - 4} ${y - 3} L${ox} ${y - 7} L${ox + 4} ${y - 3}`, RED, 1.7); break; }
-      case 'baja': { const ox = stamp ? x : x + dx * 5; line(`M${ox} ${y - 7} V${y + 7} M${ox - 4} ${y + 3} L${ox} ${y + 7} L${ox + 4} ${y + 3}`, BLUE, 1.7); break; }
+      case 'barra': line(bar(0)); break;
+      case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
+      case 'vertice': line(vert(0)); break;
+      case 'doble-vertice': line(vert(0) + ' ' + vert(GAP)); break;
+      case 'media': line(half(0)); break;
+      case 'dos-copetes': line(half(0) + ' ' + half(GAP)); break;
+      case 'sube': { const ox = stamp ? x : x + dx * 5, k = stamp ? 6 : 7; line(`M${ox} ${y + k} V${y - k} M${ox - 3.5} ${y - k + 3.5} L${ox} ${y - k} L${ox + 3.5} ${y - k + 3.5}`, RED, 1.7); break; }
+      case 'baja': { const ox = stamp ? x : x + dx * 5, k = stamp ? 6 : 7; line(`M${ox} ${y - k} V${y + k} M${ox - 3.5} ${y + k - 3.5} L${ox} ${y + k} L${ox + 3.5} ${y + k - 3.5}`, BLUE, 1.7); break; }
       case 'positivo': { circ(4.6, { fill: 'var(--paper)', stroke: GOLD, 'stroke-width': 1.4 }); const c = stamp ? [x, y] : [x + dx * 4.6, y + dy * 4.6]; line(`M${c[0] - 2.6} ${c[1]} H${c[0] + 2.6} M${c[0]} ${c[1] - 2.6} V${c[1] + 2.6}`, GOLD, 1.3); break; }
       case 'negativo': { circ(4.6, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); const c = stamp ? [x, y] : [x + dx * 4.6, y + dy * 4.6]; line(`M${c[0] - 2.6} ${c[1]} H${c[0] + 2.6}`, col, 1.3); break; }
       case 'abstracto': circ(4, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); break;
       case 'saturacion': circ(4, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); circ(1.4, { fill: col }); break;
       case 'concreto': circ(4, { fill: col }); break;
+      case 'rel-alta': g.append(sv('path', { d: `M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5}Z`, fill: HIGH, stroke: HIGH, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
+      case 'rel-baja': g.append(sv('path', { d: `M${x} ${y + 4.5} L${x + 4.5} ${y - 3.5} L${x - 4.5} ${y - 3.5}Z`, fill: LOW, stroke: LOW, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
       default: break;
     }
   }

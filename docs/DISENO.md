@@ -95,41 +95,48 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 - **Conexiones por la derecha:** un trazo que sale de una palabra hacia la derecha y vuelve a otra palabra se suaviza en una curva ondulada que pasa por fuera del verso más largo del tramo, enganchada a las dos palabras. No se endereza ni se vuelve corchete: la curva se lee mejor. Si varias conexiones se envuelven, cada una pasa un poco más afuera para no tocarse. Llevan los signos de la paleta en sus puntas, como cualquier línea.
 - Las líneas llevan **etiqueta**.
 
-### Lápiz: una paleta, dos puntas (decidido el 15-12-2026)
+### Lápiz: una paleta, dos puntas (decidido el 15-12-2026; puntas acumulativas desde el 16-12-2026)
 
-Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada punta.
+Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, una **lista** de signos (no uno solo).
 
 - **Estilos** $E$ (6): continuo, punteado, cortado, gruesa, doble, ondulante. El subrayado usa estos mismos 6; no hay fila aparte.
-- **Signos** $H$ (14), una sola paleta:
-  - cabezas: sin signo, barra, doble barra, vértice, doble vértice, media, dos copetes;
-  - tensión: sube (rojo), baja (azul);
-  - valor: positivo (dorado), negativo (negro);
-  - esferas: abstracto (vacía), saturación (con punto), concreto (llena).
-- **Punta** (3): Al inicio, Al final, En los dos (con palabras: le dan apoyo al ojo entre tantos botones de signos). Dice qué punta se está eligiendo; cada punta recuerda su signo. «En los dos» pone el mismo signo en ambas.
-- Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
-- **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
-- Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
+- **Signos**, una sola paleta, en el orden fenomenológico de Peirce (forma, existencia, valor), que es también el orden en que se dibujan y se escriben, se toquen como se toquen:
+  1. **sin cabeza**: vacía la punta elegida (es la manera de limpiar);
+  2. **forma de la cabeza**, una sola por punta: barra, doble barra, media, dos copetes, vértice, doble vértice. Primero las condiciones (barra y doble barra; media y dos copetes, habilitante y favorecedora) y después causa y creación (vértice y doble vértice) — *correspondencia pendiente de confirmar*;
+  3. **tensión**: sube (rojo), baja (azul);
+  4. **densidad** (existencia): abstracto (vacía), saturación (con punto), concreto (llena);
+  5. **valor**: positivo (dorado), negativo;
+  6. **relevancia**: alta ▲ (naranja), baja ▼ (gris). No hay marca para «sin relevancia»: sin relevancia es no poner nada;
+  7. **tema** (menú): Proponer letras, Proponer números, A–Z, Otro…, Fuera de tema ···, Sin tema;
+  8. lo libre: signos propios escritos o dibujados.
+- **Todo se combina con todo.** Una punta puede llevar, por ejemplo, vértice, flecha que sube, positivo, relevancia alta y la letra A: $h_0 = \langle >,\ \uparrow,\ \oplus,\ \blacktriangle,\ A \rangle$. Tocar un signo lo suma a la punta elegida; la forma de la cabeza reemplaza a la anterior.
+- **Intensidad por repetición.** Tocar otra vez el mismo signo lo repite: 1, 2 o 3 veces ($\uparrow, \uparrow\uparrow, \uparrow\uparrow\uparrow$); el botón lleva arriba a la derecha un número chico con la cuenta; el cuarto toque lo quita. Vale para tensión, densidad, valor y relevancia; no para el tema ni para la forma de la cabeza.
+- **Signos dobles.** En la doble barra, el doble vértice y los dos copetes, la línea llega al primero; el segundo queda más allá, con un poco de aire. Así se lee como signo doble y no como una línea que atraviesa dos.
+- **Punta** (3): Al inicio, Al final, En los dos (con palabras: le dan apoyo al ojo entre tantos botones de signos). Dice a qué punta van los toques; la paleta muestra lo que tiene esa punta.
+- **Dónde se dibujan.** La forma de la cabeza, en la punta misma; los demás signos, en fila al costado de la punta: en una línea horizontal, arriba y hacia el cuerpo de la línea; en una vertical, a la derecha y un poco antes de la punta; en el margen, dentro del ángulo del brazo (arriba del brazo de arriba, abajo del de abajo). Si dos filas se tocarían, una se corre.
+- **Sello o cabeza según el gesto:** tocar una palabra pone ahí los signos de la punta elegida, en fila sobre la palabra; trazar una línea los pone en las puntas. Sin signos elegidos, un toque no deja nada.
+- **Por omisión**, mientras no se elija nada: el corchete del margen sube arriba y baja abajo; la línea entre palabras y el lazo terminan en vértice. En cuanto se toca un signo, se dibuja exactamente lo elegido.
+- **Signos propios.** «Otro…» (escrito) y «Dibujar un signo» (a mano) los guardan en la paleta personal, en el navegador. Junto a cada uno, un botón chico «−» lo quita de la paleta, con confirmación; lo ya dibujado no cambia. Los signos de la paleta del sistema no se pueden quitar.
+- Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte.
 - **Anidación, siempre a la izquierda de los versos** (como las suposiciones anidadas de una deducción del cálculo proposicional): ahí quedan los vértices.
-  - **Tres formas**, que decide el trazo: corchete «[» (con esquinas), paréntesis «(» (curvo), llave «{» (con un pico al medio). Cada una conserva su forma: un paréntesis no se vuelve corchete.
-  - **Cada punta lleva un signo** de la paleta, como cualquier línea: también vértices y barras, no solo sube, baja, positivo, negativo y esferas. Por omisión: la flecha roja que sube arriba y la azul que baja abajo.
+  - **El corchete va por omisión**, como en la deducción. Llave y paréntesis se eligen en la fila «Margen» de la paleta: la forma ya no la decide la mano (un trazo apurado parecía llave sin quererlo). Lo dibujado antes conserva su forma.
+  - Un tramo de un solo verso, o de versos muy juntos, se abre un poco para que se lea como signo y no como una raya; la llave ya no hace un dibujo raro hacia la izquierda.
   - **Las puntas se enganchan al centro del verso** y terminan antes del número: el signo nunca tapa la numeración.
-  - **El nivel acomoda solo la separación:** un signo dentro de otro va más cerca del texto, a distancia fija; el de afuera se corre. El margen se ensancha lo que haga falta; no hay franja del borde que se trague el trazo.
-  - **Dos signos no se cruzan, salvo que se quiera:** uno está dentro del otro o fuera de él; si un trazo cruzaría, se propone ajustarlo al verso más cercano que respete el anidamiento (ver «Corchetes cruzados»). Si dos signos terminan en el mismo verso, sus puntas se escalonan para que los signos no se superpongan.
+  - **El nivel acomoda solo la separación:** un signo dentro de otro va más cerca del texto, a distancia fija; el de afuera se corre. El margen se ensancha lo que haga falta.
+  - **Dos signos no se cruzan, salvo que se quiera** (ver «Corchetes cruzados»). Si dos signos terminan en el mismo verso, sus puntas se escalonan.
   - Respeta el color elegido, también en la línea.
-  - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
-  - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Cada punta tiene dos lugares: un **signo** (de la paleta o libre) y un **rótulo** de texto; además, la línea puede llevar un rótulo en el medio. Elegir uno no borra el otro: un corchete puede llevar «A» y la flecha que sube en la misma punta.
-    - **Tema.** Lo que el sistema propone y ordena: una letra mayúscula, A a Z, y adentro de un tema, un subtema numerado que dice de cuál depende (dentro de A: A1, A2; dentro de A1: A1.1, A1.2). Fuera de todo tema se propone la primera letra sin usar. Pero el rótulo acepta **cualquier texto**: una minúscula, una palabra («la casa»), un número romano; lo libre se respeta tal cual y no altera la numeración propuesta.
-    - **Inicio y cierre.** El tema se pone en la punta de arriba, en la de abajo o en las dos, con la misma elección de punta que los signos (Al inicio, Al final, En los dos). Inicio y cierre distintos dicen una transición: «A» arriba y «B» abajo es un tramo que pasa de A a B. La punta elegida se ve siempre, para no poner una letra en la punta que no se quería.
-    - **Relevancia.** Alta ▲, baja ▼, alta y después baja ▲▼, baja y después alta ▼▲, fuera de tema ···, o un texto libre («clave», «eje»). Se combina con la letra («A▲»).
-    - Vale para las tres formas (corchete, paréntesis, llave), también en un tramo de un solo verso, y en cualquier línea: en una línea entre palabras, el rótulo va junto a la punta sin tapar letras.
-    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve»; con subtemas, $A\,(A_1\;A_2)\;B$; con un tema libre, $\text{la casa}\;A$.
+  - En el Registro: $[\,h_0\ v_i \ldots v_j\ h_1\,]^{n}$, con $($ y $\{$ para paréntesis y llave: versos $i$ a $j$, nivel $n$, con todos los signos de cada punta, p. ej. $[\,\uparrow\uparrow\ \oplus\ \blacktriangle\ A\ v_1 \ldots v_8\ \downarrow\,]^{0}$.
+  - **Tema en cualquier punta.** Una letra al inicio, al final o en las dos. Inicio y cierre distintos dicen una transición: A al inicio y B al final es un tramo que pasa de A a B ($A\!\to\!B$ en la forma temática).
+  - **Subtemas automáticos.** Con «Proponer letras» (o «Proponer números»), el tema no se guarda escrito: se calcula por la posición, cada vez que se dibuja. Afuera de todo tema, la primera letra libre (A, B…) o el primer número (1, 2…); adentro de un tema, el tema de afuera más un número: dentro de A, A.1 y A.2; dentro de A.1, A.1.1. Si se cambia la letra del de afuera (A por C), los de adentro pasan solos a C.1, C.2. Un corchete sin tema en el medio no corta la jerarquía. Un tema escrito a mano («la casa», una minúscula) se respeta tal cual y no ocupa letra. Fuera del margen (una línea, un sello), «Proponer» elige al dibujar la primera letra libre.
+  - **Forma temática** en el Registro: los temas en orden, con los subtemas entre paréntesis: $A\,(A.1\,(A.1.1)\;A.2)\;B$; un tema que vuelve se repite ($A\;B\;A$); con un tema libre, $\text{la casa}\;A$.
+  - Lo guardado con el formato anterior (un signo por punta, tema y relevancia aparte; «fuera de tema» como relevancia) se lee y se pasa solo al de ahora.
   - **Corchetes cruzados.** Si un trazo cruzaría a otro, el sistema propone ajustarlo al verso más cercano; si se elige «Como lo dibujé», queda cruzado: cada corchete va en su columna, los dos se ven enteros, y el Registro anota el cruce.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
   - Cada relación es un nombre más un aspecto $(e, h_0, h_1)$.
   - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
-- **Estado (15-12-2026, primera versión en pantalla):** botón Lápiz en el riel; paleta con estilos, punta, los 14 signos y «Otro…», colores, Tema (Proponer, A–Z, Otro…, Sin tema) y Relevancia (cinco y Otro…); Goma (se pasa por encima del trazo); Borrar todo (pide confirmación y se puede deshacer); en el teléfono la paleta se pliega y el dedo dibuja; con el lápiz del iPad, el dedo sigue desplazando y haciendo gestos. Reconoce: toque (sello, solo si hay un signo o un rótulo elegido; nunca un punto suelto), garabato (tachar), anidación a la izquierda (corchete, paréntesis, llave), conexión por la derecha, óvalo, rectángulo y triángulo alrededor de palabras, lazo con cola, línea entre palabras o con una punta libre, y lo libre. El Registro, debajo del poema, dice cada trazo en palabras (anidación en notación formal, conexiones, líneas, figuras, sellos, lo libre) y la forma temática. «Dibujar un signo»: el próximo trazo se guarda como signo propio, con nombre opcional, en la paleta personal (en el navegador), y el Registro lo nombra. Falta: seleccionar y mover un trazo.
+- **Estado (15-12-2026, primera versión en pantalla):** botón Lápiz en el riel; paleta con estilos, margen (corchete, llave, paréntesis), punta, los signos en el orden de Peirce con contador de intensidad, Tema (Proponer letras o números, A–Z, Otro…, Fuera de tema, Sin tema), signos propios (con «−» para quitarlos), colores; Goma (se pasa por encima del trazo); Borrar todo (pide confirmación y se puede deshacer); en el teléfono la paleta se pliega y el dedo dibuja; con el lápiz del iPad, el dedo sigue desplazando y haciendo gestos. Reconoce: toque (sello, solo si hay un signo o un rótulo elegido; nunca un punto suelto), garabato (tachar), anidación a la izquierda (corchete por omisión, o la forma elegida en la paleta), conexión por la derecha, óvalo, rectángulo y triángulo alrededor de palabras, lazo con cola, línea entre palabras o con una punta libre, y lo libre. El Registro, debajo del poema, dice cada trazo en palabras (anidación en notación formal, conexiones, líneas, figuras, sellos, lo libre) y la forma temática. «Dibujar un signo»: el próximo trazo se guarda como signo propio, con nombre opcional, en la paleta personal (en el navegador), y el Registro lo nombra. Falta: seleccionar y mover un trazo.
 - Equivalencias para importar lo hecho con la versión de Grok: cabeza más posición → $(h_0, h_1)$; «Sube y baja» → $(\uparrow, \downarrow)$; «Positivo y negativo» → $(\oplus, \ominus)$; extremos «Concreto y abstracto» → $(\bullet, \circ)$; «Abstracto en el extremo» → $h_1 = \circ$.
 
 ## En espera y Elaborar (decidido el 15-12-2026)
@@ -234,7 +241,7 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - columnas: número, inicio, final si cambió, operador y fundamento;
   - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
 - **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
-- **Sin zoom accidental:** tocar varias veces con el dedo o el lápiz nunca agranda la página (en la versión de Grok, el doble toque de Safari la agranda entera). El tamaño de letra se cambia con A− y A+; el pellizco con dos dedos sigue disponible.
+- **Sin zoom accidental:** tocar varias veces con el dedo o el lápiz nunca agranda la página (en la versión de Grok, el doble toque de Safari la agranda entera). El tamaño de letra se cambia con A− y A+; el pellizco con dos dedos sigue disponible. Cómo (16-12-2026): todos los botones llevan `touch-action: manipulation` (el doble toque ya no agranda) y los campos de texto tienen al menos 16 px (Safari agranda al escribir en uno más chico). No se usa `maximum-scale=1`: impediría el pellizco en Android.
 - **Subir a Drive:** en el iPad, Archivos no se conecta con Google Drive, así que no se sincroniza: se sube. Un programa de Google (Apps Script) en la cuenta de la mentora recibe el archivo y lo guarda en una carpeta de Drive. Un botón, sin pasar por Archivos.
 - **Compartir** usa la hoja de compartir del sistema (Mail, mensajes, la aplicación de Drive si está instalada). Es la salida de respaldo si no hay conexión con el programa.
 - **Entregar al mentor:** un programa de Google (Apps Script) en la cuenta del mentor guarda la revisión en Drive/Alumnos/nombre. Lo protege la clave del enlace del campus.

@@ -180,6 +180,9 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .w.inelab { color: var(--drop); }
 
 /* ---------- lápiz ---------- */
+/* en la tableta, tocar botones seguidos no agranda la pantalla */
+button, .pb, a, input, select, textarea, label { touch-action: manipulation; }
+input, select, textarea { font-size: max(16px, 1em); }
 .penpanel { position: sticky; top: 52px; z-index: 25; display: grid; gap: 4px; max-width: 760px; margin: 0 auto 14px; padding: 8px 10px;
   background: color-mix(in srgb, var(--paper) 96%, transparent); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 4px 14px #0001; font-size: 13px; }
 .prow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -190,8 +193,13 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .pb[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .pb:disabled { opacity: .35; cursor: default; }
 .pb .sw { width: 16px; height: 16px; border-radius: 50%; }
-.pb.rel-alta, .pb.rel-alta-baja { color: #e08a3c; }
-.pb.rel-baja, .pb.rel-baja-alta { color: #8a837a; }
+.pb { position: relative; }
+/* intensidad: cuántas veces está el signo en la punta */
+.pb .cnt { position: absolute; top: -6px; right: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 500 10px/15px var(--sans); text-align: center; }
+.prow .psep { width: 1px; height: 22px; margin: 0 3px; background: var(--rule); }
+.mineg { display: inline-flex; align-items: center; }
+.mineg .pb.mine { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pb.del { min-width: 22px; padding: 0 4px; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; color: var(--mute); }
 .prow.menu { padding-top: 4px; border-top: 1px solid var(--rule); }
 
 svg.ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 0; }
@@ -204,8 +212,6 @@ svg.ink.erasing .hit { pointer-events: stroke; cursor: crosshair; }
 svg.ink .erased { opacity: .2; }
 svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .inklabel { font: 500 12px var(--sans); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
-.inklabel.rel-alta, .inklabel.rel-alta-baja { fill: #e08a3c; }
-.inklabel.rel-baja, .inklabel.rel-baja-alta { fill: #8a837a; }
 .poem.penon .w { cursor: crosshair; }
 /* en el teléfono (sin lápiz) el dedo dibuja: no desplaza mientras el lápiz está abierto */
 .poem.pen-finger, .poem.pen-finger .line, .poem.pen-finger .w { touch-action: none; }
