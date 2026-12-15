@@ -331,9 +331,16 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - operadores;
 - los PDF, con la página Verso a verso;
 - Compartir y archivo de revisión;
-- Entregar al mentor (Apps Script).
+- Guardar en Drive: con un botón, cada poema va solo a la carpeta de su tipo en el Drive propio (Visitantes, Alumnos, Míos, Autores), sin buscar ni compartir carpetas; cada alumno, en su Drive (decidido el 16-12-2026, reemplaza a Entregar al mentor mientras haya un solo mentor);
+- **Registro en LaTeX:** exportar las anotaciones en notación formal, listo para compilar (decidido el 16-12-2026);
+- **Ejemplario por recurso:** un fragmento marcado se guarda con un toque en una antología de ejemplos ordenada por recurso, para enseñar y publicar (decidido el 16-12-2026).
+
+**Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**
+- **perfil compositivo de cada alumno:** a partir de la trayectoria de todos sus poemas, qué operaciones tiende a hacer (suprime, agrega, sustituye, dónde corta); diagnóstico del proceso, no del texto (decidido el 16-12-2026);
+- **inductor de vuelta:** al terminar una revisión, una consigna para la próxima versión que viaja con el poema (decidido el 16-12-2026);
+- **la voz:** grabar la lectura de un verso o del poema, enganchada al texto (decidido el 16-12-2026; al final de la etapa);
 - medida del verso y rima;
 - lupa de repeticiones;
 - comparar dos guardados cualesquiera;
