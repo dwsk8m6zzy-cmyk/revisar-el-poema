@@ -68,12 +68,14 @@ const SIGN = { ninguno: '', barra: '|', 'doble-barra': '‖', vertice: '>', 'dob
 // Rótulo del signo de anidación: una letra de tema (A–Z) y una relevancia.
 // «Fuera de tema» no lleva letra.
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// Un subtema lleva la letra de su tema y un número: A1, A2; dentro de A1, A1.1.
+const THEME = /^[A-Z](\d+(\.\d+)*)?$/;
 export const RELEVANCE = { alta: '▲', baja: '▼', fuera: '···' };
 
 /** Normaliza el rótulo: letra válida o nada; relevancia válida o nada; fuera de tema sin letra. */
 export function label(x = {}) {
   const r = RELEVANCE[x.relevancia] ? x.relevancia : '';
-  const t = r === 'fuera' ? '' : LETTERS.includes(x.tema) ? x.tema : '';
+  const t = r === 'fuera' ? '' : THEME.test(x.tema || '') ? x.tema : '';
   return { tema: t, relevancia: r };
 }
 
@@ -87,9 +89,21 @@ export function formal(x, n) {
   return `${labelText(x)}${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
 }
 
-/** Letra que se propone para un tema nuevo: la primera que todavía no se usó. */
-export function nextLetter(list) {
+/**
+ * Rótulo que se propone para un tema nuevo que abarca nb = {a, b}.
+ * Afuera de todo tema: la primera letra sin usar (A, B…). Adentro de un tema:
+ * un subtema numerado del tema más cercano que lo contiene (A1, A2; en A1, A1.1).
+ */
+export function nextLetter(list, nb) {
   const used = new Set(list.map((x) => label(x).tema).filter(Boolean));
+  const host = nb && list
+    .filter((x) => label(x).tema && Math.min(x.a, x.b) <= Math.min(nb.a, nb.b) && Math.max(nb.a, nb.b) <= Math.max(x.a, x.b))
+    .sort((p, q) => (Math.abs(p.b - p.a)) - (Math.abs(q.b - q.a)))[0];
+  if (host) {
+    const t = label(host).tema;
+    const sep = /\d/.test(t) ? '.' : '';
+    for (let n = 1; ; n++) if (!used.has(t + sep + n)) return t + sep + n;
+  }
   return LETTERS.find((c) => !used.has(c)) || 'A';
 }
 

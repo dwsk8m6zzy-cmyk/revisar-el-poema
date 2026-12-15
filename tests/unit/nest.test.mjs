@@ -65,3 +65,13 @@ test('letra que se propone y forma temática', () => {
   assert.equal(themeForm(l), 'A(B C) A');
   assert.equal(themeForm([{ a: 4, b: 6, tema: 'B' }, { a: 1, b: 3, tema: 'A' }]), 'A B');
 });
+
+test('subtemas numerados dentro de un tema', () => {
+  const l = [{ a: 1, b: 8, tema: 'A' }, { a: 1, b: 4, tema: 'A1' }];
+  assert.equal(nextLetter(l, { a: 5, b: 8 }), 'A2');
+  assert.equal(nextLetter(l, { a: 2, b: 3 }), 'A1.1');
+  assert.equal(nextLetter(l, { a: 9, b: 10 }), 'B');
+  assert.equal(label({ tema: 'A1.2' }).tema, 'A1.2');
+  assert.equal(label({ tema: 'a1' }).tema, '');
+  assert.equal(themeForm([...l, { a: 5, b: 8, tema: 'A2' }]), 'A(A1 A2)');
+});

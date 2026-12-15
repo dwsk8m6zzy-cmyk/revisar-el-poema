@@ -106,10 +106,10 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
   - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Encabeza la punta de arriba, a la izquierda del signo, y **no reemplaza los signos de las puntas**: un corchete puede ser «tema A» y llevar a la vez la flecha que sube y la que baja.
     - Tema: una letra mayúscula, A a Z. El corchete se abre donde empieza el tema y se cierra donde termina; un tema dentro de otro es un subtema.
-    - Al elegir «Tema», se propone sola la primera letra que no se usó (A, después B…); el menú permite repetir una letra: un tema que vuelve.
+    - Al elegir «Tema», el rótulo se propone solo: afuera de todo tema, la primera letra que no se usó (A, después B…); adentro de un tema, un subtema numerado que dice de cuál depende (dentro de A: A1, A2; dentro de A1: A1.1, A1.2). El menú permite elegir otro o repetir uno: un tema que vuelve.
     - Relevancia: alta (▲), baja (▼), fuera de tema (···). Se combina con la letra («A▲»), salvo «fuera de tema», que no lleva letra.
     - Vale para las tres formas (corchete, paréntesis, llave), también para un tramo de un solo verso: el rótulo no se pierde porque el trazo sea chico.
-    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve».
+    - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve»; con subtemas, $A\,(A_1\;A_2)\;B$.
     - El rótulo es del tramo de versos, no de una línea suelta: con un tema elegido, un trazo que no es de anidación lo avisa en vez de ignorarlo en silencio.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
