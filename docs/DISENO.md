@@ -71,7 +71,7 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 | Cerrado (fin cerca del inicio, en proporción al largo) | Figura sin cabeza: círculo, elipse, rectángulo o triángulo, según las esquinas |
 | Abierto | Línea con los signos elegidos en cada punta |
 | Lazo al principio y cola | Círculo sobre la palabra; la cola lleva los signos elegidos |
-| Corchete con dos vértices junto al margen izquierdo | Corchete de anidación: recto, simétrico, abarca los versos |
+| En el margen izquierdo, un trazo que abarca versos con las dos puntas hacia el texto | Signo de anidación: «[» si tiene esquinas, «(» si es curvo, «{» si tiene un pico al medio. Se endereza y se engancha a los versos |
 | Muy corto (menos de unos 8 mm) | Toque: si hay un signo elegido, queda como sello sobre la palabra |
 | Garabato de ida y vuelta sobre una palabra | Tachado |
 | Esquina marcada | Ángulo, no curva |
@@ -93,10 +93,14 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
 - Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
 - **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
 - Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
-- **Corchete de anidación:** agrupa versos en el margen izquierdo, como se anidan las suposiciones en una deducción del cálculo proposicional. Trae la flecha roja que sube arriba y la azul que baja abajo, ya puestas, y se pueden sacar o cambiar como cualquier punta. Respeta el color elegido.
-  - Un corchete dentro de otro es un nivel más hondo: se dibuja más cerca del texto y el de afuera se corre hacia el margen, sin que se toquen.
-  - Dos corchetes no pueden cruzarse: uno está dentro del otro o fuera de él. Si un trazo cruzaría otro corchete, se ajusta al verso más cercano que respete el anidamiento.
-  - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, versos $i$ a $j$, nivel $n$.
+- **Anidación en el margen izquierdo** (como las suposiciones anidadas de una deducción del cálculo proposicional):
+  - **Tres formas**, que decide el trazo: corchete «[» (con esquinas), paréntesis «(» (curvo), llave «{» (con un pico al medio). Cada una conserva su forma: un paréntesis no se vuelve corchete.
+  - **Cada punta lleva un signo** de la paleta, como cualquier línea: también vértices y barras, no solo sube, baja, positivo, negativo y esferas. Por omisión: la flecha roja que sube arriba y la azul que baja abajo.
+  - **Las puntas se enganchan al centro del verso** y terminan antes del número: el signo nunca tapa la numeración.
+  - **El nivel acomoda solo la separación:** un signo dentro de otro va más cerca del texto, a distancia fija; el de afuera se corre. El margen se ensancha lo que haga falta; no hay franja del borde que se trague el trazo.
+  - **Dos signos no se cruzan:** uno está dentro del otro o fuera de él; si un trazo cruzaría, se ajusta al verso más cercano que respete el anidamiento. Si dos signos terminan en el mismo verso, sus puntas se escalonan para que los signos no se superpongan.
+  - Respeta el color elegido, también en la línea.
+  - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
 - **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.

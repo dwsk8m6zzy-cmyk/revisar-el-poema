@@ -31,5 +31,41 @@ export function fit(list, nb) {
   return list.some((x) => crosses(x, c)) ? null : c;
 }
 
-/** Forma del Registro: [v_i … v_j]^n */
-export const formal = (x, n) => `[v${x.a} … v${x.b}]^${n}`;
+// Signo de anidación: { a, b, kind: 'corchete'|'parentesis'|'llave', h0, h1, color }
+
+/**
+ * Disposición en el margen. Devuelve, para cada signo, la distancia de su
+ * espina al texto (más hondo = más cerca) y cuánto se escalona cada punta
+ * cuando otro signo termina en el mismo verso, para que no se superpongan.
+ * step: separación entre niveles; gutter: espacio para el número del verso.
+ */
+export function layout(list, { step = 14, gutter = 34 } = {}) {
+  const { levels: lv, depth } = levels(list);
+  const out = list.map((x, i) => ({ ...x, level: lv[i], spine: gutter + (depth - lv[i]) * step, shift0: 0, shift1: 0 }));
+  // puntas en el mismo verso: la del signo de afuera se corre medio renglón hacia afuera del tramo
+  const byVerse = new Map();
+  out.forEach((x, i) => {
+    for (const [v, end] of [[x.a, 0], [x.b, 1]]) {
+      if (!byVerse.has(v)) byVerse.set(v, []);
+      byVerse.get(v).push({ i, end, level: x.level });
+    }
+  });
+  for (const ends of byVerse.values()) {
+    if (ends.length < 2) continue;
+    ends.sort((p, q) => q.level - p.level); // el más hondo queda en el verso
+    ends.forEach((e, k) => { out[e.i][e.end ? 'shift1' : 'shift0'] = k; });
+  }
+  return { items: out, width: gutter + depth * step + step };
+}
+
+const OPEN = { corchete: '[', parentesis: '(', llave: '{' };
+const CLOSE = { corchete: ']', parentesis: ')', llave: '}' };
+const SIGN = { ninguno: '', barra: '|', 'doble-barra': '‖', vertice: '>', 'doble-vertice': '»', media: '⇀', 'dos-copetes': '⇉',
+  sube: '↑', baja: '↓', positivo: '⊕', negativo: '⊖', abstracto: '○', saturacion: '⊙', concreto: '●' };
+
+/** Forma del Registro: [v_i … v_j]^n, con los signos de las puntas si los hay. */
+export function formal(x, n) {
+  const k = x.kind || 'corchete';
+  const s0 = SIGN[x.h0] || '', s1 = SIGN[x.h1] || '';
+  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+}
