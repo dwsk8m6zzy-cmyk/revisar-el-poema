@@ -15,7 +15,7 @@ test('supresión, adición y sustitución', () => {
   M.toTray(d, d.cur[0].ws[2]);
   M.insertWords(d, d.cur[1].id, 2, 'quieta');
   M.editWord(d, d.cur[2].ws[1], 'año');
-  assert.deepEqual(ops(d), ['supresion', 'adicion', 'sustitucion']);
+  assert.deepEqual(ops(d), ['espera,supresion', 'adicion', 'sustitucion']); // lo suprimido sigue en espera
 });
 
 test('negación', () => {

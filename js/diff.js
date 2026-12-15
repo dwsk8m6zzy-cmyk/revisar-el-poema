@@ -2,7 +2,7 @@
 // Como cada palabra tiene identidad, se sabe exactamente qué se quitó, qué se
 // agregó, qué se movió, qué verso se cortó y cuáles se unieron.
 
-import { text, verseNumbers, isVerse, elabWords } from './model.js';
+import { text, verseNumbers, isVerse, elabWords, unitWords } from './model.js';
 
 export const OPERATORS = {
   supresion: { sym: '−', es: 'Supresión', en: 'Deletion' },
@@ -14,6 +14,7 @@ export const OPERATORS = {
   union: { sym: '⌒', es: 'Unión de versos', en: 'Line join' },
   traslado: { sym: '⇅', es: 'Traslado de verso', en: 'Line moved' },
   elaboracion: { sym: '◇', es: 'En elaboración', en: 'Being reworked' },
+  espera: { sym: '‖', es: 'En espera', en: 'On hold' },
 };
 
 const NEG = new Set(['no', 'ni', 'nunca', 'jamás', 'jamas', 'tampoco', 'nada', 'nadie', 'ningún', 'ninguna', 'ninguno', 'sin', 'not', 'never', 'no-']);
@@ -28,6 +29,7 @@ export function compare(doc) {
   const origLines = doc.orig.filter(isVerse);
   const curLines = doc.cur.filter(isVerse);
   const inElab = elabWords(doc);
+  const onHold = new Set(doc.tray.flatMap(unitWords));
   const home = new Map(); // palabra → índice de verso de origen
   origLines.forEach((l, i) => l.ws.forEach((w) => home.set(w, i)));
   const curPos = new Map();
@@ -42,12 +44,15 @@ export function compare(doc) {
     return best;
   });
   // Versos finales solo con palabras nuevas: van con el anterior.
+  // Un verso del inicio que quedó vacío sigue siendo suyo; uno nuevo sin palabras del inicio va con el anterior.
+  const origIdx = new Map(origLines.map((l, i) => [l.id, i]));
+  for (let i = 0; i < owner.length; i++) if (owner[i] < 0 && origIdx.has(curLines[i].id)) owner[i] = origIdx.get(curLines[i].id);
   for (let i = 0; i < owner.length; i++) if (owner[i] < 0) owner[i] = i > 0 ? owner[i - 1] : 0;
 
   const rows = origLines.map((l, i) => {
     const finals = curLines.filter((_, k) => owner[k] === i);
     const finalIds = new Set(finals.flatMap((f) => f.ws));
-    const orig = l.ws.map((w) => ({ w, t: text(doc, w), del: !curPos.has(w) && !inElab.has(w), elab: inElab.has(w), moved: curPos.has(w) && !finalIds.has(w) }));
+    const orig = l.ws.map((w) => ({ w, t: text(doc, w), del: !curPos.has(w) && !inElab.has(w), elab: inElab.has(w), hold: onHold.has(w), moved: curPos.has(w) && !finalIds.has(w) }));
     const final = finals.map((f) => f.ws.map((w) => ({ w, t: text(doc, w), ins: !home.has(w), moved: home.has(w) && home.get(w) !== i })));
     const ops = [];
     if (orig.some((x) => x.elab)) ops.push('elaboracion');
@@ -65,6 +70,8 @@ export function compare(doc) {
     if (finals.some((f) => f.ws.some((w) => home.has(w) && home.get(w) !== i))) ops.push('union');
     const changed = ops.length > 0 || finals.length === 0;
     if (finals.length === 0 && !dels.length && !ops.includes('elaboracion')) ops.push('supresion');
+    // lo suprimido que todavía está en espera puede volver: se indica
+    if (orig.some((x) => x.hold)) ops.push('espera');
     return { n: i + 1, lineId: l.id, orig, final, changed, ops: [...new Set(ops)] };
   });
 
@@ -76,8 +83,10 @@ export function compare(doc) {
 
   // Segmentos ya reintegrados: cuántas sesiones de elaboración tuvieron.
   for (const e of doc.elabLog || []) {
-    if (!e.from || e.kept === 'original') continue;
-    for (let n = e.from.a; n <= e.from.b; n++) if (rows[n - 1]) rows[n - 1].elaborated = (rows[n - 1].elaborated || 0) + e.sessions;
+    if (e.kept === 'original') continue;
+    const ws = new Set(e.words || []);
+    // una variante trabaja copias: cuenta el verso del que salió
+    for (const r of rows) if (r.orig.some((x) => ws.has(x.w)) || (e.variant && e.from && r.n >= e.from.a && r.n <= e.from.b)) r.elaborated = (r.elaborated || 0) + e.sessions;
   }
   return rows;
 }

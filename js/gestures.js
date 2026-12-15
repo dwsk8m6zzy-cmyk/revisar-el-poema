@@ -1,12 +1,16 @@
 // Gramática de gestos (docs/DISENO.md). Umbral de quietud: 0,35 s.
 //
-// Sobre una palabra:  quieto y mover → se levanta la palabra; soltar sin mover → reescribirla.
-//                     doble toque → seleccionar.
-// Sobre el número:    quieto y mover → se levanta el verso (la numeración no viaja).
-//                     doble toque → unir con el verso de arriba.
-// En el blanco del verso: doble toque entre palabras → cortar; a la derecha → verso nuevo;
-//                     a la izquierda de la primera palabra → unir con el de arriba.
-// Palabra soltada en «En espera» o debajo del poema → queda en espera.
+// Palabra:   quieto y mover → se levanta (o toda la selección, si está seleccionada);
+//            soltar sin mover → reescribirla; doble toque → seleccionar;
+//            deslizar desde una palabra seleccionada → extender la selección en el verso.
+// Número:    un toque → seleccionar el verso; quieto y mover → se levanta el verso (o el bloque seleccionado);
+//            deslizar por la columna de números → seleccionar varios versos;
+//            doble toque → unir con el verso de arriba.
+// Blanco del verso: doble toque entre palabras → cortar; a la derecha → verso nuevo;
+//            a la izquierda de la primera palabra → unir con el de arriba.
+// En espera: quieto y mover una unidad → devolverla al poema o llevarla a Elaborar.
+// Elaborar:  quieto y mover una tarjeta → reintegrar en ese lugar.
+// Destinos:  En espera, Elaborar, entre versos, entre palabras.
 
 import * as M from './model.js';
 import { t } from './i18n.js';
@@ -16,24 +20,33 @@ const SLOP = 8;
 const DOUBLE = 320;
 
 export function attachGestures(root, api) {
-  // api: { doc(), apply(label, fn), select(wid), edit(span) }
-  let p = null; // gesto en curso
+  // api: { doc(), apply(label, fn), sel(), setSel(sel), clearSel(), select(wid), edit(span), confirm(msg) }
+  let p = null;
   let lastTap = null;
 
   const poemEl = () => root.querySelector('.poem[data-which=cur]');
 
   root.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || p) return;
-    const w = e.target.closest('.w');
-    const num = e.target.closest('.num');
-    const line = e.target.closest('.line');
+    if (e.target.closest('button, input, textarea')) return;
     const inCur = !!e.target.closest('.poem[data-which=cur]');
-    const inTray = !!e.target.closest('[data-tray]');
-    if (!inCur && !inTray) return;
-    p = { id: e.pointerId, x: e.clientX, y: e.clientY, w: w?.dataset.w, wEl: w, num: !!num, line: line?.dataset.id, lifted: false, moved: false };
-    if (w || num) {
+    const unitEl = e.target.closest('[data-unit]');
+    const cardEl = e.target.closest('[data-ecard]');
+    if (!inCur && !unitEl && !cardEl) return;
+    const w = inCur ? e.target.closest('.w') : null;
+    const num = inCur ? e.target.closest('.num') : null;
+    const line = inCur ? e.target.closest('.line') : null;
+    p = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, lifted: false, moved: false,
+      w: w?.dataset.w, wEl: w, num: !!num, line: line?.dataset.id,
+      unit: unitEl?.dataset.unit, unitEl, card: cardEl?.dataset.ecard, cardEl,
+    };
+    const sel = api.sel();
+    if (w && sel.words.has(p.w)) p.extendFrom = p.w; // deslizar desde lo seleccionado extiende
+    if (num) p.rangeFrom = p.line;
+    if (w || num || unitEl || cardEl) {
       try { root.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
-      p.timer = setTimeout(() => lift(e), HOLD);
+      p.timer = setTimeout(() => lift(), HOLD);
     }
   });
 
@@ -41,14 +54,18 @@ export function attachGestures(root, api) {
     if (!p || e.pointerId !== p.id) return;
     const d = Math.hypot(e.clientX - p.x, e.clientY - p.y);
     if (!p.lifted) {
-      if (d > SLOP) { clearTimeout(p.timer); p.moved = true; }
+      if (d <= SLOP) return;
+      clearTimeout(p.timer);
+      p.moved = true;
+      if (p.rangeFrom) { p.mode = 'range'; selectRange(e.clientY); }
+      else if (p.extendFrom) { p.mode = 'extend'; extendWords(e.clientX, e.clientY); }
       return;
     }
-    if (d > SLOP) p.moved = true;
+    p.moved = true;
     e.preventDefault();
     p.ghost.style.left = e.clientX + 'px';
     p.ghost.style.top = e.clientY + 'px';
-    p.target = p.w ? wordTarget(e.clientX, e.clientY) : lineTarget(e.clientY);
+    p.target = target(e.clientX, e.clientY);
   });
 
   const end = (e, cancelled) => {
@@ -57,9 +74,10 @@ export function attachGestures(root, api) {
     const g = p;
     p = null;
     cleanup(g);
+    if (g.mode === 'range' || g.mode === 'extend') return;
     if (g.lifted) {
       if (cancelled) return;
-      if (!g.moved && g.w && g.wEl.closest('.poem')) return api.edit(g.wEl);
+      if (!g.moved && g.what === 'word' && g.wEl) return api.edit(g.wEl);
       return drop(g);
     }
     if (cancelled || g.moved) return;
@@ -67,24 +85,84 @@ export function attachGestures(root, api) {
   };
   root.addEventListener('pointerup', (e) => end(e, false));
   root.addEventListener('pointercancel', (e) => end(e, true));
-  // Mientras se arrastra, la página no se desplaza.
-  document.addEventListener('touchmove', (e) => { if (p?.lifted) e.preventDefault(); }, { passive: false });
-  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.w, .num')) e.preventDefault(); });
+  document.addEventListener('touchmove', (e) => { if (p?.lifted || p?.mode) e.preventDefault(); }, { passive: false });
+  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.w, .num, [data-unit], [data-ecard]')) e.preventDefault(); });
 
-  function lift(e) {
+  // ---------- selección ----------
+
+  function lineAtY(y) {
+    let best = null, bd = Infinity;
+    for (const l of poemEl().querySelectorAll('.line')) {
+      const r = l.getBoundingClientRect();
+      const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+      if (d < bd) { bd = d; best = l; }
+    }
+    return best;
+  }
+
+  function selectRange(y) {
+    const lines = [...poemEl().querySelectorAll('.line')];
+    const a = lines.findIndex((l) => l.dataset.id === p.rangeFrom);
+    const b = lines.indexOf(lineAtY(y));
+    if (a < 0 || b < 0) return;
+    const [i, j] = a <= b ? [a, b] : [b, a];
+    api.setSel({ lines: lines.slice(i, j + 1).map((l) => l.dataset.id), words: [] });
+  }
+
+  function extendWords(x, y) {
+    const el = document.elementFromPoint(x, y)?.closest('.w');
+    const lineEl = root.querySelector(`.w[data-w="${p.extendFrom}"]`)?.closest('.line');
+    if (!el || !lineEl || el.closest('.line') !== lineEl) return;
+    const ws = [...lineEl.querySelectorAll('.w')].map((s) => s.dataset.w);
+    const a = ws.indexOf(p.extendFrom), b = ws.indexOf(el.dataset.w);
+    const [i, j] = a <= b ? [a, b] : [b, a];
+    api.setSel({ lines: [], words: ws.slice(i, j + 1) });
+  }
+
+  // ---------- levantar ----------
+
+  function lift() {
     if (!p) return;
+    const sel = api.sel();
     p.lifted = true;
     const ghost = document.createElement('div');
-    ghost.className = 'ghost' + (p.w ? '' : ' line-ghost');
-    if (p.w) {
-      ghost.textContent = p.wEl.textContent;
-      p.wEl.classList.add('lifted');
-    } else {
+    ghost.className = 'ghost';
+    const els = [];
+    if (p.card) {
+      p.what = 'card';
+      ghost.textContent = p.cardEl.querySelector('strong').textContent;
+      els.push(p.cardEl);
+    } else if (p.unit) {
+      p.what = 'unit';
+      const k = p.unitEl.className.match(/k-(\w+)/)[1];
+      p.unitKind = k;
+      ghost.textContent = p.unitEl.textContent.trim().slice(0, 60);
+      els.push(p.unitEl);
+    } else if (p.num && sel.lines.has(p.line) && sel.lines.size > 1) {
+      p.what = 'lines';
+      p.ids = [...sel.lines];
+      ghost.classList.add('line-ghost');
+      ghost.textContent = t('seleccion', { n: p.ids.length });
+      p.ids.forEach((id) => els.push(root.querySelector(`.line[data-id="${id}"]`)));
+    } else if (p.num) {
+      p.what = 'lines';
+      p.ids = [p.line];
       const lineEl = root.querySelector(`.line[data-id="${p.line}"]`);
+      ghost.classList.add('line-ghost');
       ghost.textContent = lineEl.querySelector('.ws').textContent;
-      lineEl.classList.add('lifted');
-      p.lineEl = lineEl;
+      els.push(lineEl);
+    } else if (p.w && sel.words.has(p.w) && sel.words.size > 1) {
+      p.what = 'words';
+      p.ids = [...sel.words];
+      ghost.textContent = p.ids.map((w) => root.querySelector(`.w[data-w="${w}"]`)?.textContent).join(' ');
+      p.ids.forEach((w) => els.push(root.querySelector(`.w[data-w="${w}"]`)));
+    } else {
+      p.what = 'word';
+      ghost.textContent = p.wEl.textContent;
+      els.push(p.wEl);
     }
+    els.forEach((x) => x?.classList.add('lifted'));
+    p.els = els;
     ghost.style.left = p.x + 'px';
     ghost.style.top = p.y + 'px';
     document.body.append(ghost);
@@ -94,58 +172,65 @@ export function attachGestures(root, api) {
 
   function cleanup(g) {
     g.ghost?.remove();
-    g.wEl?.classList.remove('lifted');
-    g.lineEl?.classList.remove('lifted');
+    g.els?.forEach((x) => x?.classList.remove('lifted'));
     root.querySelectorAll('.caret, .linedrop').forEach((x) => x.remove());
-    root.querySelector('[data-tray]')?.classList.remove('over');
+    root.querySelectorAll('.over').forEach((x) => x.classList.remove('over'));
   }
 
-  // ---- destino de una palabra: hueco entre palabras, o la espera ----
+  // ---------- destinos ----------
+
+  function zoneAt(x, y) {
+    for (const [sel, name] of [['[data-tray]:not(.elab)', 'tray'], ['[data-elab-zone]', 'elab']]) {
+      const z = root.querySelector(sel);
+      if (!z) continue;
+      const r = z.getBoundingClientRect();
+      if (x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 10 && y <= r.bottom + 10) return [name, z];
+    }
+    return [null, null];
+  }
+
+  function target(x, y) {
+    root.querySelectorAll('.caret, .linedrop').forEach((c) => c.remove());
+    root.querySelectorAll('.over').forEach((c) => c.classList.remove('over'));
+    const [zone, el] = zoneAt(x, y);
+    if (zone) {
+      // una tarjeta de Elaborar no vuelve a Elaborar; una palabra suelta no se elabora sola
+      if (zone === 'elab' && (p.what === 'card' || p.what === 'word')) return null;
+      if (zone === 'tray' && p.what === 'card') return null;
+      el.classList.add('over');
+      return { zone };
+    }
+    const pr = poemEl()?.getBoundingClientRect();
+    if (!pr || y > pr.bottom + 40 || y < pr.top - 40) return null;
+    const byLines = p.what === 'lines' || p.what === 'card' || (p.what === 'unit' && (p.unitKind === 'verso' || p.unitKind === 'bloque'));
+    return byLines ? lineTarget(y) : wordTarget(x, y);
+  }
+
   function wordTarget(x, y) {
-    root.querySelectorAll('.caret').forEach((c) => c.remove());
-    const tray = root.querySelector('[data-tray]');
-    const poem = poemEl();
-    tray?.classList.remove('over');
-    const tr = tray?.getBoundingClientRect();
-    const pr = poem.getBoundingClientRect();
-    if ((tr && y >= tr.top - 6 && y <= tr.bottom + 40) || y > pr.bottom + 12) {
-      tray?.classList.add('over');
-      return { tray: true };
-    }
-    const lines = [...poem.querySelectorAll('.line')];
-    let best = null, bd = Infinity;
-    for (const l of lines) {
-      const r = l.getBoundingClientRect();
-      const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
-      if (d < bd) { bd = d; best = l; }
-    }
-    if (!best || bd > 60) return null;
+    const best = lineAtY(y);
+    if (!best) return null;
     const words = [...best.querySelectorAll('.w')];
     let index = words.length;
     for (let i = 0; i < words.length; i++) {
       const r = words[i].getBoundingClientRect();
-      if (y < r.top - 4 && i > 0) continue; // renglones de un verso largo
+      if (y < r.top - 4 && i > 0) continue;
       if (x < r.left + r.width / 2 && y <= r.bottom + 4) { index = i; break; }
     }
-    // marca del hueco
     const caret = document.createElement('div');
     caret.className = 'caret';
     const ref = words[index] || words[words.length - 1];
     const lr = best.getBoundingClientRect();
     const rr = ref ? ref.getBoundingClientRect() : best.querySelector('.ws').getBoundingClientRect();
-    const left = words[index] ? rr.left - 4 : rr.right + 3;
-    caret.style.left = left - lr.left + 'px';
+    caret.style.left = (words[index] ? rr.left - 4 : rr.right + 3) - lr.left + 'px';
     caret.style.top = rr.top - lr.top + 4 + 'px';
     caret.style.height = Math.max(18, rr.height - 8) + 'px';
     best.append(caret);
     return { line: best.dataset.id, index };
   }
 
-  // ---- destino de un verso: entre versos ----
   function lineTarget(y) {
-    root.querySelectorAll('.linedrop').forEach((c) => c.remove());
     const poem = poemEl();
-    const rows = [...poem.children];
+    const rows = [...poem.children].filter((c) => !c.classList.contains('linedrop'));
     let index = rows.length;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].getBoundingClientRect();
@@ -157,34 +242,51 @@ export function attachGestures(root, api) {
     const at = rows[index] ? rows[index].getBoundingClientRect().top : rows[rows.length - 1].getBoundingClientRect().bottom;
     mark.style.top = at - pr.top - 1 + 'px';
     poem.append(mark);
-    return { index };
+    return { at: index };
   }
 
-  function drop(g) {
+  async function drop(g) {
     const tg = g.target;
     if (!tg) return;
-    if (g.w) {
-      if (tg.tray) return api.apply(t('op_espera'), (d) => M.toTray(d, g.w));
-      return api.apply(t('op_moverPalabra'), (d) => {
-        const ok = M.moveWord(d, g.w, tg.line, tg.index);
-        return ok;
-      });
+    const done = (r) => { if (r !== false) api.clearSel(); return r; };
+    if (g.what === 'card') {
+      return done(api.reintegrate(g.card, tg.at));
     }
-    // verso: el índice es el del documento antes de sacar el verso
-    return api.apply(t('op_moverVerso'), (d) => {
-      const from = d.cur.findIndex((l) => l.id === g.line);
-      const to = tg.index > from ? tg.index - 1 : tg.index;
-      if (to === from) return false;
-      return M.moveLine(d, g.line, to);
-    });
+    if (g.what === 'unit') {
+      if (tg.zone === 'elab') return api.apply(t('op_elaborar'), (d) => M.elaborate(d, { unit: g.unit }) !== null);
+      if (tg.zone) return;
+      if (tg.line) {
+        const res = M.placeUnit(M.clone(api.doc()), g.unit, tg);
+        if (res === 'confirmar' && !(await api.confirm(t('confirmarVersoDentro')))) return;
+        return api.apply(t('op_devolver'), (d) => M.placeUnit(d, g.unit, tg, true) === true);
+      }
+      return api.apply(t('op_devolver'), (d) => M.placeUnit(d, g.unit, tg) === true);
+    }
+    if (g.what === 'word') {
+      if (tg.zone === 'tray') return api.apply(t('op_espera'), (d) => M.toTray(d, g.w));
+      if (tg.zone) return;
+      return api.apply(t('op_moverPalabra'), (d) => M.moveWord(d, g.w, tg.line, tg.index));
+    }
+    const sel = g.what === 'lines' ? { lines: g.ids } : { words: g.ids };
+    if (tg.zone === 'tray') return done(api.apply(t('op_espera'), (d) => M.selectionToTray(d, sel) !== false));
+    if (tg.zone === 'elab') return done(api.apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null));
+    if (g.what === 'lines') return done(api.apply(g.ids.length > 1 ? t('op_moverSeleccion') : t('op_moverVerso'), (d) => M.moveLines(d, g.ids, tg.at)));
+    if (tg.line) return done(api.apply(t('op_moverSeleccion'), (d) => M.moveWords(d, g.ids, tg.line, tg.index)));
   }
 
-  // ---- toques ----
+  // ---------- toques ----------
+
   function tap(e, g) {
     const now = performance.now();
     const isDouble = lastTap && now - lastTap.at < DOUBLE && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24;
     lastTap = isDouble ? null : { at: now, x: e.clientX, y: e.clientY };
-    if (!isDouble) return;
+    if (!isDouble) {
+      // un toque en el número selecciona ese verso (o lo quita de la selección)
+      if (g.num && g.line) api.toggleLine(g.line);
+      return;
+    }
+    if (g.num) api.clearSel();
+    if (g.unit || g.card) return;
     if (g.w) return api.select(g.w);
     if (!g.line) return;
     if (g.num) return api.apply(t('op_unir'), (d) => M.joinLine(d, g.line));
@@ -193,7 +295,7 @@ export function attachGestures(root, api) {
     const words = [...lineEl.querySelectorAll('.w')];
     const x = e.clientX;
     if (!words.length || x > words[words.length - 1].getBoundingClientRect().right) {
-      return api.apply(t('op_versoNuevo'), (d) => M.insertLine(d, g.line), { focusAfter: true });
+      return api.apply(t('op_versoNuevo'), (d) => M.insertLine(d, g.line));
     }
     if (x < words[0].getBoundingClientRect().left) return api.apply(t('op_unir'), (d) => M.joinLine(d, g.line));
     const at = words.findIndex((w) => x < w.getBoundingClientRect().left);

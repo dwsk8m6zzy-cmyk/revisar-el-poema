@@ -246,7 +246,9 @@ export function editWord(doc, wid, value) {
   if (!f) return [];
   const parts = String(value).normalize('NFC').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 1 && parts[0] === text(doc, wid)) return [wid];
-  const ids = parts.map((t) => { const id = uid('w'); doc.words[id] = { t }; return id; });
+  // si la palabra original sigue entre lo escrito, conserva su identidad (y sus marcas)
+  const keep = parts.indexOf(text(doc, wid));
+  const ids = parts.map((t, i) => { if (i === keep) return wid; const id = uid('w'); doc.words[id] = { t }; return id; });
   f.line.ws.splice(f.wi, 1, ...ids);
   return ids;
 }
@@ -439,7 +441,7 @@ export function reintegrate(doc, elabId, { keep = 'nuevo', at } = {}) {
   if (k < 0) return false;
   const e = doc.elab[k];
   if (e.doc.elab.length) return 'pendientes'; // primero se reintegran sus propios segmentos
-  const log = { id: e.id, from: e.from, sessions: e.sessions, kept: keep };
+  const log = { id: e.id, from: e.from, sessions: e.sessions, kept: keep, variant: e.variant, words: e.doc.orig.flatMap((l) => (isVerse(l) ? l.ws : [])) };
   if (e.variant && keep === 'original') {
     doc.elab.splice(k, 1);
     doc.elabLog.push(log);
@@ -462,5 +464,31 @@ export function reintegrate(doc, elabId, { keep = 'nuevo', at } = {}) {
   doc.elab.splice(k, 1);
   doc.elabLog.push(log);
   tidy(doc);
+  return true;
+}
+
+/** Mueve un bloque de versos seleccionados. `at` es el hueco entre líneas antes de sacarlos. */
+export function moveLines(doc, ids, at) {
+  const r = lineRange(doc, ids);
+  if (!r) return false;
+  if (at >= r.a && at <= r.b + 1) return false; // queda donde estaba
+  const block = doc.cur.splice(r.a, r.b - r.a + 1);
+  const to = at > r.b ? at - block.length : at;
+  doc.cur.splice(Math.max(0, Math.min(to, doc.cur.length)), 0, ...block);
+  tidy(doc);
+  return true;
+}
+
+/** Mueve varias palabras juntas, en su orden, al hueco `index` de un verso (contado antes de sacarlas). */
+export function moveWords(doc, wids, toLineId, index) {
+  const li = lineIndex(doc, toLineId);
+  if (li < 0 || !isVerse(doc.cur[li])) return false;
+  const target = doc.cur[li];
+  const before = target.ws.slice(0, index).filter((w) => wids.includes(w)).length;
+  const order = [];
+  for (const l of doc.cur) if (isVerse(l)) for (const w of l.ws) if (wids.includes(w)) order.push(w);
+  if (!order.length) return false;
+  for (const w of order) takeWord(doc, w);
+  target.ws.splice(Math.max(0, Math.min(index - before, target.ws.length)), 0, ...order);
   return true;
 }

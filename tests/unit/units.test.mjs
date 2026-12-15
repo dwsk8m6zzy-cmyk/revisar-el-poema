@@ -118,3 +118,23 @@ test('deshacer devuelve la elaboración al poema', async () => {
   assert.equal(M.plain(h.doc), POEMA);
   assert.equal(h.doc.elab.length, 0);
 });
+
+test('mover un bloque de versos', () => {
+  const d = M.createDoc('a\nb\nc\nd');
+  const [la, lb] = ids(d);
+  assert.equal(M.moveLines(d, [la, lb], 4), true);
+  assert.equal(M.plain(d), 'c\nd\na\nb');
+  assert.equal(M.moveLines(d, [ids(d)[2], ids(d)[3]], 0), true);
+  assert.equal(M.plain(d), 'a\nb\nc\nd');
+  assert.equal(M.moveLines(d, [ids(d)[0]], 1), false);
+});
+
+test('mover varias palabras juntas', () => {
+  const d = M.createDoc('uno dos tres\ncuatro cinco');
+  const [u, dd] = d.cur[0].ws;
+  M.moveWords(d, [u, dd], d.cur[1].id, 1);
+  assert.equal(M.plain(d), 'tres\ncuatro uno dos cinco');
+  const w = d.cur[1].ws;
+  M.moveWords(d, [w[1], w[2]], d.cur[1].id, 4);
+  assert.equal(M.plain(d), 'tres\ncuatro cinco uno dos');
+});

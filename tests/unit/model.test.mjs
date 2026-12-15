@@ -73,7 +73,9 @@ test('reescribir una palabra le da otra identidad; el inicio no cambia', () => {
   assert.equal(M.lineText(d, d.orig[0]), 'la noche');
   assert.equal(M.lineText(d, d.cur[0]), 'la tarde');
   assert.deepEqual(M.editWord(d, nw, 'tarde'), [nw]);
-  assert.equal(M.editWord(d, nw, 'tarde gris').length, 2);
+  const two = M.editWord(d, nw, 'tarde gris');
+  assert.equal(two.length, 2);
+  assert.equal(two[0], nw); // «tarde» conserva su identidad; solo «gris» es nueva
 });
 
 test('mover verso y restaurar', () => {

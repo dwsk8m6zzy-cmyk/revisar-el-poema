@@ -50,6 +50,7 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 | Palabra | Deslizar enseguida | Marcar con la herramienta elegida |
 | Palabra | Doble toque | Seleccionar: Copiar, Cortar, Escribir |
 | Palabra | Doble toque y deslizar | Extender la selección a varias palabras del verso |
+| Número del verso | Un toque | Seleccionar ese verso (otro toque lo quita) |
 | Número del verso | Apoyar y deslizar por la columna de números | Seleccionar varios versos |
 | Selección | Quieto y después mover | Llevarse toda la selección: a otro lugar, a En espera o a Elaborar |
 | Palabra | Un toque | Abrir la ficha de su marca, si la tiene |

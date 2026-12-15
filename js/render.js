@@ -2,7 +2,7 @@
 // un <div class="line" data-id="id">. Las marcas (próxima pieza) se dibujan
 // encima, en capas, a partir de los identificadores.
 
-import { text, verseNumbers } from './model.js';
+import { text, verseNumbers, unitWords } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
 
@@ -25,9 +25,16 @@ export function poem(doc, which, opts = {}) {
   const nums = verseNumbers(lines);
   const live = opts.live; // Set de palabras vivas, para tachar en el inicio
   const homeLine = opts.homeLine; // Map palabra → número de verso de origen
+  const sel = opts.sel || { lines: new Set(), words: new Set() };
   const root = h('div', { class: 'poem' + (which === 'orig' ? ' readonly' : ''), 'data-which': which });
   for (const l of lines) {
     if (l.gap) { root.append(h('div', { class: 'gap', 'data-id': l.id })); continue; }
+    if (l.slot) {
+      const e = doc.elab.find((x) => x.id === l.slot);
+      root.append(h('div', { class: 'slot', 'data-id': l.id, 'data-elab': l.slot },
+        h('span', { text: t('enElaboracion', { r: e?.doc.title || '' }) })));
+      continue;
+    }
     const ws = h('span', { class: 'ws' });
     for (const w of l.ws) {
       let cls = 'w';
@@ -35,21 +42,54 @@ export function poem(doc, which, opts = {}) {
       if (which === 'cur' && homeLine) {
         if (!homeLine.has(w)) cls += ' ins';
       }
+      if (which === 'cur' && sel.words.has(w)) cls += ' sel';
       if (ws.childNodes.length) ws.append(' ');
       ws.append(h('span', { class: cls, 'data-w': w, text: text(doc, w) }));
     }
-    const line = h('div', { class: 'line' + (l.ws.length ? '' : ' empty'), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
+    const line = h('div', { class: 'line' + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
     root.append(line);
   }
   return root;
 }
 
+const range = (f) => (!f ? '' : f.a === f.b ? `v. ${f.a}` : `vv. ${f.a}–${f.b}`);
+
+/** Una unidad de En espera: se ve según su tipo. */
+function unit(doc, u) {
+  const words = (ws) => joinWords(ws.map((w) => h('span', { class: 'tw', text: text(doc, w) })));
+  let body;
+  if (u.kind === 'verso' || u.kind === 'bloque') {
+    body = h('div', { class: 'ulines' }, u.lines.map((l) => (l.gap ? h('div', { class: 'ugap' }) : h('div', { class: 'uline', style: l.ind ? `margin-left:${l.ind * 1.2}em` : null }, words(l.ws)))));
+  } else {
+    body = h('span', { class: 'uwords' }, words(unitWords(u)));
+  }
+  return h('div', { class: 'unit k-' + u.kind, 'data-unit': u.id, title: t('k_' + u.kind) },
+    u.from && (u.kind === 'verso' || u.kind === 'bloque') ? h('span', { class: 'ufrom', text: range(u.from) }) : null, body);
+}
+
 export function tray(doc) {
-  const ws = h('span', { class: 'ws' }, joinWords(doc.tray.map((w) => h('span', { class: 'w', 'data-w': w, text: text(doc, w) }))));
   return h('section', { class: 'tray', 'data-tray': '' },
     h('h2', { text: t('enEspera') }),
-    doc.tray.length ? ws : h('p', { class: 'hint', style: 'margin:0;color:var(--mute);font-size:14px', text: t('esperaVacia') }));
+    doc.tray.length ? h('div', { class: 'units' }, doc.tray.map((u) => unit(doc, u)))
+      : h('p', { class: 'hint', text: t('esperaVacia') }));
+}
+
+/** Zona Elaborar: una tarjeta por segmento en elaboración. */
+export function elabZone(doc) {
+  const cards = doc.elab.map((e) => {
+    const first = e.doc.cur.find((l) => !l.gap && !l.slot);
+    return h('div', { class: 'ecard', 'data-ecard': e.id },
+      h('div', { class: 'etitle' }, h('strong', { text: e.doc.title || t('elaborar') }), e.variant ? h('span', { class: 'tag', text: t('variante') }) : null,
+        e.sessions > 1 ? h('span', { class: 'tag', text: t('sesiones', { n: e.sessions }) }) : null),
+      h('div', { class: 'epreview', text: first ? first.ws.map((w) => text(e.doc, w)).join(' ') + (e.doc.cur.filter((l) => !l.gap).length > 1 ? ' …' : '') : '' }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', 'data-act': 'abrir', 'data-id': e.id, text: t('abrir') }),
+        h('button', { class: 'btn', 'data-act': 'reintegrar', 'data-id': e.id, text: t('reintegrar') })));
+  });
+  return h('section', { class: 'tray elab', 'data-elab-zone': '' },
+    h('h2', { text: t('elaborar') }),
+    cards.length ? h('div', { class: 'ecards' }, cards) : h('p', { class: 'hint', text: t('elaborarVacia') }));
 }
 
 /** Tabla verso a verso: número, inicio, final, operadores. */
@@ -57,12 +97,13 @@ export function versoAVerso(doc) {
   const lang = getLang();
   const tb = h('tbody');
   for (const r of compare(doc)) {
-    const orig = h('td', { class: 't' }, joinWords(r.orig.map((x) => h('span', { class: x.del ? 'w del' : 'w', text: x.t }))));
+    const orig = h('td', { class: 't' }, joinWords(r.orig.map((x) => h('span', { class: x.del ? 'w del' : x.elab ? 'w inelab' : 'w', text: x.t }))));
     const fin = h('td', { class: 't' }, r.changed
       ? r.final.map((f) => h('div', {}, joinWords(f.map((x) => h('span', { class: 'w' + (x.ins ? ' ins' : x.moved ? ' moved' : ''), text: x.t })))))
       : '');
     const ops = h('td', { class: 'op', text: r.ops.length ? r.ops.map((o) => `${OPERATORS[o].sym} ${OPERATORS[o][lang]}`).join(' · ') : t('sinCambios') });
-    tb.append(h('tr', { class: r.changed ? '' : 'same' }, h('td', { class: 'n', text: String(r.n) }), orig, fin, ops));
+    if (r.elaborated) ops.append(h('div', { text: t(r.elaborated === 1 ? 'elaboradoEn1' : 'elaboradoEn', { n: r.elaborated }) }));
+    tb.append(h('tr', { class: r.changed || r.elaborated ? '' : 'same' }, h('td', { class: 'n', text: String(r.n) }), orig, fin, ops));
   }
   return h('table', { class: 'vv' }, tb);
 }

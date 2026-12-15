@@ -4,14 +4,17 @@ import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
-import { poem, tray, versoAVerso, homeLines, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, h } from './render.js';
 import { attachGestures } from './gestures.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
 const app = $('#app');
 
-const ui = { view: 'cur', veil: false, focus: 0, size: 21, night: false, sel: new Set() };
+const ui = { view: 'cur', veil: false, focus: 0, size: 21, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
+// ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
+const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
+const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
 let store, hist, tabs;
 
 // ---------- avisos e informe de errores ----------
@@ -120,14 +123,9 @@ function download(name, data) {
 
 function open(doc) {
   if (!doc) return showStart();
-  hist = new History(doc);
-  hist.on((d, label) => {
-    draw();
-    store.autosave(d).catch(report);
-    if (label.startsWith('undo:')) toast(t('deshecho', { x: label.slice(5) }));
-    if (label.startsWith('redo:')) toast(t('rehecho', { x: label.slice(5) }));
-  });
-  ui.sel.clear();
+  ui.stack = [];
+  hist = makeHist(doc);
+  clearSel();
   ui.focus = 0;
   history.replaceState(null, '', '#p=' + encodeURIComponent(doc.id));
   tabs?.open(doc.id);
@@ -137,11 +135,71 @@ function open(doc) {
   draw();
 }
 
+function makeHist(doc) {
+  const hh = new History(doc);
+  hh.on((d, label) => {
+    // dentro de un segmento, cada cambio se escribe en el poema que lo contiene
+    if (ui.stack.length) writeBack();
+    draw();
+    store.autosave(rootDoc()).catch(report);
+    if (label.startsWith('undo:')) toast(t('deshecho', { x: label.slice(5) }));
+    if (label.startsWith('redo:')) toast(t('rehecho', { x: label.slice(5) }));
+  });
+  return hh;
+}
+
+function writeBack() {
+  for (let i = ui.stack.length - 1; i >= 0; i--) {
+    const child = i === ui.stack.length - 1 ? hist.doc : ui.stack[i + 1].hist.doc;
+    const e = ui.stack[i].hist.doc.elab.find((x) => x.id === ui.stack[i].elabId);
+    if (e) { e.doc = M.clone(child); e.doc.updated = new Date().toISOString(); }
+  }
+}
+
+/** Abre un segmento en elaboración como un poema propio. */
+function openElab(id) {
+  const e = hist.doc.elab.find((x) => x.id === id);
+  if (!e) return;
+  const now = Date.now();
+  if (e.lastOpen && now - Date.parse(e.lastOpen) > 3600e3) e.sessions = (e.sessions || 1) + 1;
+  e.lastOpen = new Date(now).toISOString();
+  ui.stack.push({ hist, elabId: id, title: hist.doc.title });
+  hist = makeHist(M.clone(e.doc));
+  clearSel();
+  scrollTo(0, 0);
+  draw();
+}
+
+function closeElab() {
+  if (!ui.stack.length) return;
+  writeBack();
+  const top = ui.stack.pop();
+  hist = top.hist;
+  clearSel();
+  draw();
+  store.autosave(rootDoc()).catch(report);
+}
+
+async function reintegrate(id, at) {
+  while (ui.stack.length && !hist.doc.elab.some((x) => x.id === id)) closeElab();
+  const e = hist.doc.elab.find((x) => x.id === id);
+  if (!e) return false;
+  const keep = e.variant ? (await ask(t('reintegrarVariante')) ? 'nuevo' : 'original') : 'nuevo';
+  let res;
+  apply(t('op_reintegrar'), (d) => { res = M.reintegrate(d, id, { keep, at }); return res === true; });
+  if (res === 'pendientes') toast(t('pendientes'));
+  return res === true;
+}
+
+const ask = (msg) => Promise.resolve(confirm(msg));
+
 function draw() {
   if (!hist) return;
   const doc = hist.doc;
-  $('#title').textContent = doc.title || t('app');
+  const inElab = ui.stack.length > 0;
+  $('#title').textContent = inElab ? `${doc.title} · ${t('componenteDe', { t: ui.stack.at(-1).title })}` : doc.title || t('app');
   document.title = (doc.title ? doc.title + ' · ' : '') + t('app');
+  $('#toList').textContent = '‹ ' + (inElab ? t('volverAlPoema') : t('poemas'));
   document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
   $('#undo').disabled = !hist.canUndo;
   $('#redo').disabled = !hist.canRedo;
@@ -155,17 +213,42 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home }), tray(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home }), tray(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), tray(doc), elabZone(doc));
   }
-  main.replaceChildren(content);
-  for (const w of ui.sel) main.querySelectorAll(`.w[data-w="${w}"]`).forEach((e) => e.classList.add('sel'));
+  main.replaceChildren(...[elabBar(), selBar(), content].filter(Boolean));
   applyVeil();
   scrollTo(0, scroll);
+}
+
+/** Barra del segmento en elaboración: de dónde salió y Reintegrar. */
+function elabBar() {
+  if (!ui.stack.length) return null;
+  const top = ui.stack.at(-1);
+  const b = h('button', { class: 'btn primary', text: t('reintegrar') });
+  b.onclick = () => reintegrate(top.elabId);
+  const back = h('button', { class: 'btn', text: t('volverAlPoema') });
+  back.onclick = closeElab;
+  return h('div', { class: 'elabbar' }, h('span', { text: t('componenteDe', { t: top.title }) + ' · ' + hist.doc.title }), back, b);
+}
+
+/** Barra de la selección: lo mismo que los gestos, con botones, para quien no los conoce. */
+function selBar() {
+  const n = ui.sel.lines.size || ui.sel.words.size;
+  if (!n || ui.view === 'orig') return null;
+  const sel = ui.sel.lines.size ? { lines: [...ui.sel.lines] } : { words: [...ui.sel.words] };
+  const b = (label, fn) => { const x = h('button', { class: 'btn', text: label }); x.onclick = fn; return x; };
+  const done = () => { clearSel(); draw(); };
+  return h('div', { class: 'selbar' },
+    h('span', { text: t('seleccion', { n }) }),
+    b(t('aEspera'), () => { apply(t('op_espera'), (d) => M.selectionToTray(d, sel) !== false); done(); }),
+    b(t('elaborar'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null); done(); }),
+    ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
+    b(t('quitarSeleccion'), done));
 }
 
 function applyVeil() {
@@ -214,10 +297,14 @@ function edit(span) {
 // ---------- botones, teclado, toques con varios dedos ----------
 
 function wire() {
-  $('#toList').onclick = async () => { if (hist) await store.flush(hist.doc); showStart(); };
+  $('#toList').onclick = async () => {
+    if (ui.stack.length) return closeElab();
+    if (hist) await store.flush(rootDoc());
+    showStart();
+  };
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
-    try { toast(t('guardadoN', { n: await store.save(hist.doc) })); } catch (e) { report(e); }
+    try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { report(e); }
   };
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
@@ -263,12 +350,27 @@ function wire() {
     applyVeil();
   });
 
-  addEventListener('visibilitychange', () => { if (document.hidden && hist) store.flush(hist.doc).catch(() => {}); });
-  addEventListener('pagehide', () => { if (hist) store.flush(hist.doc).catch(() => {}); });
+  addEventListener('visibilitychange', () => { if (document.hidden && hist) store.flush(rootDoc()).catch(() => {}); });
+  addEventListener('pagehide', () => { if (hist) store.flush(rootDoc()).catch(() => {}); });
+
+  // Botones de las tarjetas de Elaborar
+  main.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'abrir') openElab(b.dataset.id);
+    if (b.dataset.act === 'reintegrar') reintegrate(b.dataset.id);
+  });
 
   attachGestures(main, {
     apply,
-    select: (w) => { ui.sel.has(w) ? ui.sel.delete(w) : ui.sel.add(w); draw(); },
+    doc: () => hist.doc,
+    sel: () => ui.sel,
+    setSel: (s) => { ui.sel.lines = new Set(s.lines); ui.sel.words = new Set(s.words); draw(); },
+    clearSel: () => { clearSel(); draw(); },
+    toggleLine: (id) => { ui.sel.words.clear(); ui.sel.lines.has(id) ? ui.sel.lines.delete(id) : ui.sel.lines.add(id); draw(); },
+    select: (w) => { ui.sel.lines.clear(); ui.sel.words.has(w) ? ui.sel.words.delete(w) : ui.sel.words.add(w); draw(); },
+    confirm: ask,
+    reintegrate,
     edit,
   });
 }
