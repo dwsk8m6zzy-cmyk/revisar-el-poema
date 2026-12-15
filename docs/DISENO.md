@@ -63,26 +63,38 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 
 | Trazo | Resultado |
 |---|---|
-| Cerrado (fin cerca del inicio, en proporción al largo) | Círculo o elipse, sin cabeza |
-| Abierto | Flecha con la punta elegida |
-| Lazo al principio y cola | Círculo sobre la palabra y flecha |
-| Muy corto (menos de unos 8 mm) | Nada: cuenta como un toque |
+| Cerrado (fin cerca del inicio, en proporción al largo) | Figura sin cabeza: círculo, elipse, rectángulo o triángulo, según las esquinas |
+| Abierto | Línea con los signos elegidos en cada punta |
+| Lazo al principio y cola | Círculo sobre la palabra; la cola lleva los signos elegidos |
+| Corchete con dos vértices junto al margen izquierdo | Corchete de anidación: recto, simétrico, abarca los versos |
+| Muy corto (menos de unos 8 mm) | Toque: si hay un signo elegido, queda como sello sobre la palabra |
 | Garabato de ida y vuelta sobre una palabra | Tachado |
 | Esquina marcada | Ángulo, no curva |
 
 - Los extremos se enganchan a la palabra más cercana. Un círculo se engancha a las palabras que encierra.
 - Las líneas llevan **etiqueta**.
+
+### Lápiz: una paleta, dos puntas (decidido el 15-12-2026)
+
+Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada punta.
+
+- **Estilos** $E$ (6): continuo, punteado, cortado, gruesa, doble, ondulante. El subrayado usa estos mismos 6; no hay fila aparte.
+- **Signos** $H$ (14), una sola paleta:
+  - cabezas: sin signo, barra, doble barra, vértice, doble vértice, media, dos copetes;
+  - tensión: sube (rojo), baja (azul);
+  - valor: positivo (dorado), negativo (negro);
+  - esferas: abstracto (vacía), saturación (con punto), concreto (llena).
+- **Punta** (3): Al principio, Al final, En los dos. Dice qué punta se está eligiendo; cada punta recuerda su signo. «En los dos» pone el mismo signo en ambas.
+- Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
+- **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
+- Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
+- **Corchete de anidación:** agrupa versos en el margen izquierdo y marca un nivel del árbol. Trae sube arriba y baja abajo, ya puestos, y se pueden sacar o cambiar como cualquier punta. Respeta el color elegido.
+- **Encerrar** (antes «Corchetes» en Más): llaves, corchetes y paréntesis alrededor de palabras. Es otra cosa que el corchete de anidación.
 - **Relaciones:**
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
-  - Cada relación es un nombre más un aspecto: línea, punta, posición de la punta y extremos.
-  - Las combinaciones libres de la versión de Grok se mantienen:
-    - 6 tipos de línea;
-    - 7 puntas;
-    - 3 posiciones;
-    - 5 extremos;
-    - sube y baja;
-    - positivo y negativo.
+  - Cada relación es un nombre más un aspecto $(e, h_0, h_1)$.
   - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
+- Equivalencias para importar lo hecho con la versión de Grok: cabeza más posición → $(h_0, h_1)$; «Sube y baja» → $(\uparrow, \downarrow)$; «Positivo y negativo» → $(\oplus, \ominus)$; extremos «Concreto y abstracto» → $(\bullet, \circ)$; «Abstracto en el extremo» → $h_1 = \circ$.
 
 ## Marcas y leyendas
 

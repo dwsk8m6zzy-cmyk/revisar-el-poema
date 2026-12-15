@@ -22,39 +22,71 @@ export function defaultLegend() {
 }
 // kind: 'libre' | 'isotopia' (genera cadena isotópica) | 'hilo' (línea narrativa)
 
+// Sellos de la mentora. Los signos de tensión, valor y esferas (sube, baja,
+// positivo, negativo, abstracto, saturación, concreto) también se ponen como
+// sello, pero salen de la paleta de signos del lápiz: no se repiten acá.
 export const STAMPS = [
   { id: 'acierto', glyph: '✓', name: 'Acierto', color: '#3c8c5a' },
   { id: 'seguir', glyph: '@', name: 'Seguir trabajando', color: '#b07a2a', shape: 'espiral' },
-  { id: 'aligerar', glyph: '⊖', name: 'Aligerar', color: '#7d7d7d', shape: 'circulo-guion' },
+  { id: 'aligerar', glyph: '−', name: 'Aligerar', color: '#7d7d7d', shape: 'circulo-punteado-guion' },
   { id: 'explorar', glyph: '⌕', name: 'Explorar', color: '#4a7fc1', shape: 'lupa' },
   { id: 'duda', glyph: '?', name: 'Duda', color: '#8c6bb8' },
   { id: 'hallazgo', glyph: '✦', name: 'Hallazgo', color: '#d4a017' },
-  { id: 'sube', glyph: '↑', name: 'Sube', color: '#c8443a' },
-  { id: 'baja', glyph: '↓', name: 'Baja', color: '#4a7fc1' },
-  { id: 'positivo', glyph: '⊕', name: 'Positivo', color: '#c9a227' },
-  { id: 'negativo', glyph: '⊖', name: 'Negativo', color: '#222222' },
 ];
 
-// Aspecto de una línea del lápiz: combinaciones libres (como en la versión actual).
-export const LINE = {
-  style: ['continuo', 'punteado', 'cortado', 'gruesa', 'doble', 'ondulante'],
-  head: ['sin-punta', 'barra', 'doble-barra', 'vertice', 'doble-vertice', 'media', 'dos-copetes'],
-  at: ['final', 'principio', 'ambos'],
-  ends: ['sin', 'vacio-vacio', 'vacio-lleno', 'lleno-vacio', 'lleno-lleno'],
-  sign: ['', 'sube', 'baja', 'sube-baja', 'baja-sube', 'positivo', 'negativo', 'positivo-negativo', 'negativo-positivo'],
-};
+// Aspecto de una línea del lápiz: ℓ = (estilo, h0, h1). Un signo por punta,
+// de una sola paleta. Ver docs/DISENO.md, «una paleta, dos puntas».
+export const STYLES = ['continuo', 'punteado', 'cortado', 'gruesa', 'doble', 'ondulante'];
+export const SIGNS = [
+  'ninguno', 'barra', 'doble-barra', 'vertice', 'doble-vertice', 'media', 'dos-copetes', // cabezas
+  'sube', 'baja', // tensión
+  'positivo', 'negativo', // valor
+  'abstracto', 'saturacion', 'concreto', // esferas
+];
+// Signos que también sirven de sello al tocar una palabra.
+export const STAMP_SIGNS = new Set(['sube', 'baja', 'positivo', 'negativo', 'abstracto', 'saturacion', 'concreto']);
 
-/** Diccionario de relaciones: un nombre para una combinación. No reemplaza la combinación libre. */
+export const look = (style = 'continuo', h0 = 'ninguno', h1 = 'ninguno') => ({ style, h0, h1 });
+
+/** Elige un signo para la punta indicada ('principio' | 'final' | 'ambos'). */
+export function setEnd(lk, which, sign) {
+  if (!SIGNS.includes(sign)) throw new Error('Signo desconocido: ' + sign);
+  return { ...lk, h0: which === 'final' ? lk.h0 : sign, h1: which === 'principio' ? lk.h1 : sign };
+}
+
+/** Corchete de anidación: trae sube arriba y baja abajo, que se pueden cambiar. */
+export const nestLook = () => look('continuo', 'sube', 'baja');
+
+/** Traduce el aspecto de un trazo de la versión de Grok a (estilo, h0, h1). */
+export function fromGrok(t = {}) {
+  const style = { solid: 'continuo', dot: 'punteado', dash: 'cortado', thick: 'gruesa', double: 'doble', wave: 'ondulante' }[t.dash] || 'continuo';
+  const head = { none: 'ninguno', bar: 'barra', bars: 'doble-barra', vertex: 'vertice', double: 'doble-vertice', half: 'media', crests: 'dos-copetes',
+    rise: 'sube', fall: 'baja', plus: 'positivo', minus: 'negativo', ring: 'abstracto', sat: 'saturacion', disc: 'concreto' };
+  const orb = { o: 'abstracto', s: 'saturacion', f: 'concreto' };
+  const end = t.end || 'none';
+  if (end !== 'none') {
+    const pair = end === 'open' ? 'oo' : end === 'fill' ? 'ff' : end === 'sat' ? 'ss' : end;
+    if (orb[pair[0]] && orb[pair[1]]) return look(style, orb[pair[0]], orb[pair[1]]);
+  }
+  const h = t.head ?? (t.arrow ? 'vertex' : 'none');
+  const pairs = { risefall: ['sube', 'baja'], fallrise: ['baja', 'sube'], plusminus: ['positivo', 'negativo'], minusplus: ['negativo', 'positivo'] };
+  if (pairs[h]) return look(style, ...pairs[h]);
+  const sign = head[h] || 'ninguno';
+  const side = t.side || 'end';
+  return look(style, side === 'end' ? 'ninguno' : sign, side === 'start' ? 'ninguno' : sign);
+}
+
+/** Diccionario de relaciones: un nombre para un aspecto. No reemplaza la combinación libre. */
 export function defaultRelations() {
-  const r = (name, sym, look) => ({ id: uid('r'), name, sym, look: { style: 'continuo', head: 'vertice', at: 'final', ends: 'sin', sign: '', ...look } });
+  const r = (name, sym, style, h0, h1) => ({ id: uid('r'), name, sym, look: look(style, h0, h1) });
   return [
-    r('eco', '≈', { style: 'punteado', head: 'sin-punta' }),
-    r('se transforma en', '→', {}),
-    r('se opone a', '⟂', { style: 'cortado', head: 'barra', at: 'ambos' }),
-    r('causa', '⇒', { style: 'doble' }),
-    r('resuena', '∿', { style: 'ondulante', head: 'sin-punta' }),
-    r('límite', '|', { head: 'doble-barra' }),
-    r('recíproca', '↔', { at: 'ambos' }),
+    r('eco', '≈', 'punteado', 'ninguno', 'ninguno'),
+    r('se transforma en', '→', 'continuo', 'ninguno', 'vertice'),
+    r('se opone a', '⟂', 'cortado', 'barra', 'barra'),
+    r('causa', '⇒', 'doble', 'ninguno', 'vertice'),
+    r('resuena', '∿', 'ondulante', 'ninguno', 'ninguno'),
+    r('límite', '|', 'continuo', 'ninguno', 'doble-barra'),
+    r('recíproca', '↔', 'continuo', 'vertice', 'vertice'),
   ];
 }
 

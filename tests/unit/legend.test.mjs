@@ -30,3 +30,25 @@ test('textos: los dos idiomas tienen las mismas claves', () => {
   assert.equal(t('guardadoN', { n: 3 }), 'Save 3');
   setLang('es');
 });
+
+import { look, setEnd, fromGrok, nestLook, SIGNS } from '../../js/legend.js';
+
+test('lápiz: cada punta con su signo, cualquier combinación', () => {
+  assert.equal(SIGNS.length, 14);
+  let l = look();
+  l = setEnd(l, 'principio', 'sube');
+  l = setEnd(l, 'final', 'concreto');
+  assert.deepEqual(l, { style: 'continuo', h0: 'sube', h1: 'concreto' });
+  assert.deepEqual(setEnd(l, 'ambos', 'vertice'), { style: 'continuo', h0: 'vertice', h1: 'vertice' });
+  assert.throws(() => setEnd(l, 'final', 'cruz'));
+  assert.deepEqual(nestLook(), { style: 'continuo', h0: 'sube', h1: 'baja' });
+});
+
+test('lápiz: traducción de los trazos de la versión de Grok', () => {
+  assert.deepEqual(fromGrok({ dash: 'wave', head: 'vertex', side: 'both' }), { style: 'ondulante', h0: 'vertice', h1: 'vertice' });
+  assert.deepEqual(fromGrok({ head: 'vertex' }), { style: 'continuo', h0: 'ninguno', h1: 'vertice' });
+  assert.deepEqual(fromGrok({ head: 'risefall', side: 'both' }), { style: 'continuo', h0: 'sube', h1: 'baja' });
+  assert.deepEqual(fromGrok({ end: 'fo', head: 'none' }), { style: 'continuo', h0: 'concreto', h1: 'abstracto' });
+  assert.deepEqual(fromGrok({ head: 'disc', side: 'start' }), { style: 'continuo', h0: 'concreto', h1: 'ninguno' });
+  assert.deepEqual(fromGrok({ arrow: true }), { style: 'continuo', h0: 'ninguno', h1: 'vertice' });
+});
