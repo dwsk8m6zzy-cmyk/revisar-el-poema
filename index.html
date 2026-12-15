@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ee">
+<title>Revisar el poema</title>
+<link rel="preload" href="fonts/lmroman17-regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="toList" hidden></button>
+  <h1 id="title">Revisar el poema</h1>
+  <div class="seg" id="views" role="group" hidden>
+    <button data-view="orig" aria-pressed="false"></button>
+    <button data-view="both" aria-pressed="false" class="wide"></button>
+    <button data-view="cur" aria-pressed="true"></button>
+  </div>
+  <button class="ib primary" id="save" hidden></button>
+</header>
+<div class="app" id="app">
+  <nav class="rail" id="rail" hidden>
+    <button id="veil" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" opacity=".35"/><path d="M3 12h18" stroke-width="2.4"/></svg><span></span></button>
+    <button id="smaller"><svg viewBox="0 0 24 24"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg><span></span></button>
+    <button id="bigger"><svg viewBox="0 0 24 24"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg><span></span></button>
+    <button id="night" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span></span></button>
+    <button id="restore"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span></span></button>
+    <div class="sp"></div>
+    <button id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span></span></button>
+    <button id="redo" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg><span></span></button>
+  </nav>
+  <main id="main"></main>
+</div>
+<noscript>Revisar el poema necesita JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
