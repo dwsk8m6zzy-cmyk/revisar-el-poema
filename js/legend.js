@@ -55,7 +55,7 @@ const MAXTXT = 24;
 export function freeSign(v) {
   if (v && typeof v === 'object') {
     if (typeof v.texto === 'string' && v.texto.trim()) return { texto: v.texto.trim().slice(0, MAXTXT) };
-    if (typeof v.trazo === 'string' && v.trazo.trim()) return { trazo: v.trazo.trim() };
+    if (typeof v.trazo === 'string' && v.trazo.trim()) return typeof v.nombre === 'string' && v.nombre.trim() ? { trazo: v.trazo.trim(), nombre: v.nombre.trim().slice(0, MAXTXT) } : { trazo: v.trazo.trim() };
   }
   return null;
 }

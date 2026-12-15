@@ -58,6 +58,7 @@ test('libertad: signos libres y rótulos que conviven con los signos', () => {
   assert.deepEqual(l.h0, { texto: 'tesis' });
   l = setEnd(l, 'final', { trazo: 'M2 12 Q12 2 22 12' });
   assert.deepEqual(l.h1, { trazo: 'M2 12 Q12 2 22 12' });
+  assert.deepEqual(setEnd(l, 'final', { trazo: 'M0 0L4 4', nombre: ' espiga ' }).h1, { trazo: 'M0 0L4 4', nombre: 'espiga' });
   assert.equal(isSign({ texto: '' }), false);
   assert.throws(() => setEnd(l, 'final', { texto: '   ' }));
   l = setEnd(look(), 'ambos', 'sube');

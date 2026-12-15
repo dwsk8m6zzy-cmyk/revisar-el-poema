@@ -215,3 +215,5 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .registro h3 { margin: 0 0 6px; font: 500 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .registro ol { margin: 0; padding-left: 1.4em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .registro .rtemas b { color: var(--ink); font-weight: 600; letter-spacing: .04em; }
+.pb.mine { border-style: dashed; }
+.pb.mine svg path { stroke-width: 1.8; }

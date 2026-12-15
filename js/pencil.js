@@ -52,6 +52,24 @@ const icon = (inner) => {
   return s;
 };
 
+// Paleta personal: los signos libres (escritos o dibujados) quedan en el navegador de cada uno.
+const MINE = 'revisar.signos';
+const loadMine = () => { try { return JSON.parse(localStorage.getItem(MINE) || '[]').filter((x) => x && (x.texto || x.trazo)); } catch { return []; } };
+const saveMine = (list) => { try { localStorage.setItem(MINE, JSON.stringify(list.slice(0, 16))); } catch { /* sin lugar */ } };
+function remember(sign) {
+  const list = loadMine().filter((x) => (x.trazo || x.texto) !== (sign.trazo || sign.texto));
+  list.unshift(sign);
+  saveMine(list);
+}
+
+/** Un trazo hecho a mano, llevado a un cuadro de 24 × 24 para usarlo como signo. */
+function toSign(pts) {
+  const b = bbox(pts);
+  const k = 18 / Math.max(b.w, b.h, 1);
+  const ox = 12 - (b.w * k) / 2, oy = 12 - (b.h * k) / 2;
+  return polyPath(simplify(pts, 0.8).map((p) => ({ x: ox + (p.x - b.x0) * k, y: oy + (p.y - b.y0) * k })));
+}
+
 export function createPencil(api) {
   // api: { doc(), apply(label, fn), toast(msg, action), redraw(), poemEl() }
   const pen = {
@@ -93,10 +111,17 @@ export function createPencil(api) {
       [['principio', 'alPrincipio'], ['final', 'alFinal'], ['ambos', 'enLosDos']].map(([k, l]) => btn(t(l), pen.end === k, () => set({ end: k }), t(l), { class: 'pb wide' })));
     const signs = row('signs',
       SIGNS.map((s) => btn(t('sg_' + s), pen.chosen && endSigns().some((x) => sameSign(x, s)), () => chooseSign(s), icon(ICON[s]))),
+      loadMine().map((m) => {
+        const sign = m.trazo ? (m.nombre ? { trazo: m.trazo, nombre: m.nombre } : { trazo: m.trazo }) : { texto: m.texto };
+        const name = m.nombre || m.texto || t('signoPropio');
+        return btn(name, pen.chosen && endSigns().some((x) => sameSign(x, sign)), () => chooseSign(sign),
+          m.trazo ? (() => { const i = icon(''); i.setAttribute('viewBox', '0 0 24 24'); i.setAttribute('width', 20); i.setAttribute('height', 20); i.append(sv('path', { d: m.trazo })); return i; })() : m.texto, { class: 'pb mine' });
+      }),
       btn(t('otroSigno'), pen.chosen && endSigns().some((x) => typeof x === 'object'), () => {
         const v = prompt(t('escribiSigno'));
-        if (v && v.trim()) chooseSign({ texto: v.trim() });
-      }, t('otro'), { class: 'pb wide' }));
+        if (v && v.trim()) { remember({ texto: v.trim() }); chooseSign({ texto: v.trim() }); }
+      }, t('otro'), { class: 'pb wide' }),
+      btn(t('dibujarSigno'), pen.tool === 'signo', () => set({ tool: pen.tool === 'signo' ? 'lapiz' : 'signo' }), t('dibujarSigno'), { class: 'pb wide' }));
     const colors = row('colors',
       btn(t('tinta'), !pen.color, () => set({ color: '' }), h('span', { class: 'sw', style: 'background:var(--ink)' })),
       COLORS.map((c) => btn(c.name.es, pen.color === c.hex, () => set({ color: c.hex }), h('span', { class: 'sw', style: `background:${c.hex}` }))));
@@ -138,6 +163,7 @@ export function createPencil(api) {
     if (el) return el;
     const pe = document.querySelector('.poem[data-which=cur]');
     if (!pe) return null;
+    if (pen.tool === 'signo') return pe; // un signo propio se puede dibujar en cualquier lugar libre
     const r = pe.getBoundingClientRect();
     return e.clientX > r.left - 160 && e.clientX < r.right + 240 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20 ? pe : null;
   };
@@ -201,6 +227,16 @@ export function createPencil(api) {
   // ---------- de trazo a forma ----------
 
   function finish(c) {
+    if (pen.tool === 'signo') {
+      if (c.pts.length < 3) return;
+      const trazo = toSign(c.pts);
+      const nombre = prompt(t('nombreSigno')) || '';
+      remember({ trazo, nombre: nombre.trim() });
+      pen.tool = 'lapiz';
+      chooseSign(nombre.trim() ? { trazo, nombre: nombre.trim() } : { trazo });
+      api.toast(t('signoGuardado'));
+      return;
+    }
     const geo = measure(c.poemEl);
     const shape = classify(c.pts, geo.ctx);
     if (!shape) return; // un toque en el blanco no deja nada
@@ -560,7 +596,7 @@ export function createPencil(api) {
     const circ = (r, attrs) => g.append(sv('circle', { cx: (x + dx * (stamp ? 0 : r)).toFixed(1), cy: (y + dy * (stamp ? 0 : r)).toFixed(1), r, ...attrs }));
     if (typeof sign === 'object') {
       if (sign.texto) { const tx = sv('text', { x: x + dx * 6, y: y + 4, 'text-anchor': dx < 0 ? 'end' : 'start', class: 'inklabel', fill: col }); tx.textContent = sign.texto; g.append(tx); }
-      else if (sign.trazo) { const ps = sv('path', { d: sign.trazo, transform: `translate(${x - 6} ${y - 6}) scale(.5)`, fill: 'none', stroke: col, 'stroke-width': 3 }); g.append(ps); }
+      else if (sign.trazo) { const cx = stamp ? x : x + dx * 6, cy = stamp ? y : y + dy * 6; g.append(sv('path', { d: sign.trazo, transform: `translate(${(cx - 7).toFixed(1)} ${(cy - 7).toFixed(1)}) scale(.58)`, fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
       return;
     }
     switch (sign) {
