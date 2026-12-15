@@ -142,8 +142,15 @@ export function resolveThemes(list) {
 /** Forma del Registro: [↑ A v_i … «eje» … v_j ↓ B]^n, con todos los signos de cada punta y la leyenda del medio. */
 export function formal(x, n, auto = '') {
   const k = x.kind || 'corchete';
-  const s0 = endText(normEnd(x.h0), auto), s1 = endText(normEnd(x.h1), auto), sm = endText(normEnd(x.hm), auto);
-  return `${OPEN[k]}${s0 ? s0 + ' ' : ''}v${x.a} … ${sm ? sm + ' … ' : ''}v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
+  // el tema del tramo va en subíndice junto al corchete, como la categoría en un corchete rotulado: [_A …].
+  // Se toma del inicio; si el inicio no tiene, del final o del medio. Con tema al inicio y al final, el del
+  // final queda escrito en su punta: es la transición A → B.
+  const from = themeOf(x.h0) ? 'h0' : themeOf(x.h1) ? 'h1' : themeOf(x.hm) ? 'hm' : null;
+  const th = from && themeOf(x[from]);
+  const sub = th ? (th.tema === 'auto' ? auto : th.tema) : '';
+  const end = (e) => endText(normEnd(x[e]).filter((i) => !(e === from && i.tema)), auto);
+  const s0 = end('h0'), s1 = end('h1'), sm = end('hm');
+  return `${OPEN[k]}${sub ? '_{' + sub + '} ' : ''}${s0 ? s0 + ' ' : ''}v${x.a} … ${sm ? sm + ' … ' : ''}v${x.b}${s1 ? ' ' + s1 : ''}${CLOSE[k]}^${n}`;
 }
 
 /**

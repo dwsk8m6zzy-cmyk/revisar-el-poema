@@ -52,3 +52,15 @@ test('lo viejo se lee: un signo por punta, tema y relevancia aparte', () => {
   // lo que ya está al día no cambia
   assert.deepEqual(migrateStroke(m), m);
 });
+
+test('diagnóstico lingüístico y barras en texto', async () => {
+  const { endText, tap } = await import('../../js/heads.js');
+  let e = tap([], { s: 'agramatical' });
+  e = tap(e, { s: 'no-funciona' });
+  assert.equal(endText(e), '* ✗');
+  assert.equal(endText(tap([], { s: 'anomalo' })), '#');
+  assert.equal(endText([{ s: 'barra' }]), '⊣');
+  assert.equal(endText([{ s: 'doble-barra' }]), '⫤');
+  // es un interruptor: un segundo toque lo quita
+  assert.equal(endText(tap(tap([], { s: 'variacion' }), { s: 'variacion' })), '');
+});

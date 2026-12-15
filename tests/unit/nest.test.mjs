@@ -37,8 +37,8 @@ test('disposición: más hondo, más cerca del texto; puntas compartidas escalon
 test('registro con forma y signos de las puntas', () => {
   assert.equal(formal({ a: 2, b: 7, kind: 'corchete', h0: 'positivo', h1: 'negativo' }, 1), '[⊕ v2 … v7 ⊖]^1');
   assert.equal(formal({ a: 6, b: 7, kind: 'parentesis', h0: 'ninguno', h1: 'negativo' }, 2), '(v6 … v7 ⊖)^2');
-  assert.equal(formal({ a: 1, b: 3, kind: 'llave', h0: [{ s: 'sube', n: 2 }, { s: 'positivo' }, { s: 'rel-alta' }, { tema: 'A' }], h1: [{ s: 'baja' }] }, 0), '{↑↑ ⊕ ▲ A v1 … v3 ↓}^0');
-  assert.equal(formal({ a: 1, b: 3, h0: [{ tema: 'auto' }], h1: [] }, 0, 'A.2'), '[A.2 v1 … v3]^0');
+  assert.equal(formal({ a: 1, b: 3, kind: 'llave', h0: [{ s: 'sube', n: 2 }, { s: 'positivo' }, { s: 'rel-alta' }, { tema: 'A' }], h1: [{ s: 'baja' }] }, 0), '{_{A} ↑↑ ⊕ ▲ v1 … v3 ↓}^0');
+  assert.equal(formal({ a: 1, b: 3, h0: [{ tema: 'auto' }], h1: [] }, 0, 'A.2'), '[_{A.2} v1 … v3]^0');
 });
 
 test('conexión por la derecha: curva que pasa por fuera del verso más largo', () => {

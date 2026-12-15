@@ -41,6 +41,9 @@ const ICON = {
   negativo: '<circle cx="12" cy="8" r="5"/><path d="M9 8h6"/>',
   'rel-alta': `<path d="M12 3l5 9H7z" fill="${HIGH}" stroke="${HIGH}"/>`,
   'rel-baja': `<path d="M12 13l5-9H7z" fill="${LOW}" stroke="${LOW}"/>`,
+  agramatical: '<path d="M12 3v10M7.7 5.5l8.6 5M16.3 5.5l-8.6 5"/>',
+  anomalo: '<path d="M10.5 3L9 13M15.5 3L14 13M7.5 6.3h10M6.5 9.7h10"/>',
+  variacion: '<circle cx="8.5" cy="5" r="1.8"/><circle cx="15.5" cy="11" r="1.8"/><path d="M16 3.5L8 12.5"/>',
   funciona: `<path d="M7.5 8.5l3 3L17 4.5" stroke="${GOOD}" stroke-width="1.9"/>`,
   'no-funciona': `<path d="M8.5 4.5l7 7M15.5 4.5l-7 7" stroke="${SOFT}"/>`,
   'a-revisar': `<path d="M9.6 5.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4M12 12.6v.1" stroke="${LOW}"/>`,
@@ -578,7 +581,7 @@ export function createPencil(api) {
   function drawOther(svg, s, geo) {
     const W = (id) => geo.byWord.get(id);
     if (s.type === 'sello') {
-      // las marcas del editor (✓ ✗ ?) van como en el análisis lingüístico: inmediatamente a la
+      // las marcas del editor (* # % y ✓ ✗ ?) van como en el análisis lingüístico: inmediatamente a la
       // izquierda de lo que juzgan; en una palabra, arriba a la izquierda de su primera letra;
       // en un verso, antes de su primera letra (después del número). Los demás signos, encima.
       const items = normEnd(s.items);
@@ -870,8 +873,8 @@ export function createPencil(api) {
   }
 
   // ancho de cada signo en una fila
-  const JUDGE = ['funciona', 'no-funciona', 'a-revisar'];
-  const WIDTH = { sube: 7, baja: 7, 'rel-alta': 10, 'rel-baja': 10, funciona: 11, 'no-funciona': 10, 'a-revisar': 9 };
+  const JUDGE = ['agramatical', 'anomalo', 'variacion', 'funciona', 'no-funciona', 'a-revisar'];
+  const WIDTH = { sube: 7, baja: 7, 'rel-alta': 10, 'rel-baja': 10, funciona: 11, 'no-funciona': 10, 'a-revisar': 9, agramatical: 8, anomalo: 9, variacion: 10 };
 
   const itemWidth = (it, auto) => {
     if (it.s) return ((isShape(it) ? 12 : WIDTH[it.s] || 10) * (it.n || 1)) + 3;
@@ -948,6 +951,12 @@ export function createPencil(api) {
       case 'rel-alta': g.append(sv('path', { d: `M${x} ${y - 4.5} L${x + 4.5} ${y + 3.5} L${x - 4.5} ${y + 3.5}Z`, fill: HIGH, stroke: HIGH, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
       case 'funciona': line(`M${x - 4} ${y} L${x - 1} ${y + 3.5} L${x + 4.5} ${y - 4}`, GOOD, 1.9); break;
       case 'no-funciona': line(`M${x - 3.5} ${y - 3.5} L${x + 3.5} ${y + 3.5} M${x + 3.5} ${y - 3.5} L${x - 3.5} ${y + 3.5}`, SOFT, 1.6); break;
+      case 'agramatical': case 'anomalo': case 'variacion': {
+        const tx = sv('text', { x, y: y + 5, 'text-anchor': 'middle', class: 'inklabel juicio', fill: col });
+        tx.textContent = { agramatical: '*', anomalo: '#', variacion: '%' }[sign];
+        g.append(tx);
+        break;
+      }
       case 'a-revisar': { const tx = sv('text', { x, y: y + 5, 'text-anchor': 'middle', class: 'inklabel juicio', fill: LOW }); tx.textContent = '?'; g.append(tx); break; }
       case 'rel-baja': g.append(sv('path', { d: `M${x} ${y + 4.5} L${x + 4.5} ${y - 3.5} L${x - 4.5} ${y - 3.5}Z`, fill: LOW, stroke: LOW, 'stroke-width': 1, 'stroke-linejoin': 'round' })); break;
       default: break;

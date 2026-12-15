@@ -102,6 +102,13 @@ Un tramo que cruza versos, en En espera o en Elaborar, conserva sus cortes de ve
 
 ### Lápiz: una paleta, dos puntas (decidido el 15-12-2026; puntas acumulativas desde el 16-12-2026)
 
+Convenciones de notación aprobadas el 16-12-2026 (documento «Normas y convenciones de notación» del Laboratorio):
+- En el Registro, la barra y la doble barra de las puntas se escriben $\dashv$ y ⫤: | y ‖ ya son pausa en el AFI y cesura en la métrica, y / y // son verso y estrofa.
+- ○ ● quedan para la densidad; cuando entre la métrica, el esquema acentual va con ó / o y ˈ.
+- ✗ es juicio estético; * es solo lo que no satisface la norma.
+- Anidación: superíndice para el nivel y subíndice para el tema, como en un corchete rotulado: $[_{A}\ v_1 \ldots v_4\,]^{2}$. El tema sale del inicio, o si no tiene, del final o del medio; con tema al inicio y al final, el del final queda escrito en su punta (transición $A \to B$).
+- Citas y referencias: MLA, con la ortotipografía de la RAE.
+
 Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, una **lista** de signos (no uno solo).
 
 - **Estilos** $E$ (6): continuo, punteado, cortado, gruesa, doble, ondulante. El subrayado usa estos mismos 6; no hay fila aparte.
@@ -112,8 +119,9 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
   4. **densidad** (existencia): abstracto (vacía), saturación (con punto), concreto (llena);
   5. **valor**: positivo (dorado), negativo;
   6. **relevancia**: alta ▲ (naranja), baja ▼ (gris). No hay marca para «sin relevancia»: sin relevancia es no poner nada;
-  7. **marcas del editor sobre la eficacia estética** (16-12-2026): funciona ✓ (verde suave), no funciona ✗ (rojo suave), a revisar ? (gris). Se prenden y se apagan; no se repiten. Son juicios del editor sobre si el pasaje logra su efecto, no sobre el relato. **Dónde van** (como las marcas de aceptabilidad del análisis lingüístico, que preceden a la oración, después del número del ejemplo): sobre una palabra, arriba a la izquierda, al inicio de su primera letra, en tamaño de exponente; sobre todo el verso, inmediatamente a la izquierda de su primera letra, entre el número y el texto. Para marcar todo el verso, se toca en ese blanco, a la izquierda de la primera letra (con Sello o con el Lápiz). Los demás signos de un sello de verso van al final del verso;
-  8. **tema** (menú): Proponer letras, Proponer números, A–Z, Otro…, Fuera de tema ···, Sin tema;
+  7. **diagnóstico lingüístico** (16-12-2026), con los signos de la lingüística: no satisface la norma * (agramatical, según la RAE), anomalía de sentido # (sin juicio: en un poema puede ser un acierto), variación regional o de registro %. Van donde van las marcas del editor y se prenden y apagan igual. No es un juicio estético: una cosa es la agramaticalidad o la anomalía, otra el juicio del mentor o del autor sobre si funciona, y otra la marca sobre el texto, que es el resultado de una acción basada en ese juicio (diagnóstico → juicio → operación);
+  8. **marcas del editor sobre la eficacia estética** (16-12-2026): funciona ✓ (verde suave), no funciona ✗ (rojo suave), a revisar ? (gris). Se prenden y se apagan; no se repiten. Son juicios del editor sobre si el pasaje logra su efecto, no sobre el relato. **Dónde van** (como las marcas de aceptabilidad del análisis lingüístico, que preceden a la oración, después del número del ejemplo): sobre una palabra, arriba a la izquierda, al inicio de su primera letra, en tamaño de exponente; sobre todo el verso, inmediatamente a la izquierda de su primera letra, entre el número y el texto. Para marcar todo el verso, se toca en ese blanco, a la izquierda de la primera letra (con Sello o con el Lápiz). Los demás signos de un sello de verso van al final del verso;
+  9. **tema** (menú): Proponer letras, Proponer números, A–Z, Otro…, Fuera de tema ···, Sin tema;
   9. lo libre: signos propios escritos o dibujados.
 - **Todo se combina con todo.** Una punta puede llevar, por ejemplo, vértice, flecha que sube, positivo, relevancia alta y la letra A: $h_0 = \langle >,\ \uparrow,\ \oplus,\ \blacktriangle,\ A \rangle$. Tocar un signo lo suma a la punta elegida; la forma de la cabeza reemplaza a la anterior.
 - **Intensidad por repetición.** Tocar otra vez el mismo signo lo repite: 1, 2 o 3 veces ($\uparrow, \uparrow\uparrow, \uparrow\uparrow\uparrow$); el botón lleva arriba a la derecha un número chico con la cuenta; el cuarto toque lo quita. Vale para tensión, densidad, valor y relevancia; no para el tema ni para la forma de la cabeza.

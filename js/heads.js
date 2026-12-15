@@ -19,6 +19,8 @@ export const GROUPS = [
   { id: 'densidad', items: ['abstracto', 'saturacion', 'concreto'], repeat: true },
   { id: 'valor', items: ['positivo', 'negativo'], repeat: true },
   { id: 'relevancia', items: ['rel-alta', 'rel-baja'], repeat: true },
+  // diagnóstico lingüístico, como en la lingüística: * no satisface la norma, # anomalía de sentido, % variación
+  { id: 'norma', items: ['agramatical', 'anomalo', 'variacion'], repeat: false },
   // marcas del editor sobre la eficacia estética: funciona, no funciona, a revisar
   { id: 'juicio', items: ['funciona', 'no-funciona', 'a-revisar'], repeat: false },
 ];
@@ -28,9 +30,10 @@ export const MAXN = 3;
 const groupOf = (s) => GROUPS.find((g) => g.items.includes(s));
 
 const GLYPH = {
-  barra: '|', 'doble-barra': '‖', media: '⇀', 'dos-copetes': '⇉', vertice: '>', 'doble-vertice': '»',
+  // en texto, la barra y la doble barra se escriben ⊣ y ⫤: | y ‖ ya son pausa (AFI) y cesura (métrica)
+  barra: '⊣', 'doble-barra': '⫤', media: '⇀', 'dos-copetes': '⇉', vertice: '>', 'doble-vertice': '»',
   sube: '↑', baja: '↓', abstracto: '○', saturacion: '⊙', concreto: '●', positivo: '⊕', negativo: '⊖',
-  'rel-alta': '▲', 'rel-baja': '▼', funciona: '✓', 'no-funciona': '✗', 'a-revisar': '?',
+  'rel-alta': '▲', 'rel-baja': '▼', agramatical: '*', anomalo: '#', variacion: '%', funciona: '✓', 'no-funciona': '✗', 'a-revisar': '?',
 };
 
 const rank = (it) => {

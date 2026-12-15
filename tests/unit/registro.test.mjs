@@ -17,10 +17,10 @@ test('el Registro dice en palabras lo que se dibujó', () => {
   );
   const r = strokeRegister(d);
   assert.deepEqual(r.lines.map((x) => x.text), [
-    '[↑ A v1 … v4 ↓]^0',
+    '[_{A} ↑ v1 … v4 ↓]^0',
     'v1 «dos» ⌒ v3 «seis»  →',
     'v1 «uno» — «tesis» (punta libre)',
-    '(▲ A1 v2 … v3)^1',
+    '(_{A1} ▲ v2 … v3)^1',
     'v2 ⊕ la casa «tres»',
     'v4 ◯(«siete»)',
   ]);
@@ -35,7 +35,7 @@ test('Registro: temas automáticos, transición e intensidad', () => {
     { id: 'b', type: 'nido', kind: 'corchete', la: L[1], lb: L[2], look: { h0: [{ s: 'sube', n: 3 }, { tema: 'auto' }], h1: [] } },
   );
   const r = strokeRegister(d);
-  assert.deepEqual(r.lines.map((x) => x.text), ['[A v1 … v5 B]^0', '[↑↑↑ A.1 v2 … v3]^1']);
+  assert.deepEqual(r.lines.map((x) => x.text), ['[_{A} v1 … v5 B]^0', '[_{A.1} ↑↑↑ v2 … v3]^1']);
   assert.equal(r.themes, 'A→B(A.1)');
 });
 

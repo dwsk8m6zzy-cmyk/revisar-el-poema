@@ -132,7 +132,8 @@ export function registro(doc, strokeRegister) {
     h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id }, sups(x.text)))));
 }
 
-const sups = (s) => s.split(/\^(\d+)/).map((part, i) => (i % 2 ? h('sup', { text: part }) : part));
+// ^n → exponente (nivel); _{A} → subíndice (tema)
+const sups = (s) => s.split(/(\^\d+|_\{[^}]*\})/).map((part) => (part.startsWith('^') && /^\^\d+$/.test(part) ? h('sup', { text: part.slice(1) }) : /^_\{.*\}$/.test(part) ? h('sub', { text: part.slice(2, -1) }) : part));
 const day = (iso) => { const d = new Date(iso); return [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, '0')).join('-'); };
 
 /** Trayectoria de la revisión: cómo nacieron y cambiaron las marcas, sesión por sesión. */
