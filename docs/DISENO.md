@@ -71,12 +71,14 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 | Cerrado (fin cerca del inicio, en proporción al largo) | Figura sin cabeza: círculo, elipse, rectángulo o triángulo, según las esquinas |
 | Abierto | Línea con los signos elegidos en cada punta |
 | Lazo al principio y cola | Círculo sobre la palabra; la cola lleva los signos elegidos |
-| En el margen izquierdo, un trazo que abarca versos con las dos puntas hacia el texto | Signo de anidación: «[» si tiene esquinas, «(» si es curvo, «{» si tiene un pico al medio. Se endereza y se engancha a los versos |
+| En cualquiera de los dos márgenes, un trazo que abarca versos con las dos puntas hacia el texto | Signo de anidación: «[» si tiene esquinas, «(» si es curvo, «{» si tiene un pico al medio. Se endereza y se engancha a los versos |
 | Muy corto (menos de unos 8 mm) | Toque: si hay un signo elegido, queda como sello sobre la palabra |
 | Garabato de ida y vuelta sobre una palabra | Tachado |
 | Esquina marcada | Ángulo, no curva |
 
 - Los extremos se enganchan a la palabra más cercana. Un círculo se engancha a las palabras que encierra.
+- **Todo trazo se guarda enganchado a palabras y versos**, nunca como posición en la pantalla: si cambia el ancho, el tamaño de letra o el dispositivo, cada trazo sigue a sus palabras.
+- Una línea entre dos palabras sale de debajo de una y llega a la otra, sin cruzar las letras.
 - Las líneas llevan **etiqueta**.
 
 ### Lápiz: una paleta, dos puntas (decidido el 15-12-2026)
@@ -93,7 +95,8 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
 - Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
 - **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
 - Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
-- **Anidación en el margen izquierdo** (como las suposiciones anidadas de una deducción del cálculo proposicional):
+- **Anidación en los dos márgenes** (como las suposiciones anidadas de una deducción del cálculo proposicional):
+  - **Izquierda y derecha** se reconocen igual, en espejo: a la izquierda abre «[», a la derecha cierra «]», y la espina derecha se mide desde el final del verso más largo del tramo. Cada margen tiene sus propios niveles.
   - **Tres formas**, que decide el trazo: corchete «[» (con esquinas), paréntesis «(» (curvo), llave «{» (con un pico al medio). Cada una conserva su forma: un paréntesis no se vuelve corchete.
   - **Cada punta lleva un signo** de la paleta, como cualquier línea: también vértices y barras, no solo sube, baja, positivo, negativo y esferas. Por omisión: la flecha roja que sube arriba y la azul que baja abajo.
   - **Las puntas se enganchan al centro del verso** y terminan antes del número: el signo nunca tapa la numeración.
@@ -276,6 +279,12 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
   - Una franja de 2 cm en el borde izquierdo y otra invisible debajo de la barra se tragan los trazos.
   - Un trazo muy corto deja una flecha. El lazo con cola sale deforme.
   - Los sellos tapan las letras, y elegirlos cambia el color de las demás herramientas.
+  - Los trazos se guardan como proporción de la pantalla, no enganchados a las palabras: si cambia el ancho (girar el iPad, abrir en el teléfono, otro tamaño de letra) quedan apuntando a otras palabras.
+  - Una línea entre dos palabras no se engancha a ellas y cruza por encima de las letras.
+  - Doble toque con el lápiz deja un punto suelto.
+  - Con Selector, arrastrar un trazo seleccionado levanta el verso que está debajo en vez de mover el trazo.
+  - El corchete automático existe solo a la izquierda; a la derecha el trazo queda tal cual.
+  - En el margen izquierdo: la franja de 2 cm se come la espina de los corchetes de afuera; los signos de las puntas tapan los números; dos signos que terminan en el mismo verso se superponen; el paréntesis se vuelve corchete; las cabezas de flecha no se aceptan en las puntas; la línea sale siempre negra.
 - **Marcas:**
   - La Caja queda desalineada media línea.
   - Los resaltados se reemplazan en lugar de apilarse.

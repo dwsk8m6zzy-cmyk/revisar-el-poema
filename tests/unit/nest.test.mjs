@@ -39,3 +39,10 @@ test('registro con forma y signos de las puntas', () => {
   assert.equal(formal({ a: 6, b: 7, kind: 'parentesis', h0: 'ninguno', h1: 'negativo' }, 2), '(v6 … v7 ⊖)^2');
   assert.equal(formal({ a: 1, b: 3, kind: 'llave', h0: 'sube', h1: 'baja' }, 0), '{↑ v1 … v3 ↓}^0');
 });
+
+test('los dos márgenes se ordenan por separado', () => {
+  const l = [{ a: 1, b: 6 }, { a: 2, b: 3 }, { a: 1, b: 4, side: 'der' }, { a: 2, b: 3, side: 'der' }];
+  const { items } = layout(l, { step: 10, gutter: 30, gutterRight: 8 });
+  assert.deepEqual(items.map((x) => [x.level, x.spine]), [[0, 50], [1, 40], [0, 28], [1, 18]]);
+  assert.equal(formal({ a: 1, b: 4, side: 'der', kind: 'llave' }, 0), 'v1 … v4}^0');
+});
