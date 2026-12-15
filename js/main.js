@@ -6,6 +6,7 @@ import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
 import { poem, tray, elabZone, versoAVerso, homeLines, h } from './render.js';
 import { attachGestures } from './gestures.js';
+import { createPencil } from './pencil.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -16,6 +17,13 @@ const ui = { view: 'cur', veil: false, focus: 0, size: 21, night: false, sel: { 
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
 let store, hist, tabs;
+const pencil = createPencil({
+  doc: () => hist.doc,
+  apply: (label, fn) => apply(label, fn),
+  toast: (msg, action) => toast(msg, action),
+  redraw: () => draw(),
+});
+const curPoem = () => main.querySelector('.poem[data-which=cur]');
 
 // ---------- avisos e informe de errores ----------
 
@@ -48,7 +56,7 @@ function labels() {
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
-  const r = { veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer' };
+  const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -204,6 +212,7 @@ function draw() {
   $('#undo').disabled = !hist.canUndo;
   $('#redo').disabled = !hist.canRedo;
   $('#veil').setAttribute('aria-pressed', String(ui.veil));
+  $('#pen').setAttribute('aria-pressed', String(pencil.pen.on));
 
   const scroll = scrollY;
   const live = M.liveWords(doc);
@@ -220,7 +229,8 @@ function draw() {
   } else {
     content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), tray(doc), elabZone(doc));
   }
-  main.replaceChildren(...[elabBar(), selBar(), content].filter(Boolean));
+  main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
+  pencil.render(curPoem(), doc);
   applyVeil();
   scrollTo(0, scroll);
 }
@@ -309,6 +319,11 @@ function wire() {
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
   $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };
+  $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; pencil.toggle(); };
+  // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
+  let rz;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => hist && pencil.render(curPoem(), hist.doc), 120); });
+  document.fonts?.ready.then(() => hist && pencil.render(curPoem(), hist.doc));
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);
@@ -361,6 +376,7 @@ function wire() {
     if (b.dataset.act === 'reintegrar') reintegrate(b.dataset.id);
   });
 
+  pencil.attach(main);
   attachGestures(main, {
     apply,
     doc: () => hist.doc,
@@ -378,6 +394,7 @@ function wire() {
 async function setSize(n) {
   ui.size = Math.max(15, Math.min(32, n));
   document.documentElement.style.setProperty('--poem-size', ui.size + 'px');
+  if (hist) pencil.render(curPoem(), hist.doc);
   store.setSettings({ size: ui.size });
 }
 async function setNight(on) {

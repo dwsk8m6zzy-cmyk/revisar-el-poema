@@ -94,3 +94,11 @@ test('libertad: temas y relevancias libres, y corchetes cruzados que se respetan
   assert.ok(out[2].level > out[0].level && out[2].level > out[1].level);
   assert.notEqual(out[0].spine, out[1].spine);
 });
+
+test('ajuste: a igual costo se achica, y dos signos del mismo tramo se anidan', () => {
+  const list = [{ a: 1, b: 8 }, { a: 1, b: 4 }, { a: 5, b: 8 }];
+  const f = fit(list, { a: 3, b: 6 });
+  assert.ok(f.b - f.a < 3, JSON.stringify(f));
+  assert.ok(!list.some((x) => crosses(x, f)));
+  assert.deepEqual(levels([{ a: 1, b: 8 }, { a: 1, b: 8 }]).levels, [0, 1]);
+});

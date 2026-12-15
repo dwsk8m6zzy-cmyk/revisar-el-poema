@@ -5,6 +5,8 @@
 
 export const crosses = (x, y) => (x.a < y.a && y.a <= x.b && x.b < y.b) || (y.a < x.a && x.a <= y.b && y.b < x.b);
 const contains = (x, y) => x.a <= y.a && y.b <= x.b && (x.a !== y.a || x.b !== y.b);
+// dos signos del mismo tramo: el que se puso después queda adentro
+const holds = (list, i, j) => contains(list[i], list[j]) || (list[i].a === list[j].a && list[i].b === list[j].b && i < j);
 
 /**
  * Nivel de cada corchete y profundidad total. Lo sistemático es una familia
@@ -12,7 +14,7 @@ const contains = (x, y) => x.a <= y.a && y.b <= x.b && (x.a !== y.a || x.b !== y
  * queda en su propia columna para que se vean los dos, y se marca el cruce.
  */
 export function levels(list) {
-  const lv = list.map((x) => list.filter((y) => y !== x && contains(y, x)).length);
+  const lv = list.map((x, j) => list.filter((y, i) => i !== j && holds(list, i, j)).length);
   const pairs = [];
   list.forEach((x, i) => list.forEach((y, j) => { if (i < j && crosses(x, y)) pairs.push([i, j]); }));
   for (let guard = 0; guard < list.length * list.length + 1; guard++) {
@@ -21,7 +23,7 @@ export function levels(list) {
       if (lv[i] === lv[j]) { const k = list[i].a <= list[j].a ? j : i; lv[k]++; changed = true; }
     }
     list.forEach((x, i) => list.forEach((y, j) => {
-      if (i !== j && contains(x, y) && lv[j] <= lv[i]) { lv[j] = lv[i] + 1; changed = true; }
+      if (i !== j && holds(list, i, j) && lv[j] <= lv[i]) { lv[j] = lv[i] + 1; changed = true; }
     }));
     if (!changed) break;
   }
@@ -39,12 +41,16 @@ export function fit(list, nb) {
   for (let i = 0; i < list.length + 1; i++) {
     const bad = list.find((x) => crosses(x, c));
     if (!bad) return c;
-    // dos opciones: encerrar al otro entero, o quedarse fuera de él
-    const grow = { a: Math.min(c.a, bad.a), b: Math.max(c.b, bad.b) };
-    const shrink = c.a < bad.a ? { a: c.a, b: bad.a - 1 } : { a: bad.b + 1, b: c.b };
-    const cost = (k) => Math.abs(k.a - c.a) + Math.abs(k.b - c.b);
-    const ok = (k) => k.a <= k.b;
-    c = ok(shrink) && cost(shrink) < cost(grow) ? shrink : grow;
+    // opciones: quedarse fuera del otro (antes o después), encerrarlo entero o quedarse dentro
+    const opts = [
+      { a: c.a, b: bad.a - 1 },
+      { a: bad.b + 1, b: c.b },
+      { a: Math.min(c.a, bad.a), b: Math.max(c.b, bad.b) },
+      { a: Math.max(c.a, bad.a), b: Math.min(c.b, bad.b) },
+    ].filter((k) => k.a <= k.b);
+    const cost = (k) => Math.abs(k.a - Math.min(nb.a, nb.b)) + Math.abs(k.b - Math.max(nb.a, nb.b));
+    // a igual costo, gana la primera opción de la lista
+    c = opts.reduce((best, k) => (cost(k) < cost(best) ? k : best));
   }
   return list.some((x) => crosses(x, c)) ? null : c;
 }

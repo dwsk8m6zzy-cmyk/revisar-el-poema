@@ -4,7 +4,7 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 
 ## Técnica
 - Módulos ES sin paso de compilación. Se publica tal cual con GitHub Pages desde la raíz.
-- Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/nest.js`, `js/i18n.js`. Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
+- Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/nest.js`, `js/ink.js`, `js/i18n.js`. Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
 - Toda modificación del documento pasa por `History.apply` para que se pueda deshacer.
 - Las marcas se enganchan a identificadores de palabra, nunca a posiciones.
 - Formato de documento versionado (`FORMAT` en `model.js`): si cambia, `normalize` migra lo viejo.

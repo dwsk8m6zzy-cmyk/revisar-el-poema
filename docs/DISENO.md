@@ -83,7 +83,7 @@ Umbral: unos 0,35 s quieto. El lápiz y el dedo funcionan igual, salvo que en el
 
 - Los extremos se enganchan a la palabra más cercana. Un círculo se engancha a las palabras que encierra.
 - **Todo trazo se guarda enganchado a palabras y versos**, nunca como posición en la pantalla: si cambia el ancho, el tamaño de letra o el dispositivo, cada trazo sigue a sus palabras.
-- Una línea entre dos palabras sale de debajo de una y llega a la otra, sin cruzar las letras.
+- Una línea entre dos palabras sale de debajo de una y llega a la otra, sin cruzar las letras. Si tiene que atravesar un verso, pasa por detrás: el dibujo va debajo del texto y cada letra lleva un halo del color del papel, así que el verso siempre se lee.
 - **Conexiones por la derecha:** un trazo que sale de una palabra hacia la derecha y vuelve a otra palabra se suaviza en una curva ondulada que pasa por fuera del verso más largo del tramo, enganchada a las dos palabras. No se endereza ni se vuelve corchete: la curva se lee mejor. Si varias conexiones se envuelven, cada una pasa un poco más afuera para no tocarse. Llevan los signos de la paleta en sus puntas, como cualquier línea.
 - Las líneas llevan **etiqueta**.
 
@@ -121,6 +121,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
   - Cada relación es un nombre más un aspecto $(e, h_0, h_1)$.
   - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
+- **Estado (15-12-2026, primera versión en pantalla):** botón Lápiz en el riel; paleta con estilos, punta, los 14 signos y «Otro…», colores, Tema (Proponer, A–Z, Otro…, Sin tema) y Relevancia (cinco y Otro…); Goma (se pasa por encima del trazo); «Como lo dibujé» para el último trazo; en el teléfono la paleta se pliega y el dedo dibuja; con el lápiz del iPad, el dedo sigue desplazando y haciendo gestos. Reconoce: toque (sello, solo si hay un signo o un rótulo elegido; nunca un punto suelto), garabato (tachar), anidación a la izquierda (corchete, paréntesis, llave), conexión por la derecha, óvalo, rectángulo y triángulo alrededor de palabras, lazo con cola, línea entre palabras o con una punta libre, y lo libre. Falta: dibujar un signo propio a mano, seleccionar y mover un trazo, el Registro.
 - Equivalencias para importar lo hecho con la versión de Grok: cabeza más posición → $(h_0, h_1)$; «Sube y baja» → $(\uparrow, \downarrow)$; «Positivo y negativo» → $(\oplus, \ominus)$; extremos «Concreto y abstracto» → $(\bullet, \circ)$; «Abstracto en el extremo» → $h_1 = \circ$.
 
 ## En espera y Elaborar (decidido el 15-12-2026)

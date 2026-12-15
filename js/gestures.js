@@ -230,7 +230,7 @@ export function attachGestures(root, api) {
 
   function lineTarget(y) {
     const poem = poemEl();
-    const rows = [...poem.children].filter((c) => !c.classList.contains('linedrop'));
+    const rows = [...poem.children].filter((c) => c.tagName === 'DIV' && !c.classList.contains('linedrop')); // sin la capa del lápiz
     let index = rows.length;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].getBoundingClientRect();

@@ -1,0 +1,303 @@
+// Lápiz: reconocer la forma de un trazo y calcular cómo se dibuja.
+// Módulo puro (sin DOM). Ver docs/DISENO.md, «Lápiz: la forma decide» y
+// «Lápiz: una paleta, dos puntas».
+//
+// Un trazo se recibe como puntos [{x, y}] en coordenadas del poema (px desde
+// la esquina del bloque del poema). El contexto describe lo que hay debajo:
+//   ctx = { lines: [{ id, top, bottom, mid, right }], words: [{ id, line, x0, x1, y0, y1 }],
+//           textLeft, em }
+// La forma reconocida se guarda enganchada a palabras y versos, nunca a la
+// posición en pantalla: si cambia el ancho o el tamaño de letra, el trazo sigue
+// a sus palabras.
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export function pathLength(pts) {
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) s += dist(pts[i - 1], pts[i]);
+  return s;
+}
+
+export function bbox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+}
+
+/** Vuelve a muestrear el trazo a pasos iguales: la mano va a velocidades distintas. */
+export function resample(pts, step = 4) {
+  if (pts.length < 2) return pts.map((p) => ({ x: p.x, y: p.y }));
+  const out = [{ x: pts[0].x, y: pts[0].y }];
+  let prev = out[0], acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    let a = prev, b = pts[i], d = dist(a, b);
+    while (acc + d >= step && d > 0) {
+      const k = (step - acc) / d;
+      const q = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+      out.push(q);
+      a = q; d = dist(a, b); acc = 0;
+    }
+    acc += d;
+    prev = b;
+  }
+  const last = pts[pts.length - 1];
+  if (dist(out[out.length - 1], last) > step / 3) out.push({ x: last.x, y: last.y });
+  return out;
+}
+
+/** Esquinas: puntos donde el trazo dobla más de `deg` grados en una ventana corta. */
+export function corners(pts, { win = 3, deg = 50 } = {}) {
+  const r = resample(pts, 4);
+  const found = [];
+  for (let i = win; i < r.length - win; i++) {
+    const a = r[i - win], b = r[i], c = r[i + win];
+    const a1 = Math.atan2(b.y - a.y, b.x - a.x), a2 = Math.atan2(c.y - b.y, c.x - b.x);
+    let d = Math.abs(a2 - a1) * 180 / Math.PI;
+    if (d > 180) d = 360 - d;
+    if (d >= deg) found.push({ i, x: b.x, y: b.y, deg: d });
+  }
+  // juntar las de una misma esquina: quedarse con la más cerrada
+  const merged = [];
+  for (const c of found) {
+    const last = merged[merged.length - 1];
+    if (last && c.i - last.i <= win * 2) { if (c.deg > last.deg) merged[merged.length - 1] = c; } else merged.push(c);
+  }
+  return merged;
+}
+
+/** Garabato: ida y vuelta varias veces en poco alto (tachar). */
+export function isScribble(pts) {
+  if (pts.length < 8) return false;
+  const b = bbox(pts);
+  if (b.w < 22 || b.h > 40 || b.h > b.w * 0.6 || pathLength(pts) < b.w * 2.4) return false;
+  let turns = 0, dir = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i].x - pts[i - 1].x;
+    if (Math.abs(dx) < 2) continue;
+    const s = dx > 0 ? 1 : -1;
+    if (dir && s !== dir) turns++;
+    dir = s;
+  }
+  return turns >= 4;
+}
+
+/** Busca un lazo: el trazo vuelve cerca de donde pasó antes. Devuelve el tramo cerrado y la cola. */
+export function findLoop(pts) {
+  const r = resample(pts, 4);
+  for (let j = 12; j < r.length; j++) {
+    for (let i = 0; i < j - 10; i++) {
+      if (dist(r[i], r[j]) < 9) {
+        const ring = r.slice(i, j + 1);
+        const b = bbox(ring);
+        if (b.w < 14 || b.h < 10) continue;
+        return { ring, head: r.slice(0, i + 1), tail: r.slice(j), box: b };
+      }
+    }
+  }
+  return null;
+}
+
+const nearestLine = (ctx, y) => {
+  let best = null, bd = Infinity;
+  for (const l of ctx.lines) { const d = Math.abs(l.mid - y); if (d < bd) { bd = d; best = l; } }
+  return best;
+};
+
+const wordAt = (ctx, p, reach = 0) => {
+  let best = null, bd = Infinity;
+  for (const w of ctx.words) {
+    const dx = p.x < w.x0 ? w.x0 - p.x : p.x > w.x1 ? p.x - w.x1 : 0;
+    const dy = p.y < w.y0 ? w.y0 - p.y : p.y > w.y1 ? p.y - w.y1 : 0;
+    const d = Math.hypot(dx, dy);
+    if (d <= reach && d < bd) { bd = d; best = w; }
+  }
+  return best;
+};
+
+const wordsIn = (ctx, b) => ctx.words.filter((w) => {
+  const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
+  return cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1;
+});
+
+const wordsCrossed = (ctx, b) => ctx.words.filter((w) => w.x1 > b.x0 + 2 && w.x0 < b.x1 - 2 && w.y1 > b.y0 && w.y0 < b.y1);
+
+/** Forma del signo de anidación según sus esquinas: corchete, paréntesis o llave. */
+export function nestKind(pts) {
+  const b = bbox(pts);
+  if (b.h <= 0) return 'corchete';
+  const cs = corners(pts).map((c) => (c.y - b.y0) / b.h);
+  if (cs.some((f) => f > 0.3 && f < 0.7)) return 'llave';
+  if (cs.some((f) => f <= 0.3) && cs.some((f) => f >= 0.7)) return 'corchete';
+  return 'parentesis';
+}
+
+/**
+ * Reconoce un trazo. Devuelve una forma enganchada a palabras y versos, o
+ * { type: 'libre' } si no se parece a ninguna: lo libre siempre se acepta.
+ *   tap       → { type: 'toque', w }            (sello o rótulo sobre una palabra; nada si no hay palabra)
+ *   garabato  → { type: 'tachar', ws }
+ *   margen izq. con las dos puntas hacia el texto → { type: 'nido', kind, la, lb }
+ *   ida a la derecha y vuelta entre dos palabras  → { type: 'conexion', w0, w1 }
+ *   cerrado   → { type: 'figura', shape: 'ovalo'|'rect'|'triangulo', ws }
+ *   lazo con cola → { type: 'lazo', ws, w1 }
+ *   abierto entre palabras → { type: 'linea', w0, w1 } (w1 null: punta libre)
+ */
+export function classify(pts, ctx) {
+  if (!pts.length) return null;
+  const em = ctx.em || 20;
+  const b = bbox(pts);
+  const len = pathLength(pts);
+  const p0 = pts[0], p1 = pts[pts.length - 1];
+
+  if (len < 12 && b.w < 10 && b.h < 10) {
+    const w = wordAt(ctx, p0, 6);
+    return w ? { type: 'toque', w: w.id } : null;
+  }
+
+  if (isScribble(pts)) {
+    const ws = wordsCrossed(ctx, b);
+    if (ws.length) return { type: 'tachar', ws: ws.map((w) => w.id) };
+  }
+
+  // margen izquierdo: todo a la izquierda del texto, las dos puntas hacia el texto
+  if (b.x1 < ctx.textLeft + 4 && b.h >= em * 0.5 && p0.x - b.x0 > 5 && p1.x - b.x0 > 5) {
+    const a = nearestLine(ctx, Math.min(p0.y, p1.y)), z = nearestLine(ctx, Math.max(p0.y, p1.y));
+    if (a && z) return { type: 'nido', kind: nestKind(pts), la: a.id, lb: z.id };
+  }
+
+  const closed = len > 50 && dist(p0, p1) < Math.max(16, len * 0.18);
+  if (closed) {
+    const ws = wordsIn(ctx, b);
+    if (ws.length) {
+      // cuánto llena su cuadro: rectángulo ≈ 1, óvalo ≈ π/4, triángulo ≈ 1/2
+      let area = 0;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) area += (pts[j].x + pts[i].x) * (pts[j].y - pts[i].y);
+      const fill = Math.abs(area / 2) / Math.max(1, b.w * b.h);
+      const shape = fill >= 0.86 ? 'rect' : fill <= 0.64 ? 'triangulo' : 'ovalo';
+      return { type: 'figura', shape, ws: ws.map((w) => w.id) };
+    }
+  }
+
+  const loop = findLoop(pts);
+  if (loop && pathLength(loop.tail) > 24) {
+    const ws = wordsIn(ctx, loop.box);
+    if (ws.length) {
+      const end = loop.tail[loop.tail.length - 1];
+      const w1 = wordAt(ctx, end, em * 1.2);
+      return { type: 'lazo', ws: ws.map((w) => w.id), w1: w1 && !ws.includes(w1) ? w1.id : null };
+    }
+  }
+
+  const reach = em * 1.2;
+  const w0 = wordAt(ctx, p0, reach), w1 = wordAt(ctx, p1, reach);
+  if (w0 && w1 && w0.id !== w1.id) {
+    const lines = ctx.lines.filter((l) => l.id === w0.line || l.id === w1.line);
+    const edge = Math.max(...lines.map((l) => l.right), w0.x1, w1.x1);
+    if (b.x1 > edge + 10 && p0.x > w0.x0 && p1.x > w1.x0) return { type: 'conexion', w0: w0.id, w1: w1.id };
+    return { type: 'linea', w0: w0.id, w1: w1.id };
+  }
+  if (w0 && !closed) return { type: 'linea', w0: w0.id, w1: null };
+  return { type: 'libre' };
+}
+
+// ---------- puntos guardados en relación con una palabra ----------
+// En unidades de letra (em) desde la esquina de la palabra: sobreviven a
+// cambios de ancho y de tamaño de letra.
+
+export function toLocal(pts, box, em) {
+  const r = (v) => Math.round(v * 1000) / 1000;
+  return pts.map((p) => [r((p.x - box.x0) / em), r((p.y - box.y0) / em)]);
+}
+
+export function fromLocal(arr, box, em) {
+  return arr.map(([x, y]) => ({ x: box.x0 + x * em, y: box.y0 + y * em }));
+}
+
+/** Aligera el trazo para guardarlo: menos puntos, la misma forma. */
+export function simplify(pts, tol = 1.2) {
+  if (pts.length < 3) return pts.slice();
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, z] = stack.pop();
+    let md = 0, mi = -1;
+    const A = pts[a], Z = pts[z], L = dist(A, Z) || 1;
+    for (let i = a + 1; i < z; i++) {
+      const d = Math.abs((Z.x - A.x) * (A.y - pts[i].y) - (A.x - pts[i].x) * (Z.y - A.y)) / L;
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md > tol) { keep[mi] = 1; stack.push([a, mi], [mi, z]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+// ---------- geometría de lo reconocido ----------
+
+const r1 = (v) => Math.round(v * 10) / 10;
+
+/**
+ * Camino del signo de anidación. spine: x de la espina; tip: x donde terminan
+ * los brazos (antes del número); y0, y1: centros de los versos de las puntas.
+ */
+export function nestPath(kind, spine, tip, y0, y1) {
+  const [s, t, a, z] = [spine, tip, y0, y1].map(r1);
+  if (kind === 'parentesis') {
+    const m = r1((a + z) / 2);
+    return `M${t} ${a} C${s} ${a} ${s} ${m} ${s} ${m} C${s} ${m} ${s} ${z} ${t} ${z}`;
+  }
+  if (kind === 'llave') {
+    const m = r1((a + z) / 2), p = r1(s - Math.min(7, (t - s) * 0.8)), q = r1((t - s) * 0.5);
+    return `M${t} ${a} Q${s} ${a} ${s} ${r1(a + q)} L${s} ${r1(m - q)} Q${s} ${m} ${p} ${m} Q${s} ${m} ${s} ${r1(m + q)} L${s} ${r1(z - q)} Q${s} ${z} ${t} ${z}`;
+  }
+  return `M${t} ${a} H${s} V${z} H${t}`;
+}
+
+/** Figura alrededor de un cuadro (óvalo, rectángulo o triángulo), con aire. */
+export function figurePath(shape, box, pad = 4) {
+  const x0 = box.x0 - pad, x1 = box.x1 + pad, y0 = box.y0 - pad, y1 = box.y1 + pad;
+  if (shape === 'ovalo') {
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + pad, ry = (y1 - y0) / 2 + pad / 2;
+    return `M${r1(cx - rx)} ${r1(cy)} A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx + rx)} ${r1(cy)} A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx - rx)} ${r1(cy)}Z`;
+  }
+  if (shape === 'triangulo') {
+    const cx = (x0 + x1) / 2, h = y1 - y0;
+    return `M${r1(cx)} ${r1(y0 - h * 0.6)} L${r1(x1 + h * 0.6)} ${r1(y1)} L${r1(x0 - h * 0.6)} ${r1(y1)}Z`;
+  }
+  return `M${r1(x0)} ${r1(y0)} H${r1(x1)} V${r1(y1)} H${r1(x0)}Z`;
+}
+
+/**
+ * Línea entre dos palabras que no cruza las letras: sale por debajo de la
+ * primera y llega por arriba (o por debajo) de la segunda, por el blanco entre versos.
+ * a, b: cuadros de palabra {x0, x1, y0, y1}.
+ */
+export function wordLink(a, b) {
+  const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
+  if (Math.abs(a.y0 - b.y0) < 4) {
+    // mismo verso: un arco por debajo
+    const y = Math.max(a.y1, b.y1) + 2, dip = y + Math.min(18, 6 + Math.abs(cb - ca) * 0.12);
+    return { d: `M${r1(ca)} ${r1(y)} C${r1(ca)} ${r1(dip)} ${r1(cb)} ${r1(dip)} ${r1(cb)} ${r1(y)}`, p0: { x: ca, y }, p1: { x: cb, y }, dir0: [0, -1], dir1: [0, -1] };
+  }
+  const down = b.y0 > a.y0;
+  const s = down ? { x: ca, y: a.y1 + 2 } : { x: ca, y: a.y0 - 2 };
+  const e = down ? { x: cb, y: b.y0 - 2 } : { x: cb, y: b.y1 + 2 };
+  const k = (e.y - s.y) * 0.45;
+  return { d: `M${r1(s.x)} ${r1(s.y)} C${r1(s.x)} ${r1(s.y + k)} ${r1(e.x)} ${r1(e.y - k)} ${r1(e.x)} ${r1(e.y)}`, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1] };
+}
+
+/** Ondula una polilínea: para el estilo «ondulante». */
+export function wave(pts, { amp = 2.2, period = 9 } = {}) {
+  const r = resample(pts, 1.5);
+  if (r.length < 3) return r;
+  let s = 0;
+  return r.map((p, i) => {
+    const q = r[Math.min(i + 1, r.length - 1)], o = r[Math.max(i - 1, 0)];
+    if (i) s += dist(r[i - 1], p);
+    const dx = q.x - o.x, dy = q.y - o.y, L = Math.hypot(dx, dy) || 1;
+    const k = Math.sin((s / period) * Math.PI * 2) * amp;
+    return { x: p.x - (dy / L) * k, y: p.y + (dx / L) * k };
+  });
+}
+
+export const polyPath = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${r1(p.x)} ${r1(p.y)}`).join(' ');

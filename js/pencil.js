@@ -1,0 +1,592 @@
+// Lápiz en pantalla: paleta, captura del trazo y dibujo enganchado a palabras.
+// La forma la decide ink.js (puro); la anidación, nest.js; el aspecto, legend.js.
+// Ver docs/DISENO.md: «Lápiz: la forma decide», «una paleta, dos puntas»,
+// «Libertad ante el sistema».
+
+import { uid } from './model.js';
+import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, wave, polyPath, bbox } from './ink.js';
+import { layout, fit, crosses, nextLetter, labelText, rightArc } from './nest.js';
+import { STYLES, SIGNS, COLORS, look, setEnd, setLabel, nestLook } from './legend.js';
+import { t } from './i18n.js';
+import { h } from './render.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+  return e;
+};
+
+const RED = '#d0312d', BLUE = '#3b6fc6', GOLD = '#c99a06';
+const THEMES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const RELS = [['alta', '▲'], ['baja', '▼'], ['alta-baja', '▲▼'], ['baja-alta', '▼▲'], ['fuera', '···']];
+
+// Dibujo chico de cada signo, para los botones de la paleta (cuadro 24 × 16, punta hacia la derecha).
+const ICON = {
+  ninguno: '<path d="M3 8h18"/>',
+  barra: '<path d="M3 8h16M19 3v10"/>',
+  'doble-barra': '<path d="M3 8h17M16 3v10M20 3v10"/>',
+  vertice: '<path d="M3 8h17M15 3l5 5-5 5"/>',
+  'doble-vertice': '<path d="M3 8h17M15 3l5 5-5 5M10 3l5 5-5 5"/>',
+  media: '<path d="M3 8h17M15 3l5 5"/>',
+  'dos-copetes': '<path d="M3 8h17M15 3l5 5M10 3l5 5"/>',
+  sube: `<path d="M12 14V3M8 7l4-4 4 4" stroke="${RED}"/>`,
+  baja: `<path d="M12 2v11M8 9l4 4 4-4" stroke="${BLUE}"/>`,
+  positivo: `<circle cx="12" cy="8" r="5" stroke="${GOLD}"/><path d="M12 5v6M9 8h6" stroke="${GOLD}"/>`,
+  negativo: '<circle cx="12" cy="8" r="5"/><path d="M9 8h6"/>',
+  abstracto: '<circle cx="12" cy="8" r="5"/>',
+  saturacion: '<circle cx="12" cy="8" r="5"/><circle cx="12" cy="8" r="1.4" fill="currentColor"/>',
+  concreto: '<circle cx="12" cy="8" r="5" fill="currentColor"/>',
+};
+const STYLE_ICON = {
+  continuo: '<path d="M2 8h20"/>',
+  punteado: '<path d="M2 8h20" stroke-dasharray="0.1 4" stroke-linecap="round" stroke-width="2.2"/>',
+  cortado: '<path d="M2 8h20" stroke-dasharray="5 3"/>',
+  gruesa: '<path d="M2 8h20" stroke-width="3.2"/>',
+  doble: '<path d="M2 6h20M2 10h20"/>',
+  ondulante: '<path d="M2 8q2.5-4 5 0t5 0 5 0 5 0"/>',
+};
+const icon = (inner) => {
+  const s = sv('svg', { viewBox: '0 0 24 16', width: 24, height: 16, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+  s.innerHTML = inner;
+  return s;
+};
+
+export function createPencil(api) {
+  // api: { doc(), apply(label, fn), toast(msg, action), redraw(), poemEl() }
+  const pen = {
+    on: false, tool: 'lapiz', style: 'continuo', h0: 'ninguno', h1: 'ninguno', end: 'final', chosen: false,
+    color: '', tema: '', relevancia: '', menu: '', lastSign: null, lastId: null, sawPen: false,
+    compact: typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches,
+  };
+
+  // ---------- paleta ----------
+
+  const btn = (label, pressed, onclick, kids, extra = {}) => {
+    const b = h('button', { type: 'button', class: 'pb', 'aria-label': label, title: label, 'aria-pressed': pressed == null ? null : String(!!pressed), ...extra }, kids ?? label);
+    b.onclick = onclick;
+    return b;
+  };
+  const set = (patch) => { Object.assign(pen, patch); api.redraw(); };
+  const endSigns = () => (pen.end === 'principio' ? [pen.h0] : pen.end === 'final' ? [pen.h1] : [pen.h0, pen.h1]);
+  const sameSign = (a, b) => (typeof a === 'object' || typeof b === 'object' ? JSON.stringify(a) === JSON.stringify(b) : a === b);
+
+  function chooseSign(sign) {
+    const lk = setEnd(look(pen.style, pen.h0, pen.h1), pen.end === 'principio' ? 'principio' : pen.end === 'final' ? 'final' : 'ambos', sign);
+    set({ h0: lk.h0, h1: lk.h1, chosen: true, lastSign: sign, tool: 'lapiz' });
+  }
+
+  function panel() {
+    if (!pen.on) return null;
+    const row = (cls, ...kids) => h('div', { class: 'prow ' + cls }, ...kids);
+    const tools = row('tools',
+      btn(t('lapiz'), pen.tool === 'lapiz', () => set({ tool: 'lapiz' })),
+      btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
+      btn(t('comoLoDibuje'), null, () => asDrawn(pen.lastId), null, { disabled: pen.lastId ? null : true }),
+      h('span', { class: 'psp' }),
+      btn(t('paleta'), !pen.compact, () => set({ compact: !pen.compact, menu: '' })),
+      btn(t('cerrarLapiz'), null, () => set({ on: false })));
+    if (pen.compact) return h('div', { class: 'penpanel compact', role: 'toolbar', 'aria-label': t('lapiz') }, tools);
+    const styles = row('styles', h('span', { class: 'plabel', text: t('estilo') }),
+      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: 'lapiz' }), icon(STYLE_ICON[s]))));
+    const ends = row('ends', h('span', { class: 'plabel', text: t('punta') }),
+      [['principio', 'alPrincipio'], ['final', 'alFinal'], ['ambos', 'enLosDos']].map(([k, l]) => btn(t(l), pen.end === k, () => set({ end: k }), t(l), { class: 'pb wide' })));
+    const signs = row('signs',
+      SIGNS.map((s) => btn(t('sg_' + s), pen.chosen && endSigns().some((x) => sameSign(x, s)), () => chooseSign(s), icon(ICON[s]))),
+      btn(t('otroSigno'), pen.chosen && endSigns().some((x) => typeof x === 'object'), () => {
+        const v = prompt(t('escribiSigno'));
+        if (v && v.trim()) chooseSign({ texto: v.trim() });
+      }, t('otro'), { class: 'pb wide' }));
+    const colors = row('colors',
+      btn(t('tinta'), !pen.color, () => set({ color: '' }), h('span', { class: 'sw', style: 'background:var(--ink)' })),
+      COLORS.map((c) => btn(c.name.es, pen.color === c.hex, () => set({ color: c.hex }), h('span', { class: 'sw', style: `background:${c.hex}` }))));
+    const temaTxt = pen.tema === 'auto' ? t('temaProponer') : pen.tema ? pen.tema : t('tema');
+    const relTxt = RELS.find(([k]) => k === pen.relevancia)?.[1] || (typeof pen.relevancia === 'object' ? pen.relevancia.texto : t('relevancia'));
+    const marks = row('marks',
+      btn(t('tema'), !!pen.tema, () => set({ menu: pen.menu === 'tema' ? '' : 'tema' }), temaTxt, { class: 'pb wide', 'aria-expanded': String(pen.menu === 'tema') }),
+      btn(t('relevancia'), !!pen.relevancia, () => set({ menu: pen.menu === 'rel' ? '' : 'rel' }), relTxt, { class: 'pb wide', 'aria-expanded': String(pen.menu === 'rel') }));
+    let menu = null;
+    if (pen.menu === 'tema') {
+      menu = row('menu',
+        btn(t('temaProponer'), pen.tema === 'auto', () => set({ tema: 'auto', menu: '' }), t('temaProponer'), { class: 'pb wide' }),
+        THEMES.map((c) => btn(t('tema') + ' ' + c, pen.tema === c, () => set({ tema: c, menu: '' }), c)),
+        btn(t('otro'), pen.tema && pen.tema !== 'auto' && !THEMES.includes(pen.tema), () => {
+          const v = prompt(t('escribiTema'), pen.tema === 'auto' ? '' : pen.tema);
+          if (v != null) set({ tema: v.trim(), menu: '' });
+        }, t('otro'), { class: 'pb wide' }),
+        btn(t('sinTema'), !pen.tema, () => set({ tema: '', menu: '' }), t('sinTema'), { class: 'pb wide' }));
+    } else if (pen.menu === 'rel') {
+      menu = row('menu',
+        RELS.map(([k, g]) => btn(t('rel_' + k), pen.relevancia === k, () => set({ relevancia: k, menu: '' }), g, { class: 'pb rel-' + k })),
+        btn(t('otro'), typeof pen.relevancia === 'object', () => {
+          const v = prompt(t('escribiRelevancia'));
+          if (v && v.trim()) set({ relevancia: { texto: v.trim() }, menu: '' });
+        }, t('otro'), { class: 'pb wide' }),
+        btn(t('sinRelevancia'), !pen.relevancia, () => set({ relevancia: '', menu: '' }), t('sinRelevancia'), { class: 'pb wide' }));
+    }
+    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, styles, ends, signs, colors, marks, menu);
+  }
+
+  // ---------- captura ----------
+
+  let cur = null; // trazo en curso
+  let erasing = null; // ids marcados para borrar en esta pasada
+
+  // El lápiz toma el poema y sus márgenes: a la izquierda va la anidación, a la derecha las conexiones.
+  const inPoem = (e) => {
+    const el = e.target.closest?.('.poem[data-which=cur]');
+    if (el) return el;
+    const pe = document.querySelector('.poem[data-which=cur]');
+    if (!pe) return null;
+    const r = pe.getBoundingClientRect();
+    return e.clientX > r.left - 160 && e.clientX < r.right + 240 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20 ? pe : null;
+  };
+
+  function attach(root) {
+    root.addEventListener('pointerdown', (e) => {
+      if (!pen.on || e.button > 0) return;
+      if (e.pointerType === 'pen') pen.sawPen = true;
+      if (e.pointerType === 'touch' && pen.sawPen) return; // con lápiz, el dedo queda para desplazarse y los gestos
+      if (e.target.closest('button, input, textarea, .penpanel, .rail, .top, .selbar, .elabbar, .tray, .elab')) return;
+      const poemEl = inPoem(e);
+      if (!poemEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { root.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+      if (pen.tool === 'goma') { erasing = { id: e.pointerId, ids: new Set() }; eraseAt(e); return; }
+      const r = poemEl.getBoundingClientRect();
+      const live = sv('path', { class: 'live', d: '' });
+      poemEl.querySelector('svg.ink')?.append(live);
+      cur = { id: e.pointerId, poemEl, r, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }], live };
+    }, true);
+
+    root.addEventListener('pointermove', (e) => {
+      if (erasing && e.pointerId === erasing.id) { e.stopPropagation(); eraseAt(e); return; }
+      if (!cur || e.pointerId !== cur.id) return;
+      e.stopPropagation();
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const q of evs.length ? evs : [e]) cur.pts.push({ x: q.clientX - cur.r.left, y: q.clientY - cur.r.top });
+      cur.live.setAttribute('d', polyPath(cur.pts));
+    }, true);
+
+    const end = (e, cancel) => {
+      if (erasing && e.pointerId === erasing.id) {
+        e.stopPropagation();
+        const ids = [...erasing.ids];
+        erasing = null;
+        if (ids.length) api.apply(t('op_goma'), (d) => { d.strokes = d.strokes.filter((s) => !ids.includes(s.id)); return true; });
+        else api.redraw();
+        return;
+      }
+      if (!cur || e.pointerId !== cur.id) return;
+      e.stopPropagation();
+      const c = cur;
+      cur = null;
+      c.live.remove();
+      if (!cancel) finish(c);
+    };
+    root.addEventListener('pointerup', (e) => end(e, false), true);
+    root.addEventListener('pointercancel', (e) => end(e, true), true);
+    // el trazo no desplaza la página
+    document.addEventListener('touchmove', (e) => { if (cur || erasing) e.preventDefault(); }, { passive: false });
+  }
+
+  function eraseAt(e) {
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      const g = el.closest?.('[data-stroke]');
+      if (g && !erasing.ids.has(g.dataset.stroke)) { erasing.ids.add(g.dataset.stroke); g.classList.add('erased'); }
+    }
+  }
+
+  // ---------- de trazo a forma ----------
+
+  function finish(c) {
+    const geo = measure(c.poemEl);
+    const shape = classify(c.pts, geo.ctx);
+    if (!shape) return; // un toque en el blanco no deja nada
+    const doc = api.doc();
+    const anchor = nearestWord(geo, c.pts[0]);
+    if (!anchor) return;
+    const s = { id: uid('k'), at: Date.now(), type: shape.type, color: pen.color || null, look: currentLook(shape.type) };
+    s.raw = { w: anchor.id, pts: toLocal(simplify(c.pts), anchor, geo.em) };
+    if (pen.tema) s.tema = pen.tema;
+    if (pen.relevancia) s.relevancia = pen.relevancia;
+    let adjusted = null;
+    switch (shape.type) {
+      case 'toque':
+        if (!pen.lastSign && !pen.tema && !pen.relevancia) return; // sin signo elegido, un toque no deja un punto suelto
+        s.type = 'sello';
+        s.w = shape.w;
+        s.sign = pen.lastSign;
+        break;
+      case 'nido': {
+        const order = verseOrder(doc);
+        let a = order.get(shape.la), b = order.get(shape.lb);
+        if (a == null || b == null) return;
+        if (a > b) [a, b] = [b, a];
+        const list = doc.strokes.filter((x) => x.type === 'nido')
+          .map((x) => ({ a: order.get(x.la), b: order.get(x.lb), tema: x.tema }))
+          .filter((x) => x.a != null && x.b != null)
+          .map((x) => ({ ...x, a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) }));
+        if (list.some((x) => crosses(x, { a, b }))) {
+          const f = fit(list, { a, b });
+          if (f) { adjusted = { la: shape.la, lb: shape.lb }; a = f.a; b = f.b; }
+        }
+        const ids = [...order.keys()];
+        s.kind = shape.kind;
+        s.la = ids[a - 1];
+        s.lb = ids[b - 1];
+        if (adjusted) s.drawn = adjusted;
+        if (pen.tema === 'auto') s.tema = nextLetter(list, { a, b });
+        break;
+      }
+      case 'conexion': case 'linea':
+        s.w0 = shape.w0;
+        s.w1 = shape.w1;
+        if (shape.type === 'linea' && !shape.w1) s.free = true;
+        break;
+      case 'figura':
+        s.shape = shape.shape;
+        s.ws = shape.ws;
+        break;
+      case 'lazo':
+        s.ws = shape.ws;
+        s.w1 = shape.w1;
+        break;
+      case 'tachar':
+        s.ws = shape.ws;
+        break;
+      default:
+        s.type = 'libre';
+    }
+    if (s.tema === 'auto') delete s.tema;
+    api.apply(t('op_lapiz'), (d) => { d.strokes.push(s); return true; });
+    pen.lastId = s.id;
+    if (adjusted) api.toast(t('ajusteCruce'), { label: t('comoLoDibuje'), run: () => keepCrossing(s.id) });
+    api.redraw();
+  }
+
+  function currentLook(type) {
+    let lk;
+    if (pen.chosen) lk = look(pen.style, pen.h0, pen.h1);
+    else if (type === 'nido') lk = { ...nestLook(), style: pen.style };
+    else if (type === 'linea' || type === 'lazo') lk = look(pen.style, 'ninguno', 'vertice');
+    else lk = look(pen.style);
+    return lk;
+  }
+
+  /** «Como lo dibujé»: deshace el reconocimiento y deja el trazo tal cual. */
+  function asDrawn(id) {
+    if (!id) return;
+    api.apply(t('comoLoDibuje'), (d) => {
+      const s = d.strokes.find((x) => x.id === id);
+      if (!s || !s.raw) return false;
+      if (s.type === 'nido' && s.drawn) { s.la = s.drawn.la; s.lb = s.drawn.lb; delete s.drawn; return true; }
+      for (const k of ['kind', 'la', 'lb', 'w0', 'w1', 'ws', 'w', 'shape', 'free', 'drawn']) delete s[k];
+      s.type = 'libre';
+      return true;
+    });
+  }
+
+  function keepCrossing(id) {
+    api.apply(t('comoLoDibuje'), (d) => {
+      const s = d.strokes.find((x) => x.id === id);
+      if (!s?.drawn) return false;
+      s.la = s.drawn.la; s.lb = s.drawn.lb; delete s.drawn;
+      return true;
+    });
+  }
+
+  // ---------- medir el poema ----------
+
+  function verseOrder(doc) {
+    const m = new Map();
+    let n = 0;
+    for (const l of doc.cur) if (!l.gap && !l.slot) m.set(l.id, ++n);
+    return m;
+  }
+
+  function measure(poemEl) {
+    const r = poemEl.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(poemEl).fontSize) || 20;
+    const rel = (b) => ({ x0: b.left - r.left, x1: b.right - r.left, y0: b.top - r.top, y1: b.bottom - r.top });
+    const words = [], lines = [], byWord = new Map(), byLine = new Map();
+    let textLeft = Infinity, digitsLeft = Infinity;
+    for (const le of poemEl.querySelectorAll('.line')) {
+      const lb = rel(le.getBoundingClientRect());
+      const ws = [...le.querySelectorAll('.w')];
+      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...rel(w.getBoundingClientRect()) }));
+      for (const b of boxes) { words.push(b); byWord.set(b.id, b); }
+      const wsEl = le.querySelector('.ws');
+      const left = wsEl ? rel(wsEl.getBoundingClientRect()).x0 : lb.x0;
+      textLeft = Math.min(textLeft, left);
+      const num = le.querySelector('.num');
+      if (num?.firstChild) {
+        const rg = document.createRange();
+        rg.selectNodeContents(num);
+        const nb = rg.getBoundingClientRect();
+        if (nb.width) digitsLeft = Math.min(digitsLeft, nb.left - r.left);
+      }
+      const mid = boxes.length ? (boxes[0].y0 + boxes[0].y1) / 2 : (lb.y0 + lb.y1) / 2;
+      const right = boxes.length ? Math.max(...boxes.map((b) => b.x1)) : left;
+      const L = { id: le.dataset.id, top: lb.y0, bottom: lb.y1, mid, right, x0: lb.x0 };
+      lines.push(L);
+      byLine.set(L.id, L);
+    }
+    if (!isFinite(digitsLeft)) digitsLeft = textLeft - em;
+    return { em, ctx: { lines, words, textLeft, em }, byWord, byLine, digitsLeft, textLeft, width: r.width, height: r.height };
+  }
+
+  const nearestWord = (geo, p) => {
+    let best = null, bd = Infinity;
+    for (const w of geo.ctx.words) {
+      const d = Math.hypot(Math.max(w.x0 - p.x, 0, p.x - w.x1), Math.max(w.y0 - p.y, 0, p.y - w.y1));
+      if (d < bd) { bd = d; best = w; }
+    }
+    return best;
+  };
+
+  // ---------- dibujar ----------
+
+  const STEP = 13, ARM = 12;
+
+  /** Lugar que necesita el margen izquierdo para la anidación. */
+  function marginFor(doc) {
+    const order = verseOrder(doc);
+    const list = doc.strokes.filter((s) => s.type === 'nido' && order.has(s.la) && order.has(s.lb)).map((s) => ({ a: order.get(s.la), b: order.get(s.lb) }));
+    if (!list.length) return 0;
+    const { depth } = layout(list.map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) })));
+    return ARM + depth * STEP + 30;
+  }
+
+  function render(poemEl, doc) {
+    if (!poemEl) return;
+    poemEl.querySelector('svg.ink')?.remove();
+    const need = Math.max(marginFor(doc), pen.on ? 44 : 0);
+    poemEl.style.paddingLeft = need ? need + 'px' : '';
+    poemEl.classList.toggle('penon', pen.on);
+    poemEl.classList.toggle('inked', doc.strokes.length > 0);
+    poemEl.classList.toggle('pen-finger', pen.on && !pen.sawPen);
+    const geo = measure(poemEl);
+    const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
+    poemEl.append(svg);
+    const order = verseOrder(doc);
+
+    // anidación: niveles y escalonado
+    const nests = doc.strokes.filter((s) => s.type === 'nido' && geo.byLine.has(s.la) && geo.byLine.has(s.lb));
+    const items = nests.map((s) => { const a = order.get(s.la), b = order.get(s.lb); return { a: Math.min(a, b), b: Math.max(a, b) }; });
+    const lay = layout(items).items;
+    const depth = lay.length ? Math.max(...lay.map((x) => x.level)) + 1 : 0;
+    const tipBase = geo.digitsLeft - 15; // lugar para el signo antes del número
+    nests.forEach((s, i) => {
+      const it = lay[i];
+      const ids = [...order.keys()];
+      const la = geo.byLine.get(ids[it.a - 1]), lb = geo.byLine.get(ids[it.b - 1]);
+      if (!la || !lb) return;
+      const col = depth - 1 - it.level; // 0 = el más cercano al texto
+      const spine = tipBase - ARM - col * STEP;
+      const tip0 = tipBase - it.shift0 * 12, tip1 = tipBase - it.shift1 * 12;
+      const tip = Math.min(tip0, tip1);
+      const g = group(svg, s);
+      const d = nestPath(s.kind || 'corchete', spine, tip, la.mid, lb.mid);
+      stroke(g, d, s);
+      if (tip0 !== tip1) stroke(g, `M${tip} ${tip0 < tip1 ? lb.mid : la.mid} H${Math.max(tip0, tip1)}`, s);
+      ends(g, s, { x: tip0, y: la.mid, dir: [1, 0] }, { x: tip1, y: lb.mid, dir: [1, 0] });
+      const lab = labelText(s);
+      if (lab) text(g, lab, spine - 2, la.mid - geo.em * 0.55, s, 'start', rel(s));
+      if (it.cruce) g.classList.add('cruce');
+    });
+
+    // conexiones por la derecha: las que envuelven a otras van más afuera
+    const cons = doc.strokes.filter((s) => s.type === 'conexion' && geo.byWord.has(s.w0) && geo.byWord.has(s.w1));
+    const span = (s) => { const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1); return [Math.min(a.y0, b.y0), Math.max(a.y0, b.y0)]; };
+    cons.forEach((s) => {
+      const [y0, y1] = span(s);
+      const level = cons.filter((o) => o !== s && (([p, q]) => p >= y0 && q <= y1 && (p > y0 || q < y1))(span(o))).length;
+      const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
+      const lines = geo.ctx.lines.filter((l) => l.mid >= Math.min(a.y0, b.y0) - 1 && l.mid <= Math.max(a.y1, b.y1) + 1);
+      const edge = Math.max(...lines.map((l) => l.right), a.x1, b.x1);
+      const p0 = { x: a.x1 + 3, y: (a.y0 + a.y1) / 2 }, p1 = { x: b.x1 + 3, y: (b.y0 + b.y1) / 2 };
+      const g = group(svg, s);
+      stroke(g, rightArc(p0, p1, edge, { level }), s);
+      ends(g, s, { ...p0, dir: [-1, 0] }, { ...p1, dir: [-1, 0] });
+      label(g, s, p0, geo);
+    });
+
+    for (const s of doc.strokes) {
+      if (s.type === 'nido' || s.type === 'conexion') continue;
+      const g = drawOther(svg, s, geo);
+      if (g === false) continue;
+    }
+  }
+
+  function drawOther(svg, s, geo) {
+    const W = (id) => geo.byWord.get(id);
+    if (s.type === 'sello') {
+      const w = W(s.w);
+      if (!w) return false;
+      const g = group(svg, s);
+      const cx = (w.x0 + w.x1) / 2, y = w.y0 - 4;
+      if (s.sign) glyph(g, s.sign, { x: cx, y: y - 4, dir: [0, -1] }, color(s), true);
+      const lab = labelText(s);
+      if (lab) text(g, lab, cx + (s.sign ? 9 : 0), y - 2, s, s.sign ? 'start' : 'middle', rel(s));
+      return g;
+    }
+    if (s.type === 'linea' && !s.free) {
+      const a = W(s.w0), b = W(s.w1);
+      if (!a || !b) return false;
+      const k = wordLink(a, b);
+      const g = group(svg, s);
+      stroke(g, k.d, s);
+      ends(g, s, { ...k.p0, dir: k.dir0 }, { ...k.p1, dir: k.dir1 });
+      label(g, s, k.p0, geo);
+      return g;
+    }
+    if (s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') {
+      const ws = (s.ws || []).map(W).filter(Boolean);
+      if (!ws.length) return false;
+      const g = group(svg, s);
+      if (s.type === 'tachar') {
+        const byLine = new Map();
+        for (const w of ws) { const k = w.line; if (!byLine.has(k)) byLine.set(k, []); byLine.get(k).push(w); }
+        for (const list of byLine.values()) {
+          const y = (list[0].y0 + list[0].y1) / 2 + 1;
+          stroke(g, `M${Math.min(...list.map((w) => w.x0)) - 2} ${y} H${Math.max(...list.map((w) => w.x1)) + 2}`, s);
+        }
+        return g;
+      }
+      const box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
+      stroke(g, figurePath(s.type === 'lazo' ? 'ovalo' : s.shape, box), s);
+      if (s.type === 'lazo') {
+        const from = { x: box.x1 + 8, y: (box.y0 + box.y1) / 2 };
+        let to;
+        const t1 = s.w1 && W(s.w1);
+        if (t1) to = { x: (t1.x0 + t1.x1) / 2, y: t1.y0 > box.y1 ? t1.y0 - 2 : t1.y1 + 2 };
+        else {
+          const anchor = W(s.raw?.w);
+          const pts = anchor ? fromLocal(s.raw.pts, anchor, geo.em) : null;
+          to = pts ? pts[pts.length - 1] : { x: from.x + 40, y: from.y + 20 };
+        }
+        const dy = to.y - from.y;
+        stroke(g, `M${from.x} ${from.y} C${from.x + 30} ${from.y} ${to.x} ${to.y - dy * 0.5} ${to.x} ${to.y}`, s);
+        ends(g, s, null, { ...to, dir: [0, Math.sign(dy) || 1] });
+      }
+      label(g, s, { x: box.x0, y: box.y0 }, geo);
+      return g;
+    }
+    // libre, o línea con una punta libre: el trazo tal cual, enganchado a su palabra
+    const anchor = W(s.raw?.w);
+    if (!anchor || !s.raw?.pts?.length) return false;
+    let pts = fromLocal(s.raw.pts, anchor, geo.em);
+    if (s.type === 'linea' && s.w0 && W(s.w0)) {
+      const a = W(s.w0);
+      pts = [{ x: (a.x0 + a.x1) / 2, y: a.y1 + 2 }, ...pts.slice(1)];
+    }
+    const g = group(svg, s);
+    stroke(g, null, s, pts);
+    if (pts.length > 1) {
+      const n = pts.length;
+      const dir = (p, q) => { const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
+      ends(g, s, { ...pts[0], dir: dir(pts[Math.min(2, n - 1)], pts[0]) }, { ...pts[n - 1], dir: dir(pts[Math.max(n - 3, 0)], pts[n - 1]) });
+    }
+    label(g, s, pts[0], geo);
+    return g;
+  }
+
+  const color = (s) => s.color || 'var(--ink)';
+  const rel = (s) => (typeof s.relevancia === 'string' ? s.relevancia : '');
+
+  function group(svg, s) {
+    const g = sv('g', { 'data-stroke': s.id, class: 'stroke t-' + s.type });
+    svg.append(g);
+    return g;
+  }
+
+  /** Dibuja el cuerpo del trazo con su estilo. d: camino; pts: o polilínea. */
+  function stroke(g, d, s, pts) {
+    const st = s.look?.style || 'continuo';
+    const col = color(s);
+    if (st === 'ondulante') {
+      let p = pts;
+      if (!p) {
+        const tmp = sv('path', { d });
+        g.append(tmp);
+        const L = tmp.getTotalLength();
+        p = [];
+        for (let k = 0; k <= L; k += 2) { const q = tmp.getPointAtLength(k); p.push({ x: q.x, y: q.y }); }
+        tmp.remove();
+      }
+      d = polyPath(wave(p));
+    } else if (!d) d = polyPath(pts);
+    const attrs = { d, fill: 'none', stroke: col, 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    if (st === 'punteado') Object.assign(attrs, { 'stroke-dasharray': '0.1 4.5', 'stroke-width': 2.1 });
+    if (st === 'cortado') attrs['stroke-dasharray'] = '6 4';
+    if (st === 'gruesa') attrs['stroke-width'] = 3;
+    if (st === 'doble') {
+      g.append(sv('path', { ...attrs, 'stroke-width': 4.2 }));
+      g.append(sv('path', { ...attrs, stroke: 'var(--paper)', 'stroke-width': 1.4 }));
+    } else g.append(sv('path', attrs));
+    g.append(sv('path', { d, class: 'hit', fill: 'none', stroke: 'transparent', 'stroke-width': 16 }));
+  }
+
+  /** Signos en las puntas: p0 y p1 con dir = hacia dónde apunta el signo. */
+  function ends(g, s, p0, p1) {
+    const lk = s.look || {};
+    if (p0 && lk.h0 && lk.h0 !== 'ninguno') glyph(g, lk.h0, p0, color(s));
+    if (p1 && lk.h1 && lk.h1 !== 'ninguno') glyph(g, lk.h1, p1, color(s));
+    if (p0 && lk.t0) text(g, lk.t0, p0.x - p0.dir[0] * 10, p0.y - 8, s, 'middle');
+    if (p1 && lk.t1) text(g, lk.t1, p1.x - p1.dir[0] * 10, p1.y - 8, s, 'middle');
+  }
+
+  function label(g, s, p, geo) {
+    const lab = labelText(s);
+    if (lab) text(g, lab, p.x, p.y - geo.em * 0.25, s, 'middle', rel(s));
+  }
+
+  function text(g, str, x, y, s, anchor = 'middle', relv = '') {
+    const tx = sv('text', { x, y, 'text-anchor': anchor, class: 'inklabel' + (relv ? ' rel-' + relv : ''), fill: s.color || 'var(--ink)' });
+    tx.textContent = str;
+    g.append(tx);
+  }
+
+  /** Un signo de la paleta (o libre) en una punta. */
+  function glyph(g, sign, p, col, stamp = false) {
+    const { x, y } = p;
+    const [dx, dy] = p.dir || [1, 0];
+    const nx = -dy, ny = dx; // perpendicular
+    const S = 6;
+    const at = (a, b) => `${(x + dx * a + nx * b).toFixed(1)} ${(y + dy * a + ny * b).toFixed(1)}`;
+    const line = (d, c = col, w = 1.5) => g.append(sv('path', { d, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    const circ = (r, attrs) => g.append(sv('circle', { cx: (x + dx * (stamp ? 0 : r)).toFixed(1), cy: (y + dy * (stamp ? 0 : r)).toFixed(1), r, ...attrs }));
+    if (typeof sign === 'object') {
+      if (sign.texto) { const tx = sv('text', { x: x + dx * 6, y: y + 4, 'text-anchor': dx < 0 ? 'end' : 'start', class: 'inklabel', fill: col }); tx.textContent = sign.texto; g.append(tx); }
+      else if (sign.trazo) { const ps = sv('path', { d: sign.trazo, transform: `translate(${x - 6} ${y - 6}) scale(.5)`, fill: 'none', stroke: col, 'stroke-width': 3 }); g.append(ps); }
+      return;
+    }
+    switch (sign) {
+      case 'barra': line(`M${at(0, -S)} L${at(0, S)}`); break;
+      case 'doble-barra': line(`M${at(0, -S)} L${at(0, S)} M${at(-4, -S)} L${at(-4, S)}`); break;
+      case 'vertice': line(`M${at(-S, -S * 0.8)} L${at(0, 0)} L${at(-S, S * 0.8)}`); break;
+      case 'doble-vertice': line(`M${at(-S, -S * 0.8)} L${at(0, 0)} L${at(-S, S * 0.8)} M${at(-S - 5, -S * 0.8)} L${at(-5, 0)} L${at(-S - 5, S * 0.8)}`); break;
+      case 'media': line(`M${at(-S, -S * 0.9)} L${at(0, 0)}`); break;
+      case 'dos-copetes': line(`M${at(-S, -S * 0.9)} L${at(0, 0)} M${at(-S - 5, -S * 0.9)} L${at(-5, 0)}`); break;
+      case 'sube': { const ox = stamp ? x : x + dx * 5; line(`M${ox} ${y + 7} V${y - 7} M${ox - 4} ${y - 3} L${ox} ${y - 7} L${ox + 4} ${y - 3}`, RED, 1.7); break; }
+      case 'baja': { const ox = stamp ? x : x + dx * 5; line(`M${ox} ${y - 7} V${y + 7} M${ox - 4} ${y + 3} L${ox} ${y + 7} L${ox + 4} ${y + 3}`, BLUE, 1.7); break; }
+      case 'positivo': { circ(4.6, { fill: 'var(--paper)', stroke: GOLD, 'stroke-width': 1.4 }); const c = stamp ? [x, y] : [x + dx * 4.6, y + dy * 4.6]; line(`M${c[0] - 2.6} ${c[1]} H${c[0] + 2.6} M${c[0]} ${c[1] - 2.6} V${c[1] + 2.6}`, GOLD, 1.3); break; }
+      case 'negativo': { circ(4.6, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); const c = stamp ? [x, y] : [x + dx * 4.6, y + dy * 4.6]; line(`M${c[0] - 2.6} ${c[1]} H${c[0] + 2.6}`, col, 1.3); break; }
+      case 'abstracto': circ(4, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); break;
+      case 'saturacion': circ(4, { fill: 'var(--paper)', stroke: col, 'stroke-width': 1.4 }); circ(1.4, { fill: col }); break;
+      case 'concreto': circ(4, { fill: col }); break;
+      default: break;
+    }
+  }
+
+  return {
+    pen,
+    panel,
+    attach,
+    render,
+    toggle: (on = !pen.on) => { pen.on = on; pen.menu = ''; api.redraw(); },
+    bbox,
+  };
+}
