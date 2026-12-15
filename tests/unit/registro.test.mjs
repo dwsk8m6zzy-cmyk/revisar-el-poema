@@ -18,7 +18,7 @@ test('el Registro dice en palabras lo que se dibujó', () => {
   const r = strokeRegister(d);
   assert.deepEqual(r.lines.map((x) => x.text), [
     'A[↑ v1 … v4 ↓]^0',
-    'v1 «dos» ⌒ v3 «seis»  — >',
+    'v1 «dos» ⌒ v3 «seis»  →',
     'v1 «uno» — «tesis» (punta libre)',
     'A1▲(v2 … v3)^1',
     'v2 ⊕ «tres» [la casa]',

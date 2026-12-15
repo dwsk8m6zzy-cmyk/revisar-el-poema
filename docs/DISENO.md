@@ -6,6 +6,14 @@ Boceto aprobado: https://claude.ai/artifact/4NVRevbanZ9ggbSbcVhY3J
 
 ## Principios
 
+- **Criterio de diseño del Laboratorio del Poeta** (documento «Criterio de diseño», vigente desde el 15-12-2026): rige para la aplicación y para todo lo que se descarga. Lo que toca a esta herramienta:
+  - Colores: fondo blanco cálido #fbfaf7, tinta #1d1d1f, gris #6e6e73 con moderación, amarillo #f6da4a poco y fino (y en el botón principal).
+  - Letras: Outfit (regular o media, nunca más pesada) para todo lo administrativo; Latin Modern Roman regular para el poema en revisión, 17 a 20 px; Libre Baskerville («Poem Serif») solo para el poema cerrado (por ejemplo, la versión final limpia del PDF). Sin negrita en una serif.
+  - Itálica: solo en la mesa de revisión, en gris, para una alternativa que todavía no es el verso.
+  - Ortotipografía: comillas angulares « »; omisión «[…]»; versos seguidos en una línea con « / ».
+  - Listas con sangría francesa; paratextos cerca de lo que acompañan; nada de texto gris chico.
+  - Un poema de un alumno, si se muestra fuera de la revisión, va sin su nombre.
+
 - **Menos botones, más gestos.** La forma del gesto decide la acción.
 - **Dos voces.**
   - El poema va en Latin Modern Roman 17, con interlineado 2.
@@ -20,7 +28,7 @@ Boceto aprobado: https://claude.ai/artifact/4NVRevbanZ9ggbSbcVhY3J
 - **Libertad ante el sistema** (decidido el 15-12-2026). El sistema da atajos, propuestas y orden, pero nunca impide poner algo que no tiene previsto:
   - **Todo lo sistemático tiene su versión libre.** Al lado de cada menú hay «Otro…»: se escribe un texto cualquiera o se dibuja un signo propio a mano. Lo que se crea así se puede nombrar y queda en la paleta personal, en el navegador de cada uno, como cualquier relación.
   - **Las opciones se combinan, no se excluyen.** Elegir una no apaga otra: una punta puede llevar flecha y letra, un tramo puede ser tema A, de relevancia alta, con sube arriba y baja abajo.
-  - **Las propuestas no se imponen.** Lo que el sistema endereza o ajusta (la forma reconocida, el corchete que cruzaría, la letra que propone) se deshace con un toque, «Como lo dibujé», y queda el trazo tal cual.
+  - **Las propuestas no se imponen.** Lo que el sistema propone (la letra, el ajuste de un corchete que cruzaría) se cambia o se deshace: Deshacer, la Goma, otro rótulo; si un corchete se ajustó, el aviso ofrece dejarlo «Como lo dibujé». (El botón fijo «Como lo dibujé» se sacó de la paleta el 16-12-2026: no era relevante.)
   - **Lo libre también se registra.** El Registro lo escribe tal como se puso, entre comillas si es texto ($[\,\text{«tesis»}\; v_1 \ldots v_2\,]^{0}$) o como ✎ si es un signo dibujado; nada se descarta por no estar en el catálogo.
 - **Vocabulario:**
   - «no satisface», nunca «viola»;
@@ -97,7 +105,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - tensión: sube (rojo), baja (azul);
   - valor: positivo (dorado), negativo (negro);
   - esferas: abstracto (vacía), saturación (con punto), concreto (llena).
-- **Punta** (3): Al principio, Al final, En los dos. Dice qué punta se está eligiendo; cada punta recuerda su signo. «En los dos» pone el mismo signo en ambas.
+- **Punta** (3): Al inicio, Al final, En los dos (con palabras: le dan apoyo al ojo entre tantos botones de signos). Dice qué punta se está eligiendo; cada punta recuerda su signo. «En los dos» pone el mismo signo en ambas.
 - Cualquier signo va en cualquier punta, con cualquier estilo: $6 \cdot 14^2 = 1176$ líneas, con 23 botones. Una flecha puede terminar en esfera.
 - **El mismo signo es sello o cabeza según el gesto:** tocar una palabra lo pone como sello; trazar una línea lo pone en la punta. No hay botones repetidos de «en el extremo».
 - Los sellos de la mentora (acierto, espiral, aligerar, lupa, duda, hallazgo) están en el grupo Sellos, aparte: no son puntas de línea.
@@ -111,7 +119,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - En el Registro: $[\,v_i \ldots v_j\,]^{n}$, $(\,v_i \ldots v_j\,)^{n}$ o $\{\,v_i \ldots v_j\,\}^{n}$: versos $i$ a $j$, nivel $n$, con los signos de las puntas.
   - **Rótulo: tema y relevancia** (revisado el 15-12-2026, a partir de los botones nuevos de Grok). Cada punta tiene dos lugares: un **signo** (de la paleta o libre) y un **rótulo** de texto; además, la línea puede llevar un rótulo en el medio. Elegir uno no borra el otro: un corchete puede llevar «A» y la flecha que sube en la misma punta.
     - **Tema.** Lo que el sistema propone y ordena: una letra mayúscula, A a Z, y adentro de un tema, un subtema numerado que dice de cuál depende (dentro de A: A1, A2; dentro de A1: A1.1, A1.2). Fuera de todo tema se propone la primera letra sin usar. Pero el rótulo acepta **cualquier texto**: una minúscula, una palabra («la casa»), un número romano; lo libre se respeta tal cual y no altera la numeración propuesta.
-    - **Inicio y cierre.** El tema se pone en la punta de arriba, en la de abajo o en las dos, con la misma elección de punta que los signos (Al principio, Al final, En los dos). Inicio y cierre distintos dicen una transición: «A» arriba y «B» abajo es un tramo que pasa de A a B. La punta elegida se ve siempre, para no poner una letra en la punta que no se quería.
+    - **Inicio y cierre.** El tema se pone en la punta de arriba, en la de abajo o en las dos, con la misma elección de punta que los signos (Al inicio, Al final, En los dos). Inicio y cierre distintos dicen una transición: «A» arriba y «B» abajo es un tramo que pasa de A a B. La punta elegida se ve siempre, para no poner una letra en la punta que no se quería.
     - **Relevancia.** Alta ▲, baja ▼, alta y después baja ▲▼, baja y después alta ▼▲, fuera de tema ···, o un texto libre («clave», «eje»). Se combina con la letra («A▲»).
     - Vale para las tres formas (corchete, paréntesis, llave), también en un tramo de un solo verso, y en cualquier línea: en una línea entre palabras, el rótulo va junto a la punta sin tapar letras.
     - En el Registro: $A^{\blacktriangle}\![\,v_i \ldots v_j\,]^{n}$, y la **forma temática** del poema, los temas en orden con los subtemas entre paréntesis: $A\,(B\;C)\;A$ dice «A, con B y C adentro, y A que vuelve»; con subtemas, $A\,(A_1\;A_2)\;B$; con un tema libre, $\text{la casa}\;A$.
@@ -121,7 +129,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y un signo para cada 
   - Diccionario de base: eco, se transforma en, se opone a, causa, resuena, límite, recíproca.
   - Cada relación es un nombre más un aspecto $(e, h_0, h_1)$.
   - Cualquier combinación se guarda como relación propia, en el navegador de cada uno.
-- **Estado (15-12-2026, primera versión en pantalla):** botón Lápiz en el riel; paleta con estilos, punta, los 14 signos y «Otro…», colores, Tema (Proponer, A–Z, Otro…, Sin tema) y Relevancia (cinco y Otro…); Goma (se pasa por encima del trazo); «Como lo dibujé» para el último trazo; en el teléfono la paleta se pliega y el dedo dibuja; con el lápiz del iPad, el dedo sigue desplazando y haciendo gestos. Reconoce: toque (sello, solo si hay un signo o un rótulo elegido; nunca un punto suelto), garabato (tachar), anidación a la izquierda (corchete, paréntesis, llave), conexión por la derecha, óvalo, rectángulo y triángulo alrededor de palabras, lazo con cola, línea entre palabras o con una punta libre, y lo libre. El Registro, debajo del poema, dice cada trazo en palabras (anidación en notación formal, conexiones, líneas, figuras, sellos, lo libre) y la forma temática. «Dibujar un signo»: el próximo trazo se guarda como signo propio, con nombre opcional, en la paleta personal (en el navegador), y el Registro lo nombra. Falta: seleccionar y mover un trazo.
+- **Estado (15-12-2026, primera versión en pantalla):** botón Lápiz en el riel; paleta con estilos, punta, los 14 signos y «Otro…», colores, Tema (Proponer, A–Z, Otro…, Sin tema) y Relevancia (cinco y Otro…); Goma (se pasa por encima del trazo); Borrar todo (pide confirmación y se puede deshacer); en el teléfono la paleta se pliega y el dedo dibuja; con el lápiz del iPad, el dedo sigue desplazando y haciendo gestos. Reconoce: toque (sello, solo si hay un signo o un rótulo elegido; nunca un punto suelto), garabato (tachar), anidación a la izquierda (corchete, paréntesis, llave), conexión por la derecha, óvalo, rectángulo y triángulo alrededor de palabras, lazo con cola, línea entre palabras o con una punta libre, y lo libre. El Registro, debajo del poema, dice cada trazo en palabras (anidación en notación formal, conexiones, líneas, figuras, sellos, lo libre) y la forma temática. «Dibujar un signo»: el próximo trazo se guarda como signo propio, con nombre opcional, en la paleta personal (en el navegador), y el Registro lo nombra. Falta: seleccionar y mover un trazo.
 - Equivalencias para importar lo hecho con la versión de Grok: cabeza más posición → $(h_0, h_1)$; «Sube y baja» → $(\uparrow, \downarrow)$; «Positivo y negativo» → $(\oplus, \ominus)$; extremos «Concreto y abstracto» → $(\bullet, \circ)$; «Abstracto en el extremo» → $h_1 = \circ$.
 
 ## En espera y Elaborar (decidido el 15-12-2026)

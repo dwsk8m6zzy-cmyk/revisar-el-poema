@@ -4,8 +4,8 @@
 const STR = {
   es: {
     app: 'Revisar el poema',
-    lapiz: 'Lápiz', goma: 'Goma', comoLoDibuje: 'Como lo dibujé', cerrarLapiz: 'Cerrar', paleta: 'Paleta', dibujarSigno: 'Dibujar un signo', signoPropio: 'Signo propio', nombreSigno: 'Nombre para este signo (opcional)', signoGuardado: 'Signo guardado en tu paleta. Ya está elegido para la punta.', formaTematica: 'Forma temática',
-    estilo: 'Estilo', punta: 'Punta', alPrincipio: 'Al principio', alFinal: 'Al final', enLosDos: 'En los dos',
+    lapiz: 'Lápiz', goma: 'Goma', comoLoDibuje: 'Como lo dibujé', cerrarLapiz: 'Cerrar', paleta: 'Paleta', borrarTodo: 'Borrar todo', confirmarBorrarTodo: '¿Borrar los {n} trazos del lápiz? Se puede deshacer.', op_borrarTodo: 'borrar todo el dibujo', borradoTodo: 'Dibujo borrado. Deshacer lo trae de vuelta.', dibujarSigno: 'Dibujar un signo', signoPropio: 'Signo propio', nombreSigno: 'Nombre para este signo (opcional)', signoGuardado: 'Signo guardado en tu paleta. Ya está elegido para la punta.', formaTematica: 'Forma temática',
+    estilo: 'Estilo', punta: 'Punta', alPrincipio: 'Al inicio', alFinal: 'Al final', enLosDos: 'En los dos',
     st_continuo: 'Continuo', st_punteado: 'Punteado', st_cortado: 'Cortado', st_gruesa: 'Gruesa', st_doble: 'Doble', st_ondulante: 'Ondulante',
     sg_ninguno: 'Sin signo', sg_barra: 'Barra', 'sg_doble-barra': 'Doble barra', sg_vertice: 'Vértice', 'sg_doble-vertice': 'Doble vértice',
     sg_media: 'Media', 'sg_dos-copetes': 'Dos copetes', sg_sube: 'Sube', sg_baja: 'Baja', sg_positivo: 'Positivo', sg_negativo: 'Negativo',
@@ -52,7 +52,7 @@ const STR = {
   },
   en: {
     app: 'Revise the poem',
-    lapiz: 'Pencil', goma: 'Eraser', comoLoDibuje: 'As I drew it', cerrarLapiz: 'Close', paleta: 'Palette', dibujarSigno: 'Draw a sign', signoPropio: 'Own sign', nombreSigno: 'Name for this sign (optional)', signoGuardado: 'Sign saved in your palette. It is now chosen for the end.', formaTematica: 'Thematic form',
+    lapiz: 'Pencil', goma: 'Eraser', comoLoDibuje: 'As I drew it', cerrarLapiz: 'Close', paleta: 'Palette', borrarTodo: 'Erase all', confirmarBorrarTodo: 'Erase the {n} pencil strokes? You can undo it.', op_borrarTodo: 'erase all drawing', borradoTodo: 'Drawing erased. Undo brings it back.', dibujarSigno: 'Draw a sign', signoPropio: 'Own sign', nombreSigno: 'Name for this sign (optional)', signoGuardado: 'Sign saved in your palette. It is now chosen for the end.', formaTematica: 'Thematic form',
     estilo: 'Style', punta: 'End', alPrincipio: 'At the start', alFinal: 'At the end', enLosDos: 'Both',
     st_continuo: 'Solid', st_punteado: 'Dotted', st_cortado: 'Dashed', st_gruesa: 'Thick', st_doble: 'Double', st_ondulante: 'Wavy',
     sg_ninguno: 'No sign', sg_barra: 'Bar', 'sg_doble-barra': 'Double bar', sg_vertice: 'Vertex', 'sg_doble-vertice': 'Double vertex',

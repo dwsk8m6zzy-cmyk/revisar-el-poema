@@ -8,6 +8,7 @@ import { levels, formal, labelText, themeForm, signText } from './nest.js';
 const q = (doc, w) => '«' + text(doc, w) + '»';
 const arrow = (lk = {}) => {
   const a = signText(lk.h0), b = signText(lk.h1);
+  if (b === '>') return a === '>' ? '↔' : (a ? a + ' ' : '') + '→'; // vértice: se escribe como flecha
   return (a ? a + ' ' : '') + '—' + (b ? ' ' + b : '');
 };
 const rot = (s) => { const l = labelText(s); return l ? ' [' + l + ']' : ''; };

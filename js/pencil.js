@@ -100,7 +100,7 @@ export function createPencil(api) {
     const tools = row('tools',
       btn(t('lapiz'), pen.tool === 'lapiz', () => set({ tool: 'lapiz' })),
       btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
-      btn(t('comoLoDibuje'), null, () => asDrawn(pen.lastId), null, { disabled: pen.lastId ? null : true }),
+      btn(t('borrarTodo'), null, () => clearAll(), null, { disabled: api.doc().strokes.length ? null : true }),
       h('span', { class: 'psp' }),
       btn(t('paleta'), !pen.compact, () => set({ compact: !pen.compact, menu: '' })),
       btn(t('cerrarLapiz'), null, () => set({ on: false })));
@@ -309,6 +309,14 @@ export function createPencil(api) {
     else if (type === 'linea' || type === 'lazo') lk = look(pen.style, 'ninguno', 'vertice');
     else lk = look(pen.style);
     return lk;
+  }
+
+  /** Borra todo lo dibujado con el lápiz. Se puede deshacer. */
+  function clearAll() {
+    const n = api.doc().strokes.length;
+    if (!n || !confirm(t('confirmarBorrarTodo', { n }))) return;
+    api.apply(t('op_borrarTodo'), (d) => { d.strokes = []; return true; });
+    api.toast(t('borradoTodo'));
   }
 
   /** «Como lo dibujé»: deshace el reconocimiento y deja el trazo tal cual. */

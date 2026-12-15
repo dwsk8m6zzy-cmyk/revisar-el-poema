@@ -13,7 +13,7 @@ const $ = (s) => document.querySelector(s);
 const main = $('#main');
 const app = $('#app');
 
-const ui = { view: 'cur', veil: false, focus: 0, size: 21, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
+const ui = { view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
