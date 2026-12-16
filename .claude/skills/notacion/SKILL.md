@@ -47,8 +47,9 @@ Nunca uses `*` para un juicio estético ni `✗` para la agramaticalidad. Las ma
 |---|---|---|---|
 | forma | barra, doble barra | ⊣ U+22A3, ⫤ U+2AE4 | En el Registro. No usar \| ni ‖: son pausa (AFI), cesura (métrica). Condiciones |
 | forma | media, dos copetes | ⇀ U+21C0, ⇉ U+21C9 | Habilitante, favorecedora |
-| forma | transición | ≻ U+227B | Uve ondulada, dibujada entre ≻ y ⊱ como una uve manuscrita: los brazos salen de la punta en diagonal y se doblan hacia afuera (16-12-2026). En texto, ≻: pasa a otro estado temporal, hacia atrás o hacia adelante; la misma entidad, otro tiempo. Como en la teoría del orden, «sucede a»: el orden es el del paso que marca la línea, no la cronología del relato |
+| forma | transición | ≻ U+227B | Como un ancla (16-12-2026): un semicírculo que abraza la punta, con las uñas hacia afuera. Pasa a otro estado temporal, hacia atrás o hacia adelante; la misma entidad, otro tiempo. En texto, ≻ («sucede a»): el orden es el del paso que marca la línea, no la cronología del relato |
 | forma | transformación | ↦ U+21A6 | Atajo (16-12-2026): la entidad pasa a ser otra. Cabeza de vértice y cola corta en el origen. Barra en el origen con vértice al final es la misma figura y se lee igual, ↦: una forma, un sentido. Mismo signo que la sustitución de los operadores, en otro nivel (el mundo, no el texto) |
+| forma | (orden) | | Progresión de las formas: condiciones; transición (el tiempo); dilema y seleccionar (la elección); transformación (el mapeo); cambiar (la incidencia, ya en la materialidad); crear |
 | forma | dilema, seleccionar | < U+003C, ⟯ U+27EF | Dilema: la uve al revés, abierta hacia adelante, dos brazos (bifurcación). Seleccionar: la línea llega al lomo de un arco (elige, accede). 16-12-2026 |
 | forma | vértice, doble vértice | > U+003E, » U+00BB | Cambiar, crear (16-12-2026; no «causa»: puede ser motivo, razón o fuerza; es una incidencia sobre algo que ya está). Crear produce un estado nuevo; en el Registro el vértice final se escribe → |
 | tensión | sube, baja | ↑ U+2191, ↓ U+2193 | Repetibles hasta 3 |
