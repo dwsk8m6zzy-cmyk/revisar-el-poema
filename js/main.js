@@ -524,7 +524,30 @@ function edit(span) {
 
 // ---------- botones, teclado, toques con varios dedos ----------
 
+/**
+ * Sin zoom accidental en el iPad. `touch-action: manipulation` (en el CSS) debería bastar, pero
+ * Safari a veces igual agranda con dos toques rápidos. Acá, el segundo toque rápido fuera del
+ * poema se toma como un toque común: se cancela el zoom y, si fue sobre un botón, se aprieta.
+ * El poema, En espera y Elaborar tienen sus propios gestos de doble toque: ahí no se toca nada.
+ * El pellizco con dos dedos sigue funcionando.
+ */
+function sinZoomDobleToque() {
+  let ultimo = 0;
+  document.addEventListener('touchend', (e) => {
+    const ahora = e.timeStamp;
+    const rapido = ahora - ultimo < 350;
+    ultimo = ahora;
+    if (!rapido || e.touches.length || e.changedTouches.length !== 1) return;
+    const el = e.target instanceof Element ? e.target : e.target.parentElement;
+    if (!el || el.closest('.poem, [data-unit], [data-ecard], input, textarea, select, .editor')) return;
+    e.preventDefault();
+    const control = el.closest('button, a[href], label, [role=button]');
+    if (control && !control.disabled) control.click();
+  }, { passive: false });
+}
+
 function wire() {
+  sinZoomDobleToque();
   $('#toList').onclick = async () => {
     if (ui.stack.length) return closeElab();
     await leave();
