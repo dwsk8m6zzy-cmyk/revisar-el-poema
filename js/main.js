@@ -345,22 +345,39 @@ async function pdfDevolucion(doc = rootDoc()) {
   return { name: nombrePDF(E), bytes: await cargarPDF(E) };
 }
 
-/** Lo entrega al dispositivo: en el iPad, la hoja de Compartir (Guardar en Archivos, Mail…); si no, la descarga. */
-async function bajarPDF() {
+/** El PDF producido, o null (si no se pudo, se abre para imprimir). */
+async function prepararPDF() {
   toast(t('dv_preparando'));
-  let x;
-  try { x = await pdfDevolucion(); } catch (e) { console.warn(e); toast(t('dv_sinPDF')); return imprimir(entregaHTML(await datosDevolucion())); }
-  const file = new File([x.bytes], x.name, { type: 'application/pdf' });
-  const tactil = matchMedia('(pointer: coarse)').matches;
-  if (tactil && navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: x.name.replace(/\.pdf$/, '') }); return; } catch (e) { if (e?.name === 'AbortError') return; }
-  }
-  const url = URL.createObjectURL(file);
+  try { const x = await pdfDevolucion(); return { ...x, file: new File([x.bytes], x.name, { type: 'application/pdf' }) }; }
+  catch (e) { console.warn(e); toast(t('dv_sinPDF')); imprimir(entregaHTML(await datosDevolucion())); return null; }
+}
+
+/**
+ * PDF: se ve. Se abre en una pestaña con el visor del dispositivo (desde ahí también se guarda);
+ * la pestaña se pide dentro del toque, para que Safari no la bloquee. Sin pestaña, se descarga.
+ */
+async function verPDF() {
+  const w = window.open('', '_blank');
+  const x = await prepararPDF();
+  if (!x) { w?.close(); return; }
+  const url = URL.createObjectURL(x.file);
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60e3);
+  if (w && !w.closed) { w.location.href = url; return; }
   const a = h('a', { href: url, download: x.name });
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60e3);
+}
+
+/** Compartir: el PDF adjunto, por la hoja de Compartir (Mail, Mensajes, Guardar en Archivos…). Sin ella, el texto. */
+async function compartirPDF(texto) {
+  const x = await prepararPDF();
+  if (!x) return;
+  if (navigator.canShare?.({ files: [x.file] })) {
+    try { await navigator.share({ files: [x.file], title: x.name.replace(/\.pdf$/, '') }); return; }
+    catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  texto();
 }
 
 /** Imprime la devolución sin los recuadros de edición: «Guardar como PDF» en el diálogo de impresión. */
@@ -418,13 +435,13 @@ async function verDevolucion({ entregar = false } = {}) {
   const copiar = async () => { try { await navigator.clipboard.writeText(await texto()); toast(t('dv_copiado')); } catch { toast(t('dv_sinCopiar')); } };
   const pie = h('div', { class: 'dv-pie' },
     h('p', { class: 'dv-ayuda', text: t('dv_ayuda') }),
-    b('dv_pdf', () => bajarPDF()),
-    b('dv_compartir', async () => {
+    b('dv_pdf', () => verPDF()),
+    b('dv_compartir', () => compartirPDF(async () => {
       const x = await actual();
       const datos = { title: `Devolución de «${x.titulo}»`, text: DV.devolucionTexto(x) };
       if (navigator.share) navigator.share(datos).catch((e) => { if (e?.name !== 'AbortError') copiar(); });
       else copiar();
-    }),
+    })),
     b('dv_copiar', copiar),
     entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn primary') : '');
   fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
