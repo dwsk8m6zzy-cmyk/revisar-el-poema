@@ -1097,7 +1097,7 @@ export function createPencil(api) {
       case 'barra': line(bar(0)); break;
       case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
       case 'dilema': line(`M${at(0, 0)} L${at(S * 1.1, -S * 0.9)} M${at(0, 0)} L${at(S * 1.1, S * 0.9)}`); break;
-      case 'seleccionar': { const r = S * 0.9, k = 0.5523 * r; line(`M${at(-r, -r)} C${at(-r + k, -r)} ${at(0, -k)} ${at(0, 0)} C${at(0, k)} ${at(-r + k, r)} ${at(-r, r)}`); break; }
+      case 'seleccionar': { const r = S * 1.25, k = 0.5523 * r; line(`M${at(-r, -r)} C${at(-r + k, -r)} ${at(0, -k)} ${at(0, 0)} C${at(0, k)} ${at(-r + k, r)} ${at(-r, r)}`); break; }
       case 'transicion': line(curva(0)); break;
       case 'vertice': case 'transformacion': line(vert(0)); break;
       case 'cola': line(`M${at(0, -S * 0.8)} L${at(0, S * 0.8)}`); break;
