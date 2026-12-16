@@ -159,6 +159,21 @@ export function classify(pts, ctx) {
     if (ws.length) return { type: 'tachar', ws: ws.map((w) => w.id) };
   }
 
+  // raya casi recta y horizontal que pasa por el cuerpo de las letras (entre el pie y la parte alta
+  // de la x): tacha las palabras que atraviesa, tenga la punta que tenga. Las líneas entre palabras
+  // se trazan por debajo o por encima de las letras, nunca por el medio.
+  if (b.h < em * 0.6 && len < Math.max(b.w * 1.25, b.w + 12)) {
+    const y = (p0.y + p1.y) / 2;
+    const cuerpo = (w) => {
+      if (w.base == null) { const h = w.y1 - w.y0; return [w.y0 + h * 0.35, w.y0 + h * 0.75]; }
+      const xh = w.xh || (w.base - w.iy0) * 0.6;
+      return [w.base - xh * 1.05, w.base - 1];
+    };
+    const ws = ctx.words.filter((w) => { const [t, u] = cuerpo(w); return y > t && y < u && b.x1 > w.x0 + Math.min(4, (w.x1 - w.x0) / 3) && b.x0 < w.x1 - Math.min(4, (w.x1 - w.x0) / 3); });
+    const fila = ws.length ? ws.filter((w) => w.line === ws[0].line) : [];
+    if (fila.length) return { type: 'tachar', ws: fila.map((w) => w.id) };
+  }
+
   // margen izquierdo: todo a la izquierda del texto, las dos puntas hacia el texto
   if (b.x1 < ctx.textLeft + 4 && b.h >= em * 0.5 && p0.x - b.x0 > 5 && p1.x - b.x0 > 5) {
     const a = nearestLine(ctx, Math.min(p0.y, p1.y)), z = nearestLine(ctx, Math.max(p0.y, p1.y));

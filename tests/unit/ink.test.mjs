@@ -24,6 +24,13 @@ test('garabato tacha las palabras que cruza', () => {
   assert.deepEqual(classify(z, ctx), { type: 'tachar', ws: ['w10'] });
 });
 
+test('raya recta por el medio de las letras: tacha (tenga la punta que tenga); por debajo, no tacha', () => {
+  // palabras de 20 px de alto (y0 = mid − 10): el cuerpo de la letra va de mid − 3 a mid + 5
+  assert.deepEqual(classify(seg([66, 61], [114, 61]), ctx), { type: 'tachar', ws: ['w10'] });
+  assert.deepEqual(classify(seg([66, 61], [250, 62]), ctx), { type: 'tachar', ws: ['w10', 'w11', 'w12'] });
+  assert.notEqual(classify(seg([90, 72], [160, 73]), ctx).type, 'tachar');
+});
+
 test('margen izquierdo: corchete, paréntesis y llave, enganchados a versos', () => {
   const br = seg([50, 18], [30, 19], [30, 141], [50, 142]);
   assert.deepEqual(classify(br, ctx), { type: 'nido', kind: 'corchete', la: 'l0', lb: 'l3' });

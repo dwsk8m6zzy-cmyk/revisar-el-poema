@@ -465,11 +465,11 @@ export function createPencil(api) {
       // (p, g), igual para todas las palabras del renglón; las figuras se centran en ella, no en la caja
       if (!bandas.has(lienzo.font)) {
         const as = lienzo.measureText('dlhbkH').actualBoundingBoxAscent, ds = lienzo.measureText('pgqy').actualBoundingBoxDescent;
-        bandas.set(lienzo.font, [as, ds]);
+        bandas.set(lienzo.font, [as, ds, lienzo.measureText('xuvz').actualBoundingBoxAscent]);
       }
-      const [as, ds] = bandas.get(lienzo.font);
+      const [as, ds, xh] = bandas.get(lienzo.font);
       const by0 = Math.min(iy0, base - as), by1 = Math.max(iy1, base + ds);
-      return iy1 > iy0 ? { ...b, iy0, iy1, by0, by1 } : { ...b, iy0: b.y0, iy1: b.y1 };
+      return iy1 > iy0 ? { ...b, iy0, iy1, by0, by1, base, xh } : { ...b, iy0: b.y0, iy1: b.y1 };
     } catch { return { ...b, iy0: b.y0, iy1: b.y1 }; }
   }
 
@@ -1057,7 +1057,8 @@ export function createPencil(api) {
         const byLine = new Map();
         for (const w of ws) { const k = w.line; if (!byLine.has(k)) byLine.set(k, []); byLine.get(k).push(w); }
         for (const list of byLine.values()) {
-          const y = (list[0].y0 + list[0].y1) / 2 + 1;
+          // por el medio del cuerpo de las letras (la mitad de la x), como se tacha a mano
+          const w0 = list[0], y = w0.base != null ? w0.base - w0.xh * 0.5 : (w0.y0 + w0.y1) / 2 + 1;
           stroke(g, `M${Math.min(...list.map((w) => w.x0)) - 2} ${y} H${Math.max(...list.map((w) => w.x1)) + 2}`, s);
         }
         return g;
