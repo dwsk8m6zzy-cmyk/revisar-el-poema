@@ -42,14 +42,21 @@ function falso() {
     const ok = (j) => ({ ok: true, status: 200, json: async () => j });
     if (method === 'GET') {
       const qq = u.searchParams.get('q');
+      const tag = (qq.match(/key='rep' and value='([^']+)'/) || [])[1];
+      if (tag) return ok({ files: [...files.values()].filter((f) => f.rep === tag) });
       const name = qq.match(/name='([^']+)'/)[1];
       const par = (qq.match(/'([^']+)' in parents/) || [])[1];
       return ok({ files: [...files.values()].filter((f) => f.name === name && f.parents[0] === par) });
     }
     if (method === 'POST' && !u.pathname.startsWith('/upload')) {
       const j = JSON.parse(body); const id = 'id' + ++n;
-      files.set(id, { id, name: j.name, parents: j.parents || ['root'], folder: true });
+      files.set(id, { id, name: j.name, parents: j.parents || ['root'], folder: true, rep: j.appProperties?.rep });
       return ok({ id });
+    }
+    if (method === 'PATCH' && !u.pathname.startsWith('/upload')) {
+      const f = files.get(u.pathname.split('/').pop());
+      f.rep = JSON.parse(body).appProperties?.rep;
+      return ok({ id: f.id });
     }
     const meta = JSON.parse(body.split('\r\n\r\n')[1].split('\r\n')[0]);
     const content = body.split('\r\n\r\n')[2].split('\r\n--')[0];
@@ -157,4 +164,29 @@ test('Drive: desconectar deja de subir', async () => {
   const antes = F.pedidos();
   assert.equal(await drive.guardar(d, { toque: true }), 'off');
   assert.equal(F.pedidos(), antes, 'sin Drive activo no abre la ventana de Google');
+});
+
+test('Drive: encuentra las carpetas aunque las muevan o les cambien el nombre, desde otro dispositivo', async () => {
+  const F = falso();
+  const d = createDoc('uno', { title: 'Uno', tipo: 'alumno' });
+  const a = new Drive({ store: new Store(memoryBackend()), fetch: F.fetch, win: F.win });
+  await a.conectar(d);
+  const raiz = [...F.files.values()].find((f) => f.rep === 'raiz');
+  raiz.name = 'Mis revisiones'; raiz.parents = ['otra'];
+  const alumnos = [...F.files.values()].find((f) => f.rep === 'tipo:alumno');
+  alumnos.name = 'Alumnado';
+  const b = new Drive({ store: new Store(memoryBackend()), fetch: F.fetch, win: F.win }); // otro iPad
+  const e = createDoc('dos', { title: 'Dos', tipo: 'alumno' });
+  await b.conectar(e);
+  assert.equal([...F.files.values()].filter((f) => f.folder).length, 2, 'no crea carpetas nuevas');
+  const f = [...F.files.values()].find((x) => x.name === 'Dos.json');
+  assert.equal(f.parents[0], alumnos.id);
+});
+
+test('Drive: a las carpetas creadas antes de la marca les pone la marca', async () => {
+  const F = falso();
+  F.files.set('viejo', { id: 'viejo', name: RAIZ, parents: ['root'], folder: true });
+  const a = new Drive({ store: new Store(memoryBackend()), fetch: F.fetch, win: F.win });
+  await a.conectar(createDoc('uno', { title: 'Uno', tipo: 'mentor' }));
+  assert.equal(F.files.get('viejo').rep, 'raiz');
 });

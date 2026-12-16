@@ -140,12 +140,22 @@ export class Drive {
     return r.status === 204 ? null : r.json();
   }
 
-  /** Busca una carpeta creada por la aplicación; si no está, la crea. */
-  async carpeta(name, parent) {
-    const query = `name=${q(name)} and mimeType='${FOLDER}' and trashed=false` + (parent ? ` and ${q(parent)} in parents` : ` and 'root' in parents`);
-    const r = await this.api('GET', `${API}?q=${encodeURIComponent(query)}&fields=files(id)&spaces=drive`);
+  /**
+   * Busca una carpeta de la aplicación por su marca invisible (appProperties), así se la encuentra
+   * aunque la persona la mueva o le cambie el nombre, desde cualquier dispositivo. Si no está, la
+   * busca por nombre (carpetas creadas antes de la marca) y le pone la marca; si tampoco, la crea.
+   */
+  async carpeta(name, parent, marca) {
+    const tag = `appProperties has { key='rep' and value=${q(marca)} } and trashed=false`;
+    let r = await this.api('GET', `${API}?q=${encodeURIComponent(tag)}&fields=files(id)&spaces=drive`);
     if (r.files?.length) return r.files[0].id;
-    const c = await this.api('POST', `${API}?fields=id`, { json: { name, mimeType: FOLDER, ...(parent ? { parents: [parent] } : {}) } });
+    const query = `name=${q(name)} and mimeType='${FOLDER}' and trashed=false` + (parent ? ` and ${q(parent)} in parents` : ` and 'root' in parents`);
+    r = await this.api('GET', `${API}?q=${encodeURIComponent(query)}&fields=files(id)&spaces=drive`);
+    if (r.files?.length) {
+      await this.api('PATCH', `${API}/${r.files[0].id}?fields=id`, { json: { appProperties: { rep: marca } } });
+      return r.files[0].id;
+    }
+    const c = await this.api('POST', `${API}?fields=id`, { json: { name, mimeType: FOLDER, appProperties: { rep: marca }, ...(parent ? { parents: [parent] } : {}) } });
     return c.id;
   }
 
@@ -153,8 +163,8 @@ export class Drive {
   async destino(tipo) {
     const c = await this.cfg();
     const folders = { ...(c.folders || {}) };
-    if (!c.root) c.root = await this.carpeta(RAIZ);
-    if (!folders[tipo]) folders[tipo] = await this.carpeta(CARPETAS[tipo] || CARPETAS.visitante, c.root);
+    if (!c.root) c.root = await this.carpeta(RAIZ, null, 'raiz');
+    if (!folders[tipo]) folders[tipo] = await this.carpeta(CARPETAS[tipo] || CARPETAS.visitante, c.root, 'tipo:' + tipo);
     await this.setCfg({ root: c.root, folders });
     return folders[tipo];
   }
