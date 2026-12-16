@@ -267,11 +267,23 @@ export function nestPath(kind, spine, tip, y0, y1) {
   return `M${t} ${a} H${s} V${z} H${t}`;
 }
 
+/**
+ * Óvalo alrededor de un cuadro: centrado en él, con el mismo aire arriba y abajo (1,5·pad) y al
+ * menos 2·pad a los costados; si la palabra es larga, se ensancha lo justo para que las esquinas
+ * del cuadro (una mayúscula inicial, una ele final) queden adentro.
+ */
+export function ovalo(box, pad = 4) {
+  const hw = (box.x1 - box.x0) / 2, hh = (box.y1 - box.y0) / 2;
+  const ry = hh + 1.5 * pad, k = hh / ry;
+  const rx = Math.max(hw + 2 * pad, hw / Math.sqrt(1 - k * k));
+  return { cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2, rx, ry };
+}
+
 /** Figura alrededor de un cuadro (óvalo, rectángulo o triángulo), con aire. */
 export function figurePath(shape, box, pad = 4) {
   const x0 = box.x0 - pad, x1 = box.x1 + pad, y0 = box.y0 - pad, y1 = box.y1 + pad;
   if (shape === 'ovalo') {
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + pad, ry = (y1 - y0) / 2 + pad / 2;
+    const { cx, cy, rx, ry } = ovalo(box, pad);
     return `M${r1(cx - rx)} ${r1(cy)} A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx + rx)} ${r1(cy)} A${r1(rx)} ${r1(ry)} 0 1 0 ${r1(cx - rx)} ${r1(cy)}Z`;
   }
   if (shape === 'triangulo') {

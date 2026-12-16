@@ -4,7 +4,7 @@
 // «Libertad ante el sistema».
 
 import { uid, withTitle } from './model.js';
-import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, linkLevels, wave, polyPath, bbox, bandsPath } from './ink.js';
+import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, ovalo, wordLink, linkLevels, wave, polyPath, bbox, bandsPath } from './ink.js';
 import { layout, rightArc, resolveThemes, LETTERS } from './nest.js';
 import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
@@ -448,6 +448,9 @@ export function createPencil(api) {
   // dónde empieza y termina la tinta de la palabra (iy0, iy1): la línea llega a las letras,
   // no a la caja, que deja el blanco de las ascendentes y descendentes que la palabra no tiene
   let lienzo = null;
+  const bandas = new Map();
+  // cuadro de una o más palabras para una figura: a lo ancho, las palabras; a lo alto, la banda de la letra
+  const cuadro = (ws) => ({ x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.by0 ?? w.y0)), y1: Math.max(...ws.map((w) => w.by1 ?? w.y1)) });
   function tinta(el, b) {
     try {
       lienzo = lienzo || document.createElement('canvas').getContext('2d');
@@ -458,7 +461,15 @@ export function createPencil(api) {
       if (!(fa > 0) || !(m.actualBoundingBoxAscent >= 0)) return { ...b, iy0: b.y0, iy1: b.y1 };
       const base = b.y0 + (b.y1 - b.y0 - (fa + fd)) / 2 + fa;
       const iy0 = Math.max(b.y0, base - m.actualBoundingBoxAscent), iy1 = Math.min(b.y1, base + Math.max(0, m.actualBoundingBoxDescent));
-      return iy1 > iy0 ? { ...b, iy0, iy1 } : { ...b, iy0: b.y0, iy1: b.y1 };
+      // banda de la letra: de la altura de las ascendentes (d, l, mayúsculas) a la de las descendentes
+      // (p, g), igual para todas las palabras del renglón; las figuras se centran en ella, no en la caja
+      if (!bandas.has(lienzo.font)) {
+        const as = lienzo.measureText('dlhbkH').actualBoundingBoxAscent, ds = lienzo.measureText('pgqy').actualBoundingBoxDescent;
+        bandas.set(lienzo.font, [as, ds]);
+      }
+      const [as, ds] = bandas.get(lienzo.font);
+      const by0 = Math.min(iy0, base - as), by1 = Math.max(iy1, base + ds);
+      return iy1 > iy0 ? { ...b, iy0, iy1, by0, by1 } : { ...b, iy0: b.y0, iy1: b.y1 };
     } catch { return { ...b, iy0: b.y0, iy1: b.y1 }; }
   }
 
@@ -646,7 +657,7 @@ export function createPencil(api) {
       if (shape === 'rect') { const b = geo.boxes?.get(s.id); if (b) ({ box, pad } = b); else box = boxOf(s, geo); }
       else {
         const ws = s.ws.map((id) => geo.byWord.get(id)).filter(Boolean);
-        if (ws.length) box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
+        if (ws.length) box = cuadro(ws);
       }
       if (!box) continue;
       for (const id of s.ws) { if (!geo.figuras.has(id)) geo.figuras.set(id, []); geo.figuras.get(id).push({ shape, box, pad }); }
@@ -656,7 +667,7 @@ export function createPencil(api) {
     const { box, pad } = f;
     const x0 = box.x0 - pad, x1 = box.x1 + pad, y0 = box.y0 - pad, y1 = box.y1 + pad;
     if (f.shape === 'ovalo') {
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + pad, ry = (y1 - y0) / 2 + pad / 2;
+      const { cx, cy, rx, ry } = ovalo(box, pad);
       const u = Math.min(1, Math.abs(x - cx) / rx), dy = ry * Math.sqrt(1 - u * u);
       return [cy - dy, cy + dy];
     }
@@ -675,7 +686,9 @@ export function createPencil(api) {
     return { ...w, iy0: t, iy1: b, fig: true };
   }
   // aire entre la punta y su palabra: desde un globo, la línea sale justo del contorno
-  const aireDe = (w, list) => (w.fig ? (normEnd(list).some(isShape) ? 3 : 0) : 5);
+  // la cabeza que llega a un globo lo toca sin entrar: su vértice queda a un grosor de trazo (1,5)
+  // del contorno, la mitad del grosor de cada uno, y las dos tintas apenas se juntan
+  const aireDe = (w, list) => (w.fig ? (normEnd(list).some(isShape) ? 1.5 : 0) : 5);
   const headX = (geo, word, side, list, box) => {
     const c = (box.x0 + box.x1) / 2;
     const sh = normEnd(list).find(isShape)?.s, all = geo.headSlots?.get(word + '|' + side);
@@ -727,6 +740,8 @@ export function createPencil(api) {
     // figuras alrededor de palabras (óvalo, caja, triángulo, lazo): lo que la figura sobresale de su
     // palabra no puede caer sobre la vecina; si no entra en el blanco entre palabras, se abre lo justo
     const enRenglon = (w) => geo.ctx.words.filter((o) => o.line === w.line && Math.abs(o.y0 - w.y0) < 4);
+    // cuánto sobresale cada figura a los costados de su primera y su última palabra de cada renglón
+    const filasFig = [], sobraIzq = new Map(), sobraDer = new Map();
     for (const s of doc.strokes) {
       if (!['figura', 'lazo'].includes(s.type) || !Array.isArray(s.ws)) continue;
       const ws = s.ws.map((id) => geo.byWord.get(id)).filter(Boolean);
@@ -734,17 +749,24 @@ export function createPencil(api) {
       for (const w of ws) { const k = w.line + '|' + Math.round(w.y0); if (!filas.has(k)) filas.set(k, []); filas.get(k).push(w); }
       for (const fila of filas.values()) {
         fila.sort((p, q) => p.x0 - q.x0);
+        const box = cuadro(fila), shape = s.type === 'lazo' ? 'ovalo' : s.shape || 'ovalo';
+        const sobra = shape === 'ovalo' ? ovalo(box).rx - (box.x1 - box.x0) / 2 : shape === 'triangulo' ? (box.y1 - box.y0 + 8) * 0.6 + 4 : 6;
         const a = fila[0], z = fila[fila.length - 1];
-        const alto = Math.max(...fila.map((w) => w.y1 - w.y0)) + 8;
-        const sobra = s.type === 'lazo' || s.shape === 'ovalo' ? 8 : s.shape === 'triangulo' ? alto * 0.6 + 4 : 6;
-        const vecinos = enRenglon(a);
-        const antes = vecinos.filter((o) => o.x1 <= a.x0 + 1 && !s.ws.includes(o.id)).sort((p, q) => q.x1 - p.x1)[0];
-        const despues = vecinos.filter((o) => o.x0 >= z.x1 - 1 && !s.ws.includes(o.id)).sort((p, q) => p.x0 - q.x0)[0];
-        const ml = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(a.id)}"]`)?.style.marginLeft) || 0;
-        const mr = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(z.id)}"]`)?.style.marginRight) || 0;
-        if (antes) pide(a.id, Math.ceil(sobra + 3 - (a.x0 - antes.x1 - ml)), 0);
-        if (despues) pide(z.id, 0, Math.ceil(sobra + 3 - (despues.x0 - z.x1 - mr)));
+        sobraIzq.set(a.id, Math.max(sobraIzq.get(a.id) || 0, sobra));
+        sobraDer.set(z.id, Math.max(sobraDer.get(z.id) || 0, sobra));
+        filasFig.push({ s, a, z });
       }
+    }
+    // entre una figura y la palabra vecina, lo que sobresale más 3 px; si la vecina también tiene
+    // figura, lo que sobresalen las dos (lo pide una sola, la de la derecha, para no abrir de más)
+    for (const { s, a, z } of filasFig) {
+      const vecinos = enRenglon(a);
+      const antes = vecinos.filter((o) => o.x1 <= a.x0 + 1 && !s.ws.includes(o.id)).sort((p, q) => q.x1 - p.x1)[0];
+      const despues = vecinos.filter((o) => o.x0 >= z.x1 - 1 && !s.ws.includes(o.id)).sort((p, q) => p.x0 - q.x0)[0];
+      const ml = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(a.id)}"]`)?.style.marginLeft) || 0;
+      const mr = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(z.id)}"]`)?.style.marginRight) || 0;
+      if (antes) pide(a.id, Math.ceil(sobraIzq.get(a.id) + (sobraDer.get(antes.id) || 0) + 3 - (a.x0 - antes.x1 - ml)), 0);
+      if (despues && !sobraIzq.has(despues.id)) pide(z.id, 0, Math.ceil(sobraDer.get(z.id) + 3 - (despues.x0 - z.x1 - mr)));
     }
     for (const [id, { l, r }] of lugar) {
       const el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
@@ -1049,7 +1071,7 @@ export function createPencil(api) {
         filaOGlosa(g, [...L('h0'), ...L('hm'), ...L('h1')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
         return g;
       }
-      const box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
+      const box = cuadro(ws);
       stroke(g, figurePath(s.type === 'lazo' ? 'ovalo' : s.shape, box), s);
       if (s.type === 'lazo') {
         const from = { x: box.x1 + 8, y: (box.y0 + box.y1) / 2 };
@@ -1171,7 +1193,7 @@ export function createPencil(api) {
     const lineIds = [...new Set(ws.map((w) => w.line))];
     const whole = lineIds.length > 1 || geo.ctx.words.filter((w) => w.line === lineIds[0]).every((w) => ws.includes(w));
     const pool = whole ? geo.ctx.words.filter((w) => lineIds.includes(w.line)) : ws;
-    return { x0: Math.min(...pool.map((w) => w.x0)), x1: Math.max(...pool.map((w) => w.x1)), y0: Math.min(...pool.map((w) => w.y0)), y1: Math.max(...pool.map((w) => w.y1)) };
+    return cuadro(pool);
   }
 
   const color = (s) => s.color || 'var(--ink)';

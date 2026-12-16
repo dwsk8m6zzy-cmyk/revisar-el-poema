@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, nestKind, corners, resample, toLocal, fromLocal, simplify, nestPath, wordLink, linkLevels, figurePath, wave, isScribble, bandsPath } from '../../js/ink.js';
+import { classify, nestKind, corners, resample, toLocal, fromLocal, simplify, nestPath, wordLink, linkLevels, figurePath, ovalo, wave, isScribble, bandsPath } from '../../js/ink.js';
 
 // cuatro versos de 40 px; cada uno con tres palabras de 60 px desde x = 60
 const ctx = { textLeft: 60, em: 20, lines: [], words: [] };
@@ -114,4 +114,11 @@ test('recorte que sigue el texto: un contorno en escalera, o dos si no se tocan'
   assert.equal(d, 'M100 0 L300 0 L300 60 L180 60 L180 90 L50 90 L50 30 L100 30Z');
   // la mitad final de un verso y el comienzo del siguiente, sin superponerse a lo ancho: dos piezas
   assert.equal(bandsPath([{ x0: 200, x1: 300, y0: 0, y1: 30 }, { x0: 50, x1: 120, y0: 30, y1: 60 }]).split('M').length - 1, 2);
+});
+
+test('óvalo: centrado en la banda, mismo aire arriba y abajo, esquinas adentro', () => {
+  const o = ovalo({ x0: 0, x1: 20, y0: 0, y1: 18 });
+  assert.equal(o.cy, 9); assert.equal(o.ry, 15); assert.equal(o.rx, 18);
+  const l = ovalo({ x0: 0, x1: 120, y0: 0, y1: 18 });
+  assert.ok((60 / l.rx) ** 2 + (9 / l.ry) ** 2 <= 1 + 1e-9);
 });
