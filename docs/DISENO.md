@@ -331,7 +331,12 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - operadores;
 - los PDF, con la página Verso a verso;
 - Compartir y archivo de revisión;
-- Guardar en Drive: con un botón, cada poema va solo a la carpeta de su tipo en el Drive propio (Visitantes, Alumnos, Míos, Autores), sin buscar ni compartir carpetas; cada alumno, en su Drive (decidido el 16-12-2026, reemplaza a Entregar al mentor mientras haya un solo mentor);
+- **Guardar en Drive** (hecho el 16-12-2026; reemplaza a Entregar al mentor mientras haya un solo mentor):
+  - un botón en la barra; la primera vez se abre la ventana de Google (permiso `drive.file`: la aplicación solo ve lo que ella crea);
+  - crea en el Drive propio «Revisar el poema» con Visitantes, Alumnos, Mentor y Autores; cada poema es un archivo «Título — Autor.json», con el formato de la copia de seguridad (se vuelve a abrir con «Recuperar una copia»);
+  - después sube solo al Guardar, al volver a la Biblioteca y al pasar a otro poema; si cambia el tipo, el archivo se mueve de carpeta; sin conexión o sin permiso queda «Pendiente» y se sube la próxima vez;
+  - cada alumno hace lo mismo en su Drive; «Dejar de guardar en Drive» está en la Biblioteca;
+  - proyecto de Google «Revisar el poema» en modo de prueba: solo entran las cuentas anotadas como usuarios de prueba (hasta 100); para abrirlo a todos hace falta la verificación de Google, con política de privacidad.
 - **Registro en LaTeX:** exportar las anotaciones en notación formal, listo para compilar (decidido el 16-12-2026);
 - **Ejemplario por recurso:** un fragmento marcado se guarda con un toque en una antología de ejemplos ordenada por recurso, para enseñar y publicar (decidido el 16-12-2026).
 

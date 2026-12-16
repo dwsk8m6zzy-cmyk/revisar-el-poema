@@ -49,6 +49,13 @@ button { font: inherit; color: inherit; }
 .tipos button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .tipos button small { color: inherit; opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .top .logo img { display: block; width: 24px; height: 24px; }
+.top .drive { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); }
+.top .drive svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.top .drive[data-state="ok"] { color: var(--ink); }
+.top .drive[data-state="pendiente"] { color: var(--del); }
+.top .drive[data-state="subiendo"] svg { animation: latido 1.2s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .top .drive[data-state="subiendo"] svg { animation: none; } }
 .top h1 { flex: 1; margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; flex: none; }
 .seg button { border: 0; background: none; padding: 7px 11px; font-size: 14px; cursor: pointer; }
@@ -148,11 +155,17 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   .top .wide { display: none; }
   .top .nav .pos, .top .nav select { display: none; }
   .top .nav .ib { min-width: 30px; padding: 0 2px; }
-  .top { gap: 4px; padding: 0 6px; }
-  .top:has(#nav:not([hidden])) h1 { display: none; }
+  .top { gap: 4px; padding: 0 6px; overflow-x: auto; scrollbar-width: none; }
+  .top > * { flex-shrink: 0; }
+  .top:has(#nav:not([hidden])) h1, .top:has(#nav:not([hidden])) .logo { display: none; }
+  .top .drive { min-width: 34px; padding: 0 4px; }
   .line { padding-left: 2em; }
   .line .num { width: 1.6em; }
 }
+@media (max-width: 1000px) { .top .drive .wide { display: none; } }
+@media (max-width: 860px) { .top .nav select { display: none; } }
+@media (max-width: 380px) { #toList .lbl { display: none; } }
+@media (max-width: 360px) { .top .seg button { padding-left: 8px; padding-right: 8px; } .top .nav .ib { min-width: 26px; } }
 @media print { .top, .rail, .tray { display: none; } }
 .app.norail { grid-template-columns: 1fr; }
 .app.norail .rail { display: none; }

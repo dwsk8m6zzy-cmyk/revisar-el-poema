@@ -1,0 +1,160 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Drive, nombreArchivo, paquete, plan, multipart, CARPETAS, RAIZ } from '../../js/drive.js';
+import { Store, memoryBackend } from '../../js/store.js';
+import { createDoc } from '../../js/model.js';
+
+test('nombre del archivo: título y autor, sin caracteres problemáticos', () => {
+  assert.equal(nombreArchivo({ title: 'La sal / del mar', author: 'Ana' }), 'La sal del mar — Ana.json');
+  assert.equal(nombreArchivo({ title: '', author: '' }), 'Sin título.json');
+});
+
+test('paquete con el formato de la copia de seguridad', () => {
+  const d = createDoc('uno\ndos', { title: 'T' });
+  const p = paquete(d, [{ n: 1 }]);
+  assert.equal(p.app, 'revisar-el-poema');
+  assert.ok(p.data['doc:' + d.id]);
+  assert.deepEqual(p.data['saves:' + d.id], [{ n: 1 }]);
+});
+
+test('plan: crear, actualizar, mover y renombrar', () => {
+  assert.equal(plan(null, { name: 'a', parent: 'X' }).op, 'crear');
+  const p = plan({ id: 'f', name: 'a', parent: 'X' }, { name: 'b', parent: 'Y' });
+  assert.deepEqual(p, { op: 'actualizar', id: 'f', name: 'b', add: 'Y', remove: 'X' });
+  assert.deepEqual(plan({ id: 'f', name: 'a', parent: 'X' }, { name: 'a', parent: 'X' }), { op: 'actualizar', id: 'f', name: null, add: null, remove: null });
+});
+
+test('multipart con metadatos y contenido', () => {
+  const m = multipart({ name: 'x' }, '{"a":1}', 'B');
+  assert.equal(m.type, 'multipart/related; boundary=B');
+  assert.match(m.body, /--B\r\n.*\r\n\r\n\{"name":"x"\}/s);
+  assert.ok(m.body.endsWith('--B--'));
+});
+
+/** Google y Drive de mentira: carpetas y archivos en memoria. */
+function falso() {
+  const files = new Map();
+  let n = 0;
+  const calls = [];
+  const fetch = async (url, { method, body }) => {
+    calls.push(method + ' ' + url.replace(/\?.*/, ''));
+    const u = new URL(url);
+    const ok = (j) => ({ ok: true, status: 200, json: async () => j });
+    if (method === 'GET') {
+      const qq = u.searchParams.get('q');
+      const name = qq.match(/name='([^']+)'/)[1];
+      const par = (qq.match(/'([^']+)' in parents/) || [])[1];
+      return ok({ files: [...files.values()].filter((f) => f.name === name && f.parents[0] === par) });
+    }
+    if (method === 'POST' && !u.pathname.startsWith('/upload')) {
+      const j = JSON.parse(body); const id = 'id' + ++n;
+      files.set(id, { id, name: j.name, parents: j.parents || ['root'], folder: true });
+      return ok({ id });
+    }
+    const meta = JSON.parse(body.split('\r\n\r\n')[1].split('\r\n')[0]);
+    const content = body.split('\r\n\r\n')[2].split('\r\n--')[0];
+    if (method === 'POST') {
+      const id = 'id' + ++n;
+      files.set(id, { id, name: meta.name, parents: meta.parents, content });
+      return ok({ id });
+    }
+    const id = u.pathname.split('/').pop();
+    const f = files.get(id);
+    if (!f) return { ok: false, status: 404, json: async () => ({}) };
+    if (meta.name) f.name = meta.name;
+    if (u.searchParams.get('addParents')) f.parents = [u.searchParams.get('addParents')];
+    f.content = content;
+    return ok({ id });
+  };
+  let pedidos = 0;
+  const win = { google: { accounts: { oauth2: {
+    initTokenClient: ({ callback }) => ({ requestAccessToken: () => { pedidos++; callback({ access_token: 'tok', expires_in: 3600 }); } }),
+    revoke: () => {},
+  } } } };
+  return { files, calls, fetch, win, pedidos: () => pedidos };
+}
+
+const carpetaDe = (F, f) => F.files.get(f.parents[0]).name;
+
+test('Drive: la primera vez crea las carpetas y sube el poema a la de su tipo', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const estados = [];
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win, onState: (s) => estados.push(s) });
+  const d = createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana', tipo: 'alumno' });
+  await store.put(d);
+  assert.equal(await drive.conectar(d), 'ok');
+  const subidos = [...F.files.values()].filter((f) => !f.folder);
+  assert.equal(subidos.length, 1);
+  assert.equal(subidos[0].name, 'Mar — Ana.json');
+  assert.equal(carpetaDe(F, subidos[0]), CARPETAS.alumno);
+  assert.equal(F.files.get(F.files.get(subidos[0].parents[0]).parents[0]).name, RAIZ);
+  assert.equal(JSON.parse(subidos[0].content).app, 'revisar-el-poema');
+  assert.deepEqual(estados.slice(-2), ['subiendo', 'ok']);
+});
+
+test('Drive: sin cambios no vuelve a subir; con cambios actualiza el mismo archivo', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  const d = createDoc('uno', { title: 'Uno', tipo: 'mentor' });
+  await drive.conectar(d);
+  const antes = F.calls.length;
+  await drive.guardar(d, { toque: true });
+  assert.equal(F.calls.length, antes, 'no sube lo mismo dos veces');
+  d.updated = new Date(Date.now() + 1000).toISOString();
+  await drive.guardar(d, { toque: true });
+  assert.equal([...F.files.values()].filter((f) => !f.folder).length, 1, 'un archivo por poema');
+  assert.ok(F.calls.at(-1).startsWith('PATCH'));
+});
+
+test('Drive: si cambia el tipo, el archivo pasa a la otra carpeta; si cambia el título, se renombra', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  const d = createDoc('uno', { title: 'Uno', tipo: 'visitante' });
+  await drive.conectar(d);
+  d.tipo = 'autor'; d.title = 'Otro'; d.updated = new Date(Date.now() + 1000).toISOString();
+  await drive.guardar(d, { toque: true });
+  const f = [...F.files.values()].find((x) => !x.folder);
+  assert.equal(carpetaDe(F, f), CARPETAS.autor);
+  assert.equal(f.name, 'Otro.json');
+});
+
+test('Drive: sin toque y sin permiso vigente queda pendiente, y se sube con el próximo toque', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  await drive.setCfg({ on: true });
+  const d = createDoc('uno', { title: 'Uno', tipo: 'alumno' });
+  await store.put(d);
+  assert.equal(await drive.guardar(d), 'pendiente');
+  assert.deepEqual((await drive.cfg()).pending, [d.id]);
+  assert.equal(await drive.guardar(null, { toque: true }), 'ok');
+  assert.deepEqual((await drive.cfg()).pending, []);
+  assert.equal([...F.files.values()].filter((f) => !f.folder).length, 1);
+});
+
+test('Drive: si borraron el archivo en Drive, lo crea de nuevo', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  const d = createDoc('uno', { title: 'Uno', tipo: 'alumno' });
+  await drive.conectar(d);
+  for (const [k, v] of F.files) if (!v.folder) F.files.delete(k);
+  d.updated = new Date(Date.now() + 1000).toISOString();
+  assert.equal(await drive.guardar(d, { toque: true }), 'ok');
+  assert.equal([...F.files.values()].filter((f) => !f.folder).length, 1);
+});
+
+test('Drive: desconectar deja de subir', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  const d = createDoc('uno', { title: 'Uno' });
+  await drive.conectar(d);
+  await drive.desconectar();
+  const antes = F.pedidos();
+  assert.equal(await drive.guardar(d, { toque: true }), 'off');
+  assert.equal(F.pedidos(), antes, 'sin Drive activo no abre la ventana de Google');
+});

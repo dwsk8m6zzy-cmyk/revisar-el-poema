@@ -10,6 +10,7 @@ import * as TR from './trayectoria.js';
 import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
+import { Drive, CARPETAS } from './drive.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -19,7 +20,7 @@ const ui = { tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19,
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
-let store, hist, tabs;
+let store, hist, tabs, drive;
 const pencil = createPencil({
   doc: () => hist.doc,
   apply: (label, fn) => apply(label, fn),
@@ -54,8 +55,15 @@ addEventListener('unhandledrejection', (e) => report(e.reason));
 
 // ---------- textos fijos ----------
 
+/** «‹ Biblioteca»: en pantallas muy angostas queda solo la flecha (el nombre sigue para VoiceOver). */
+function setBack(x) {
+  const b = $('#toList');
+  b.replaceChildren('‹ ', h('span', { class: 'lbl', text: x }));
+  b.setAttribute('aria-label', x);
+}
+
 function labels() {
-  $('#toList').textContent = '‹ ' + t('biblioteca');
+  setBack(t('biblioteca'));
   $('#prev').setAttribute('aria-label', t('poemaAnterior')); $('#prev').title = t('poemaAnterior');
   $('#next').setAttribute('aria-label', t('poemaSiguiente')); $('#next').title = t('poemaSiguiente');
   $('#tipo').setAttribute('aria-label', t('tipoDelPoema'));
@@ -63,6 +71,7 @@ function labels() {
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
+  driveState(drive?.on ? 'ok' : 'off');
   const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
@@ -82,7 +91,7 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = true;
   $('#title').textContent = t('biblioteca');
   document.title = t('app');
 
@@ -122,6 +131,8 @@ async function showStart(tipo = ui.tipo) {
     open(doc);
   };
 
+  const desc = h('button', { class: 'btn', text: t('driveDesconectar') });
+  desc.onclick = async () => { await drive.desconectar(); toast(t('driveDesconectado')); showStart(); };
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
   dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -139,7 +150,7 @@ async function showStart(tipo = ui.tipo) {
     nav, chips,
     n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
     h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
-    h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file),
+    h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
 }
 
@@ -174,8 +185,39 @@ async function navUpdate() {
 
 async function goTo(id) {
   if (!id || !hist) return;
-  await store.flush(rootDoc());
+  await leave();
   open(await store.load(id));
+}
+
+// ---------- Drive ----------
+
+const DRIVE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.4 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M12 15V9m-2.5 2.5L12 9l2.5 2.5"/></svg>';
+
+/** Muestra en la barra cómo está el poema respecto de Drive. */
+function driveState(s) {
+  const b = $('#drive');
+  if (!b) return;
+  const k = { off: 'driveConectar', subiendo: 'driveSubiendo', ok: 'driveEn', pendiente: 'drivePendiente' }[s] || 'driveConectar';
+  b.dataset.state = s;
+  b.innerHTML = DRIVE_ICON + `<span class="wide">${t(k)}</span>`;
+  b.setAttribute('aria-label', t(k));
+  b.title = t(k);
+}
+
+const driveCarpeta = (tipo) => CARPETAS[tipo] || CARPETAS.visitante;
+
+function driveError(e) {
+  console.warn(e);
+  toast(String(e?.message) === 'google' ? t('driveSinGoogle') : t('driveError'));
+}
+
+/** Al dejar un poema (Biblioteca, anterior, siguiente): guardarlo y, si corresponde, subirlo. */
+async function leave() {
+  if (!hist) return;
+  drive.preparar(); // dentro del toque, antes de esperar
+  const doc = rootDoc();
+  await store.flush(doc);
+  if (drive.on) drive.guardar(M.clone(doc), { toque: true }).catch(driveError);
 }
 
 function download(name, data) {
@@ -199,8 +241,10 @@ function open(doc) {
   tabs?.open(doc.id);
   app.classList.remove('norail');
   $('#rail').hidden = false;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = false;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = false;
   ui.tipo = doc.tipo;
+  drive.cargar().catch(() => {});
+  drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
   draw();
   // el índice se pone al día antes de calcular el anterior y el siguiente
   store.put(M.clone(doc)).then(navUpdate).catch(report);
@@ -275,7 +319,7 @@ function draw() {
   const inElab = ui.stack.length > 0;
   $('#title').textContent = inElab ? `${doc.title} · ${t('componenteDe', { t: ui.stack.at(-1).title })}` : doc.title || t('app');
   document.title = (doc.title ? doc.title + ' · ' : '') + t('app');
-  $('#toList').textContent = '‹ ' + (inElab ? t('volverAlPoema') : t('biblioteca'));
+  setBack(inElab ? t('volverAlPoema') : t('biblioteca'));
   document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
   $('#undo').disabled = !hist.canUndo;
   $('#redo').disabled = !hist.canRedo;
@@ -377,7 +421,7 @@ function edit(span) {
 function wire() {
   $('#toList').onclick = async () => {
     if (ui.stack.length) return closeElab();
-    if (hist) await store.flush(rootDoc());
+    await leave();
     showStart();
   };
   $('#prev').onclick = () => goTo($('#prev').dataset.id);
@@ -400,7 +444,22 @@ function wire() {
   });
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
-    try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { report(e); }
+    drive.preparar();
+    try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { return report(e); }
+    if (drive.on) drive.guardar(M.clone(rootDoc()), { toque: true }).catch(driveError);
+  };
+  $('#drive').onclick = async () => {
+    if (!hist) return;
+    if (ui.stack.length) writeBack();
+    const doc = M.clone(rootDoc());
+    if (!drive.on) {
+      const ida = drive.conectar(doc); // el permiso se pide ya, dentro del toque
+      await store.flush(rootDoc());
+      return ida.then(() => toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }))).catch(driveError);
+    }
+    const ida = drive.guardar(doc, { toque: true });
+    await store.flush(rootDoc());
+    ida.then((r) => r === 'ok' && toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }))).catch(driveError);
   };
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
@@ -451,7 +510,11 @@ function wire() {
     applyVeil();
   });
 
-  addEventListener('visibilitychange', () => { if (document.hidden && hist) store.flush(rootDoc()).catch(() => {}); });
+  addEventListener('visibilitychange', () => {
+    if (!document.hidden || !hist) return;
+    const doc = rootDoc();
+    store.flush(doc).then(() => drive.on && drive.guardar(M.clone(doc))).catch(() => {});
+  });
   addEventListener('pagehide', () => { if (hist) store.flush(rootDoc()).catch(() => {}); });
 
   // Botones de las tarjetas de Elaborar
@@ -495,6 +558,8 @@ async function setNight(on) {
 async function boot() {
   labels();
   store = new Store(await pickBackend());
+  drive = new Drive({ store, onState: driveState });
+  await drive.iniciar();
   const s = await store.settings();
   if (s.size) { ui.size = s.size; document.documentElement.style.setProperty('--poem-size', s.size + 'px'); }
   if (s.night) setNight(true);
