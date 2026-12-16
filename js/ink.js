@@ -305,8 +305,10 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1 } = {}) {
     return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: [0, -1], dir1: [0, -1], bottom: y + depth };
   }
   const down = b.y0 > a.y0;
-  const s = down ? { x: ca, y: a.y1 + 2 } : { x: ca, y: a.y0 - 2 };
-  const e = down ? { x: cb, y: b.y0 - 2 } : { x: cb, y: b.y1 + 2 };
+  // entre renglones, la línea sale y llega a la tinta de la palabra (iy0, iy1), no a su caja
+  const top = (w) => w.iy0 ?? w.y0, bot = (w) => w.iy1 ?? w.y1;
+  const s = down ? { x: ca, y: bot(a) + 3 } : { x: ca, y: top(a) - 3 };
+  const e = down ? { x: cb, y: top(b) - 3 } : { x: cb, y: bot(b) + 3 };
   const k = (e.y - s.y) * 0.5;
   return { d: path(s, { x: s.x, y: s.y + k }, { x: e.x, y: e.y - k }, e), p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
 }

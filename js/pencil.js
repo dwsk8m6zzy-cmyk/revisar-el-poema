@@ -457,6 +457,23 @@ export function createPencil(api) {
     return m;
   }
 
+  // dónde empieza y termina la tinta de la palabra (iy0, iy1): la línea llega a las letras,
+  // no a la caja, que deja el blanco de las ascendentes y descendentes que la palabra no tiene
+  let lienzo = null;
+  function tinta(el, b) {
+    try {
+      lienzo = lienzo || document.createElement('canvas').getContext('2d');
+      const cs = getComputedStyle(el);
+      lienzo.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = lienzo.measureText(el.textContent || '');
+      const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      if (!(fa > 0) || !(m.actualBoundingBoxAscent >= 0)) return { ...b, iy0: b.y0, iy1: b.y1 };
+      const base = b.y0 + (b.y1 - b.y0 - (fa + fd)) / 2 + fa;
+      const iy0 = Math.max(b.y0, base - m.actualBoundingBoxAscent), iy1 = Math.min(b.y1, base + Math.max(0, m.actualBoundingBoxDescent));
+      return iy1 > iy0 ? { ...b, iy0, iy1 } : { ...b, iy0: b.y0, iy1: b.y1 };
+    } catch { return { ...b, iy0: b.y0, iy1: b.y1 }; }
+  }
+
   function measure(poemEl) {
     const r = poemEl.getBoundingClientRect();
     const em = parseFloat(getComputedStyle(poemEl).fontSize) || 20;
@@ -466,7 +483,7 @@ export function createPencil(api) {
     for (const le of poemEl.querySelectorAll('.line')) {
       const lb = rel(le.getBoundingClientRect());
       const ws = [...le.querySelectorAll('.w')];
-      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...rel(w.getBoundingClientRect()) }));
+      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect())) }));
       for (const b of boxes) { words.push(b); byWord.set(b.id, b); }
       const wsEl = le.querySelector('.ws');
       const left = wsEl ? rel(wsEl.getBoundingClientRect()).x0 : lb.x0;
@@ -570,6 +587,8 @@ export function createPencil(api) {
    * Si las líneas de un verso bajan hasta el verso siguiente, se le da aire a ese verso
    * (más espacio debajo), para que se lean el poema y las leyendas. Devuelve si cambió algo.
    */
+  // blanco mínimo entre la tinta de dos versos unidos por una línea: punta + cabeza + un tramo de línea
+  const ARISTA = 30;
   function airear(poemEl, doc, geo) {
     const byVerse = linkPlan(doc, geo);
     let changed = false;
@@ -608,6 +627,25 @@ export function createPencil(api) {
         le.dataset.aire = '1';
         changed = true;
       }
+    }
+    // entre versos: la línea que va de un verso al siguiente necesita un tramo visible
+    // antes de la cabeza, para que se lea la arista; si no entra, se abre el blanco justo
+    const need = new Map();
+    for (const s of doc.strokes) {
+      if (s.type !== 'linea' || s.free || !s.w1) continue;
+      const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
+      if (!a || !b || Math.abs(a.y0 - b.y0) < 4 || a.line === b.line) continue;
+      const [up, dn] = a.y0 < b.y0 ? [a, b] : [b, a];
+      const hueco = (dn.iy0 ?? dn.y0) - (up.iy1 ?? up.y1);
+      const falta = Math.ceil(ARISTA - hueco);
+      if (falta > 0) need.set(up.line, Math.max(need.get(up.line) || 0, falta));
+    }
+    for (const [lineId, falta] of need) {
+      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"]`);
+      if (!le) continue;
+      le.style.paddingBottom = (parseFloat(le.style.paddingBottom) || 0) + falta + 'px';
+      le.dataset.aire = '1';
+      changed = true;
     }
     return changed;
   }
@@ -814,7 +852,7 @@ export function createPencil(api) {
         const from = { x: box.x1 + 8, y: (box.y0 + box.y1) / 2 };
         let to;
         const t1 = s.w1 && W(s.w1);
-        if (t1) to = { x: (t1.x0 + t1.x1) / 2, y: t1.y0 > box.y1 ? t1.y0 - 2 : t1.y1 + 2 };
+        if (t1) to = { x: (t1.x0 + t1.x1) / 2, y: t1.y0 > box.y1 ? (t1.iy0 ?? t1.y0) - 3 : (t1.iy1 ?? t1.y1) + 3 };
         else {
           const anchor = W(s.raw?.w);
           const pts = anchor ? fromLocal(s.raw.pts, anchor, geo.em) : null;
