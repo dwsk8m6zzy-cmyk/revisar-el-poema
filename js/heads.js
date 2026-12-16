@@ -14,7 +14,7 @@
 //   { texto: 'tesis' } | { trazo: 'M…', nombre: 'espiga' }   lo libre
 
 export const GROUPS = [
-  { id: 'forma', items: ['barra', 'doble-barra', 'media', 'dos-copetes', 'transicion', 'transformacion', 'vertice', 'doble-vertice'], repeat: false },
+  { id: 'forma', items: ['barra', 'doble-barra', 'media', 'dos-copetes', 'dilema', 'seleccionar', 'transicion', 'transformacion', 'vertice', 'doble-vertice'], repeat: false },
   { id: 'tension', items: ['sube', 'baja'], repeat: true },
   { id: 'densidad', items: ['abstracto', 'saturacion', 'concreto'], repeat: true },
   { id: 'valor', items: ['positivo', 'negativo'], repeat: true },
@@ -31,7 +31,7 @@ const groupOf = (s) => GROUPS.find((g) => g.items.includes(s));
 
 const GLYPH = {
   // en texto, la barra y la doble barra se escriben ⊣ y ⫤: | y ‖ ya son pausa (AFI) y cesura (métrica)
-  barra: '⊣', 'doble-barra': '⫤', media: '⇀', 'dos-copetes': '⇉', transicion: '≻', transformacion: '↦', vertice: '>', 'doble-vertice': '»',
+  barra: '⊣', 'doble-barra': '⫤', media: '⇀', 'dos-copetes': '⇉', dilema: '<', seleccionar: '⟯', transicion: '≻', transformacion: '↦', vertice: '>', 'doble-vertice': '»',
   sube: '↑', baja: '↓', abstracto: '○', saturacion: '⊙', concreto: '●', positivo: '⊕', negativo: '⊖',
   'rel-alta': '▲', 'rel-baja': '▼', agramatical: '*', anomalo: '#', variacion: '%', funciona: '✓', 'no-funciona': '✗', 'a-revisar': '?',
 };
