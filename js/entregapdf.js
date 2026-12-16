@@ -13,8 +13,10 @@ import { plan, BLOQUES, EJERCICIOS, CONCIENCIA, MOMENTOS, INTENCION, AYUDA, DIR,
 const CM = 72 / 2.54;
 const A4 = [595.28, 841.89];
 /** Medidas de la plantilla «Revisión comparada» (1rem = 12 pt) y del Kit. */
-const I = { t: 1.75 * CM, b: 1.6 * CM, l: 2.5 * CM, r: 2.5 * CM, fondo: null };
-const K = { t: 1.4 * CM, b: 1.4 * CM, l: 1.8 * CM, r: 1.8 * CM, fondo: '#fbfaf7' };
+const I = { t: 1.75 * CM, b: 1.75 * CM, l: 2.5 * CM, r: 2.5 * CM, fondo: null };
+const K = { t: 1.4 * CM, b: 1.75 * CM, l: 1.8 * CM, r: 1.8 * CM, fondo: '#fbfaf7' };
+/** El pie, igual en todas las páginas: «© año Laboratorio del Poeta», Latin Modern 9 pt, gris, centrado, a 1 cm del borde. */
+const PIE = { s: 9, base: 1 * CM };
 const COLOR = { texto: '#000000', num: '#666666', antes: '#999999', despues: '#f5d60d', tinta: '#1d1d1f', gris: '#6e6e73', linea: '#dfdbd3', amarillo: '#f6da4a', blanco: '#ffffff', pidio: '#333333', signo: '#444444' };
 
 /** Archivos de las fuentes, en fonts/. */
@@ -63,8 +65,8 @@ function formalPiezas(s, size) {
 // ---------- el lienzo ----------
 
 class Lienzo {
-  constructor(L, pdf, fuentes, caras) {
-    this.L = L; this.pdf = pdf; this.F = fuentes; this.caras = caras;
+  constructor(L, pdf, fuentes, caras, anio) {
+    this.L = L; this.pdf = pdf; this.F = fuentes; this.caras = caras; this.anio = anio;
     this.paginas = [];
   }
 
@@ -74,6 +76,8 @@ class Lienzo {
   nueva(estilo, cabecera) {
     const page = this.pdf.addPage(A4);
     if (estilo.fondo) page.drawRectangle({ x: 0, y: 0, width: A4[0], height: A4[1], color: this.rgb(estilo.fondo) });
+    const pie = [{ t: `© ${this.anio} Laboratorio del Poeta`, f: 'lm', s: PIE.s, c: COLOR.num }];
+    this.dibujar(page, pie, (A4[0] - this.ancho(pie)) / 2, PIE.base);
     const p = { page, estilo, cabecera };
     this.paginas.push(p);
     p.y0 = cabecera ? cabecera(p) : A4[1] - estilo.t;
@@ -285,14 +289,7 @@ function paginaDevolucion(Z, E, P) {
     c = Z.parrafo(c, versalitas('Obra citada', 'lm', 9), { x: X, w: W, lh: 11.7, align: 'left' });
     c = Z.parrafo(c, [{ t: E.cita, f: 'lm', s: 9 }], { x: X, w: W, lh: 11.7, align: 'left', primera: 0, resto: 18 });
   }
-  return pie(Z, c, E);
-}
-
-/** Pie de las páginas de la Parte I. */
-function pie(Z, c, E) {
-  c.y -= 30;
-  c = Z.lugar(c, 12);
-  return Z.parrafo(c, [{ t: `© ${new Date(E.fecha).getFullYear()} Laboratorio del Poeta`, f: 'lm', s: 9, c: COLOR.num }], { x: I.l, w: A4[0] - I.l - I.r, lh: 11, align: 'center' });
+  return c;
 }
 
 /** Columna de un poema: estrofas separadas por '' y versos numerados, con sangría francesa. */
@@ -351,7 +348,7 @@ function paginaRevision(Z, E) {
     c.y -= 2;
   });
   if (E.cierre) { c.y -= 4; c = Z.parrafo(c, [{ t: E.cierre, f: 'lm', s: 11 }], o); }
-  return pie(Z, c, E);
+  return c;
 }
 
 // ---------- Parte II: el Kit ----------
@@ -359,17 +356,14 @@ function paginaRevision(Z, E) {
 const KW = A4[0] - K.l - K.r;
 
 /** Cabecera de una página del Kit: el sello LP, el título y la sección. */
-const cabeceraKit = (Z, E, sec) => (p) => {
+const cabeceraKit = (Z, E) => (p) => {
   const pg = p.page, y = A4[1] - K.t;
   const lp = [{ t: 'LP', f: 'o5', s: 6.5, c: COLOR.tinta }];
   const wlp = Z.ancho(lp);
   Z.caja(pg, K.l, y, wlp + 6, 11, { r: 2, fondo: COLOR.amarillo });
   Z.dibujar(pg, lp, K.l + 3, y - 8);
   Z.dibujar(pg, [{ t: `Revisar el poema · Devolución de «${E.titulo}»`, f: 'o4', s: 7.5, c: COLOR.gris }], K.l + wlp + 12, y - 8);
-  const ps = [{ t: sec, f: 'o4', s: 7.5, c: COLOR.gris }];
-  const ws = Z.ancho(ps);
-  Z.dibujar(pg, ps, A4[0] - K.r - ws, y - 8);
-  pg.drawCircle({ x: A4[0] - K.r - ws - 6.5, y: y - 5.6, size: 2.5, color: Z.rgb(COLOR.amarillo) });
+  // la sección no se repite acá: la dice la ceja, sobre el título
   return y - 11 - 14;
 };
 
@@ -433,7 +427,7 @@ function campos(Z, d, cs, interior) {
 
 /** Parte II, página 3: «Tu escritura en este poema». */
 function paginaEscritura(Z, E, P) {
-  const p = Z.nueva(K, cabeceraKit(Z, E, 'Para seguir'));
+  const p = Z.nueva(K, cabeceraKit(Z, E));
   let c = { p, y: p.y0 };
   c = encabezadoKit(Z, c, 'Para seguir', 'Tu escritura en este poema', 'Un poema muestra el texto y también a quien lo escribe. Esto es lo que este dejó ver de tu escritura, y por dónde seguir.');
 
@@ -506,7 +500,7 @@ function paginaEscritura(Z, E, P) {
 
 /** Parte II, página 4: «Tu próximo proceso». */
 function paginaProceso(Z, E, P) {
-  const p = Z.nueva(K, cabeceraKit(Z, E, 'Toma de conciencia'));
+  const p = Z.nueva(K, cabeceraKit(Z, E));
   let c = { p, y: p.y0 };
   c = encabezadoKit(Z, c, 'Toma de conciencia', 'Tu próximo proceso', 'No es una lista para el poema, sino para vos mientras escribís. Marcá lo que notaste; lo que no marques, miralo la próxima vez.');
   const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [CONCIENCIA[b], b])];
@@ -621,14 +615,6 @@ function paginaProceso(Z, E, P) {
     });
     c.y -= hh;
   }
-  // pie del Kit
-  c.y -= 12;
-  c = Z.lugar(c, 14);
-  Z.raya(c.p.page, K.l, K.l + KW, c.y);
-  const anio = new Date(E.fecha).getFullYear();
-  Z.dibujar(c.p.page, [{ t: 'laboratoriodelpoeta.com', f: 'o4', s: 7, c: COLOR.gris }], K.l, c.y - 10);
-  const der = [{ t: `© ${anio} Laboratorio del Poeta`, f: 'o4', s: 7, c: COLOR.gris }];
-  Z.dibujar(c.p.page, der, K.l + KW - Z.ancho(der), c.y - 10);
   return c;
 }
 
@@ -658,7 +644,7 @@ export async function entregaPDF(E, { PDFLib, fontkit, fuentes }) {
   pdf.setProducer('Revisar el poema (pdf-lib)');
   const fecha = new Date(E.fecha);
   if (!Number.isNaN(+fecha)) { pdf.setCreationDate(fecha); pdf.setModificationDate(fecha); }
-  const Z = new Lienzo(PDFLib, pdf, F, caras);
+  const Z = new Lienzo(PDFLib, pdf, F, caras, Number.isNaN(+fecha) ? new Date().getFullYear() : fecha.getFullYear());
   const P = plan(E);
   paginaDevolucion(Z, E, P);
   paginaRevision(Z, E);

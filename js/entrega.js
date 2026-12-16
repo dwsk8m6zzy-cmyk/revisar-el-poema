@@ -217,7 +217,8 @@ function pagina(E, fuentes) {
   const tray = E.trayectoria || [];
   const lectura = lecturaTexto(E.lectura);
   const col = (cls, titulo, xs) => (xs.length ? `<div class="caja ${cls}"><h3>${titulo}</h3><ul>${xs.map(itemRelieve).join('')}</ul></div>` : '');
-  const apoyo = (sec, cuerpo) => `<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución de «${esc(E.titulo)}»</span><span class="sec">${esc(sec)}</span></header>${cuerpo}</div>`;
+  const pie = `<p class="pie">© ${anio} Laboratorio del Poeta</p>`;
+  const apoyo = (cuerpo) => `<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución de «${esc(E.titulo)}»</span></header>${cuerpo}${pie}</div>`;
   const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [CONCIENCIA[b], b])];
 
   return `<!DOCTYPE html>
@@ -231,8 +232,8 @@ function pagina(E, fuentes) {
 /* Parte I: plantilla «Revisión comparada», 1rem = 12 pt */
 :root{--texto:#000;--gris-num:#666;--subr-antes:#999;--subr-despues:#f5d60d;
   --k-fondo:#fbfaf7;--k-tinta:#1d1d1f;--k-gris:#6e6e73;--k-linea:#dfdbd3;--k-amarillo:#f6da4a}
-@page{size:A4;margin:1.75cm 2.5cm 1.6cm}
-@page apoyo{margin:1.4cm 1.8cm 1.4cm;background:var(--k-fondo)}
+@page{size:A4;margin:1.75cm 2.5cm 1.75cm}
+@page apoyo{margin:1.4cm 1.8cm 1.75cm;background:var(--k-fondo)}
 html{font-size:12pt}
 body{margin:0;color:var(--texto);font-family:'LM Roman 17',Georgia,serif;font-size:1rem;line-height:1.25;font-kerning:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 em{font-family:'LM Roman 12',Georgia,serif;font-style:italic}
@@ -252,7 +253,10 @@ ol.recursos{list-style:none;counter-reset:n;margin:6pt 0 0;padding:0}
 ol.recursos li{counter-increment:n;position:relative;padding-left:1.6em;margin-bottom:2pt;break-inside:avoid}
 ol.recursos li::before{content:counter(n) ".";position:absolute;left:0}
 .cierre{margin-top:6pt!important}
-.pie{text-align:center;font-size:9pt;line-height:1.2222;color:var(--gris-num);margin:30pt 0 0}
+/* el pie, igual en todas las páginas: a 1 cm del borde, como en el PDF (js/entregapdf.js) */
+.pie{text-align:center;font-family:'LM Roman 17',Georgia,serif;font-size:9pt;line-height:1;color:var(--gris-num);margin:0;position:absolute;left:0;right:0;bottom:1cm}
+.hoja,.apoyo{position:relative}
+@media print{.hoja,.apoyo{min-height:calc(29.7cm - 1.75cm - 1.75cm)}.pie{bottom:-.75cm}}
 .bloque-i{margin-top:22pt}
 .intencion{font-size:11pt;line-height:1.3;margin:0 auto;max-width:30em;text-align:center}.pidio{font-size:10pt;margin-top:6pt;color:#333}
 .lectura{font-size:11pt;line-height:1.35;margin:0 0 4pt;text-align:justify;hyphens:auto}
@@ -270,7 +274,6 @@ ol.recursos li::before{content:counter(n) ".";position:absolute;left:0}
 .apoyo:last-child{break-after:auto}
 .kcab{display:flex;align-items:center;gap:6pt;font-size:7.5pt;color:var(--k-gris);margin-bottom:14pt}
 .kcab .lp{background:var(--k-amarillo);color:var(--k-tinta);font-weight:500;font-size:6.5pt;padding:2pt 3pt;border-radius:2pt}
-.kcab .sec{margin-left:auto}.kcab .sec::before{content:'';display:inline-block;width:5pt;height:5pt;border-radius:50%;background:var(--k-amarillo);margin-right:4pt}
 .ceja{font-size:7pt;letter-spacing:.14em;color:var(--k-gris);text-transform:uppercase;margin:0 0 4pt}.ceja::before{content:'— '}
 .apoyo h1{font-family:Outfit;font-weight:500;font-size:19pt;text-align:left;line-height:1.15;margin:0 0 6pt}
 .apoyo h2{font-family:Outfit;font-weight:500;font-size:12pt;text-align:left;margin:14pt 0 6pt}
@@ -308,7 +311,6 @@ table.dec td.op{white-space:nowrap;color:var(--k-gris)}
 .tray .t{background:#fff;border:.6pt solid var(--k-linea);border-radius:5pt;padding:4pt 7pt;max-width:15em}
 .tray .t b{font-family:'LM Roman 12';font-weight:400;font-style:italic;font-size:10.5pt}
 .tray .f{color:var(--k-gris);font-size:7.5pt;text-align:center;max-width:9em}
-.kpie{font-size:7pt;color:var(--k-gris);display:flex;justify-content:space-between;margin-top:12pt;border-top:.6pt solid var(--k-linea);padding-top:4pt}
 .ed{outline:1px dashed #c9b75a;outline-offset:1px;border-radius:2px;background:rgba(246,218,74,.12);cursor:text}
 .ed:focus{outline:1.5px solid #c9a400;background:rgba(246,218,74,.22)}
 .ed:empty{display:inline-block;min-width:10em}.ed:empty::before{content:attr(data-ph);color:#9a9a9a;font-style:italic}
@@ -321,7 +323,7 @@ ${intencionHTML(E.intencion)}
 ${lectura || EDITABLE ? `<section class="bloque-i"><h2>Lectura devuelta</h2><p class="lectura">${lecturaHTML(E.lectura)}</p><p class="firma">${ed('mentor', E.mentor || '', 'Tu nombre')}</p></section>` : ''}
 ${R.conservar.length + R.explorar.length + R.reparar.length ? `<section class="bloque-i"><h2>Lo que se puso de relieve</h2><div class="cajas">${col('c', 'Conservar', R.conservar)}${col('e', 'Explorar', R.explorar)}${col('r', 'Reparar', R.reparar)}</div></section>` : ''}
 ${E.cita ? `<p class="cita"><b>Obra citada</b><br>${ed('cita', E.cita)}</p>` : ''}
-<p class="pie">© ${anio} Laboratorio del Poeta</p>
+${pie}
 </main>
 
 <main class="hoja">
@@ -335,10 +337,10 @@ ${E.cita ? `<p class="cita"><b>Obra citada</b><br>${ed('cita', E.cita)}</p>` : '
 <ol class="recursos">${E.notas.map(nota).join('')}</ol>
 ${E.cierre || EDITABLE ? `<p class="cierre">${ed('cierre', E.cierre, 'Cierre: la herramienta principal de esta revisión.')}</p>` : ''}
 </div></section>
-<p class="pie">© ${anio} Laboratorio del Poeta</p>
+${pie}
 </main>
 
-${apoyo('Para seguir', `<p class="ceja">Para seguir</p><h1>Tu escritura en este poema</h1>
+${apoyo(`<p class="ceja">Para seguir</p><h1>Tu escritura en este poema</h1>
 <p class="intro">Un poema muestra el texto y también a quien lo escribe. Esto es lo que este dejó ver de tu escritura, y por dónde seguir.</p>
 <div class="capas">
 ${P.fuerte ? `<div><p class="rot">Ya sabés</p>${esc(BLOQUES[P.fuerte].capacidad)}</div>` : ''}
@@ -350,7 +352,7 @@ ${P.tarjetas.map((t, i) => tarjeta(t, i + 1)).join('')}
 <div class="fila"><div class="cuadro"><h3>Cómo vas a saber que lo lograste</h3><p class="consigna">${ed('foco.logro', P.logro, 'Un criterio que pueda verificar.')}</p></div>
 ${E.lecturaModelo || EDITABLE ? `<div class="cuadro"><h3>Lectura modelo</h3><p class="consigna">${ed('lecturaModelo.obra', E.lecturaModelo?.obra, 'Autor, «Obra» (año).')}</p><p class="porque">${ed('lecturaModelo.pregunta', E.lecturaModelo?.pregunta || '', 'Qué mirar al leerla.')}</p></div>` : ''}</div>`)}
 
-${apoyo('Toma de conciencia', `<p class="ceja">Toma de conciencia</p><h1>Tu próximo proceso</h1>
+${apoyo(`<p class="ceja">Toma de conciencia</p><h1>Tu próximo proceso</h1>
 <p class="intro">No es una lista para el poema, sino para vos mientras escribís. Marcá lo que notaste; lo que no marques, miralo la próxima vez.</p>
 <div class="momentos">${MOMENTOS.map((m, k) => `<div><h3>${m}</h3>${conciencia.filter(([qs]) => qs[k]).map(([qs, b]) => `<div class="check"><span>${esc(qs[k])}${b ? ` <span class="chip">${b}</span>` : ''}</span></div>`).join('')}</div>`).join('')}</div>
 <h2>Qué hiciste con cada sugerencia</h2>
@@ -367,7 +369,7 @@ ${E.recurso || EDITABLE ? `<div><dt>Recurso incorporado</dt><dd>${ed('recurso', 
 ${P.fuerte ? `<div><dt>Lo que no hay que perder</dt><dd>${esc(BLOQUES[P.fuerte].capacidad)}${R.conservar[0] ? `, como en «${esc(R.conservar[0].cita)}»` : ''}.</dd></div>` : ''}
 ${P.despues.length ? `<div><dt>Para más adelante</dt><dd>${P.despues.map((b) => `${b} · ${esc(BLOQUES[b].nombre)}`).join('; ')}</dd></div>` : ''}
 </dl>
-<div class="kpie"><span>laboratoriodelpoeta.com</span><span>© ${anio} Laboratorio del Poeta</span></div>`)}
+`)}
 </body></html>`;
 }
 
