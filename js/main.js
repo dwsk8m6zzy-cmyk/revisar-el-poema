@@ -631,9 +631,13 @@ function wire() {
       await store.flush(rootDoc());
       return ida.then(() => { draw(); toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) })); }).catch(driveError);
     }
-    const ida = drive.guardar(doc, { toque: true });
+    // el botón de Drive entrega: además del respaldo, la versión que se lee va a la carpeta del alumno
+    const ida = drive.guardar(doc, { toque: true, entregar: true });
     await store.flush(rootDoc());
-    ida.then((r) => r === 'ok' && toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }))).catch(driveError);
+    ida.then((r) => {
+      if (r === 'entregado') toast(t('driveEntregado', { x: (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre || doc.author || t('tp_alumno') }));
+      else if (r === 'ok') toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }));
+    }).catch(driveError);
   };
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();

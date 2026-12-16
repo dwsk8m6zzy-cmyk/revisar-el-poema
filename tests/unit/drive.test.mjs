@@ -222,6 +222,9 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   await drive.setCfg({ alumnos: [{ id: 'COMP', nombre: 'Ana Pérez', activo: true }] });
   const d = createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana Pérez', tipo: 'alumno' });
   await drive.conectar(d);
+  // conectar y «Guardar» guardan el respaldo; al alumno no le llega nada hasta que se entrega
+  assert.ok(![...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar.txt'), 'guardar no entrega');
+  assert.equal(await drive.guardar(d, { toque: true, entregar: true }), 'entregado');
   const json = [...F.files.values()].find((f) => f.name === 'Ana Pérez — Mar.json');
   const txt = [...F.files.values()].find((f) => f.name === 'Ana Pérez — Mar.txt');
   assert.equal(carpetaDe(F, json), 'Ana Pérez');
@@ -232,7 +235,7 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   await drive.archivarAlumno('COMP');
   d.updated = new Date(Date.now() + 1000).toISOString();
   d.title = 'Mar nuevo';
-  await drive.guardar(d, { toque: true });
+  await drive.guardar(d, { toque: true, entregar: true });
   assert.equal(txt.name, 'Ana Pérez — Mar.txt', 'lo compartido no se toca');
   assert.ok([...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar nuevo.json'));
 });

@@ -238,26 +238,33 @@ export class Drive {
    * (y, si es de un alumno con carpeta, a «Alumnos › nombre»); la versión que se lee (.txt) va
    * a la carpeta compartida con ese alumno.
    */
-  async subir(doc) {
+  /**
+   * Sube el poema. El respaldo (.json, con todos los avances) va siempre a la carpeta privada de la
+   * persona. La versión que se lee va a la carpeta compartida del alumno solo al entregar (`entregar`):
+   * «Guardar» guarda avances; el alumno recibe lo que se le entrega, no cada avance.
+   */
+  async subir(doc, { entregar = false } = {}) {
     const c = await this.cfg();
     const files = { ...(c.files || {}) };
     const prev = files[doc.id];
     const al = alumnoDe(doc, c.alumnos);
     const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}`;
-    if (prev && prev.firma === firma) return 'igual';
+    const entrega = entregar && al && al.activo !== false && prev?.entregado !== firma;
+    if (prev && prev.firma === firma && !entrega) return 'igual';
     let parent = await this.destino(doc.tipo);
     if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
     const name = nombreArchivo(doc, al);
     const saves = await this.store.saves(doc.id);
-    const mentor = (await this.store.settings()).mentor || '';
-    const json = await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, saves)), mime: 'application/json' });
-    let leg = prev?.leg || null;
-    if (al && al.activo !== false) {
+    const json = prev && prev.firma === firma ? { id: prev.id } : await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, saves)), mime: 'application/json' });
+    let leg = prev?.leg || null, entregado = prev?.entregado || null;
+    if (entrega) {
+      const mentor = (await this.store.settings()).mentor || '';
       leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: al.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
+      entregado = firma;
     }
-    files[doc.id] = { ...json, leg, firma, at: new Date().toISOString() };
+    files[doc.id] = { ...prev, ...json, leg, entregado, firma, at: new Date().toISOString() };
     await this.setCfg({ files });
-    return 'subido';
+    return entrega ? 'entregado' : 'subido';
   }
 
   // ---------- alumnos: sus carpetas compartidas ----------
@@ -358,7 +365,7 @@ export class Drive {
    * Guarda en Drive el poema (y lo que haya quedado pendiente). `toque`: viene de un toque de la
    * persona, así que se puede pedir permiso; si no, sin permiso vigente queda pendiente.
    */
-  guardar(doc, { toque = false, primera = false } = {}) {
+  guardar(doc, { toque = false, primera = false, entregar = false } = {}) {
     const acceso = !this.on ? null : this.vigente() ? Promise.resolve() : toque ? this.permiso(primera) : null;
     const tarea = async () => {
       if (!(await this.activo())) return 'off';
@@ -367,17 +374,21 @@ export class Drive {
       try {
         await acceso;
         this.onState('subiendo');
+        let entregado = false;
         for (const id of (await this.cfg()).pending || []) {
           const d = doc?.id === id ? doc : await this.store.load(id);
           if (d) {
-            try { await this.subir(d); } catch (e) {
-              if (e.status === 404) { await this.olvidarCarpetas(); await this.subir(d); } else throw e;
+            const o = { entregar: entregar && d === doc };
+            let r;
+            try { r = await this.subir(d, o); } catch (e) {
+              if (e.status === 404) { await this.olvidarCarpetas(); r = await this.subir(d, o); } else throw e;
             }
+            if (r === 'entregado') entregado = true;
           }
           await this.marcar(id, false);
         }
         this.onState('ok');
-        return 'ok';
+        return entregado ? 'entregado' : 'ok';
       } catch (e) {
         this.onState('pendiente');
         throw e;
