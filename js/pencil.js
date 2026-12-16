@@ -512,7 +512,8 @@ export function createPencil(api) {
     const w = new Array(depth).fill(0);
     lay.forEach((it, i) => {
       const col = depth - 1 - it.level;
-      w[col] = Math.max(w[col], rowWidth(endItems(it.h0), labels[i]), rowWidth(endItems(it.h1), labels[i]));
+      const ancho = (e) => Math.max(0, ...partir(endItems(e), labels[i], FILA_MAX).map((t) => rowWidth(t, labels[i])));
+      w[col] = Math.max(w[col], ancho(it.h0), ancho(it.h1));
     });
     return w.map((x) => Math.max(STEP, x ? x + 9 : 0));
   }
@@ -744,6 +745,8 @@ export function createPencil(api) {
   function render(poemEl, doc) {
     if (!poemEl) return;
     poemEl.querySelector('svg.ink')?.remove();
+    glosas = []; filasTexto = []; cuenta = new Map();
+    if (!render.dentro) { poemEl.style.paddingRight = ''; delete poemEl.dataset.glosa; glosaFija = new Set(); }
     const need = Math.max(marginFor(doc), pen.on ? 44 : 0);
     poemEl.style.paddingLeft = need ? need + 'px' : '';
     poemEl.classList.toggle('penon', pen.on);
@@ -754,6 +757,7 @@ export function createPencil(api) {
     for (const le of poemEl.querySelectorAll('.line[data-aire], .l0[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
     let geo = measure(poemEl);
     for (let k = 0; k < 4 && airear(poemEl, doc, geo); k++) geo = measure(poemEl);
+    G = geo;
     linkPlan(doc, geo);
     const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
     poemEl.append(svg);
@@ -838,6 +842,19 @@ export function createPencil(api) {
     // el corte va primero, debajo: así los rótulos (con su halo) se leen encima de la raya
     const rest = strokes.filter((s) => s.type !== 'nido' && s.type !== 'conexion');
     for (const s of [...rest.filter((x) => x.type === 'corte'), ...rest.filter((x) => x.type !== 'corte')]) drawOther(svg, s, geo);
+    // glosas al margen derecho; si no entran, el poema se abre a la derecha y se vuelve a dibujar
+    const hasta = dibujarGlosas(svg);
+    glosas = []; filasTexto = [];
+    const vueltas = +(poemEl.dataset.glosa || 0);
+    if (hasta > geo.width + 1 && vueltas < 3) {
+      poemEl.dataset.glosa = vueltas + 1;
+      const pr = parseFloat(poemEl.style.paddingRight) || 0;
+      poemEl.style.paddingRight = Math.ceil(Math.max(pr + hasta - geo.width, ultimaGlosa + 42)) + 'px';
+      render.dentro = true;
+      try { render(poemEl, doc); } finally { render.dentro = false; }
+      return;
+    }
+    if (hasta > geo.width + 1) svg.setAttribute('width', Math.ceil(hasta));
   }
 
   function drawOther(svg, s, geo) {
@@ -874,7 +891,7 @@ export function createPencil(api) {
       const L = (e) => normEnd(s.look?.[e]);
       const first = bands[0], last = bands[bands.length - 1];
       // todo abajo a la derecha, en orden de lectura: inicio, medio, final
-      row(g, [...L('h0'), ...L('hm'), ...L('h1')], last.x1 + 5, last.y1, 1, color(s));
+      filaOGlosa(g, [...L('h0'), ...L('hm'), ...L('h1')], last.x1 + 5, last.y1, 1, color(s));
       return g;
     }
     if (s.type === 'corte') {
@@ -950,7 +967,7 @@ export function createPencil(api) {
         stroke(g, figurePath('rect', box, pad), s);
         const L = (e) => normEnd(s.look?.[e]);
         // todo abajo a la derecha (primero se lee el poema, después el análisis), en orden de lectura: inicio, medio, final
-        row(g, [...L('h0'), ...L('hm'), ...L('h1')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
+        filaOGlosa(g, [...L('h0'), ...L('hm'), ...L('h1')], box.x1 + pad + 5, box.y1 + pad, 1, color(s));
         return g;
       }
       const box = { x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.y0)), y1: Math.max(...ws.map((w) => w.y1)) };
@@ -971,11 +988,11 @@ export function createPencil(api) {
         const m = midOf(g, tail);
         row(g, normEnd(s.look?.hm), m.x + 6, m.y, 1, color(s));
         // lo que se eligió para el inicio va sobre la figura
-        row(g, normEnd(s.look?.h0).filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
+        filaOGlosa(g, normEnd(s.look?.h0).filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
         ends(g, s, null, { ...to, dir: [0, Math.sign(dy) || 1] });
       } else {
         // una figura no tiene puntas: sus signos van arriba, a la izquierda
-        row(g, [...normEnd(s.look?.h0), ...normEnd(s.look?.h1), ...normEnd(s.look?.hm)].filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
+        filaOGlosa(g, [...normEnd(s.look?.h0), ...normEnd(s.look?.h1), ...normEnd(s.look?.hm)].filter((x) => !isShape(x)), box.x0, box.y0 - 9, 1, color(s));
       }
       return g;
     }
@@ -1151,16 +1168,105 @@ export function createPencil(api) {
     const order = rows.slice().sort((p, q) => p.y - q.y || q.x - p.x);
     const placed = [];
     for (const r of order) {
+      // muchos signos en una punta: en bloque, de a renglones cortos que crecen hacia afuera del tramo
+      const trozos = partir(r.items, r.auto, FILA_MAX);
+      const w = Math.max(...trozos.map((t) => rowWidth(t, r.auto)));
+      const x0 = r.spine - 4 - w, x1 = x0 + w;
       for (let k = 0; k < 12; k++) {
-        const y = r.y + r.side * k * 12;
-        const x0 = r.x, x1 = r.x + r.w;
-        const hit = placed.some((o) => x0 < o.x + o.w + 3 && o.x < x1 + 3 && Math.abs(o.y - y) < 13)
-          || arms.some((m) => m.spine !== r.spine && Math.abs(m.y - y) < 7 && x0 < m.tip && m.spine < x1);
-        if (!hit || k === 11) { placed.push({ x: x0, y, w: r.w }); row(r.g, r.items, x0, y, 1, r.col, r.auto); break; }
+        const ys = trozos.map((_, j) => r.y + r.side * (k + j) * 12);
+        const hit = ys.some((y) => placed.some((o) => x0 < o.x + o.w + 3 && o.x < x1 + 3 && Math.abs(o.y - y) < 13)
+          || arms.some((m) => m.spine !== r.spine && Math.abs(m.y - y) < 7 && x0 < m.tip && m.spine < x1));
+        if (!hit || k === 11) {
+          trozos.forEach((t, j) => { placed.push({ x: x0, y: ys[j], w }); row(r.g, t, x1 - rowWidth(t, r.auto), ys[j], 1, r.col, r.auto); });
+          break;
+        }
       }
     }
     rows = [];
   }
+  // parte una fila de signos en renglones de a lo sumo max px (un signo nunca se corta)
+  function partir(items, auto, max) {
+    const out = [[]];
+    let w = 0;
+    for (const it of items) {
+      const iw = itemWidth(it, auto);
+      if (w + iw > max && out[out.length - 1].length) { out.push([]); w = 0; }
+      out[out.length - 1].push(it); w += iw;
+    }
+    return out;
+  }
+  const FILA_MAX = 64;
+
+  // ---------- glosas ----------
+  // Los signos de análisis no tapan el texto. Si los signos de una punta (o de una figura) caerían
+  // sobre letras, en la punta queda una letrita (a, b, c…) y los signos van al margen derecho, a la
+  // altura de su verso: como las notas de un aparato crítico.
+  let glosas = [], filasTexto = [], G = null, ultimaGlosa = 0; // G: la geometría del dibujo en curso
+  const tintaTexto = () => (G?.ctx.words || []).map((w) => ({ x0: w.x0 - 2, x1: w.x1 + 2, y0: (w.iy0 ?? w.y0) - 1, y1: (w.iy1 ?? w.y1) + 1 }));
+  const choca = (r, cajas) => cajas.some((b) => r.x0 < b.x1 && b.x0 < r.x1 && r.y0 < b.y1 && b.y0 < r.y1);
+  /** Una fila de signos en (x, y) si no tapa letras ni otra fila; si no, una glosa. */
+  // los trazos ya dibujados, como puntos, para que una fila no quede encima de una línea
+  function puntosTrazos(svg) {
+    const out = [];
+    for (const q of svg.querySelectorAll('path')) {
+      if (q.getAttribute('stroke') === 'var(--paper)') continue;
+      let L = 0;
+      try { L = q.getTotalLength(); } catch { continue; }
+      for (let t = 0; t <= L; t += 3) { const r = q.getPointAtLength(t); out.push({ x0: r.x - 1.5, x1: r.x + 1.5, y0: r.y - 1.5, y1: r.y + 1.5 }); }
+    }
+    return out;
+  }
+  const GLOSA_DESDE = 3; // con tantos signos o más, la punta va siempre a glosa
+  let glosaFija = new Set(), cuenta = new Map();
+  function filaOGlosa(g, items, x, y, sx, col, auto = '') {
+    if (!items.length) return;
+    const id = g.getAttribute('data-stroke') || '';
+    const n = (cuenta.get(id) || 0) + 1;
+    cuenta.set(id, n);
+    const key = id + '|' + n;
+    const w = rowWidth(items, auto);
+    const r = sx > 0 ? { x0: x, x1: x + w, y0: y - 7, y1: y + 7 } : { x0: x - w, x1: x, y0: y - 7, y1: y + 7 };
+    const cuantos = items.reduce((k, it) => k + (it.n || 1), 0);
+    const svg = g.ownerSVGElement;
+    if (G && !glosaFija.has(key) && cuantos < GLOSA_DESDE && !choca(r, [...tintaTexto(), ...filasTexto, ...(svg ? puntosTrazos(svg) : [])])) {
+      filasTexto.push(r); row(g, items, x, y, sx, col, auto); return;
+    }
+    if (!G) { row(g, items, x, y, sx, col, auto); return; }
+    glosaFija.add(key);
+    glosas.push({ g, items, col, auto, x: sx > 0 ? x : x - 6, y });
+  }
+  function dibujarGlosas(svg) {
+    if (!glosas.length || !G) return 0;
+    const lines = G.ctx.lines.filter((l) => G.ctx.words.some((w) => w.line === l.id));
+    const borde = Math.max(...lines.map((l) => l.right)) + 22;
+    glosas.sort((p, q) => p.y - q.y || p.x - q.x);
+    const ocupado = [];
+    let ancho = 0;
+    glosas.forEach((gl, i) => {
+      const letra = 'abcdefghijklmnopqrstuvwxyz'[i % 26] + (i >= 26 ? Math.floor(i / 26) : '');
+      // la letrita, junto a la punta, donde no tape letras
+      const tag = sv('text', { class: 'inklabel glosa', fill: gl.col, 'text-anchor': 'middle' });
+      tag.textContent = letra;
+      const cands = [[gl.x + 4, gl.y + 3], [gl.x - 6, gl.y + 3], [gl.x + 4, gl.y - 8], [gl.x + 4, gl.y + 12]];
+      const libre = cands.find(([cx, cy]) => !choca({ x0: cx - 4, x1: cx + 4, y0: cy - 9, y1: cy + 1 }, tintaTexto())) || cands[0];
+      tag.setAttribute('x', libre[0].toFixed(1)); tag.setAttribute('y', libre[1].toFixed(1));
+      gl.g.append(tag);
+      // la glosa, en el margen derecho, a la altura del verso de la punta (o el renglón libre siguiente)
+      // a la altura del renglón de la palabra más cercana a la punta
+      const cerca = G.ctx.words.reduce((b, w) => { const d = Math.abs((w.y0 + w.y1) / 2 - gl.y) + Math.abs((w.x0 + w.x1) / 2 - gl.x) * 0.01; return d < b.d ? { w, d } : b; }, { w: null, d: Infinity }).w;
+      let y = cerca ? (cerca.y0 + cerca.y1) / 2 : gl.y;
+      while (ocupado.some((o) => Math.abs(o - y) < 14)) y += 14;
+      ocupado.push(y);
+      const lab = sv('text', { class: 'inklabel glosa', fill: gl.col, x: borde.toFixed(1), y: (y + 4).toFixed(1) });
+      lab.textContent = letra;
+      gl.g.append(lab);
+      row(gl.g, gl.items, borde + 12, y, 1, gl.col, gl.auto);
+      ancho = Math.max(ancho, 12 + rowWidth(gl.items, gl.auto));
+    });
+    ultimaGlosa = ancho;
+    return borde + ancho + 8;
+  }
+
 
   function tipSigns(g, list, p, col, auto) {
     if (!list.length) return;
@@ -1171,8 +1277,8 @@ export function createPencil(api) {
     const [dx, dy] = p.dir || [1, 0];
     // punta más bien horizontal: la fila va arriba, hacia el cuerpo del trazo;
     // más bien vertical: a la derecha del trazo, un poco antes de la punta
-    if (Math.abs(dx) >= Math.abs(dy)) row(g, rest, p.x - dx * 4, p.y - 12, dx > 0 ? -1 : 1, col, auto);
-    else row(g, rest, p.x + 7, p.y - dy * 10, 1, col, auto);
+    if (Math.abs(dx) >= Math.abs(dy)) filaOGlosa(g, rest, p.x - dx * 4, p.y - 12, dx > 0 ? -1 : 1, col, auto);
+    else filaOGlosa(g, rest, p.x + 7, p.y - dy * 10, 1, col, auto);
   }
 
   // ancho de cada signo en una fila

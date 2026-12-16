@@ -293,3 +293,5 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .dlg { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; width: min(420px, 100%); box-shadow: 0 12px 40px #0003; display: flex; flex-direction: column; gap: 14px; }
 .dlg p { margin: 0; font-size: 15px; line-height: 1.4; }
 .dlg .row { justify-content: flex-end; }
+/* glosas: la letrita en la punta y su nota al margen derecho */
+.inklabel.glosa { font: italic 600 11px var(--serif, Georgia, serif); }
