@@ -77,7 +77,7 @@ function labels() {
   $('#clase span').textContent = t('clase');
   $('#clase').title = t('claseAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer' };
+  const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -96,7 +96,8 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = true;
+  cerrarClase();
   $('#title').textContent = t('biblioteca');
   document.title = t('app');
 
@@ -251,46 +252,68 @@ async function goTo(id) {
 
 // ---------- Clase: lo que el alumno dejó con el poema ----------
 
-/** Un solo botón despliega los cuatro documentos de la clase, en pestañas. */
+function cerrarClase() {
+  document.getElementById('clase-panel')?.remove();
+  app.classList.remove('con-clase');
+  $('#clase')?.setAttribute('aria-pressed', 'false');
+  $('#claseRail')?.setAttribute('aria-pressed', 'false');
+}
+
+/** La clase queda al lado del poema. Un toque abre los tres documentos; «Los cuatro» suma el poema en limpio. */
 function verClase(pestana = null) {
   const doc = rootDoc();
-  const m = doc.materiales || {};
-  // el texto, si llegó; el documento del alumno, si llegó su enlace (se abre aparte)
+  const m = doc?.materiales || {};
+  if (!doc || !MAT.tiene(m)) return;
+  if (!pestana && document.getElementById('clase-panel')) { cerrarClase(); return; }
+  const mostrarPoema = pestana === 'cuatro' || pestana === 'poema';
   const pieza = (x, rot) => [
-    x.url ? h('a', { class: 'btn cl-abrir', href: x.url, target: '_blank', rel: 'noopener noreferrer', text: t(rot) }) : '',
-    x.texto ? h('div', { class: 'cl-prosa', text: x.texto }) : '',
+    x?.url ? h('a', { class: 'btn cl-abrir', href: x.url, target: '_blank', rel: 'noopener noreferrer', text: t(rot) }) : '',
+    x?.texto ? h('div', { class: 'cl-prosa', text: x.texto }) : '',
   ];
-  const tabs = [
+  const intencion = () => {
+    const parte = (tit, ks) => {
+      const xs = ks.filter((k) => m.intencion[k]);
+      return xs.length ? [h('h3', { text: t(tit) }), ...xs.map((k) => h('div', { class: 'cl-campo' }, h('p', { class: 'cl-rot', text: t('cl_' + k) }), h('p', { text: k === 'ayuda' ? t('ay_' + m.intencion[k]) : m.intencion[k] })))] : [];
+    };
+    return [...parte('cl_elPoema', MAT.INTENCION.poema), ...parte('cl_laSesion', MAT.INTENCION.sesion)];
+  };
+  const bloques = [
     ['poema', () => [h('h2', { class: 'cl-tit', text: doc.title || '' }), doc.author ? h('p', { class: 'cl-autor', text: doc.author }) : '', h('pre', { class: 'cl-poema', text: M.plain(doc, 'orig') })]],
-    m.intencion && ['intencion', () => {
-      const parte = (tit, ks) => {
-        const xs = ks.filter((k) => m.intencion[k]);
-        return xs.length ? [h('h3', { text: t(tit) }), ...xs.map((k) => h('div', { class: 'cl-campo' }, h('p', { class: 'cl-rot', text: t('cl_' + k) }), h('p', { text: k === 'ayuda' ? t('ay_' + m.intencion[k]) : m.intencion[k] })))] : [];
-      };
-      return [...parte('cl_elPoema', MAT.INTENCION.poema), ...parte('cl_laSesion', MAT.INTENCION.sesion)];
-    }],
+    m.intencion && ['intencion', intencion],
     m.ensayo && ['ensayo', () => [h('h2', { class: 'cl-tit', text: m.ensayo.titulo || t('cl_ensayo') }), ...pieza(m.ensayo, 'abrirEnsayo')]],
     m.diario && ['diario', () => [m.diario.fecha ? h('p', { class: 'cl-rot', text: m.diario.fecha }) : '', ...pieza(m.diario, 'abrirDiario')]],
   ].filter(Boolean);
-  const fondo = h('div', { class: 'dlg-fondo cl-fondo' });
+  const lista = mostrarPoema ? bloques : bloques.filter(([k]) => k !== 'poema');
   const cuerpo = h('div', { class: 'cl-cuerpo' });
-  const barra = h('div', { class: 'seg cl-tabs', role: 'tablist' });
-  const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); };
-  const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } };
-  const ir = (k) => {
-    for (const b of barra.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
-    cuerpo.replaceChildren(...tabs.find(([x]) => x === k)[1]().filter(Boolean));
-    cuerpo.scrollTop = 0;
-  };
-  for (const [k] of tabs) { const b = h('button', { 'data-k': k, role: 'tab', text: t('cl_' + k) }); b.onclick = () => ir(k); barra.append(b); }
-  const x = h('button', { class: 'btn', text: t('cerrar') });
-  x.onclick = cerrar;
-  fondo.append(h('div', { class: 'cl', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('clase') }, h('div', { class: 'cl-cab' }, barra, x), cuerpo));
-  fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(); });
-  document.addEventListener('keydown', tecla, true);
-  document.body.append(fondo);
-  ir(pestana && tabs.some(([k]) => k === pestana) ? pestana : (tabs[1] || tabs[0])[0]);
+  for (const [k, pintar] of lista) {
+    cuerpo.append(h('section', { class: 'cl-bloque', 'data-k': k }, h('p', { class: 'cl-rot', text: t('cl_' + k) }), ...pintar().filter(Boolean)));
+  }
+  const menu = h('div', { class: 'seg cl-tabs', role: 'tablist' });
+  const saltos = [
+    ...bloques.filter(([k]) => k !== 'poema').map(([k]) => [k, t('cl_' + k)]),
+    ['cuatro', t('cl_cuatro')],
+  ];
+  for (const [k, rot] of saltos) {
+    const b = h('button', { type: 'button', 'data-k': k, role: 'tab', 'aria-pressed': String((mostrarPoema && k === 'cuatro') || k === pestana), text: rot });
+    b.onclick = () => verClase(k);
+    menu.append(b);
+  }
+  const x = h('button', { class: 'btn', type: 'button', text: t('cerrar') });
+  x.onclick = cerrarClase;
+  const cab = h('div', { class: 'cl-cab' }, menu, x);
+  let panel = document.getElementById('clase-panel');
+  if (!panel) {
+    panel = h('aside', { id: 'clase-panel', 'aria-label': t('clase') });
+    app.append(panel);
+    app.classList.add('con-clase');
+  }
+  panel.replaceChildren(cab, cuerpo);
+  $('#clase')?.setAttribute('aria-pressed', 'true');
+  $('#claseRail')?.setAttribute('aria-pressed', 'true');
+  const destino = pestana && pestana !== 'cuatro' ? cuerpo.querySelector('[data-k="' + pestana + '"]') : null;
+  if (destino) destino.scrollIntoView({ block: 'start' });
 }
+
 
 // ---------- Drive ----------
 
@@ -345,7 +368,8 @@ function open(doc) {
   app.classList.remove('norail');
   $('#rail').hidden = false;
   $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = false;
-  $('#clase').hidden = !MAT.tiene(doc.materiales);
+  $('#clase').hidden = $('#claseRail').hidden = !MAT.tiene(doc.materiales);
+  if (!MAT.tiene(doc.materiales)) cerrarClase();
   ui.tipo = doc.tipo;
   drive.cargar().catch(() => {});
   drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
@@ -673,6 +697,7 @@ function wire() {
     receive(e).catch(report);
   });
   $('#clase').onclick = () => { if (hist) verClase(); };
+  $('#claseRail').onclick = () => { if (hist) verClase(); };
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
     drive.preparar();
