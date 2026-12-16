@@ -505,14 +505,29 @@ export function createPencil(api) {
   // ---------- dibujar ----------
 
   const STEP = 13, ARM = 12;
+  // los signos de las puntas van a la izquierda del vértice, sobre el eje del brazo: entre el lomo
+  // de su signo y el del siguiente hacia afuera; cada columna se abre lo que pidan sus signos
+  const endItems = (end) => normEnd(end).filter((x) => !isShape(x));
+  function columnGaps(lay, labels, depth) {
+    const w = new Array(depth).fill(0);
+    lay.forEach((it, i) => {
+      const col = depth - 1 - it.level;
+      w[col] = Math.max(w[col], rowWidth(endItems(it.h0), labels[i]), rowWidth(endItems(it.h1), labels[i]));
+    });
+    return w.map((x) => Math.max(STEP, x ? x + 9 : 0));
+  }
+  const spineAt = (gaps, col, tipBase) => tipBase - ARM - gaps.slice(0, col).reduce((n, g) => n + g, 0);
 
   /** Lugar que necesita el margen izquierdo para la anidación. */
   function marginFor(doc) {
     const order = verseOrder(doc);
-    const list = doc.strokes.filter((s) => s.type === 'nido' && order.has(s.la) && order.has(s.lb)).map((s) => ({ a: order.get(s.la), b: order.get(s.lb) }));
+    const list = doc.strokes.filter((s) => s.type === 'nido' && order.has(s.la) && order.has(s.lb)).map((s) => ({ a: order.get(s.la), b: order.get(s.lb), h0: migrateStroke(s).look?.h0, h1: migrateStroke(s).look?.h1 }));
     if (!list.length) return 0;
-    const { depth } = layout(list.map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) })));
-    return ARM + depth * STEP + 30;
+    const items = list.map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b), h0: x.h0, h1: x.h1 }));
+    const lay = layout(items).items;
+    const depth = Math.max(...lay.map((x) => x.level)) + 1;
+    const gaps = columnGaps(lay, resolveThemes(items), depth);
+    return ARM + gaps.reduce((n, g) => n + g, 0) + 30;
   }
 
   /**
@@ -665,6 +680,7 @@ export function createPencil(api) {
     const labels = resolveThemes(items);
     const depth = lay.length ? Math.max(...lay.map((x) => x.level)) + 1 : 0;
     const tipBase = geo.digitsLeft - 15; // lugar para el signo antes del número
+    const gaps = columnGaps(lay, labels, depth);
     const ids = []; for (const [id, n] of order) ids[n] = id; // por número de verso (el título es el 0)
     const drawnNests = [];
     nests.forEach((s, i) => {
@@ -672,7 +688,7 @@ export function createPencil(api) {
       const la = geo.byLine.get(ids[it.a]), lb = geo.byLine.get(ids[it.b]);
       if (!la || !lb) return;
       const col = depth - 1 - it.level; // 0 = el más cercano al texto
-      const spine = tipBase - ARM - col * STEP;
+      const spine = spineAt(gaps, col, tipBase);
       const tip0 = tipBase - it.shift0 * 12, tip1 = tipBase - it.shift1 * 12;
       const tip = Math.min(tip0, tip1);
       // un tramo muy corto (un verso, o versos muy juntos) se abre un poco para que se lea como signo
@@ -681,8 +697,7 @@ export function createPencil(api) {
       const g = group(svg, s);
       stroke(g, nestPath(s.kind || 'corchete', spine, tip, y0, y1), s);
       if (tip0 !== tip1) stroke(g, `M${tip} ${tip0 < tip1 ? y1 : y0} H${Math.max(tip0, tip1)}`, s);
-      // en el margen, los signos de cada punta van dentro del ángulo del brazo: arriba del de
-      // arriba, abajo del de abajo; si otro signo termina en el mismo verso, un renglón más afuera
+      // en el margen, los signos de cada punta van a la izquierda del vértice, sobre el eje del brazo
       nestEnd(g, normEnd(s.look.h0), tip0, y0, spine, -1, it.a, labels[i], color(s));
       nestEnd(g, normEnd(s.look.h1), tip1, y1, spine, 1, it.b, labels[i], color(s));
       // la leyenda del medio, del lado de afuera del lomo
@@ -703,7 +718,7 @@ export function createPencil(api) {
         }
       }
     }
-    placeRows();
+    placeRows(drawnNests.flatMap((n) => [{ spine: n.spine, tip: n.tip0, y: n.y0 }, { spine: n.spine, tip: n.tip1, y: n.y1 }]));
 
     // conexiones por la derecha: las que envuelven a otras van más afuera
     const cons = strokes.filter((s) => s.type === 'conexion' && geo.byWord.has(s.w0) && geo.byWord.has(s.w1));
@@ -1037,23 +1052,24 @@ export function createPencil(api) {
     const shape = list.find(isShape);
     if (shape) glyph(g, shape.s, { x: tip, y, dir: [1, 0] }, col);
     const items = list.filter((x) => x !== shape);
-    if (items.length) rows.push({ g, items, x: spine + 3, y, side, key: verse + (side < 0 ? 'a' : 'b'), w: rowWidth(items, auto), auto, col });
+    if (items.length) { const w = rowWidth(items, auto); rows.push({ g, items, x: spine - 4 - w, y, side, spine, key: verse + (side < 0 ? 'a' : 'b'), w, auto, col }); }
   }
   /**
-   * Cada fila va dentro del ángulo de su brazo. Si dos signos terminan en el
-   * mismo verso y sus filas se tocarían, la del signo de afuera pasa a un
-   * renglón más afuera; si la que estorba es de un verso vecino, se corre a la derecha.
+   * Cada fila va a la izquierda del vértice de su signo, sobre el eje del brazo: así las puntas
+   * de dos signos vecinos (la que sube y la que baja) no se encuentran, y no parecen del signo de
+   * adentro. Si ahí la pisa otra fila o el brazo de otro signo, se corre un renglón hacia afuera
+   * del tramo (arriba la de arriba, abajo la de abajo).
    */
-  function placeRows() {
+  function placeRows(arms = []) {
     const order = rows.slice().sort((p, q) => p.y - q.y || q.x - p.x);
     const placed = [];
     for (const r of order) {
-      let k = 0, x = r.x;
-      for (let guard = 0; guard < 24; guard++) {
-        const y = r.y + r.side * (11 + k * 12);
-        const hit = placed.find((o) => x < o.x + o.w + 3 && o.x < x + r.w + 3 && Math.abs(o.y - y) < 13);
-        if (!hit) { placed.push({ x, y, w: r.w, key: r.key }); row(r.g, r.items, x, y, 1, r.col, r.auto); break; }
-        if (hit.key === r.key) k++; else x = hit.x + hit.w + 4;
+      for (let k = 0; k < 12; k++) {
+        const y = r.y + r.side * k * 12;
+        const x0 = r.x, x1 = r.x + r.w;
+        const hit = placed.some((o) => x0 < o.x + o.w + 3 && o.x < x1 + 3 && Math.abs(o.y - y) < 13)
+          || arms.some((m) => m.spine !== r.spine && Math.abs(m.y - y) < 7 && x0 < m.tip && m.spine < x1);
+        if (!hit || k === 11) { placed.push({ x: x0, y, w: r.w }); row(r.g, r.items, x0, y, 1, r.col, r.auto); break; }
       }
     }
     rows = [];
