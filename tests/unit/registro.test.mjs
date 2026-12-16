@@ -58,3 +58,14 @@ test('Registro: corte entre estrofas, leyenda en el medio y marcas del editor', 
     'v3 ✓ (todo el verso)',
   ]);
 });
+
+test('Registro: transición y transformación; barra en el origen con vértice al final es ↦', () => {
+  const doc = createDoc('la sal\ndel mar');
+  const w = (l, i) => doc.cur[l].ws[i];
+  const raya = (id, h0, h1) => ({ id, type: 'linea', w0: w(0, 1), w1: w(1, 1), look: { h0, h1 } });
+  doc.strokes = [raya('a', [], [{ s: 'transicion' }]), raya('b', [], [{ s: 'transformacion' }]), raya('c', [{ s: 'barra' }], [{ s: 'vertice' }]), raya('d', [{ s: 'barra' }], [{ s: 'barra' }])];
+  const r = strokeRegister(doc).lines.map((x) => x.text).join('\n');
+  assert.match(r, /«sal» ≻ v2 «mar»/);
+  assert.equal((r.match(/«sal» ↦ v2 «mar»/g) || []).length, 2, 'el atajo y la compuesta se escriben igual');
+  assert.match(r, /«sal» ⊣ — ⊣ v2 «mar»/);
+});

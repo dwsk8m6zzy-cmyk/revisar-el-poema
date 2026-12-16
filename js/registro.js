@@ -7,13 +7,18 @@ import { levels, formal, themeForm, resolveThemes } from './nest.js';
 import { endText, normEnd, migrateStroke, SHAPES } from './heads.js';
 
 const q = (doc, w) => '«' + text(doc, w) + '»';
-// el vértice al final se escribe como flecha
+// la cabeza del final se escribe como conector: vértice →, transición ≻, transformación ↦
+const CONECTOR = { '>': '→', '≻': '≻', '↦': '↦' };
 const arrow = (lk = {}) => {
-  const a = endText(lk.h0), b = endText(lk.h1), m = endText(lk.hm);
+  let a = endText(lk.h0), b = endText(lk.h1);
+  const m = endText(lk.hm);
   const mid = m ? '— ' + m + ' ' : '';
-  if (b === '>' || b.startsWith('> ')) {
-    const rest = b.slice(1).trim();
-    return (a === '>' && !m ? '↔' : (a ? a + ' ' : '') + mid + '→') + (rest ? ' ' + rest : '');
+  let c = Object.keys(CONECTOR).find((k) => b === k || b.startsWith(k + ' '));
+  // barra en el origen y vértice al final es la misma figura que ↦: se lee como transformación
+  if (c === '>' && (a === '⊣' || a.startsWith('⊣ '))) { a = a.slice(1).trim(); c = '↦'; b = '↦' + b.slice(1); }
+  if (c) {
+    const rest = b.slice(c.length).trim();
+    return (c === '>' && a === '>' && !m ? '↔' : (a ? a + ' ' : '') + mid + CONECTOR[c]) + (rest ? ' ' + rest : '');
   }
   return (a ? a + ' ' : '') + mid + '—' + (b ? ' ' + b : '');
 };

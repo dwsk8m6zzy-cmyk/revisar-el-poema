@@ -33,6 +33,8 @@ const ICON = {
   'dos-copetes': '<path d="M3 8h13M11 3l5 5M16 3l5 5"/>',
   // transición: la uve ondulada, entre ≻ y ⊱ (como una uve manuscrita)
   transicion: '<path d="M3 8h14M10.5 1.5c0 2.6 2 4.8 6.5 6.5M10.5 14.5c0-2.6 2-4.8 6.5-6.5"/>',
+  // transformación: atajo de ↦; la cola es tan alta como la cabeza, más corta que la barra
+  transformacion: '<path d="M4 8h12M4 4v8M11 3l5 5-5 5"/>',
   vertice: '<path d="M3 8h13M11 3l5 5-5 5"/>',
   'doble-vertice': '<path d="M3 8h13M11 3l5 5-5 5M16 3l5 5-5 5"/>',
   sube: `<path d="M12 14V3M8 7l4-4 4 4" stroke="${RED}"/>`,
@@ -90,7 +92,7 @@ function toSign(pts) {
   return polyPath(simplify(pts, 0.8).map((p) => ({ x: ox + (p.x - b.x0) * k, y: oy + (p.y - b.y0) * k })));
 }
 
-const isShape = (x) => x.s && SHAPES.includes(x.s);
+const isShape = (x) => x.s && (SHAPES.includes(x.s) || x.s === 'cola');
 
 export function createPencil(api) {
   // api: { doc(), apply(label, fn), toast(msg, action), redraw(), poemEl() }
@@ -831,8 +833,15 @@ export function createPencil(api) {
    */
   function ends(g, s, p0, p1) {
     const lk = s.look || {};
-    if (p0) tipSigns(g, normEnd(lk.h0), p0, color(s), '');
-    if (p1) tipSigns(g, normEnd(lk.h1), p1, color(s), '');
+    const h0 = normEnd(lk.h0), h1 = normEnd(lk.h1);
+    // barra en el origen con vértice al final: es ↦, y la barra se dibuja como su cola
+    const cola = (h, otra) => h.some((x) => x.s === 'barra') && otra.some((x) => x.s === 'vertice' || x.s === 'transformacion');
+    if (p0) tipSigns(g, cola(h0, h1) ? h0.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h0, p0, color(s), '');
+    if (p1) tipSigns(g, cola(h1, h0) ? h1.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h1, p1, color(s), '');
+    // transformación (↦): la cabeza en su punta y la cola, corta, en la otra
+    const trans = (h) => h.some((x) => x.s === 'transformacion');
+    if (p0 && p1 && trans(h1) && !h0.some(isShape)) glyph(g, 'cola', p0, color(s));
+    if (p0 && p1 && trans(h0) && !h1.some(isShape)) glyph(g, 'cola', p1, color(s));
   }
 
   // filas del margen pendientes: se ubican todas juntas para que no se pisen
@@ -945,7 +954,8 @@ export function createPencil(api) {
       case 'barra': line(bar(0)); break;
       case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
       case 'transicion': line(curva(0)); break;
-      case 'vertice': line(vert(0)); break;
+      case 'vertice': case 'transformacion': line(vert(0)); break;
+      case 'cola': line(`M${at(0, -S * 0.8)} L${at(0, S * 0.8)}`); break;
       case 'doble-vertice': line(vert(0) + ' ' + vert(GAP)); break;
       case 'media': line(half(0)); break;
       case 'dos-copetes': line(half(0) + ' ' + half(GAP)); break;
