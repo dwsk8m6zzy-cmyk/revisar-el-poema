@@ -296,12 +296,13 @@ export function figurePath(shape, box, pad = 4) {
  * x0, x1: dónde llega a cada palabra (por omisión, al centro).
  * Devuelve { d, p0, p1, dir0, dir1, bottom }.
  */
-export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1 } = {}) {
+export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f1 = 0, aire = 5 } = {}) {
   const ca = x0 ?? (a.x0 + a.x1) / 2, cb = x1 ?? (b.x0 + b.x1) / 2;
   const path = (s, c1, c2, e) => `M${r1(s.x)} ${r1(s.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e.x)} ${r1(e.y)}`;
   if (Math.abs(a.y0 - b.y0) < 4) {
     // mismo renglón: por debajo, saliendo y llegando en vertical
-    const y = Math.max(a.y1, b.y1) + 2, w = Math.abs(cb - ca);
+    // la cabeza más adelantada (f0, f1) no toca la tinta: queda el aire entre medio
+    const y = Math.max(Math.max(a.y1, b.y1) + 2, a.iy1 != null ? a.iy1 + aire + f0 : a.y1 + 2 + f0, b.iy1 != null ? b.iy1 + aire + f1 : b.y1 + 2 + f1), w = Math.abs(cb - ca);
     const depth = base + Math.min(6, w * 0.02) + level * gap;
     const s = { x: ca, y }, e = { x: cb, y };
     const c1 = { x: ca, y: y + depth * 1.33 }, c2 = { x: cb, y: y + depth * 1.33 };
@@ -310,8 +311,9 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1 } = {}) {
   const down = b.y0 > a.y0;
   // entre renglones, la línea sale y llega a la tinta de la palabra (iy0, iy1), no a su caja
   const top = (w) => w.iy0 ?? w.y0, bot = (w) => w.iy1 ?? w.y1;
-  const s = down ? { x: ca, y: bot(a) + 3 } : { x: ca, y: top(a) - 3 };
-  const e = down ? { x: cb, y: top(b) - 3 } : { x: cb, y: bot(b) + 3 };
+  // y lo que avance la cabeza (f0, f1) más el aire, para que no toque las letras
+  const s = down ? { x: ca, y: bot(a) + aire + f0 } : { x: ca, y: top(a) - aire - f0 };
+  const e = down ? { x: cb, y: top(b) - aire - f1 } : { x: cb, y: bot(b) + aire + f1 };
   // la curva hace el viaje de costado en el medio; al final, un tramo recto vertical
   // (lo que ocupa una cabeza y un poco más) para que la cabeza no choque con la línea
   const sg = down ? 1 : -1, dy = Math.abs(e.y - s.y);

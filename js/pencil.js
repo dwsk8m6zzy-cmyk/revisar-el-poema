@@ -97,6 +97,10 @@ function toSign(pts) {
 }
 
 const isShape = (x) => x.s && (SHAPES.includes(x.s) || x.s === 'cola');
+// cuánto avanza cada cabeza más allá del punto donde llega la línea (ver glyph):
+// la punta de la línea se aleja de la palabra eso más el aire, así ninguna cabeza toca las letras
+const ADELANTE = { dilema: 6.6, 'doble-vertice': 5, 'dos-copetes': 5, 'doble-barra': 4 };
+const adelante = (list) => ADELANTE[normEnd(list).find(isShape)?.s] || 0;
 
 export function createPencil(api) {
   // api: { doc(), apply(label, fn), toast(msg, action), redraw(), poemEl() }
@@ -562,7 +566,7 @@ export function createPencil(api) {
       geo.labelOut.set(s.id, fuera);
       const half = Math.max(w, fuera ? lw : 0) / 2;
       if (!byVerse.has(a.line)) byVerse.set(a.line, []);
-      byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b, lw });
+      byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b, lw, f0: adelante(s.look?.h0), f1: adelante(s.look?.h1) });
     }
     for (const list of byVerse.values()) {
       // sin leyendas, lo mínimo para no pisarse; con leyendas, lo justo para escribirlas
@@ -587,8 +591,9 @@ export function createPencil(api) {
    * Si las líneas de un verso bajan hasta el verso siguiente, se le da aire a ese verso
    * (más espacio debajo), para que se lean el poema y las leyendas. Devuelve si cambió algo.
    */
-  // blanco mínimo entre la tinta de dos versos unidos por una línea: punta + cabeza + un tramo de línea
-  const ARISTA = 34;
+  // blanco mínimo entre la tinta de dos versos unidos por una línea: aire + cabeza + un tramo de línea
+  // (más lo que avancen las cabezas)
+  const ARISTA = 38;
   function airear(poemEl, doc, geo) {
     const byVerse = linkPlan(doc, geo);
     let changed = false;
@@ -599,7 +604,7 @@ export function createPencil(api) {
       const own = geo.ctx.words.filter((w) => w.line === lineId);
       // renglones del verso (si es largo, ocupa más de uno)
       const rows = [...new Set(own.map((w) => Math.round(w.y0)))].sort((p, q) => p - q);
-      const bottomOf = (row) => Math.max(-Infinity, ...list.filter((x) => Math.abs(x.a.y0 - row) < 4).map((x) => wordLink(x.a, x.b, { level: geo.linkLevel.get(x.id), gap: geo.linkGap.get(x.id), base: geo.linkBase.get(x.id) }).bottom + (geo.labelOut.get(x.id) ? 16 : 0)));
+      const bottomOf = (row) => Math.max(-Infinity, ...list.filter((x) => Math.abs(x.a.y0 - row) < 4).map((x) => wordLink(x.a, x.b, { level: geo.linkLevel.get(x.id), gap: geo.linkGap.get(x.id), base: geo.linkBase.get(x.id), f0: x.f0, f1: x.f1 }).bottom + (geo.labelOut.get(x.id) ? 16 : 0)));
       // entre renglones del mismo verso: más interlineado en ese verso
       let inner = 0;
       for (let r = 0; r < rows.length - 1; r++) inner = Math.max(inner, bottomOf(rows[r]) + 6 - rows[r + 1]);
@@ -637,7 +642,8 @@ export function createPencil(api) {
       if (!a || !b || Math.abs(a.y0 - b.y0) < 4 || a.line === b.line) continue;
       const [up, dn] = a.y0 < b.y0 ? [a, b] : [b, a];
       const hueco = (dn.iy0 ?? dn.y0) - (up.iy1 ?? up.y1);
-      const falta = Math.ceil(ARISTA - hueco);
+      const [fu, fd] = a.y0 < b.y0 ? [adelante(s.look?.h0), adelante(s.look?.h1)] : [adelante(s.look?.h1), adelante(s.look?.h0)];
+      const falta = Math.ceil(ARISTA + fu + fd - hueco);
       if (falta > 0) need.set(up.line, Math.max(need.get(up.line) || 0, falta));
     }
     for (const [lineId, falta] of need) {
@@ -786,7 +792,7 @@ export function createPencil(api) {
       if (!a || !b) return false;
       const [sa, sb] = sides(a, b);
       const k = wordLink(a, b, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.linkGap?.get(s.id) || 6, base: geo.linkBase?.get(s.id) || 6,
-        x0: headX(geo, s.w0, sa, s.look?.h0, a), x1: headX(geo, s.w1, sb, s.look?.h1, b) });
+        x0: headX(geo, s.w0, sa, s.look?.h0, a), x1: headX(geo, s.w1, sb, s.look?.h1, b), f0: adelante(s.look?.h0), f1: adelante(s.look?.h1) });
       const g = group(svg, s);
       stroke(g, k.d, s);
       // la cabeza que ya está en esa palabra no se repite: las líneas convergen en ella

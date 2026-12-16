@@ -79,9 +79,11 @@ test('geometría', () => {
   assert.match(nestPath('parentesis', 10, 30, 20, 100), /^M30 20 C/);
   assert.match(nestPath('llave', 10, 30, 20, 100), /^M30 20 Q/);
   const l = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 100, x1: 140, y0: 40, y1: 60 });
-  assert.deepEqual([l.p0, l.p1], [{ x: 20, y: 23 }, { x: 120, y: 37 }]); // por el blanco entre versos, a 3 de la tinta
+  assert.deepEqual([l.p0, l.p1], [{ x: 20, y: 25 }, { x: 120, y: 35 }]); // por el blanco entre versos, con 5 de aire
   const t = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20, iy0: 4, iy1: 14 }, { x0: 100, x1: 140, y0: 40, y1: 60, iy0: 48, iy1: 56 });
-  assert.deepEqual([t.p0.y, t.p1.y], [17, 45]); // sale y llega a las letras, no a la caja
+  assert.deepEqual([t.p0.y, t.p1.y], [19, 43]); // sale y llega a las letras, no a la caja
+  const f = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20, iy0: 4, iy1: 14 }, { x0: 100, x1: 140, y0: 40, y1: 60, iy0: 48, iy1: 56 }, { f1: 6.6 });
+  assert.ok(Math.abs(f.p1.y - 36.4) < 1e-9, 'la cabeza que avanza (dilema) se aleja eso más, y no toca las letras');
   assert.deepEqual(l.dir1, [0, 1], 'la cabeza, perpendicular a la palabra');
   // mismo verso: cada escalón baja lo justo para escribir una leyenda
   const m0 = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 200, x1: 240, y0: 0, y1: 20 });
