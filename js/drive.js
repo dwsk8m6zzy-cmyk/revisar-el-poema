@@ -7,6 +7,9 @@
 
 import { FORMAT, clone, plain, verseNumbers, lineText } from './model.js';
 import { strokeRegister } from './registro.js';
+import { citaMLA, fechaLarga } from './cita.js';
+
+export { fechaLarga };
 
 export const CLIENT_ID = '657825494685-8kisbgg6og1n92kn7uhjtoeequb7gp5k.apps.googleusercontent.com';
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -18,11 +21,13 @@ const API = 'https://www.googleapis.com/drive/v3/files';
 const UP = 'https://www.googleapis.com/upload/drive/v3/files';
 
 /** «Título — Autor.json», sin caracteres que Drive o los sistemas de archivos toleran mal. */
-export function nombreArchivo(doc) {
+export function nombreArchivo(doc, alumno = null) {
   const limpio = (s) => String(s || '').replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim();
   const t = limpio(doc.title) || 'Sin título';
-  const a = limpio(doc.author);
-  return (a ? `${t} — ${a}` : t).slice(0, 120) + '.json';
+  // primero la persona (así se agrupan en la carpeta), como en una referencia: autor, obra.
+  // Si el poema es de un alumno de la lista, va su nombre tal como está en la lista.
+  const a = limpio(alumno?.nombre || doc.author);
+  return (a ? `${a} — ${t}` : t).slice(0, 120) + '.json';
 }
 
 /** El poema y sus guardados, con el formato de la copia de seguridad. */
@@ -66,18 +71,16 @@ export function alumnoDe(doc, alumnos = []) {
   return n ? activos.find((a) => norm(a.nombre) === n) || null : null;
 }
 
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-export const fechaLarga = (iso) => { const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
 const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const legible = (s) => s.replace(/\^(\d+)/g, (_, n) => [...n].map((c) => SUP[c]).join('')).replace(/_\{([^}]*)\}/g, '_$1');
 
 /** Versión que se lee en Drive sin la aplicación: el poema, el inicio si cambió y las anotaciones. */
-export function lectura(doc) {
+export function lectura(doc, { mentor = '', version = 0 } = {}) {
   const verso = (lines) => {
     const nums = verseNumbers(lines);
     return lines.map((l) => (l.gap ? '' : l.slot ? '' : `${String(nums[l.id]).padStart(3)}  ${'    '.repeat(l.ind || 0)}${lineText(doc, l)}`)).join('\n');
   };
-  const out = [doc.title || 'Sin título', doc.author || '', `Revisión del ${fechaLarga(doc.updated || new Date().toISOString())} · Laboratorio del Poeta`, ''];
+  const out = [doc.title || 'Sin título', doc.author || '', `Revisión del ${fechaLarga(doc.updated || new Date().toISOString())}${mentor ? ' · ' + mentor : ''} · Laboratorio del Poeta`, ''];
   out.push('VERSIÓN REVISADA', '', verso(doc.cur), '');
   if (plain(doc, 'orig') !== plain(doc, 'cur')) out.push('VERSIÓN DE INICIO', '', verso(doc.orig), '');
   const r = strokeRegister(doc);
@@ -87,6 +90,7 @@ export function lectura(doc) {
     r.lines.forEach((x, i) => out.push(`${i + 1}. ${legible(x.text)}`));
     out.push('');
   }
+  out.push('OBRA CITADA', '', citaMLA(doc, { mentor, version }), '');
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
@@ -243,11 +247,13 @@ export class Drive {
     if (prev && prev.firma === firma) return 'igual';
     let parent = await this.destino(doc.tipo);
     if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
-    const name = nombreArchivo(doc);
-    const json = await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, await this.store.saves(doc.id))), mime: 'application/json' });
+    const name = nombreArchivo(doc, al);
+    const saves = await this.store.saves(doc.id);
+    const mentor = (await this.store.settings()).mentor || '';
+    const json = await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, saves)), mime: 'application/json' });
     let leg = prev?.leg || null;
     if (al && al.activo !== false) {
-      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: al.id, content: lectura(doc), mime: 'text/plain' });
+      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: al.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
     }
     files[doc.id] = { ...json, leg, firma, at: new Date().toISOString() };
     await this.setCfg({ files });

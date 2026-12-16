@@ -134,6 +134,9 @@ async function showStart(tipo = ui.tipo) {
   const desc = h('button', { class: 'btn', text: t('driveDesconectar') });
   desc.onclick = async () => { await drive.desconectar(); toast(t('driveDesconectado')); showStart(); };
   const zonaDrive = drive.on ? await seccionDrive() : null;
+  // tu nombre, para la cita (MLA) de cada revisión: «revisado por…»
+  const mentor = h('input', { class: 'btn', style: 'flex:1;min-width:240px', placeholder: t('tuNombre'), 'aria-label': t('tuNombre'), value: (await store.settings()).mentor || '' });
+  mentor.onchange = () => store.setSettings({ mentor: mentor.value.trim() }).then(() => toast(t('nombreGuardado')));
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
   dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -151,6 +154,9 @@ async function showStart(tipo = ui.tipo) {
     nav, chips,
     n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
     h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
+    h('h2', { text: t('paraCitas'), style: 'margin-top:32px' }),
+    h('p', { class: 'hint', text: t('paraCitasAyuda') }),
+    h('div', { class: 'row' }, mentor),
     zonaDrive,
     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));

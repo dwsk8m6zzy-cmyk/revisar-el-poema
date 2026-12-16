@@ -298,6 +298,11 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
   Le suma la página **Verso a verso**:
   - columnas: número, inicio, final si cambió, operador y fundamento;
   - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
+- **Cita según la MLA** (16-12-2026): todo PDF y toda versión que se lee llevan al pie, bajo «Obra citada», la referencia del trabajo, para citarlo (también en una tesis); arriba, título, autor y fecha como encabezado. Formato (`js/cita.js`), con la ortotipografía de la RAE:
+  - alumno: Pérez, Ana. «Mar de sal». Poema inédito, revisado por Nombre Apellido, sesión de mentoría, versión 3, Laboratorio del Poeta, 16 de diciembre de 2026.
+  - visitante: igual, con «encuentro»; poema propio: «Poema inédito»; autor consagrado: «Análisis de Nombre Apellido».
+  - El autor se invierte (Apellido, Nombre) cuando son dos palabras o viene con coma; con más palabras no se adivina: se escribe «Apellidos, Nombre». La versión es el número del guardado. El nombre del mentor se escribe una vez en la Biblioteca («Para las citas») y queda en el dispositivo.
+- **Nombre de los archivos:** «Persona — Título» (como una referencia: autor, obra), así en cada carpeta se agrupan por persona; si el poema es de un alumno de la lista, con el nombre de la lista.
 - **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
 - **Sin zoom accidental:** tocar varias veces con el dedo o el lápiz nunca agranda la página (en la versión de Grok, el doble toque de Safari la agranda entera). El tamaño de letra se cambia con A− y A+; el pellizco con dos dedos sigue disponible. Cómo (16-12-2026): todos los botones llevan `touch-action: manipulation` (el doble toque ya no agranda) y los campos de texto tienen al menos 16 px (Safari agranda al escribir en uno más chico). No se usa `maximum-scale=1`: impediría el pellizco en Android.
 - **Subir a Drive:** en el iPad, Archivos no se conecta con Google Drive, así que no se sincroniza: se sube. Un programa de Google (Apps Script) en la cuenta de la mentora recibe el archivo y lo guarda en una carpeta de Drive. Un botón, sin pasar por Archivos.

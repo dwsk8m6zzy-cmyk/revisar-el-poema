@@ -30,6 +30,7 @@ Si dos fuentes no coinciden, rige la de más arriba.
 - Verso: v. 3, vv. 3-5 en el PDF y los materiales; v3 en la herramienta, por espacio.
 - Conceptos y temas en versalitas: LA VIDA ES UN VIAJE.
 - Fechas: 2026-12-16 en los datos (ISO 8601); 16-12-2026 o 16 de diciembre de 2026 a la vista.
+- Cita de una revisión (MLA 9 con la ortotipografía de la RAE; `js/cita.js`): Apellido, Nombre. «Título». Poema inédito, revisado por Mentor, sesión de mentoría, versión n, Laboratorio del Poeta, 16 de diciembre de 2026. Va al pie, bajo «Obra citada».
 
 ## Tres capas que no se mezclan
 

@@ -5,7 +5,8 @@ import { Store, memoryBackend } from '../../js/store.js';
 import { createDoc } from '../../js/model.js';
 
 test('nombre del archivo: título y autor, sin caracteres problemáticos', () => {
-  assert.equal(nombreArchivo({ title: 'La sal / del mar', author: 'Ana' }), 'La sal del mar — Ana.json');
+  assert.equal(nombreArchivo({ title: 'La sal / del mar', author: 'Ana' }), 'Ana — La sal del mar.json');
+  assert.equal(nombreArchivo({ title: 'Mar', author: 'ana perez' }, { nombre: 'Ana Pérez' }), 'Ana Pérez — Mar.json', 'con el nombre de la lista');
   assert.equal(nombreArchivo({ title: '', author: '' }), 'Sin título.json');
 });
 
@@ -93,7 +94,7 @@ test('Drive: la primera vez crea las carpetas y sube el poema a la de su tipo', 
   assert.equal(await drive.conectar(d), 'ok');
   const subidos = [...F.files.values()].filter((f) => !f.folder);
   assert.equal(subidos.length, 1);
-  assert.equal(subidos[0].name, 'Mar — Ana.json');
+  assert.equal(subidos[0].name, 'Ana — Mar.json');
   assert.equal(carpetaDe(F, subidos[0]), CARPETAS.alumno);
   assert.equal(F.files.get(F.files.get(subidos[0].parents[0]).parents[0]).name, RAIZ);
   assert.equal(JSON.parse(subidos[0].content).app, 'revisar-el-poema');
@@ -208,6 +209,7 @@ test('lectura: título, autor, fecha larga, poema numerado e inicio si cambió',
   assert.match(txt, /^Mar\nAna\nRevisión del 16 de diciembre de 2026/);
   assert.match(txt, /  1  la sal\n  2  del mar/);
   assert.ok(!txt.includes('VERSIÓN DE INICIO'));
+  assert.match(lectura(d, { mentor: 'L. G.', version: 2 }), /OBRA CITADA\n\nAna\. «Mar»\. Poema inédito, versión 2, Laboratorio del Poeta, 16 de diciembre de 2026\.\n$/);
   assert.equal(fechaLarga('2026-03-01T12:00:00Z'), '1 de marzo de 2026');
 });
 
@@ -219,8 +221,8 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   await drive.setCfg({ alumnos: [{ id: 'COMP', nombre: 'Ana Pérez', activo: true }] });
   const d = createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana Pérez', tipo: 'alumno' });
   await drive.conectar(d);
-  const json = [...F.files.values()].find((f) => f.name === 'Mar — Ana Pérez.json');
-  const txt = [...F.files.values()].find((f) => f.name === 'Mar — Ana Pérez.txt');
+  const json = [...F.files.values()].find((f) => f.name === 'Ana Pérez — Mar.json');
+  const txt = [...F.files.values()].find((f) => f.name === 'Ana Pérez — Mar.txt');
   assert.equal(carpetaDe(F, json), 'Ana Pérez');
   assert.equal(F.files.get(F.files.get(json.parents[0]).parents[0]).name, CARPETAS.alumno);
   assert.equal(txt.parents[0], 'COMP');
@@ -230,6 +232,6 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   d.updated = new Date(Date.now() + 1000).toISOString();
   d.title = 'Mar nuevo';
   await drive.guardar(d, { toque: true });
-  assert.equal(txt.name, 'Mar — Ana Pérez.txt', 'lo compartido no se toca');
-  assert.ok([...F.files.values()].some((f) => f.name === 'Mar nuevo — Ana Pérez.json'));
+  assert.equal(txt.name, 'Ana Pérez — Mar.txt', 'lo compartido no se toca');
+  assert.ok([...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar nuevo.json'));
 });
