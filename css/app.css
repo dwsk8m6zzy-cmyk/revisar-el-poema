@@ -40,7 +40,13 @@ button { font: inherit; color: inherit; }
 .top .nav .ib { min-width: 36px; padding: 0 6px; }
 .top .nav svg, .tiponav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .top .nav .pos { font-size: 13px; color: var(--mute); min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
-.top .nav select { margin-left: 6px; font: 500 16px var(--sans); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 6px; }
+.top .nav .quien { display: flex; flex-direction: column; align-items: flex-start; margin-left: 8px; max-width: 170px; line-height: 1.15; }
+.top .nav .tipobox { position: relative; display: inline-flex; align-items: center; gap: 4px; font: 500 14px var(--sans); color: var(--ink); }
+.top .nav .tipobox::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg) translateY(-2px); }
+/* el menú real va encima, invisible: al tocarlo se abre la lista del sistema (16 px: Safari no agranda) */
+.top .nav .tipobox select { position: absolute; inset: -6px -8px; opacity: 0; font-size: 16px; cursor: pointer; }
+.top .nav #autor { border: 0; background: none; padding: 0; font: 400 11.5px var(--sans); color: var(--mute); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; text-align: left; }
+.top .nav #autor.vacio { opacity: .55; }
 .tiponav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; }
 .tiponav h2 { margin: 0 !important; text-align: center; flex: 1; }
 .tiponav h2 small { display: block; font-size: 13px; font-weight: 400; color: var(--mute); }
@@ -96,10 +102,8 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .w.ins { color: var(--ins); }
 .w.moved { text-decoration: underline dotted var(--drop); }
 .w.lifted { opacity: .25; }
-.poem .meta { padding-left: calc(2.6 * var(--poem-size)); font: 400 11.5px/1.5 var(--sans); letter-spacing: .04em; color: var(--mute); }
 .poem .l0 { position: relative; min-height: 1.8em; padding-left: calc(2.6 * var(--poem-size)); margin-bottom: .4em; font-style: italic; font-size: .88em; line-height: 2; color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
 .poem .l0 .n0 { position: absolute; left: 0; top: 0; width: 24px; padding-right: 2px; text-align: right; font: 12px/calc(2 * .88 * var(--poem-size)) var(--sans); font-style: normal; color: var(--mute); opacity: .75; }
-.poem .meta select.carpeta { font: 500 16px var(--sans); color: var(--mute); background: none; border: 0; border-bottom: 1px dotted var(--rule); padding: 0 2px; max-width: 80%; zoom: .72; } /* 16 px para que Safari no agrande al tocar; zoom lo deja chiquito */
 .zdrive .alumnos { list-style: none; padding: 0; margin: 8px 0; }
 .zdrive .alumnos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .zdrive .alumnos li.antes span { color: var(--mute); font-style: italic; }
@@ -164,18 +168,18 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   .rail .sp { display: none; }
   .cols.two { grid-template-columns: 1fr; }
   .top .wide { display: none; }
-  .top .nav .pos, .top .nav select { display: none; }
+  .top .nav .pos, .top .nav .quien { display: none; }
   .top .nav .ib { min-width: 30px; padding: 0 2px; }
   .top { gap: 4px; padding: 0 6px; overflow-x: auto; scrollbar-width: none; }
   .top > * { flex-shrink: 0; }
   .top:has(#nav:not([hidden])) h1, .top:has(#nav:not([hidden])) .logo { display: none; }
   .top .drive { min-width: 34px; padding: 0 4px; }
   .line { padding-left: 2em; }
-  .poem .meta, .poem .l0 { padding-left: calc(2 * var(--poem-size)); }
+  .poem .l0 { padding-left: calc(2 * var(--poem-size)); }
   .line .num { width: 1.6em; }
 }
 @media (max-width: 1000px) { .top .drive .wide { display: none; } }
-@media (max-width: 860px) { .top .nav select { display: none; } }
+
 @media (max-width: 380px) { #toList .lbl { display: none; } }
 @media (max-width: 360px) { .top .seg button { padding-left: 8px; padding-right: 8px; } .top .nav .ib { min-width: 26px; } }
 @media print { .top, .rail, .tray { display: none; } }

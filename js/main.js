@@ -67,7 +67,7 @@ function labels() {
   $('#prev').setAttribute('aria-label', t('poemaAnterior')); $('#prev').title = t('poemaAnterior');
   $('#next').setAttribute('aria-label', t('poemaSiguiente')); $('#next').title = t('poemaSiguiente');
   $('#tipo').setAttribute('aria-label', t('tipoDelPoema'));
-  $('#tipo').replaceChildren(...B.TIPOS.map((x) => h('option', { value: x, text: t('tp_' + x) })));
+  $('#autor').setAttribute('aria-label', t('autorOpc'));
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
@@ -214,7 +214,7 @@ async function navUpdate() {
   $('#prev').dataset.id = v.prev || '';
   $('#next').dataset.id = v.next || '';
   $('#pos').textContent = v.total ? t('posicion', { i: v.pos, n: v.total }) : '';
-  $('#tipo').value = doc.tipo;
+  tipoMenu(doc);
 }
 
 async function goTo(id) {
@@ -379,29 +379,30 @@ function draw() {
   main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
   pencil.render(curPoem(), doc);
   applyVeil();
-  if (!inElab) carpetaAlumno(doc);
+  if (!inElab) tipoMenu(doc);
   scrollTo(0, scroll);
 }
 
-/** En la línea chiquita de arriba del poema de un alumno: a qué carpeta compartida va. */
-function carpetaAlumno(doc) {
-  const meta = curPoem()?.querySelector('.meta');
-  if (!meta || doc.tipo !== 'alumno' || !drive.on) return;
-  const al = ui.alumnos || [];
-  const auto = !doc.alumno ? alumnoDe(doc, al) : null;
-  const sel = h('select', { class: 'carpeta', 'aria-label': t('carpetaAlumno') },
-    h('option', { value: '', text: auto ? t('carpetaAuto', { x: auto.nombre }) : t('sinCarpeta') }),
-    al.filter((a) => a.activo !== false || a.id === doc.alumno).map((a) => h('option', { value: a.id, text: a.nombre })),
-    h('option', { value: '+', text: t('agregarAlumno') }));
-  sel.value = doc.alumno || '';
-  sel.onchange = async () => {
-    const v = sel.value;
-    if (v !== '+') { apply(t('op_alumno'), (d) => { if ((d.alumno || '') === v) return false; d.alumno = v; }); return store.flush(rootDoc()).catch(report); }
-    sel.value = doc.alumno || '';
-    const f = await nuevoAlumno();
-    if (f) { apply(t('op_alumno'), (d) => { d.alumno = f.id; }); store.flush(rootDoc()).catch(report); }
-  };
-  meta.append(' · ', sel);
+/**
+ * Tipo del poema, en la barra: cerrado muestra solo el tipo y, debajo, muy chico, el nombre de
+ * quien lo escribió. Abierto, debajo de «Alumno» están los alumnos con carpeta compartida.
+ */
+function tipoMenu(doc) {
+  const sel = $('#tipo');
+  const al = drive?.on ? (ui.alumnos || []).filter((a) => a.activo !== false || a.id === doc.alumno) : [];
+  const auto = doc.tipo === 'alumno' && !doc.alumno ? alumnoDe(doc, ui.alumnos || []) : null;
+  sel.replaceChildren(...B.TIPOS.map((x) => {
+    if (x !== 'alumno' || !drive?.on) return h('option', { value: x, text: t('tp_' + x) });
+    return h('optgroup', { label: t('tps_alumno') },
+      h('option', { value: 'alumno', text: auto ? t('alumnoPorNombre', { x: auto.nombre }) : t('alumnoSinCarpeta') }),
+      al.map((a) => h('option', { value: 'alumno:' + a.id, text: a.nombre })),
+      h('option', { value: 'alumno:+', text: t('agregarAlumno') }));
+  }));
+  sel.value = doc.tipo === 'alumno' && doc.alumno && drive?.on ? 'alumno:' + doc.alumno : doc.tipo;
+  $('#tipoLbl').textContent = t('tp_' + doc.tipo);
+  const quien = doc.author || (doc.alumno && (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre) || '';
+  $('#autor').textContent = quien || t('sinAutor');
+  $('#autor').classList.toggle('vacio', !quien);
 }
 
 /** Elegir con el selector de Google la carpeta compartida de un alumno y sumarlo a la lista. */
@@ -525,13 +526,29 @@ function wire() {
   };
   $('#prev').onclick = () => goTo($('#prev').dataset.id);
   $('#next').onclick = () => goTo($('#next').dataset.id);
-  $('#tipo').onchange = () => {
+  $('#tipo').onchange = async () => {
     const v = $('#tipo').value;
     if (!hist || ui.stack.length) return;
-    apply(t('op_tipo'), (d) => { if (d.tipo === v) return false; d.tipo = v; });
-    ui.tipo = v;
+    let [tipo, alumno] = v.split(':');
+    if (alumno === '+') {
+      drive.preparar();
+      tipoMenu(hist.doc);
+      const f = await nuevoAlumno();
+      if (!f) return;
+      alumno = f.id;
+    }
+    const nombre = alumno ? (ui.alumnos || []).find((a) => a.id === alumno)?.nombre : '';
+    apply(t('op_tipo'), (d) => {
+      const antes = d.tipo + ':' + (d.alumno || '');
+      d.tipo = tipo;
+      if (tipo === 'alumno') d.alumno = alumno || '';
+      if (nombre && !d.author) d.author = nombre;
+      return antes !== d.tipo + ':' + (d.alumno || '');
+    });
+    ui.tipo = tipo;
     store.flush(rootDoc()).then(navUpdate).catch(report);
   };
+  $('#autor').onclick = (e) => { if (hist && !ui.stack.length) editCampo(e.currentTarget); };
   addEventListener('hashchange', () => { const e = B.entrada(location.hash); if (e) receive(e).catch(report); });
   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
   addEventListener('message', (ev) => {

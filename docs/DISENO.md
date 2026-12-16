@@ -258,9 +258,13 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
 
 ## Título y participante (16-12-2026)
 
-- Encima del poema, muy chico y en gris: tipo · nombre del participante (dato administrativo, para saber de quién es; no se analiza).
-- El título es el **verso 0**: en itálica, un poco más chico, numerado 0 y alineado con los versos. Se lee sin competir con el texto. Marcar sus palabras con el lápiz, como un verso más, queda para un paso siguiente (pide que el título entre en el formato del texto, con sus versiones). Tocar el título o el nombre permite cambiarlos; se puede deshacer.
-- La barra de arriba queda libre: ‹ › pasan de poema y cambian a la vez nombre y título.
+Criterio: mínimo perceptivo, máximo operativo. Cada dato aparece una sola vez, en el lugar que corresponde a su función.
+
+- **Quién lo escribió** es un dato administrativo: va en la barra de arriba, debajo del tipo, muy chico y en gris, sin repetir «Alumno». Tocarlo permite corregirlo. Nunca entra en el cuerpo del poema.
+- **El tipo** se elige en ese mismo lugar: cerrado muestra solo el tipo; abierto, debajo de «Alumno» están los alumnos con carpeta compartida y «Agregar alumno…».
+- **El título** pertenece al texto: es el **verso 0**, en itálica, un poco más chico, numerado 0 y alineado con los versos. No se repite en la barra. Tocarlo permite cambiarlo; se puede deshacer. Marcar sus palabras con el lápiz, como un verso más, queda para un paso siguiente (pide que el título entre en el formato del texto, con sus versiones).
+- ‹ › pasan de poema y cambian a la vez nombre y título.
+- En el teléfono la barra muestra solo las flechas; tipo y nombre se ven en la Biblioteca.
 
 ## Vistas
 
