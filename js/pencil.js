@@ -3,7 +3,7 @@
 // Ver docs/DISENO.md: «Lápiz: la forma decide», «una paleta, dos puntas»,
 // «Libertad ante el sistema».
 
-import { uid } from './model.js';
+import { uid, withTitle } from './model.js';
 import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, linkLevels, wave, polyPath, bbox, bandsPath } from './ink.js';
 import { layout, fit, crosses, rightArc, resolveThemes, LETTERS } from './nest.js';
 import { STYLES, COLORS } from './legend.js';
@@ -323,7 +323,7 @@ export function createPencil(api) {
       const a = nearestWord(geo, c.pts[0]), b = nearestWord(geo, c.pts[c.pts.length - 1]);
       if (!a || !b) return;
       const doc = api.doc();
-      const flat = doc.cur.filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
+      const flat = withTitle(doc).filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
       const [w0, w1] = flat.indexOf(a.id) <= flat.indexOf(b.id) ? [a.id, b.id] : [b.id, a.id];
       const st = { id: uid('k'), at: Date.now(), type: 'recorte', color: pen.color || null, w0, w1, look: currentLook('recorte') };
       fixAuto(st, doc);
@@ -457,6 +457,7 @@ export function createPencil(api) {
   function verseOrder(doc) {
     const m = new Map();
     let n = 0;
+    if (doc.tit?.ws?.length) m.set(doc.tit.id, 0); // el título, verso 0
     for (const l of doc.cur) if (!l.gap && !l.slot) m.set(l.id, ++n);
     return m;
   }
@@ -484,7 +485,7 @@ export function createPencil(api) {
     const rel = (b) => ({ x0: b.left - r.left, x1: b.right - r.left, y0: b.top - r.top, y1: b.bottom - r.top });
     const words = [], lines = [], byWord = new Map(), byLine = new Map();
     let textLeft = Infinity, digitsLeft = Infinity;
-    for (const le of poemEl.querySelectorAll('.line')) {
+    for (const le of poemEl.querySelectorAll('.l0[data-id], .line')) {
       const lb = rel(le.getBoundingClientRect());
       const ws = [...le.querySelectorAll('.w')];
       const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect())) }));
@@ -599,7 +600,7 @@ export function createPencil(api) {
     let changed = false;
     const lines = geo.ctx.lines;
     for (const [lineId, list] of byVerse) {
-      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"]`);
+      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"], .l0[data-id="${CSS.escape(lineId)}"]`);
       if (!le) continue;
       const own = geo.ctx.words.filter((w) => w.line === lineId);
       // renglones del verso (si es largo, ocupa más de uno)
@@ -647,7 +648,7 @@ export function createPencil(api) {
       if (falta > 0) need.set(up.line, Math.max(need.get(up.line) || 0, falta));
     }
     for (const [lineId, falta] of need) {
-      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"]`);
+      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"], .l0[data-id="${CSS.escape(lineId)}"]`);
       if (!le) continue;
       le.style.paddingBottom = (parseFloat(le.style.paddingBottom) || 0) + falta + 'px';
       le.dataset.aire = '1';
@@ -665,7 +666,7 @@ export function createPencil(api) {
     poemEl.classList.toggle('inked', doc.strokes.length > 0);
     poemEl.classList.toggle('pen-finger', pen.on && !pen.sawPen);
     // aire debajo de los versos con líneas: se recalcula en cada dibujo
-    for (const le of poemEl.querySelectorAll('.line[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
+    for (const le of poemEl.querySelectorAll('.line[data-aire], .l0[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
     let geo = measure(poemEl);
     for (let k = 0; k < 3 && airear(poemEl, doc, geo); k++) geo = measure(poemEl);
     linkPlan(doc, geo);
@@ -726,7 +727,7 @@ export function createPencil(api) {
       row(g, normEnd(s.look.hm), m.x + 6, m.y, 1, color(s));
     });
 
-    geo.flat = doc.cur.filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
+    geo.flat = withTitle(doc).filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
     // cajas: cada una abarca sus versos de punta a punta; las que encierran a otras, con más aire
     geo.boxes = new Map();
     const rects = strokes.filter((s) => s.type === 'figura' && s.shape === 'rect').map((s) => ({ id: s.id, box: boxOf(s, geo) })).filter((r) => r.box);

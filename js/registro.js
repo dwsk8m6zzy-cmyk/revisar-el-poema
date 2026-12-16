@@ -34,6 +34,8 @@ export function strokeRegister(doc) {
   const order = new Map();
   const where = new Map();
   let n = 0;
+  // el título es el verso 0: sus palabras se anotan como las de cualquier verso
+  if (doc.tit?.ws?.length) { order.set(doc.tit.id, 0); for (const w of doc.tit.ws) where.set(w, 0); }
   for (const l of doc.cur) {
     if (l.gap || l.slot) continue;
     order.set(l.id, ++n);
@@ -48,34 +50,34 @@ export function strokeRegister(doc) {
   spans.forEach((x, i) => out.push({ v: x.a, id: x.id, text: formal(x, lv[i], labels[i]) + (cruce[i] ? ' (cruzado)' : '') }));
   const tf = themeForm(spans, labels);
   for (const s of strokes) {
-    const v = (w) => where.get(w);
+    const v = (w) => where.get(w), has = (w) => where.has(w);
     let line = null, at = null;
-    if (s.type === 'conexion' && v(s.w0) && v(s.w1)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ⌒ v${v(s.w1)} ${q(doc, s.w1)}` + (endText(s.look?.h0) || endText(s.look?.h1) ? '  ' + arrow(s.look) : ''); at = Math.min(v(s.w0), v(s.w1)); }
-    else if (s.type === 'linea' && v(s.w0) && (s.w1 ? v(s.w1) : true)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ${arrow(s.look)} ${s.w1 ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`; at = v(s.w0); }
-    else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') && (s.ws || []).some(v)) {
-      const ws = s.ws.filter(v);
+    if (s.type === 'conexion' && has(s.w0) && has(s.w1)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ⌒ v${v(s.w1)} ${q(doc, s.w1)}` + (endText(s.look?.h0) || endText(s.look?.h1) ? '  ' + arrow(s.look) : ''); at = Math.min(v(s.w0), v(s.w1)); }
+    else if (s.type === 'linea' && has(s.w0) && (s.w1 ? has(s.w1) : true)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ${arrow(s.look)} ${s.w1 ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`; at = v(s.w0); }
+    else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') && (s.ws || []).some(has)) {
+      const ws = s.ws.filter(has);
       // versos enteros se dicen por sus números; parte de un verso, por sus palabras
       const vs = [...new Set(ws.map(v))].sort((x, y) => x - y);
-      const whole = vs.length > 1 || doc.cur.find((l) => !l.gap && !l.slot && l.ws.includes(ws[0]))?.ws.every((w) => ws.includes(w));
+      const whole = vs.length > 1 || [doc.tit, ...doc.cur].find((l) => l && !l.gap && !l.slot && l.ws.includes(ws[0]))?.ws.every((w) => ws.includes(w));
       const names = s.type === 'figura' && whole ? (vs.length > 1 ? `v${vs[0]} … v${vs[vs.length - 1]}` : `v${vs[0]}`) : ws.map((w) => q(doc, w)).join(' ');
       const shape = { ovalo: '◯', rect: '▭', triangulo: '△' }[s.shape] || '◯';
       at = v(ws[0]);
       if (s.type === 'tachar') line = `v${at} tachado: ${names}`;
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
-      else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && v(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
+      else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && has(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && s.line && order.has(s.line)) { at = order.get(s.line); line = `v${at} ${endText(s.items)} (todo el verso)`; }
-    else if (s.type === 'sello' && v(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
-    else if (s.type === 'recorte' && v(s.w0) && v(s.w1)) {
+    else if (s.type === 'sello' && has(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
+    else if (s.type === 'recorte' && has(s.w0) && has(s.w1)) {
       at = v(s.w0);
       const one = s.w0 === s.w1;
       line = `v${at} ▭(${q(doc, s.w0)}${one ? '' : ` … v${v(s.w1)} ${q(doc, s.w1)}`})` + marks(s.look);
     } else if (s.type === 'corte' && (order.has(s.la) || order.has(s.lb))) {
       const a = order.get(s.la), b = order.get(s.lb);
-      at = a || b;
+      at = a ?? b;
       const st = s.look?.style || 'continuo';
       const ends = [endText(s.look?.h0), endText(s.look?.hm), endText(s.look?.h1)].filter(Boolean).join(' ');
-      line = (a && b ? `corte entre v${a} y v${b}` : a ? `corte después de v${a}` : `corte antes de v${b}`) + ` (${CUT[st] || st})` + (ends ? ' ' + ends : '');
-    } else if (s.type === 'libre' && v(s.raw?.w)) { at = v(s.raw.w); line = `v${at} trazo libre junto a ${q(doc, s.raw.w)}`; }
+      line = (a != null && b != null ? `corte entre v${a} y v${b}` : a != null ? `corte después de v${a}` : `corte antes de v${b}`) + ` (${CUT[st] || st})` + (ends ? ' ' + ends : '');
+    } else if (s.type === 'libre' && has(s.raw?.w)) { at = v(s.raw.w); line = `v${at} trazo libre junto a ${q(doc, s.raw.w)}`; }
     if (line) out.push({ v: at, id: s.id, text: line });
   }
   out.sort((a, b) => a.v - b.v);

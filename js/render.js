@@ -31,9 +31,13 @@ export function poem(doc, which, opts = {}) {
   // en la barra de arriba (dato administrativo), no en el cuerpo del poema.
   if (opts.encabezado) {
     const editable = which === 'cur';
-    root.append(h('div', { class: 'l0' },
-      h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }),
-      h('span', { class: 'tit' + (doc.title ? '' : ' vacio'), 'data-campo': editable ? 'title' : null, text: doc.title || t('sinTitulo') })));
+    // sus palabras son palabras como las de cualquier verso (data-w): el lápiz las dibuja igual
+    const tw = doc.tit?.ws || [];
+    const tit = h('span', { class: 'tit ws' + (tw.length ? '' : ' vacio'), 'data-campo': editable ? 'title' : null });
+    if (tw.length) tw.forEach((w, i) => { if (i) tit.append(' '); tit.append(h('span', { class: 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), 'data-w': w, text: text(doc, w) })); });
+    else tit.textContent = doc.title || t('sinTitulo');
+    root.append(h('div', { class: 'l0', 'data-id': tw.length && which === 'cur' ? doc.tit.id : null },
+      h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }), tit));
   }
   for (const l of lines) {
     if (l.gap) { root.append(h('div', { class: 'gap', 'data-id': l.id })); continue; }

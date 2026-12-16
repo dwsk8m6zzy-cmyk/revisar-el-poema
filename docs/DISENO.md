@@ -263,7 +263,7 @@ Criterio: mínimo perceptivo, máximo operativo. Cada dato aparece una sola vez,
 
 - **Quién lo escribió** es un dato administrativo: va en la barra de arriba, debajo del tipo, muy chico y en gris, sin repetir «Alumno». Tocarlo permite corregirlo. Nunca entra en el cuerpo del poema.
 - **El tipo** se elige en ese mismo lugar: cerrado muestra solo el tipo; abierto, debajo de «Alumno» están los alumnos con carpeta compartida y «Agregar alumno…».
-- **El título** pertenece al texto: es el **verso 0**, en itálica, un poco más chico, numerado 0 y alineado con los versos. No se repite en la barra. Tocarlo permite cambiarlo; se puede deshacer. Marcar sus palabras con el lápiz, como un verso más, queda para un paso siguiente (pide que el título entre en el formato del texto, con sus versiones).
+- **El título** pertenece al texto: es el **verso 0**, en itálica, un poco más chico, numerado 0 y alineado con los versos. No se repite en la barra. Tocarlo permite cambiarlo; se puede deshacer. Desde el 16-12-2026 sus palabras son palabras del texto, con identidad propia (`doc.tit`, en `js/model.js`): el lápiz las trata como las de cualquier verso (círculo automático, figuras, lazo, tachado, recorte, sellos, líneas desde y hacia los versos, corte entre el título y el verso 1, aire para las cabezas), y el Registro las anota como v0. Al reescribir el título se conservan, en orden, las palabras que no cambian, y con ellas sus marcas. Lo propio del título se mantiene: se reescribe con su campo y sus palabras no se arrastran a los versos. Los documentos anteriores arman las palabras del título al abrirse.
 - ‹ › pasan de poema y cambian a la vez nombre y título.
 - En el teléfono la barra muestra solo las flechas; tipo y nombre se ven en la Biblioteca.
 

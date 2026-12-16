@@ -36,6 +36,8 @@ export function attachGestures(root, api) {
     const unitEl = e.target.closest('[data-unit]');
     const cardEl = e.target.closest('[data-ecard]');
     if (!inCur && !unitEl && !cardEl) return;
+    // el título (verso 0) se reescribe con su propio campo: sus palabras no se arrastran a los versos
+    if (e.target.closest('.l0')) return;
     const w = inCur ? e.target.closest('.w') : null;
     const num = inCur ? e.target.closest('.num') : null;
     const line = inCur ? e.target.closest('.line') : null;

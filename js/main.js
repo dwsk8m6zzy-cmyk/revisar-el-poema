@@ -505,7 +505,7 @@ function editCampo(el) {
     input.remove();
     const v = input.value.trim();
     if (!ok || v === actual) return;
-    apply(t(campo === 'title' ? 'op_titulo' : 'op_autor'), (d) => { d[campo] = v; });
+    apply(t(campo === 'title' ? 'op_titulo' : 'op_autor'), (d) => { if (campo === 'title') M.setTitle(d, v); else d[campo] = v; });
     store.flush(rootDoc()).catch(report);
   };
   input.addEventListener('keydown', (e) => {

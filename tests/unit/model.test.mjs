@@ -131,3 +131,21 @@ test('elaborar una sola palabra', () => {
   assert.ok(M.elaborate(d, { words: [d.cur[0].ws[0]] }));
   assert.equal(d.elab[0].doc.cur[0].ws.length, 1);
 });
+
+test('el título es el verso 0, con palabras propias que conservan su identidad', () => {
+  const d = M.createDoc('uno dos', { title: 'La casa vacía' });
+  assert.deepEqual(d.tit.ws.map((w) => M.text(d, w)), ['La', 'casa', 'vacía']);
+  const [la, casa, vacia] = d.tit.ws;
+  M.setTitle(d, 'La casa  sola y vacía');
+  assert.equal(d.title, 'La casa sola y vacía');
+  assert.equal(d.tit.ws[0], la);
+  assert.equal(d.tit.ws[1], casa);
+  assert.equal(d.tit.ws[4], vacia, 'las palabras que no cambian siguen siendo las mismas (y sus marcas también)');
+  assert.deepEqual(M.withTitle(d)[0], d.tit);
+  // un documento de antes, sin palabras en el título: se arman al leerlo
+  const viejo = M.createDoc('uno', { title: 'Viejo título' });
+  delete viejo.tit;
+  const n = M.normalize(viejo);
+  assert.deepEqual(n.tit.ws.map((w) => n.words[w].t), ['Viejo', 'título']);
+  assert.equal(viejo.words[n.tit.ws[0]], undefined, 'no toca el documento leído');
+});

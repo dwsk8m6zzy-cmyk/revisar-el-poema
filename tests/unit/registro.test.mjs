@@ -69,3 +69,17 @@ test('Registro: transición y transformación; barra en el origen con vértice a
   assert.equal((r.match(/«sal» ↦ v2 «mar»/g) || []).length, 2, 'el atajo y la compuesta se escriben igual');
   assert.match(r, /«sal» ⊣ — ⊣ v2 «mar»/);
 });
+
+test('el título se anota como verso 0', () => {
+  const d = createDoc('uno dos\ntres', { title: 'Mar de fondo' });
+  const [mar, , fondo] = d.tit.ws;
+  d.strokes.push(
+    { id: 'f', type: 'figura', shape: 'ovalo', ws: [fondo], look: {} },
+    { id: 'l', type: 'linea', w0: mar, w1: d.cur[0].ws[1], look: { h1: [{ s: 'vertice' }] } },
+    { id: 'c', type: 'corte', la: d.tit.id, lb: d.cur[0].id, look: {} },
+  );
+  const txt = strokeRegister(d).lines.map((x) => x.text);
+  assert.ok(txt.includes('v0 ◯(«fondo»)'), txt.join(' | '));
+  assert.ok(txt.some((x) => x.startsWith('v0 «Mar»') && x.endsWith('v1 «dos»')), txt.join(' | '));
+  assert.ok(txt.includes('corte entre v0 y v1 (seguro)'), txt.join(' | '));
+});

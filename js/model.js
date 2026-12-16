@@ -64,7 +64,7 @@ export function parse(text) {
 export function createDoc(text, meta = {}) {
   const { words, lines } = parse(text);
   const now = new Date().toISOString();
-  return {
+  const doc = {
     v: FORMAT,
     id: meta.id || uid('d'),
     title: meta.title || firstLine(words, lines),
@@ -89,7 +89,36 @@ export function createDoc(text, meta = {}) {
     legend: null,
     relations: null,
   };
+  setTitle(doc, doc.title);
+  return doc;
 }
+
+/**
+ * El título es el verso 0: sus palabras tienen identidad propia, como las de cualquier verso,
+ * para que el lápiz, las marcas y el Registro las traten igual (doc.tit = { id, ws, ind }).
+ * Al reescribirlo se conservan, en orden, las palabras que no cambian, y con ellas sus marcas.
+ */
+export function setTitle(doc, value) {
+  const v = String(value ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const old = doc.tit?.ws || [];
+  const toks = v ? v.split(' ') : [];
+  // subsecuencia común más larga entre lo que había y lo nuevo
+  const n = old.length, m = toks.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = doc.words[old[i]]?.t === toks[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ws = [];
+  for (let i = 0, j = 0; j < m;) {
+    if (i < n && doc.words[old[i]]?.t === toks[j]) { ws.push(old[i]); i++; j++; }
+    else if (i < n && L[i + 1][j] >= L[i][j + 1]) i++;
+    else { const id = uid('w'); doc.words[id] = { t: toks[j] }; ws.push(id); j++; }
+  }
+  doc.tit = { id: doc.tit?.id || uid('l'), ws, ind: 0 };
+  doc.title = v;
+  return doc;
+}
+
+/** Los versos con el título adelante (verso 0), si tiene palabras. */
+export const withTitle = (doc) => (doc.tit?.ws?.length ? [doc.tit, ...doc.cur] : doc.cur);
 
 function firstLine(words, lines) {
   const l = lines.find((x) => !x.gap);
@@ -112,6 +141,12 @@ export function normalize(doc) {
   d.tipo = tipoValido(d.tipo) || TIPO_INICIAL;
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
+  // el título como verso 0, con palabras propias (documentos anteriores: se arma de su texto)
+  const titText = (x) => (x.tit?.ws || []).map((w) => x.words[w]?.t ?? '').join(' ');
+  if (!d.tit || !Array.isArray(d.tit.ws) || titText(d) !== String(d.title ?? '').replace(/\s+/g, ' ').trim()) {
+    d.words = { ...d.words };
+    setTitle(d, d.title || '');
+  }
   d.v = FORMAT;
   return d;
 }
@@ -428,11 +463,11 @@ function subDoc(doc, lines, title) {
   const words = {};
   for (const l of lines) if (isVerse(l)) for (const w of l.ws) words[w] = clone(doc.words[w]);
   const now = new Date().toISOString();
-  return {
+  return setTitle({
     v: FORMAT, id: uid('d'), title, author: doc.author, created: now, updated: now,
     words, orig: clone(lines), cur: clone(lines), tray: [], elab: [], elabLog: [],
     marks: [], strokes: [], notes: [], stamps: [], schemas: [], items: {}, legend: null, relations: null,
-  };
+  }, title);
 }
 
 /**
