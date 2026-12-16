@@ -28,7 +28,7 @@ Boceto aprobado: https://claude.ai/artifact/4NVRevbanZ9ggbSbcVhY3J
 - **Libertad ante el sistema** (decidido el 15-12-2026). El sistema da atajos, propuestas y orden, pero nunca impide poner algo que no tiene previsto:
   - **Todo lo sistemático tiene su versión libre.** Al lado de cada menú hay «Otro…»: se escribe un texto cualquiera o se dibuja un signo propio a mano. Lo que se crea así se puede nombrar y queda en la paleta personal, en el navegador de cada uno, como cualquier relación.
   - **Las opciones se combinan, no se excluyen.** Elegir una no apaga otra: una punta puede llevar flecha y letra, un tramo puede ser tema A, de relevancia alta, con sube arriba y baja abajo.
-  - **Las propuestas no se imponen.** Lo que el sistema propone (la letra, el ajuste de un corchete que cruzaría) se cambia o se deshace: Deshacer, la Goma, otro rótulo; si un corchete se ajustó, el aviso ofrece dejarlo «Como lo dibujé». (El botón fijo «Como lo dibujé» se sacó de la paleta el 16-12-2026: no era relevante.)
+  - **Las propuestas no se imponen.** Lo que el sistema propone (la letra, por ejemplo) se cambia o se deshace: Deshacer, la Goma, otro rótulo. Los corchetes ya no se ajustan: se respeta lo dibujado (ver «Corchetes cruzados»).
   - **Lo libre también se registra.** El Registro lo escribe tal como se puso, entre comillas si es texto ($[\,\text{«tesis»}\; v_1 \ldots v_2\,]^{0}$) o como ✎ si es un signo dibujado; nada se descarta por no estar en el catálogo.
 - **Vocabulario:**
   - «no satisface», nunca «viola»;
@@ -139,7 +139,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
   - Un tramo de un solo verso, o de versos muy juntos, se abre un poco para que se lea como signo y no como una raya; la llave ya no hace un dibujo raro hacia la izquierda.
   - **Las puntas se enganchan al centro del verso** y terminan antes del número: el signo nunca tapa la numeración.
   - **El nivel acomoda solo la separación:** un signo dentro de otro va más cerca del texto, a distancia fija; el de afuera se corre. El margen se ensancha lo que haga falta.
-  - **Dos signos no se cruzan, salvo que se quiera** (ver «Corchetes cruzados»). Si dos signos terminan en el mismo verso, sus puntas se escalonan.
+  - **Los signos del margen son relaciones entre versos, no bloques** (16-12-2026; para bloques está la caja). Pueden ir solos, uno dentro de otro, cruzados, empezar dentro de uno y terminar fuera de todos (o al revés), unir versos que quedaron dentro de dos signos distintos (del 1 al 5, del 6 al 10 y del 3 al 8). Si dos signos terminan en el mismo verso, sus puntas se escalonan.
   - Respeta el color elegido, también en la línea.
   - En el Registro: $[\,h_0\ v_i \ldots v_j\ h_1\,]^{n}$, con $($ y $\{$ para paréntesis y llave: versos $i$ a $j$, nivel $n$, con todos los signos de cada punta, p. ej. $[\,\uparrow\uparrow\ \oplus\ \blacktriangle\ A\ v_1 \ldots v_8\ \downarrow\,]^{0}$.
   - **Tema en cualquier punta.** Una letra al inicio, al final o en las dos. Inicio y cierre distintos dicen una transición: A al inicio y B al final es un tramo que pasa de A a B ($A\!\to\!B$ en la forma temática).
@@ -147,7 +147,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
   - **Forma temática** en el Registro: los temas en orden, con los subtemas entre paréntesis: $A\,(A.1\,(A.1.1)\;A.2)\;B$; un tema que vuelve se repite ($A\;B\;A$); con un tema libre, $\text{la casa}\;A$.
   - **Leyenda del lado de afuera**, a media altura del lomo, con «En el medio» (ver arriba).
   - Lo guardado con el formato anterior (un signo por punta, tema y relevancia aparte; «fuera de tema» como relevancia) se lee y se pasa solo al de ahora.
-  - **Corchetes cruzados.** Si un trazo cruzaría a otro, el sistema propone ajustarlo al verso más cercano; si se elige «Como lo dibujé», queda cruzado: cada corchete va en su columna, los dos se ven enteros, y el Registro anota el cruce.
+  - **Corchetes cruzados.** Se dibujan tal como se trazaron, sin ajuste: cada corchete va en su columna, todos se ven enteros, y donde el brazo de uno atraviesa el lomo de otro pasa por encima con un puente (el lomo se interrumpe un poco a cada lado del brazo), así se ve cuál sigue y cuál cruza. El Registro anota el cruce.
 - **Corte entre versos o estrofas** (16-12-2026). Una raya recta y horizontal en el blanco entre dos versos (o entre estrofas) se reconoce como corte: va de punta a punta del poema y se engancha a los dos versos, no a la pantalla. Sirve para decir «lo que vale está de este lado». El estilo dice la seguridad (propuesta, se puede usar cualquier otro): continuo, *seguro*; cortado, *podría no estar*; punteado, *a evaluar*. Lleva signos en las puntas y leyenda en el medio. En el Registro: «corte entre v4 y v5 (podría no estar)».
 - **Cajas** (16-12-2026). Un rectángulo dibujado alrededor de palabras se vuelve una caja prolija:
   - si encierra versos enteros (uno, varios, una estrofa, varias, el poema), va de punta a punta de esos versos; si encierra parte de un verso, solo esas palabras, hasta una sola;

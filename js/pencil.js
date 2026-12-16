@@ -5,7 +5,7 @@
 
 import { uid, withTitle } from './model.js';
 import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, linkLevels, wave, polyPath, bbox, bandsPath } from './ink.js';
-import { layout, fit, crosses, rightArc, resolveThemes, LETTERS } from './nest.js';
+import { layout, rightArc, resolveThemes, LETTERS } from './nest.js';
 import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
 import { t } from './i18n.js';
@@ -338,7 +338,6 @@ export function createPencil(api) {
     if (!anchor) return;
     const s = { id: uid('k'), at: Date.now(), type: shape.type, color: pen.color || null, look: currentLook(shape.type) };
     s.raw = { w: anchor.id, pts: toLocal(simplify(c.pts), anchor, geo.em) };
-    let adjusted = null;
     switch (shape.type) {
       case 'toque': {
         // un toque sobre una palabra pone ahí los signos de la punta elegida; sin signos, no deja nada
@@ -355,20 +354,13 @@ export function createPencil(api) {
         let a = order.get(shape.la), b = order.get(shape.lb);
         if (a == null || b == null) return;
         if (a > b) [a, b] = [b, a];
-        const list = doc.strokes.filter((x) => x.type === 'nido')
-          .map((x) => ({ a: order.get(x.la), b: order.get(x.lb) }))
-          .filter((x) => x.a != null && x.b != null)
-          .map((x) => ({ a: Math.min(x.a, x.b), b: Math.max(x.a, x.b) }));
-        if (list.some((x) => crosses(x, { a, b }))) {
-          const f = fit(list, { a, b });
-          if (f) { adjusted = { la: shape.la, lb: shape.lb }; a = f.a; b = f.b; }
-        }
-        const ids = [...order.keys()];
+        // los signos del margen son relaciones entre versos, no bloques (para bloques está la caja):
+        // pueden anidarse, cruzarse, empezar dentro de uno y terminar fuera de todos; se respeta lo dibujado
+        const ids = []; for (const [id, n] of order) ids[n] = id; // por número de verso (el título es el 0)
         // la clase de signo del margen la elige la persona en la paleta, no la mano
         s.kind = pen.nestKind;
-        s.la = ids[a - 1];
-        s.lb = ids[b - 1];
-        if (adjusted) s.drawn = adjusted;
+        s.la = ids[a];
+        s.lb = ids[b];
         break;
       }
       case 'conexion': case 'linea':
@@ -397,7 +389,6 @@ export function createPencil(api) {
     if (s.type !== 'nido') fixAuto(s, doc);
     api.apply(t('op_lapiz'), (d) => { d.strokes.push(s); return true; });
     pen.lastId = s.id;
-    if (adjusted) api.toast(t('ajusteCruce'), { label: t('comoLoDibuje'), run: () => keepCrossing(s.id) });
     api.redraw();
   }
 
@@ -443,14 +434,6 @@ export function createPencil(api) {
     api.toast(t('borradoTodo'));
   }
 
-  function keepCrossing(id) {
-    api.apply(t('comoLoDibuje'), (d) => {
-      const s = d.strokes.find((x) => x.id === id);
-      if (!s?.drawn) return false;
-      s.la = s.drawn.la; s.lb = s.drawn.lb; delete s.drawn;
-      return true;
-    });
-  }
 
   // ---------- medir el poema ----------
 
@@ -682,10 +665,11 @@ export function createPencil(api) {
     const labels = resolveThemes(items);
     const depth = lay.length ? Math.max(...lay.map((x) => x.level)) + 1 : 0;
     const tipBase = geo.digitsLeft - 15; // lugar para el signo antes del número
-    const ids = [...order.keys()];
+    const ids = []; for (const [id, n] of order) ids[n] = id; // por número de verso (el título es el 0)
+    const drawnNests = [];
     nests.forEach((s, i) => {
       const it = lay[i];
-      const la = geo.byLine.get(ids[it.a - 1]), lb = geo.byLine.get(ids[it.b - 1]);
+      const la = geo.byLine.get(ids[it.a]), lb = geo.byLine.get(ids[it.b]);
       if (!la || !lb) return;
       const col = depth - 1 - it.level; // 0 = el más cercano al texto
       const spine = tipBase - ARM - col * STEP;
@@ -704,7 +688,21 @@ export function createPencil(api) {
       // la leyenda del medio, del lado de afuera del lomo
       row(g, normEnd(s.look.hm), spine - 5, (y0 + y1) / 2 + 1, -1, color(s), labels[i]);
       if (it.cruce) g.classList.add('cruce');
+      drawnNests.push({ s, spine, tip0, tip1, y0, y1 });
     });
+    // un brazo que atraviesa el lomo de otro signo pasa por encima, con un puente: el lomo se
+    // interrumpe un poco a cada lado del brazo, así se ve qué signo sigue y cuál cruza
+    for (const n of drawnNests) {
+      for (const [y, tip] of [[n.y0, n.tip0], [n.y1, n.tip1]]) {
+        const over = drawnNests.filter((m) => m !== n && m.spine > n.spine + 1 && m.spine < tip - 1 && y > m.y0 + 1 && y < m.y1 - 1);
+        if (!over.length) continue;
+        const g = group(svg, n.s);
+        for (const m of over) {
+          g.append(sv('path', { d: `M${m.spine.toFixed(1)} ${(y - 4).toFixed(1)} V${(y + 4).toFixed(1)}`, stroke: 'var(--paper)', 'stroke-width': 5, fill: 'none' }));
+          stroke(g, `M${(m.spine - 5).toFixed(1)} ${y.toFixed(1)} H${(m.spine + 5).toFixed(1)}`, n.s);
+        }
+      }
+    }
     placeRows();
 
     // conexiones por la derecha: las que envuelven a otras van más afuera

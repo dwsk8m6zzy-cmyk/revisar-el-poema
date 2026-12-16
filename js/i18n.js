@@ -4,7 +4,7 @@
 const STR = {
   es: {
     app: 'Revisar el poema',
-    lapiz: 'Lápiz', goma: 'Goma', comoLoDibuje: 'Como lo dibujé', cerrarLapiz: 'Cerrar', paleta: 'Paleta', borrarTodo: 'Borrar todo', confirmarBorrarTodo: '¿Borrar los {n} trazos del lápiz? Se puede deshacer.', confirmarBorrarUno: '¿Borrar el trazo del lápiz? Se puede deshacer.', op_borrarTodo: 'borrar todo el dibujo', borradoTodo: 'Dibujo borrado. Deshacer lo trae de vuelta.', dibujarSigno: 'Dibujar un signo', signoPropio: 'Signo propio', nombreSigno: 'Nombre para este signo (opcional)', signoGuardado: 'Signo guardado en tu paleta. Ya está elegido para la punta.', formaTematica: 'Forma temática',
+    lapiz: 'Lápiz', goma: 'Goma', cerrarLapiz: 'Cerrar', paleta: 'Paleta', borrarTodo: 'Borrar todo', confirmarBorrarTodo: '¿Borrar los {n} trazos del lápiz? Se puede deshacer.', confirmarBorrarUno: '¿Borrar el trazo del lápiz? Se puede deshacer.', op_borrarTodo: 'borrar todo el dibujo', borradoTodo: 'Dibujo borrado. Deshacer lo trae de vuelta.', dibujarSigno: 'Dibujar un signo', signoPropio: 'Signo propio', nombreSigno: 'Nombre para este signo (opcional)', signoGuardado: 'Signo guardado en tu paleta. Ya está elegido para la punta.', formaTematica: 'Forma temática',
     estilo: 'Estilo', punta: 'Punta', alPrincipio: 'Al inicio', alFinal: 'Al final', enLosDos: 'En los dos',
     st_continuo: 'Continuo', st_punteado: 'Punteado', st_cortado: 'Cortado', st_gruesa: 'Gruesa', st_doble: 'Doble', st_ondulante: 'Ondulante',
     sg_ninguno: 'Sin cabeza: vacía la punta', sg_barra: 'Barra', 'sg_doble-barra': 'Doble barra', sg_transicion: 'Transición: pasa a otro estado temporal', sg_transformacion: 'Transformación: pasa a ser otra cosa (↦)', sg_vertice: 'Cambiar: incide sobre algo que ya está', 'sg_doble-vertice': 'Crear: produce un estado nuevo', sg_dilema: 'Dilema: bifurcación', sg_seleccionar: 'Seleccionar: elige, accede',
@@ -19,7 +19,6 @@ const STR = {
     margen: 'Margen', nk_corchete: 'Corchete', nk_llave: 'Llave', nk_parentesis: 'Paréntesis',
     quitarSigno: 'Quitar de la paleta', confirmarQuitarSigno: '¿Quitar «{n}» de tu paleta? Lo que ya dibujaste con ese signo no cambia.',
     op_lapiz: 'dibujar', op_goma: 'borrar trazo',
-    ajusteCruce: 'Ajusté el signo para que no cruce a otro.',
     inicio: 'Inicio', losDos: 'Los dos', final: 'Final', versoAVerso: 'Verso a verso',
     marcar: 'Marcar', dibujar: 'Dibujar', concepto: 'Concepto', cuaderno: 'Cuaderno',
     esquema: 'Esquema', registro: 'Registro', lista: 'Lista',
@@ -79,7 +78,7 @@ const STR = {
   },
   en: {
     app: 'Revise the poem',
-    lapiz: 'Pencil', goma: 'Eraser', comoLoDibuje: 'As I drew it', cerrarLapiz: 'Close', paleta: 'Palette', borrarTodo: 'Erase all', confirmarBorrarTodo: 'Erase the {n} pencil strokes? You can undo it.', confirmarBorrarUno: 'Erase the pencil stroke? You can undo it.', op_borrarTodo: 'erase all drawing', borradoTodo: 'Drawing erased. Undo brings it back.', dibujarSigno: 'Draw a sign', signoPropio: 'Own sign', nombreSigno: 'Name for this sign (optional)', signoGuardado: 'Sign saved in your palette. It is now chosen for the end.', formaTematica: 'Thematic form',
+    lapiz: 'Pencil', goma: 'Eraser', cerrarLapiz: 'Close', paleta: 'Palette', borrarTodo: 'Erase all', confirmarBorrarTodo: 'Erase the {n} pencil strokes? You can undo it.', confirmarBorrarUno: 'Erase the pencil stroke? You can undo it.', op_borrarTodo: 'erase all drawing', borradoTodo: 'Drawing erased. Undo brings it back.', dibujarSigno: 'Draw a sign', signoPropio: 'Own sign', nombreSigno: 'Name for this sign (optional)', signoGuardado: 'Sign saved in your palette. It is now chosen for the end.', formaTematica: 'Thematic form',
     estilo: 'Style', punta: 'End', alPrincipio: 'At the start', alFinal: 'At the end', enLosDos: 'Both',
     st_continuo: 'Solid', st_punteado: 'Dotted', st_cortado: 'Dashed', st_gruesa: 'Thick', st_doble: 'Double', st_ondulante: 'Wavy',
     sg_ninguno: 'No head: clears the end', sg_barra: 'Bar', 'sg_doble-barra': 'Double bar', sg_transicion: 'Transition: passes to another time state', sg_transformacion: 'Transformation: becomes something else (↦)', sg_vertice: 'Change: acts on something already there', 'sg_doble-vertice': 'Create: produces a new state', sg_dilema: 'Dilemma: fork', sg_seleccionar: 'Select: chooses, accesses',
@@ -94,7 +93,6 @@ const STR = {
     margen: 'Margin', nk_corchete: 'Bracket', nk_llave: 'Brace', nk_parentesis: 'Parenthesis',
     quitarSigno: 'Remove from palette', confirmarQuitarSigno: 'Remove «{n}» from your palette? What you already drew with it stays.',
     op_lapiz: 'draw', op_goma: 'erase stroke',
-    ajusteCruce: 'I adjusted the sign so it does not cross another.',
     inicio: 'Start', losDos: 'Both', final: 'Final', versoAVerso: 'Line by line',
     marcar: 'Mark', dibujar: 'Draw', concepto: 'Concept', cuaderno: 'Notebook',
     esquema: 'Diagram', registro: 'Record', lista: 'List',
