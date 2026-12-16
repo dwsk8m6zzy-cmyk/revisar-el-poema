@@ -296,7 +296,7 @@ export function figurePath(shape, box, pad = 4) {
  * x0, x1: dónde llega a cada palabra (por omisión, al centro).
  * Devuelve { d, p0, p1, dir0, dir1, bottom }.
  */
-export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f1 = 0, aire = 5 } = {}) {
+export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f1 = 0, aire = 5, carril = null, paso = 6 } = {}) {
   const ca = x0 ?? (a.x0 + a.x1) / 2, cb = x1 ?? (b.x0 + b.x1) / 2;
   const path = (s, c1, c2, e) => `M${r1(s.x)} ${r1(s.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e.x)} ${r1(e.y)}`;
   if (Math.abs(a.y0 - b.y0) < 4) {
@@ -319,8 +319,16 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f
   const sg = down ? 1 : -1, dy = Math.abs(e.y - s.y);
   const v1 = Math.min(12, dy * 0.4), v0 = Math.min(4, dy * 0.15);
   const s2 = { x: s.x, y: s.y + sg * v0 }, e2 = { x: e.x, y: e.y - sg * v1 };
-  const k = (e2.y - s2.y) * 0.55;
-  const d = `M${r1(s.x)} ${r1(s.y)} L${r1(s2.x)} ${r1(s2.y)} C${r1(s2.x)} ${r1(s2.y + k)} ${r1(e2.x)} ${r1(e2.y - k)} ${r1(e2.x)} ${r1(e2.y)} L${r1(e.x)} ${r1(e.y)}`;
+  // carril: las líneas que pasan por un mismo blanco entre versos hacen su tramo de costado cada
+  // una a su altura (0 = la más cercana al verso de abajo), así no se tocan
+  let c1y, c2y;
+  if (carril == null) { const k = (e2.y - s2.y) * 0.55; c1y = s2.y + k; c2y = e2.y - k; }
+  else {
+    const lim = Math.abs(e2.y - s2.y), bajo = Math.max(s2.y, e2.y);
+    const ym = bajo - Math.min(lim * 0.85, 5 + carril * paso);
+    c1y = c2y = ym;
+  }
+  const d = `M${r1(s.x)} ${r1(s.y)} L${r1(s2.x)} ${r1(s2.y)} C${r1(s2.x)} ${r1(c1y)} ${r1(e2.x)} ${r1(c2y)} ${r1(e2.x)} ${r1(e2.y)} L${r1(e.x)} ${r1(e.y)}`;
   return { d, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
 }
 

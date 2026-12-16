@@ -573,6 +573,53 @@ export function createPencil(api) {
     }
     const media = (xs) => xs.reduce((n, x) => n + x, 0) / xs.length;
     for (const [key, m] of desde) geo.headSlots.set(key, [...m].sort((p, q) => media(p[1]) - media(q[1])).map(([sh]) => sh));
+    // carriles: las líneas que pasan por el mismo blanco entre dos versos hacen su tramo de costado
+    // cada una a su altura (carril 0 = el más cercano al verso de abajo), para que no corran pegadas
+    // ni formen figuras. El orden evita los cruces que se pueden evitar: si dos líneas van en el
+    // mismo sentido, la que llega más lejos va más arriba; si se cruzan sí o sí, solo se separan.
+    geo.carril = new Map();
+    geo.carriles = new Map();
+    const blancos = new Map();
+    for (const s of doc.strokes) {
+      if (s.type !== 'linea' || s.free || !s.w1) continue;
+      const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
+      if (!a || !b || Math.abs(a.y0 - b.y0) < 4) continue;
+      const [sa, sb] = sides(a, b);
+      const xa = headX(geo, s.w0, sa, s.look?.h0, a), xb = headX(geo, s.w1, sb, s.look?.h1, b);
+      const [arr, abj] = a.y0 < b.y0 ? [{ w: a, x: xa }, { w: b, x: xb }] : [{ w: b, x: xb }, { w: a, x: xa }];
+      const key = arr.w.line + '|' + Math.round(arr.w.y0) + '|' + abj.w.line + '|' + Math.round(abj.w.y0);
+      if (!blancos.has(key)) blancos.set(key, { up: arr.w.line, list: [] });
+      blancos.get(key).list.push({ id: s.id, t: arr.x, u: abj.x });
+    }
+    const M = 6; // margen: dos tramos más cerca que esto se consideran superpuestos
+    for (const { up, list } of blancos.values()) {
+      const lo = (x) => Math.min(x.t, x.u) - M, hi = (x) => Math.max(x.t, x.u) + M;
+      const solapan = (p, q) => lo(p) < hi(q) && lo(q) < hi(p);
+      // ¿p tiene que ir por debajo de q (más cerca del verso de abajo)? Solo si no se cruzan sí o sí
+      // y van en el mismo sentido: a la derecha, la de más a la izquierda va abajo; a la izquierda, al revés
+      const debajo = (p, q) => {
+        if (!solapan(p, q)) return false;
+        const [A, B] = p.t < q.t || (p.t === q.t && p.u <= q.u) ? [p, q] : [q, p];
+        if (A.u > B.u) return false; // se cruzan sí o sí: solo se separan
+        const der = (x) => x.t < x.u, izq = (x) => x.t > x.u;
+        if (der(A) && der(B)) return p === A;
+        if (izq(A) && izq(B)) return p === B;
+        return false;
+      };
+      const pend = list.slice(), hecho = [];
+      while (pend.length) {
+        let i = pend.findIndex((x) => !pend.some((y) => y !== x && debajo(y, x)));
+        if (i < 0) i = 0;
+        const x = pend.splice(i, 1)[0];
+        const usados = hecho.filter((y) => solapan(x, y));
+        let k = Math.max(-1, ...usados.filter((y) => debajo(y, x)).map((y) => y.k)) + 1;
+        while (usados.some((y) => y.k === k)) k++;
+        x.k = k; hecho.push(x);
+        geo.carril.set(x.id, k);
+      }
+      const n = Math.max(0, ...hecho.map((x) => x.k));
+      geo.carriles.set(up, Math.max(geo.carriles.get(up) || 0, n));
+    }
     for (const list of byVerse.values()) {
       // sin leyendas, lo mínimo para no pisarse; con leyendas, lo justo para escribirlas
       const con = list.some((x) => x.lw > 0);
@@ -588,7 +635,7 @@ export function createPencil(api) {
     const c = (box.x0 + box.x1) / 2;
     const sh = normEnd(list).find(isShape)?.s, all = geo.headSlots?.get(word + '|' + side);
     if (!sh || !all || all.length < 2) return c;
-    return c + (all.indexOf(sh) - (all.length - 1) / 2) * HEAD_SEP;
+    return c + slotOffsets(all)[all.indexOf(sh)];
   };
 
 
@@ -598,11 +645,22 @@ export function createPencil(api) {
    */
   // blanco mínimo entre la tinta de dos versos unidos por una línea: aire + cabeza + un tramo de línea
   // (más lo que avancen las cabezas)
-  const ARISTA = 38;
-  // cabezas de formas distintas sobre una misma palabra: van una al lado de la otra, a HEAD_SEP;
+  const ARISTA = 38, CARRIL = 6; // CARRIL: distancia entre los tramos de costado de líneas que convergen
+  // cabezas de formas distintas sobre una misma palabra: van una al lado de la otra (slotOffsets);
   // si no entran en el ancho de la palabra, la palabra recibe el espacio justo a cada lado, así
   // ninguna cabeza cae sobre la palabra vecina (con una sola forma no hace falta: convergen)
-  const HEAD_SEP = 16, HEAD_W = 16;
+  // medio ancho de cada forma (ver glyph) y aire entre dos cabezas vecinas
+  const MEDIO = { barra: 6, 'doble-barra': 6, media: 5.4, 'dos-copetes': 5.4, transicion: 7.8, dilema: 5.4, seleccionar: 7.5, transformacion: 4.8, vertice: 4.8, 'doble-vertice': 4.8, cola: 4.8 };
+  const HEAD_AIRE = 5;
+  const medio = (sh) => MEDIO[sh] || 6;
+  // posición de cada cabeza respecto del centro de la palabra, y el ancho que ocupan todas
+  const slotOffsets = (list) => {
+    const xs = [0];
+    for (let i = 1; i < list.length; i++) xs.push(xs[i - 1] + medio(list[i - 1]) + medio(list[i]) + HEAD_AIRE);
+    const c = (xs[0] - medio(list[0]) + xs[xs.length - 1] + medio(list[list.length - 1])) / 2;
+    return xs.map((x) => x - c);
+  };
+  const slotWidth = (list) => { const o = slotOffsets(list); return o[o.length - 1] + medio(list[list.length - 1]) - (o[0] - medio(list[0])) + 2; };
   function airear(poemEl, doc, geo) {
     const byVerse = linkPlan(doc, geo);
     let changed = false;
@@ -610,7 +668,7 @@ export function createPencil(api) {
     for (const [key, list] of geo.headSlots) {
       if (list.length < 2) continue;
       const id = key.slice(0, key.lastIndexOf('|'));
-      ancho.set(id, Math.max(ancho.get(id) || 0, (list.length - 1) * HEAD_SEP + HEAD_W));
+      ancho.set(id, Math.max(ancho.get(id) || 0, slotWidth(list)));
     }
     for (const [id, need] of ancho) {
       const w = geo.byWord.get(id), el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
@@ -670,7 +728,7 @@ export function createPencil(api) {
       const [up, dn] = a.y0 < b.y0 ? [a, b] : [b, a];
       const hueco = (dn.iy0 ?? dn.y0) - (up.iy1 ?? up.y1);
       const [fu, fd] = a.y0 < b.y0 ? [adelante(s.look?.h0), adelante(s.look?.h1)] : [adelante(s.look?.h1), adelante(s.look?.h0)];
-      const falta = Math.ceil(ARISTA + fu + fd - hueco);
+      const falta = Math.ceil(ARISTA + fu + fd + (geo.carriles?.get(up.line) || 0) * CARRIL - hueco);
       if (falta > 0) need.set(up.line, Math.max(need.get(up.line) || 0, falta));
     }
     for (const [lineId, falta] of need) {
@@ -835,7 +893,7 @@ export function createPencil(api) {
       if (!a || !b) return false;
       const [sa, sb] = sides(a, b);
       const k = wordLink(a, b, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.linkGap?.get(s.id) || 6, base: geo.linkBase?.get(s.id) || 6,
-        x0: headX(geo, s.w0, sa, s.look?.h0, a), x1: headX(geo, s.w1, sb, s.look?.h1, b), f0: adelante(s.look?.h0), f1: adelante(s.look?.h1) });
+        x0: headX(geo, s.w0, sa, s.look?.h0, a), x1: headX(geo, s.w1, sb, s.look?.h1, b), f0: adelante(s.look?.h0), f1: adelante(s.look?.h1), carril: geo.carril?.get(s.id) ?? null, paso: CARRIL });
       const g = group(svg, s);
       stroke(g, k.d, s);
       // la cabeza que ya está en esa palabra no se repite: las líneas convergen en ella
