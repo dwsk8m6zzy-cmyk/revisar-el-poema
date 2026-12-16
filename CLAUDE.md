@@ -7,6 +7,7 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 - Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/nest.js`, `js/ink.js`, `js/heads.js`, `js/registro.js`, `js/trayectoria.js`, `js/biblioteca.js`, `js/cita.js`, `js/i18n.js`. Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
 - Toda modificación del documento pasa por `History.apply` para que se pueda deshacer. Única excepción: `doc.trayectoria`, que se anota después de cada cambio y no se deshace (ver `js/main.js`, `makeHist`).
 - Las marcas se enganchan a identificadores de palabra, nunca a posiciones.
+- Nada de `confirm()` ni `prompt()`: en el iPad hacen reaparecer la barra de Safari. Usar `js/dialogo.js`.
 - Formato de documento versionado (`FORMAT` en `model.js`): si cambia, `normalize` migra lo viejo.
 
 ## Notación

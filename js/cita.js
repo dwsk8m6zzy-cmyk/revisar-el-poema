@@ -36,7 +36,7 @@ const cierre = (s) => (/[.!?…]$/.test(s) ? s : s + '.');
  * @param {object} doc     el poema (title, author, tipo, updated)
  * @param {object} [o]
  * @param {string} [o.mentor]   nombre de quien revisa (ajuste de la Biblioteca)
- * @param {number} [o.version]  número del guardado
+ * @param {number} [o.version]  número del avance (cada guardado es un avance)
  * @param {string} [o.fecha]    ISO; por defecto, la última modificación
  */
 export function citaMLA(doc, { mentor = '', version = 0, fecha } = {}) {
@@ -51,7 +51,7 @@ export function citaMLA(doc, { mentor = '', version = 0, fecha } = {}) {
     partes.push('Poema inédito' + (mentor ? `, revisado por ${mentor}` : ''));
     if (DESCRIPCION[doc.tipo]) partes.push(DESCRIPCION[doc.tipo]);
   }
-  if (version) partes.push(`versión ${version}`);
+  if (version) partes.push(`avance ${version}`);
   partes.push('Laboratorio del Poeta');
   partes.push(fechaLarga(fecha || doc.updated || new Date().toISOString()));
   // el título va entre comillas; si termina en signo propio, el punto queda dentro y no se repite

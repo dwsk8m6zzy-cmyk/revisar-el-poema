@@ -288,7 +288,8 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 
 ## Guardar, PDF y trayectoria
 
-- **Guardar** crea versiones numeradas, como en la versión de Grok.
+- **Preguntas dentro de la página** (16-12-2026): nunca `confirm()` ni `prompt()` del navegador; en el iPad hacen reaparecer la barra de Safari que la persona ocultó. Se usa `js/dialogo.js`.
+- **Guardar** crea avances numerados, como los guardados de la versión de Grok. **Términos de la génesis** (16-12-2026): *avance* es cada estado del texto, escrito o mental (recordado, presente o proyectado); el avance escrito es el «estado» de la crítica genética, y el mental amplía la noción a lo que no deja huella. *Variante*: diferencia puntual entre dos avances. *Versión*: reescritura global. «Estado» queda reservado para el estado narrativo.
 - **Guardado automático** de cada cambio, con «Recuperar lo que estabas haciendo».
 - **PDF de la revisión**, con el formato actual de la versión de Grok:
   - Revisión;
@@ -297,11 +298,11 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 
   Le suma la página **Verso a verso**:
   - columnas: número, inicio, final si cambió, operador y fundamento;
-  - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para la próxima versión» (la Lista).
+  - debajo, Anotaciones del mentor (el Registro), el Esquema y «Para el próximo avance» (la Lista).
 - **Cita según la MLA** (16-12-2026): todo PDF y toda versión que se lee llevan al pie, bajo «Obra citada», la referencia del trabajo, para citarlo (también en una tesis); arriba, título, autor y fecha como encabezado. Formato (`js/cita.js`), con la ortotipografía de la RAE:
-  - alumno: Pérez, Ana. «Mar de sal». Poema inédito, revisado por Nombre Apellido, sesión de mentoría, versión 3, Laboratorio del Poeta, 16 de diciembre de 2026.
+  - alumno: Pérez, Ana. «Mar de sal». Poema inédito, revisado por Nombre Apellido, sesión de mentoría, avance 3, Laboratorio del Poeta, 16 de diciembre de 2026.
   - visitante: igual, con «encuentro»; poema propio: «Poema inédito»; autor consagrado: «Análisis de Nombre Apellido».
-  - El autor se invierte (Apellido, Nombre) cuando son dos palabras o viene con coma; con más palabras no se adivina: se escribe «Apellidos, Nombre». La versión es el número del guardado. El nombre del mentor se escribe una vez en la Biblioteca («Para las citas») y queda en el dispositivo.
+  - El autor se invierte (Apellido, Nombre) cuando son dos palabras o viene con coma; con más palabras no se adivina: se escribe «Apellidos, Nombre». El avance es el número del guardado. El nombre del mentor se escribe una vez en la Biblioteca («Para las citas») y queda en el dispositivo.
 - **Nombre de los archivos:** «Persona — Título» (como una referencia: autor, obra), así en cada carpeta se agrupan por persona; si el poema es de un alumno de la lista, con el nombre de la lista.
 - **PDF de la trayectoria:** una página por guardado, marcando qué cambió respecto del anterior.
 - **Sin zoom accidental:** tocar varias veces con el dedo o el lápiz nunca agranda la página (en la versión de Grok, el doble toque de Safari la agranda entera). El tamaño de letra se cambia con A− y A+; el pellizco con dos dedos sigue disponible. Cómo (16-12-2026): todos los botones llevan `touch-action: manipulation` (el doble toque ya no agranda) y los campos de texto tienen al menos 16 px (Safari agranda al escribir en uno más chico). No se usa `maximum-scale=1`: impediría el pellizco en Android. Refuerzo (16-12-2026, porque Safari en el iPad igual agrandaba): el segundo toque rápido fuera del poema se toma como un toque común; se cancela el zoom y, si fue sobre un botón, se aprieta igual (`sinZoomDobleToque` en `js/main.js`). El poema, En espera y Elaborar conservan sus gestos de doble toque.

@@ -11,13 +11,13 @@ test('autor: Apellido, Nombre; con coma se respeta; con más de dos palabras no 
   assert.equal(autorMLA(''), '');
 });
 
-test('alumno: poema inédito, revisado por el mentor, sesión de mentoría, versión, Laboratorio, fecha', () => {
+test('alumno: poema inédito, revisado por el mentor, sesión de mentoría, avance, Laboratorio, fecha', () => {
   assert.equal(
     citaMLA({ title: 'Mar de sal', author: 'Ana Pérez', tipo: 'alumno', updated: F }, { mentor: 'Laura Méndez', version: 3 }),
-    'Pérez, Ana. «Mar de sal». Poema inédito, revisado por Laura Méndez, sesión de mentoría, versión 3, Laboratorio del Poeta, 16 de diciembre de 2026.');
+    'Pérez, Ana. «Mar de sal». Poema inédito, revisado por Laura Méndez, sesión de mentoría, avance 3, Laboratorio del Poeta, 16 de diciembre de 2026.');
 });
 
-test('sin mentor ni versión; visitante: encuentro', () => {
+test('sin mentor ni avance; visitante: encuentro', () => {
   assert.equal(citaMLA({ title: 'Lluvia', author: 'Beto Gómez', tipo: 'visitante', updated: F }),
     'Gómez, Beto. «Lluvia». Poema inédito, encuentro, Laboratorio del Poeta, 16 de diciembre de 2026.');
 });

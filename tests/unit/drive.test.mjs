@@ -209,8 +209,8 @@ test('lectura: título, autor, fecha larga, poema numerado e inicio si cambió',
   const txt = lectura(d);
   assert.match(txt, /^Mar\nAna\nRevisión del 16 de diciembre de 2026/);
   assert.match(txt, /  1  la sal\n  2  del mar/);
-  assert.ok(!txt.includes('VERSIÓN DE INICIO'));
-  assert.match(lectura(d, { mentor: 'L. G.', version: 2 }), /OBRA CITADA\n\nAna\. «Mar»\. Poema inédito, versión 2, Laboratorio del Poeta, 16 de diciembre de 2026\.\n$/);
+  assert.ok(!txt.includes('PRIMER AVANCE'));
+  assert.match(lectura(d, { mentor: 'L. G.', version: 2 }), /OBRA CITADA\n\nAna\. «Mar»\. Poema inédito, avance 2, Laboratorio del Poeta, 16 de diciembre de 2026\.\n$/);
   assert.equal(fechaLarga('2026-03-01T12:00:00Z'), '1 de marzo de 2026');
 });
 

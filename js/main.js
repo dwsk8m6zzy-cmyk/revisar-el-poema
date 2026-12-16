@@ -12,6 +12,7 @@ import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 import { Drive, CARPETAS, alumnoDe } from './drive.js';
 import { PICKER_KEY } from './config.js';
+import { preguntar } from './dialogo.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -358,7 +359,7 @@ async function reintegrate(id, at) {
   return res === true;
 }
 
-const ask = (msg) => Promise.resolve(confirm(msg));
+const ask = (msg) => preguntar(msg);
 
 function draw() {
   if (!hist) return;
@@ -634,7 +635,7 @@ function wire() {
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);
-  $('#restore').onclick = () => { if (confirm(t('confirmarRestaurar'))) apply(t('op_restaurar'), (d) => M.restore(d)); };
+  $('#restore').onclick = async () => { if (await preguntar(t('confirmarRestaurar'))) apply(t('op_restaurar'), (d) => M.restore(d)); };
 
   addEventListener('keydown', (e) => {
     if (!hist || e.target.closest('input, textarea')) return;

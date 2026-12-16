@@ -27,7 +27,7 @@ test('leyenda guardada se completa con el catálogo', () => {
 test('textos: los dos idiomas tienen las mismas claves', () => {
   assert.deepEqual(missing(), []);
   setLang('en');
-  assert.equal(t('guardadoN', { n: 3 }), 'Save 3');
+  assert.equal(t('guardadoN', { n: 3 }), 'Stage 3 saved');
   setLang('es');
 });
 

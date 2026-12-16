@@ -81,8 +81,8 @@ export function lectura(doc, { mentor = '', version = 0 } = {}) {
     return lines.map((l) => (l.gap ? '' : l.slot ? '' : `${String(nums[l.id]).padStart(3)}  ${'    '.repeat(l.ind || 0)}${lineText(doc, l)}`)).join('\n');
   };
   const out = [doc.title || 'Sin título', doc.author || '', `Revisión del ${fechaLarga(doc.updated || new Date().toISOString())}${mentor ? ' · ' + mentor : ''} · Laboratorio del Poeta`, ''];
-  out.push('VERSIÓN REVISADA', '', verso(doc.cur), '');
-  if (plain(doc, 'orig') !== plain(doc, 'cur')) out.push('VERSIÓN DE INICIO', '', verso(doc.orig), '');
+  out.push('AVANCE REVISADO', '', verso(doc.cur), '');
+  if (plain(doc, 'orig') !== plain(doc, 'cur')) out.push('PRIMER AVANCE', '', verso(doc.orig), '');
   const r = strokeRegister(doc);
   if (r.lines.length) {
     out.push('ANOTACIONES', '');

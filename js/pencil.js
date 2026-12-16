@@ -10,6 +10,7 @@ import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
 import { t } from './i18n.js';
 import { h } from './render.js';
+import { preguntar, pedir } from './dialogo.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}) => {
@@ -169,15 +170,15 @@ export function createPencil(api) {
         const name = m.nombre || m.texto || t('signoPropio');
         const pick = btn(name, cur.some((x) => sameFree(x, m)), () => chooseItem(sign),
           m.trazo ? (() => { const i = icon(''); i.setAttribute('viewBox', '0 0 24 24'); i.setAttribute('width', 20); i.setAttribute('height', 20); i.append(sv('path', { d: m.trazo })); return i; })() : m.texto, { class: 'pb mine' });
-        const del = btn(t('quitarSigno') + ': ' + name, null, () => {
-          if (!confirm(t('confirmarQuitarSigno', { n: name }))) return;
+        const del = btn(t('quitarSigno') + ': ' + name, null, async () => {
+          if (!(await preguntar(t('confirmarQuitarSigno', { n: name })))) return;
           forget(m);
           api.redraw();
         }, '−', { class: 'pb del' });
         return h('span', { class: 'mineg' }, pick, del);
       }),
-      btn(t('otroSigno'), null, () => {
-        const v = prompt(t('escribiSigno'));
+      btn(t('otroSigno'), null, async () => {
+        const v = await pedir(t('escribiSigno'));
         if (v && v.trim()) { remember({ texto: v.trim() }); chooseItem({ texto: v.trim() }); }
       }, t('otro'), { class: 'pb wide' }),
       btn(t('dibujarSigno'), pen.tool === 'signo', () => set({ tool: pen.tool === 'signo' ? 'lapiz' : 'signo' }), t('dibujarSigno'), { class: 'pb wide' }));
@@ -191,8 +192,8 @@ export function createPencil(api) {
         btn(t('temaLetras'), is('auto') && th.estilo !== 'numero', () => setTheme({ tema: 'auto', estilo: 'letra' }), t('temaLetras'), { class: 'pb wide' }),
         btn(t('temaNumeros'), is('auto') && th.estilo === 'numero', () => setTheme({ tema: 'auto', estilo: 'numero' }), t('temaNumeros'), { class: 'pb wide' }),
         THEMES.map((c) => btn(t('tema') + ' ' + c, is(c), () => setTheme({ tema: c }), c)),
-        btn(t('otro'), th && th.tema !== 'auto' && th.tema !== OFF_THEME && !THEMES.includes(th.tema), () => {
-          const v = prompt(t('escribiTema'), th && th.tema !== 'auto' ? th.tema : '');
+        btn(t('otro'), th && th.tema !== 'auto' && th.tema !== OFF_THEME && !THEMES.includes(th.tema), async () => {
+          const v = await pedir(t('escribiTema'), th && th.tema !== 'auto' ? th.tema : '');
           if (v != null && v.trim()) setTheme({ tema: v.trim() });
         }, t('otro'), { class: 'pb wide' }),
         btn(t('fueraTema'), is(OFF_THEME), () => setTheme({ tema: OFF_THEME }), OFF_THEME),
@@ -279,11 +280,13 @@ export function createPencil(api) {
     if (pen.tool === 'signo') {
       if (c.pts.length < 3) return;
       const trazo = toSign(c.pts);
-      const nombre = prompt(t('nombreSigno')) || '';
-      remember({ trazo, nombre: nombre.trim() });
       pen.tool = 'lapiz';
-      chooseItem(nombre.trim() ? { trazo, nombre: nombre.trim() } : { trazo });
-      api.toast(t('signoGuardado'));
+      pedir(t('nombreSigno')).then((v) => {
+        const nombre = (v || '').trim();
+        remember({ trazo, nombre });
+        chooseItem(nombre ? { trazo, nombre } : { trazo });
+        api.toast(t('signoGuardado'));
+      });
       return;
     }
     const geo = measure(c.poemEl);
@@ -421,9 +424,9 @@ export function createPencil(api) {
   }
 
   /** Borra todo lo dibujado con el lápiz. Se puede deshacer. */
-  function clearAll() {
+  async function clearAll() {
     const n = api.doc().strokes.length;
-    if (!n || !confirm(t('confirmarBorrarTodo', { n }))) return;
+    if (!n || !(await preguntar(n === 1 ? t('confirmarBorrarUno') : t('confirmarBorrarTodo', { n }), { si: t('borrarTodo') }))) return;
     api.apply(t('op_borrarTodo'), (d) => { d.strokes = []; return true; });
     api.toast(t('borradoTodo'));
   }
