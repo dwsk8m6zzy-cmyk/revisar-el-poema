@@ -1,112 +1,149 @@
 # PDF de entrega: el modelo de devolución
 
-Pedido de la persona (16-12-2026): la entrega de un poema no es solo el antes y el después, sino una devolución completa. Debe decir qué corregir y también qué ejercicios hacer a partir de eso. El formato mezcla los documentos que compartió, y el PDF que se guarda debe seguirlo exactamente.
+**Pedido de la persona (16-12-2026).** La entrega es una devolución completa, no solo el antes y el después. Debe:
+- servir al poema y también a la escritura: las capacidades que el poema dejó ver;
+- mirar el próximo proceso, no solo el producto;
+- decir qué conservar, qué explorar y qué reparar;
+- no abrumar: exactamente lo que el alumno necesita para seguir.
 
-Fuentes del formato:
-- «Plantilla comparada» (Drive): «Revision Semilla.html» y «Revision Kilometros.html». Las dos usan la misma hoja de estilos; sus medidas se copian tal cual.
-- `semilla.pdf` del sitio.
-- El PDF de la versión de Grok («trayectoria.pdf»: revisión detallada, tres niveles, qué se decide).
-- El *Kit de inicio poético*: Outfit y amarillo; Checklist de diez bloques; Cuaderno de trabajo; Revisiones por rondas; «Cómo leer las marcas».
-- «Dispositivos visuales de revisión poética»: antes → después → fundamento; trayectoria $T_0 \xrightarrow{\varepsilon_1} T_1$; cuadro de decisiones.
-- «Protocolo integral de feedback»: nueve fases; no más de tres prioridades; describir antes de prescribir.
+Todo sale solo al entregar. El mentor completa algunos cuadros breves, nada más.
 
-Ejemplo completo:
-- datos: `docs/entrega/semilla.mjs`;
-- vista: `docs/entrega/semilla.html`;
-- código: `js/entrega.js`.
+**Formato.** El PDF mezcla los documentos de la persona:
+- «Plantilla comparada» (HTML): la página de revisión, exacta;
+- `semilla.pdf`;
+- el PDF de la versión de Grok;
+- el *Kit de inicio poético*: voz, checklist, cuaderno y rondas;
+- «Dispositivos visuales de revisión poética»;
+- «Protocolo integral de feedback».
 
-## El modelo
+**Archivos.**
+- Datos de ejemplo: `docs/entrega/semilla.mjs`.
+- Vista: `docs/entrega/semilla.html`.
+- Código: `js/entrega.js`.
 
-Una entrega es la tupla
-$$\mathcal{E} = \langle T_0,\ T_n,\ N,\ L,\ D,\ P,\ F \rangle$$
-donde:
-- $T_0, T_n$: el primer avance y el último;
-- $N = (\nu_1, \dots, \nu_k)$: las notas, cada una $\nu_i = \langle \text{recurso}, \text{lugar}, \text{operador}, \text{texto}, \text{utilidad}, b_i \rangle$, con $b_i \in \{1, \dots, 10\}$ un bloque de la checklist del Kit;
-- $L$: la lectura devuelta;
-- $D = \langle C, M, R \rangle$: conservar, modificar, revisar antes de decidir;
-- $P$: el plan de reescritura;
-- $F$: la ficha de progreso.
+## Principio
 
-**Puente entre corregir y ejercitar.** Cada nota cae en un bloque, y cada bloque tiene un ejercicio:
-$$\beta : N \to \{1,\dots,10\}, \qquad \eta : \{1,\dots,10\} \to \text{Ejercicios}.$$
+El feedback sirve cuando el autor puede responder tres preguntas (Sadler, 1989; Hattie y Timperley, 2007):
+- **¿Adónde voy?** Su intención.
+- **¿Dónde estoy?** La lectura devuelta, lo que se puso de relieve, la revisión.
+- **¿Cómo sigo?** Un foco, un plan y la toma de conciencia del proceso.
 
-Si el mentor no elige el bloque, lo sugiere el operador del Registro:
+El PDF las recorre en ese orden: describe antes de prescribir, y lo creativo va antes que lo editorial.
 
-| Operador | Bloque sugerido |
+## No una regla de tres: un foco y tres direcciones
+
+Fijar «tres prioridades» siempre es arbitrario. El modelo tiene **un solo foco**: la capacidad que más pide este poema. Lo demás no se pierde: queda en la ficha como «para más adelante».
+
+El plan tiene **una tarjeta por dirección**, y solo si esa dirección tiene algo. Por eso son de uno a tres ejercicios, según lo que el poema necesite:
+
+| Dirección | De dónde sale | Ejercicio |
+|---|---|---|
+| Reparar | El foco: el bloque de la checklist que más pesa | El del Cuaderno para ese bloque |
+| Explorar | La marca «explorar», «duda» o «a revisar» más relevante | La pregunta de exploración del mentor (revisión creativa, b) |
+| Desarrollar | Lo que se conserva: un acierto o hallazgo con bloque | «Llevalo a otro poema»: transferencia a un poema nuevo |
+
+**Peso de un bloque.** Cuenta las notas del Registro y las marcas para reparar. Pesa más lo relevante (▲) y, sobre todo, lo que vuelve de poemas anteriores, que es un patrón de la escritura y no del poema:
+$$\operatorname{peso}(b) = \sum_{\nu \in \beta^{-1}(b)} \bigl(1 + [\nu\ \blacktriangle]\bigr) \;+\; \sum_{\mu \in \mathrm{Rep},\ \beta(\mu)=b} \bigl(1 + [\mu\ \blacktriangle]\bigr) \;+\; 2\,[\,b \in \text{patrones previos}\,]$$
+
+El foco es el bloque de más peso: $\operatorname{foco} = \arg\max_b \operatorname{peso}(b)$. Si el mentor elige otro, rige el suyo.
+
+## Lo que se puso de relieve
+
+Las marcas del mentor sobre el poema ya dicen qué hacer con cada pasaje. No hay que escribirlo de nuevo:
+
+| Dirección | Sellos y juicios del lápiz |
 |---|---|
-| supresión | 9 Cortes |
-| adición | 1 Imagen |
-| sustitución | 1 Imagen |
-| negación | 2 Paradoja |
-| corte de verso | 4 Ritmo |
-| unión de versos | 4 Ritmo |
-| puntuación | 4 Ritmo |
-| permutación | 6 Claridad |
-| traslado | 6 Claridad |
+| Conservar | ✓ acierto, ✦ hallazgo, ✓ funciona |
+| Explorar | ⌕ explorar, ? duda, ? a revisar |
+| Reparar | ✗ no funciona, − aligerar, @ seguir trabajando |
 
-Las prioridades son los bloques con más notas (en un empate, el de la primera nota), como mucho tres (Protocolo):
-$$\Pi = \operatorname{top}_3 \bigl( b \mapsto |\beta^{-1}(b)| \bigr), \qquad P.\text{ejercicios} = \eta(\Pi).$$
+Esto reemplaza al cuadro «Conservar / Modificar / Revisar antes de decidir». Señala un acierto solo cuando orienta qué conservar (Protocolo, pauta 4).
 
-Así la devolución queda trazable: cada ejercicio dice «Por las notas 1, 6» y remite al Kit.
+## Las páginas (cuatro)
 
-## Las páginas
+**I · Lectura y revisión** (Latin Modern)
 
-**Parte I · Revisión.** En Latin Modern, con la plantilla «Revisión comparada» exacta.
+1. **Devolución de «Título».**
+   - **Tu intención:** la nota de intención del alumno, si la hay.
+   - **Lectura devuelta:** qué queda, qué imaginé, dónde me detuve.
+   - **Lo que se puso de relieve:** Conservar, Explorar, Reparar, con las citas y los versos.
+   - **Obra citada:** la cita MLA.
+2. **Revisión de «Título».** La plantilla «Revisión comparada» exacta: Antes y Después numerados, con los subrayados gris y amarillo, y las Notas explicativas.
 
-Medidas (1 rem = 12 pt):
-- tamaños: título 17 pt, subtítulo 10, titulillos 14, poema 12, notas 11, pie 9, números 8;
-- página A4, márgenes de 2,5 cm a los lados;
-- subrayados: gris `#999` en el antes, amarillo `#f5d60d` en el después.
+**II · Para seguir** (Outfit y amarillo, como el Kit)
 
-| Página | Contenido | Sale de |
-|---|---|---|
-| 1. Revisión | Título, «Mentoría individual», Antes / Después numerados con subrayados, Notas explicativas (recurso en cursiva, lugar, texto y, si hay, «Utilidad»), oración de cierre | Antes y después: los avances. Notas: el Registro de operaciones y de fundamentos, que el mentor completa |
-| 2. Lectura y decisiones | Lectura devuelta (80 a 120 palabras, primera persona; Protocolo, fase 3); trayectoria $T_0 \to T_1 \to \dots$ con las operaciones de cada paso; Qué se decide: Conservar / Modificar / Revisar antes de decidir; Obra citada (MLA) | Lectura y decisiones: el mentor. Trayectoria: los avances guardados. Cita: `js/cita.js` |
+3. **Tu escritura en este poema.**
+   - Tres capacidades: *Ya sabés* (lo que se conserva), *Tu foco* y *Por abrir* (lo que se explora). Es la mirada sobre la escritura, no solo sobre el poema.
+   - El objetivo del próximo avance, en una oración.
+   - De una a tres tarjetas: Reparar, Explorar, Desarrollar.
+   - Cómo vas a saber que lo lograste, con un criterio verificable por bloque.
+   - La lectura modelo.
+4. **Tu próximo proceso.**
+   - **Toma de conciencia:** Antes de escribir, Mientras escribís, Al revisar. Son preguntas sobre el propio proceso, no sobre el producto, y van solo sobre el foco, lo que hay que abrir y la intención. Cada una lleva su bloque.
+   - **Qué hiciste con cada sugerencia** (adoptada, adaptada o rechazada, y por qué), más «lo que aprendí, en una oración». La completa el alumno y la trae con su próximo avance.
+   - **Tu proceso hasta acá:**
+     - la trayectoria $T_0 \to T_1 \to \dots$;
+     - el patrón que vuelve, en notación formal;
+     - el recurso incorporado;
+     - lo que no hay que perder;
+     - lo que queda para más adelante.
 
-**Parte II · Para seguir.** En Outfit y amarillo, como el Kit, sobre papel `#fbfaf7`.
+Una sección sin datos no sale.
 
-| Página | Contenido | Sale de |
-|---|---|---|
-| 3. Tu plan de reescritura | Objetivo en una oración; dos o tres ejercicios del Cuaderno aplicados al poema propio, con renglones; lectura modelo con pregunta guía; criterio de logro y fecha | Ejercicios: $\eta(\Pi)$, automático, editable. Objetivo, lectura y criterio: el mentor |
-| 4. Checklist y decisiones | Cómo leer las marcas; los bloques de $\Pi$ con sus casillas; Nota de decisiones (cada sugerencia: adoptada, adaptada o rechazada, y por qué) | Automático; la tabla la completa el alumno con su próximo avance (Protocolo, fase 7) |
-| 5. Ficha de progreso | Fecha y texto, prioridades, patrón recurrente con su notación formal, recurso incorporado, próximo objetivo | Prioridades: automático. Lo demás: el mentor |
+## Qué escribe el mentor
 
-Reglas:
-- Las páginas 2 y 5 aparecen solo si tienen contenido.
-- Las notas no llevan los chips de bloque, para no alterar la plantilla; la relación se lee en la Parte II.
-- El patrón de la ficha se escribe en notación formal, con la de `docs/DISENO.md`. Por ejemplo, la supresión aplicada: $\tau_{n+1} = \tau_n \setminus (\mathit{Adj}_{emo} \cup \mathit{Conect}_{expl})$.
+Al entregar, una hoja con cuadros breves. Todos son optativos, y los que se completan solos vienen ya escritos:
 
-## Ejercicios por bloque
+1. **Lectura devuelta:** tres renglones (qué queda, qué imaginé, dónde me detuve). La aplicación los une en un párrafo.
+2. **Foco:** viene propuesto, con su objetivo y su criterio de logro; se puede cambiar.
+3. **Pregunta de exploración:** se escribe junto a la marca «explorar» del poema.
+4. **Lectura modelo:** obra y pregunta guía.
+5. **Patrón que vuelve:** viene propuesto si el bloque ya fue foco en poemas anteriores.
 
-Del Cuaderno de trabajo y la Checklist del Kit, en `EJERCICIOS` de `js/entrega.js`:
+Sale solo, de la aplicación:
+- la intención, si el alumno la escribió;
+- lo que se puso de relieve (las marcas);
+- el antes y el después (los avances);
+- las notas: el Registro de operaciones y su bloque sugerido;
+- el foco, los ejercicios, el criterio de logro;
+- la toma de conciencia;
+- la tabla de decisiones, la trayectoria y la cita.
 
-| Bloque | Ejercicio | Del Kit |
-|---|---|---|
-| 1 Imagen | De lo abstracto a lo concreto | Cuaderno 2 · 2 |
-| 2 Paradoja | Una paradoja de todos los días | Cuaderno 1 · 3 |
-| 3 Verbos | Cambiá el «es» | Cuaderno 2 · 5 |
-| 4 Ritmo | Dos cortes para una oración | Cuaderno 3 · 1 |
-| 5 Rima | La palabra verdadera | Checklist 5 |
-| 6 Claridad | Tu poema en una oración | Cuaderno 2 · 1 |
-| 7 Impacto | Tus raíces | Cuaderno 1 · 2 |
-| 8 Lo obvio | Sugerir en lugar de nombrar | Checklist 8 |
-| 9 Cortes | Sacar la explicación | Revisiones, ronda 4 |
-| 10 Voz alta | Lectura final en voz alta | Checklist 10 |
+## Ejercicios, criterios y toma de conciencia por bloque
 
-## En la aplicación (pendiente, paso 3 del orden de trabajo)
+Están en `BLOQUES`, `EJERCICIOS` y `CONCIENCIA` de `js/entrega.js`. Salen del Cuaderno de trabajo, la Checklist y las Revisiones del Kit:
 
-1. **«Entregar»** (botón de Drive) abre una hoja previa con lo que falta escribir:
-   - lectura devuelta;
-   - utilidad de cada nota;
-   - decisiones;
-   - objetivo, lectura modelo, criterio;
-   - patrón.
+| Bloque | Capacidad | Ejercicio | Del Kit |
+|---|---|---|---|
+| 1 Imagen | concretar: hacer ver, oír y tocar | De lo abstracto a lo concreto | Cuaderno 2 · 2 |
+| 2 Paradoja | sostener una paradoja | Una paradoja de todos los días | Cuaderno 1 · 3 |
+| 3 Verbos | poner la escena en movimiento | Cambiá el «es» | Cuaderno 2 · 5 |
+| 4 Ritmo | hacer oír el poema | Dos cortes para una oración | Cuaderno 3 · 1 |
+| 5 Rima | hacer que el sonido sume sentido | La palabra verdadera | Checklist 5 |
+| 6 Claridad | conducir al lector | Tu poema en una oración | Cuaderno 2 · 1 |
+| 7 Impacto | decir lo propio | Tus raíces | Cuaderno 1 · 2 |
+| 8 Lo obvio | desviar lo esperable | Sugerir en lugar de nombrar | Checklist 8 |
+| 9 Cortes | confiar en la imagen y sacar lo que explica | Sacar la explicación | Revisiones, ronda 4 |
+| 10 Voz alta | escucharte | Lectura final en voz alta | Checklist 10 |
 
-   Todo se puede dejar vacío; la página correspondiente no sale.
-2. El PDF se produce en el navegador, sin servidor, y se sube a la carpeta compartida del alumno en lugar del .txt.
-3. El documento guarda lo que el mentor escribió (`doc.entrega`). En la próxima entrega, la ficha anterior y la Nota de decisiones del alumno se leen junto con la nueva.
+Si el mentor no elige el bloque de una nota, lo sugiere el operador:
 
-Dudas de notación:
-- La plantilla aprobada escribe «vv. 1–2» con raya corta (–).
-- La skill de notación dice «vv. 3-5» con guion.
-- Mientras la persona no decida, se respeta la plantilla.
+| Operador | Bloque |
+|---|---|
+| supresión | 9 |
+| adición, sustitución | 1 |
+| negación | 2 |
+| corte, unión, puntuación | 4 |
+| permutación, traslado | 6 |
+
+## Pendiente
+
+**En la aplicación** (paso 3 del orden de trabajo):
+- El botón de Drive abre la hoja de cuadros, produce el PDF en el navegador y lo sube a la carpeta del alumno en lugar del .txt.
+- `doc.entrega` guarda lo escrito. El foco y el patrón de cada entrega se acumulan por alumno, para el peso de lo que vuelve.
+
+**Variantes:**
+- Revisión creativa: Texto y Alternativas con letras A, B, C; subrayado continuo para reparar y punteado para aprovechar. Va cuando el poema está en su primera versión.
+- Nota de intención del alumno, en el enlace del campus.
+
+**Notación:** la plantilla escribe «vv. 1–2» con raya corta y la skill de notación, «vv. 3-5» con guion. Por ahora se respeta la plantilla.

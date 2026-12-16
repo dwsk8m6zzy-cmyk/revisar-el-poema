@@ -1,6 +1,6 @@
 // Ejemplo de datos de entrega: «Semilla», la revisión pública del sitio
-// (laboratoriodelpoeta.com/revision/semilla.pdf). La lectura devuelta, las
-// decisiones, el plan y la ficha son de ejemplo, para ver el formato.
+// (laboratoriodelpoeta.com/revision/semilla.pdf). La intención, la lectura devuelta,
+// las marcas, el foco y lo demás son de ejemplo, para ver el formato.
 export default {
   titulo: 'Semilla',
   modalidad: 'Mentoría individual',
@@ -26,26 +26,28 @@ export default {
     { recurso: 'Corrección de puntuación', lugar: 'v. 11', operador: 'puntuacion', bloque: 4, texto: 'la coma tras «Se mira» pasa a punto y coma.' },
   ],
   cierre: 'La herramienta principal es la depuración de adjetivos y conectores explicativos.',
-  lectura: 'Lo que me queda después de leerlo es la semilla mirándose: una planta que ya dio flores y todavía no se reconoce. Imaginé un jardín de invierno, la tierra fría y la lluvia como único cuidado. Me detuve en «y eso no le deja»: ahí el poema me explicaba lo que yo ya estaba sintiendo, y la imagen perdía fuerza. También en «Semilla melancólica», que me anticipaba la emoción antes de que el poema me la diera. Lo que más vive es el contraste entre lo que fue y lo que es: es el centro del poema y merece todo el espacio.',
-  trayectoria: [
-    { nombre: 'borrador', resumen: '12 versos, 2 estrofas; título «Semilla melancólica».' },
-    { nombre: 'avance 2', ops: 'supresión, sustitución, adición, traslado, corte', resumen: '13 versos, 3 estrofas (2, 7, 4); título «Semilla».' },
+  intencion: 'Quería mostrar algo que crece pero no puede soltar lo que fue.',
+  fechaTexto: '16 de diciembre de 2026',
+  lectura: {
+    queda: 'Lo que me queda después de leerlo es la semilla mirándose: una planta que ya dio flores y todavía no se reconoce.',
+    imagine: 'Imaginé la tierra fría y la lluvia como único cuidado, y sentí que el poema avanzaba con el crecimiento.',
+    detuve: 'Me detuve en «y eso no le deja»: ahí el poema me explicaba lo que yo ya estaba sintiendo. También en «Semilla melancólica», que me anticipaba la emoción antes de que el poema me la diera.',
+  },
+  // marcas del lápiz sobre el poema: sellos y juicios (js/legend.js, js/heads.js)
+  marcas: [
+    { tipo: 'hallazgo', cita: 'la semilla que fue / no le deja ver el árbol que es hoy', v: '12-13', bloque: 2, alta: true },
+    { tipo: 'acierto', cita: 'de las marchitas', v: '9', bloque: 1 },
+    { tipo: 'explorar', cita: 'Se mira', v: '11', bloque: 1, pregunta: '¿Qué ve la semilla cuando se mira? Escribí tres respuestas con una cosa concreta cada una, sin nombrar la tristeza.' },
+    { tipo: 'aligerar', cita: 'y eso no le deja', v: '11 (antes)', bloque: 9, alta: true },
+    { tipo: 'no-funciona', cita: 'Semilla melancólica', v: 'título', bloque: 9 },
   ],
-  decisiones: {
-    conservar: ['La oposición entre la semilla que fue y el árbol que es.', 'El verso «de las marchitas», sin cambios.'],
-    modificar: ['Los adjetivos y conectores que explican la emoción.', 'El orden de la estrofa final, para que el giro llegue con suspenso.'],
-    revisar: ['Si «Aquí» sitúa o sobra: probalo en voz alta con y sin él.'],
-  },
-  plan: {
-    objetivo: 'Que la imagen de la semilla diga sola lo que hoy explican los conectores.',
-    lectura: { obra: 'Alejandra Pizarnik, «Árbol de Diana» (1962).', pregunta: '¿Cómo dice una pérdida sin nombrar la emoción?' },
-    criterio: 'En el próximo avance no queda ningún conector explicativo («y eso», «porque», «siempre») y cada estrofa se sostiene con un solo verbo con movimiento.',
-    fecha: 'antes del próximo encuentro',
-  },
-  ficha: {
-    patron: 'Adjetivo o conector que declara la emoción que la imagen ya produce.',
-    formal: 'τ_{n+1} = τ_n ∖ (Adj_{emo} ∪ Conect_{expl})',
-    recurso: 'Elipsis verbal y deixis («Aquí, bajo la tierra / una semilla»).',
-  },
+  trayectoria: [
+    { nombre: 'borrador', resumen: '12 versos, 2 estrofas.' },
+    { nombre: 'avance 2', ops: 'supresión, sustitución, adición, traslado', resumen: '13 versos, 3 estrofas.' },
+  ],
+  foco: { objetivo: 'Que la imagen de la semilla diga sola lo que hoy explican los conectores.' },
+  lecturaModelo: { obra: 'Alejandra Pizarnik, «Árbol de Diana» (1962).', pregunta: '¿Cómo dice una pérdida sin nombrar la emoción?' },
+  patron: { texto: 'Adjetivo o conector que declara la emoción que la imagen ya produce.', formal: 'τ_{n+1} = τ_n ∖ (Adj_{emo} ∪ Conect_{expl})' },
+  recurso: 'Elipsis verbal y deixis («Aquí, bajo la tierra / una semilla»).',
   cita: 'Autor, Nombre. «Semilla». Poema inédito, revisado por Mentor, sesión de mentoría, avance 2, Laboratorio del Poeta, 16 de diciembre de 2026.',
 };
