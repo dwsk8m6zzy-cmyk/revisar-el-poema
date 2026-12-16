@@ -671,16 +671,47 @@ export function createPencil(api) {
       const id = key.slice(0, key.lastIndexOf('|'));
       ancho.set(id, Math.max(ancho.get(id) || 0, slotWidth(list)));
     }
+    // lugar que pide cada palabra a su izquierda y a su derecha
+    const lugar = new Map();
+    const pide = (id, l, r) => { const o = lugar.get(id) || { l: 0, r: 0 }; lugar.set(id, { l: Math.max(o.l, l), r: Math.max(o.r, r) }); };
     for (const [id, need] of ancho) {
-      const w = geo.byWord.get(id), el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
-      if (!w || !el) continue;
+      const w = geo.byWord.get(id);
+      if (!w) continue;
       const falta = Math.ceil((need - (w.x1 - w.x0)) / 2);
-      const actual = parseFloat(el.dataset.lugar) || 0;
-      if (falta > 0 && falta !== actual) {
-        el.style.marginLeft = el.style.marginRight = falta + 'px';
-        el.dataset.lugar = falta;
-        changed = true;
+      if (falta > 0) pide(id, falta, falta);
+    }
+    // figuras alrededor de palabras (óvalo, caja, triángulo, lazo): lo que la figura sobresale de su
+    // palabra no puede caer sobre la vecina; si no entra en el blanco entre palabras, se abre lo justo
+    const enRenglon = (w) => geo.ctx.words.filter((o) => o.line === w.line && Math.abs(o.y0 - w.y0) < 4);
+    for (const s of doc.strokes) {
+      if (!['figura', 'lazo'].includes(s.type) || !Array.isArray(s.ws)) continue;
+      const ws = s.ws.map((id) => geo.byWord.get(id)).filter(Boolean);
+      const filas = new Map();
+      for (const w of ws) { const k = w.line + '|' + Math.round(w.y0); if (!filas.has(k)) filas.set(k, []); filas.get(k).push(w); }
+      for (const fila of filas.values()) {
+        fila.sort((p, q) => p.x0 - q.x0);
+        const a = fila[0], z = fila[fila.length - 1];
+        const alto = Math.max(...fila.map((w) => w.y1 - w.y0)) + 8;
+        const sobra = s.type === 'lazo' || s.shape === 'ovalo' ? 8 : s.shape === 'triangulo' ? alto * 0.6 + 4 : 6;
+        const vecinos = enRenglon(a);
+        const antes = vecinos.filter((o) => o.x1 <= a.x0 + 1 && !s.ws.includes(o.id)).sort((p, q) => q.x1 - p.x1)[0];
+        const despues = vecinos.filter((o) => o.x0 >= z.x1 - 1 && !s.ws.includes(o.id)).sort((p, q) => p.x0 - q.x0)[0];
+        const ml = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(a.id)}"]`)?.style.marginLeft) || 0;
+        const mr = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(z.id)}"]`)?.style.marginRight) || 0;
+        if (antes) pide(a.id, Math.ceil(sobra + 3 - (a.x0 - antes.x1 - ml)), 0);
+        if (despues) pide(z.id, 0, Math.ceil(sobra + 3 - (despues.x0 - z.x1 - mr)));
       }
+    }
+    for (const [id, { l, r }] of lugar) {
+      const el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
+      if (!el) continue;
+      const L = Math.max(0, l), R = Math.max(0, r);
+      if (!L && !R) continue;
+      const clave = L + ',' + R;
+      if (el.dataset.lugar === clave) continue;
+      el.style.marginLeft = L + 'px'; el.style.marginRight = R + 'px';
+      el.dataset.lugar = clave;
+      changed = true;
     }
     if (changed) return true; // se vuelve a medir con el lugar nuevo
     const lines = geo.ctx.lines;
@@ -1240,7 +1271,7 @@ export function createPencil(api) {
     const lines = G.ctx.lines.filter((l) => G.ctx.words.some((w) => w.line === l.id));
     const borde = Math.max(...lines.map((l) => l.right)) + 22;
     glosas.sort((p, q) => p.y - q.y || p.x - q.x);
-    const ocupado = [];
+    const ocupado = [], tags = [];
     let ancho = 0;
     glosas.forEach((gl, i) => {
       const letra = 'abcdefghijklmnopqrstuvwxyz'[i % 26] + (i >= 26 ? Math.floor(i / 26) : '');
@@ -1248,7 +1279,10 @@ export function createPencil(api) {
       const tag = sv('text', { class: 'inklabel glosa', fill: gl.col, 'text-anchor': 'middle' });
       tag.textContent = letra;
       const cands = [[gl.x + 4, gl.y + 3], [gl.x - 6, gl.y + 3], [gl.x + 4, gl.y - 8], [gl.x + 4, gl.y + 12]];
-      const libre = cands.find(([cx, cy]) => !choca({ x0: cx - 4, x1: cx + 4, y0: cy - 9, y1: cy + 1 }, tintaTexto())) || cands[0];
+      const cands2 = [...cands, [gl.x + 10, gl.y + 3], [gl.x - 12, gl.y + 3], [gl.x + 10, gl.y - 8], [gl.x - 12, gl.y - 8], [gl.x + 10, gl.y + 12], [gl.x - 12, gl.y + 12]];
+      const obst = [...tintaTexto(), ...puntosTrazos(svg), ...tags];
+      const libre = cands2.find(([cx, cy]) => !choca({ x0: cx - 4, x1: cx + 4, y0: cy - 9, y1: cy + 1 }, obst)) || cands[0];
+      tags.push({ x0: libre[0] - 4, x1: libre[0] + 4, y0: libre[1] - 9, y1: libre[1] + 1 });
       tag.setAttribute('x', libre[0].toFixed(1)); tag.setAttribute('y', libre[1].toFixed(1));
       gl.g.append(tag);
       // la glosa, en el margen derecho, a la altura del verso de la punta (o el renglón libre siguiente)
