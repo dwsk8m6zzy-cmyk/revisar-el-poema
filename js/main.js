@@ -11,6 +11,7 @@ import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 import { Drive, CARPETAS, alumnoDe } from './drive.js';
+import { PICKER_KEY } from './config.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -188,10 +189,10 @@ async function seccionDrive() {
     h('h2', { text: t('alumnosDrive'), style: 'margin-top:32px' }),
     h('p', { class: 'hint', text: t('alumnosDriveAyuda') }),
     al.length ? h('ul', { class: 'alumnos' }, al.filter((a) => a.activo !== false).map(fila), al.filter((a) => a.activo === false).map(fila)) : null,
-    h('div', { class: 'row' }, cfg.clave ? add : null),
-    cfg.clave
-      ? h('p', { class: 'hint' }, t('claveLista'), ' ', cambiar)
-      : h('div', { class: 'row' }, clave, guardarClave));
+    h('div', { class: 'row' }, PICKER_KEY || cfg.clave ? add : null),
+    PICKER_KEY ? null
+      : cfg.clave ? h('p', { class: 'hint' }, t('claveLista'), ' ', cambiar)
+        : h('div', { class: 'row' }, clave, guardarClave));
 }
 
 /** Un poema que llega del sitio por la dirección (#nuevo=…) o por mensaje desde la página que la inserta. */
@@ -413,7 +414,7 @@ function tipoMenu(doc) {
 
 /** Elegir con el selector de Google la carpeta compartida de un alumno y sumarlo a la lista. */
 async function nuevoAlumno() {
-  const clave = (await drive.cfg()).clave;
+  const clave = PICKER_KEY || (await drive.cfg()).clave;
   if (!clave) { toast(t('faltaClave')); return null; }
   try {
     const f = await drive.elegirCarpeta(clave);

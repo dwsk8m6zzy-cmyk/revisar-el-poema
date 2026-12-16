@@ -19,4 +19,4 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 
 ## No tocar
 - La aplicación publicada por Grok en laboratoriodelpoeta.com: esta versión vive en otra dirección y no la reemplaza.
-- Sin claves, contraseñas ni datos de alumnos en el repositorio.
+- Sin claves, contraseñas ni datos de alumnos en el repositorio. Única excepción: `js/config.js`, con los datos públicos de Google que van dentro de la página por diseño (identificador de cliente y clave del selector restringida a nuestra dirección y al selector). El «secreto del cliente» nunca.
