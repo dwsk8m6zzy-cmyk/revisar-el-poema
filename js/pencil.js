@@ -33,8 +33,8 @@ const ICON = {
   'dos-copetes': '<path d="M3 8h13M11 3l5 5M16 3l5 5"/>',
   // dilema: la uve al revés, abierta hacia adelante (bifurcación)
   dilema: '<path d="M3 8h11M14 8l6-5M14 8l6 5"/>',
-  // seleccionar: la línea llega al lomo de un arco (elige, accede)
-  seleccionar: '<path d="M3 8h14M12 2.5q9 5.5 0 11"/>',
+  // seleccionar, como ⫝: la línea termina en una copa abierta hacia adelante (elige, accede)
+  seleccionar: '<path d="M3 8h9M17 3C14.2 3 12 5.2 12 8S14.2 13 17 13"/>',
   // transición: como un ancla, un semicírculo alrededor de la punta
   transicion: '<path d="M3 8h14M9.5 1.5L11.5 3c3 0 5.5 2.2 5.5 5s-2.5 5-5.5 5L9.5 14.5"/>',
   // transformación: atajo de ↦; la cola es tan alta como la cabeza, más corta que la barra
@@ -642,7 +642,7 @@ export function createPencil(api) {
       const lines = geo.ctx.lines.filter((l) => l.mid >= Math.min(a.y0, b.y0) - 1 && l.mid <= Math.max(a.y1, b.y1) + 1);
       const edge = Math.max(...lines.map((l) => l.right), a.x1, b.x1);
       // en los signos dobles, el segundo queda más allá de la punta: se le deja lugar antes de la palabra
-      const room = (e) => (normEnd(e).some((x) => ['doble-barra', 'doble-vertice', 'dos-copetes', 'dilema'].includes(x.s)) ? 7 : 0);
+      const room = (e) => (normEnd(e).some((x) => ['doble-barra', 'doble-vertice', 'dos-copetes', 'dilema', 'seleccionar'].includes(x.s)) ? 7 : 0);
       const p0 = { x: a.x1 + 3 + room(s.look.h0), y: (a.y0 + a.y1) / 2 }, p1 = { x: b.x1 + 3 + room(s.look.h1), y: (b.y0 + b.y1) / 2 };
       const g = group(svg, s);
       const d = rightArc(p0, p1, edge, { level });
@@ -1051,7 +1051,7 @@ export function createPencil(api) {
       case 'barra': line(bar(0)); break;
       case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
       case 'dilema': line(`M${at(0, 0)} L${at(S * 1.1, -S * 0.9)} M${at(0, 0)} L${at(S * 1.1, S * 0.9)}`); break;
-      case 'seleccionar': line(`M${at(-S * 0.8, -S)} Q${at(S * 0.75, 0)} ${at(-S * 0.8, S)}`); break;
+      case 'seleccionar': { const r = S * 0.85, k = 0.5523 * r; line(`M${at(r, -r)} C${at(r - k, -r)} ${at(0, -k)} ${at(0, 0)} C${at(0, k)} ${at(r - k, r)} ${at(r, r)}`); break; }
       case 'transicion': line(curva(0)); break;
       case 'vertice': case 'transformacion': line(vert(0)); break;
       case 'cola': line(`M${at(0, -S * 0.8)} L${at(0, S * 0.8)}`); break;

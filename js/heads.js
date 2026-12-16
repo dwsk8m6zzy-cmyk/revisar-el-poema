@@ -31,7 +31,7 @@ const groupOf = (s) => GROUPS.find((g) => g.items.includes(s));
 
 const GLYPH = {
   // en texto, la barra y la doble barra se escriben ⊣ y ⫤: | y ‖ ya son pausa (AFI) y cesura (métrica)
-  barra: '⊣', 'doble-barra': '⫤', media: '⇀', 'dos-copetes': '⇉', dilema: '<', seleccionar: '⟯', transicion: '≻', transformacion: '↦', vertice: '>', 'doble-vertice': '»',
+  barra: '⊣', 'doble-barra': '⫤', media: '⇀', 'dos-copetes': '⇉', dilema: '<', seleccionar: '⫝', transicion: '≻', transformacion: '↦', vertice: '>', 'doble-vertice': '»',
   sube: '↑', baja: '↓', abstracto: '○', saturacion: '⊙', concreto: '●', positivo: '⊕', negativo: '⊖',
   'rel-alta': '▲', 'rel-baja': '▼', agramatical: '*', anomalo: '#', variacion: '%', funciona: '✓', 'no-funciona': '✗', 'a-revisar': '?',
 };
