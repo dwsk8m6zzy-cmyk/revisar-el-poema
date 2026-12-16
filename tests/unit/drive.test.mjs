@@ -43,6 +43,7 @@ function falso() {
     const ok = (j) => ({ ok: true, status: 200, json: async () => j });
     if (method === 'GET') {
       const qq = u.searchParams.get('q');
+      if (!qq) { const f = files.get(u.pathname.split('/').pop()); return f ? ok({ name: f.name }) : { ok: false, status: 404, json: async () => ({}) }; }
       const tag = (qq.match(/key='rep' and value='([^']+)'/) || [])[1];
       if (tag) return ok({ files: [...files.values()].filter((f) => f.rep === tag) });
       const name = qq.match(/name='([^']+)'/)[1];
@@ -234,4 +235,45 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   await drive.guardar(d, { toque: true });
   assert.equal(txt.name, 'Ana Pérez — Mar.txt', 'lo compartido no se toca');
   assert.ok([...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar nuevo.json'));
+});
+
+/** Selector de Google de mentira: anota cómo se lo pidió y devuelve lo que se le indique. */
+function selector(win, elegir) {
+  const pedidos = [];
+  class V { constructor() { this.o = {}; } setIncludeFolders() { return this; } setSelectFolderEnabled() { return this; } setMimeTypes() { return this; } setOwnedByMe(x) { this.o.ajenas = !x; return this; } setParent(p) { this.o.padre = p; return this; } }
+  class B {
+    constructor() { this.p = { vistas: [], funciones: [] }; pedidos.push(this.p); }
+    addView(v) { this.p.vistas.push(v.o); return this; }
+    enableFeature(f) { this.p.funciones.push(f); return this; }
+    setOAuthToken() { return this; } setDeveloperKey() { return this; } setAppId() { return this; } setLocale() { return this; }
+    setTitle(t) { this.p.titulo = t; return this; }
+    setCallback(cb) { this.cb = cb; return this; }
+    build() { return { setVisible: () => this.cb({ action: 'picked', docs: elegir(this.p) }) }; }
+  }
+  win.google.picker = { DocsView: V, PickerBuilder: B, ViewId: { FOLDERS: 'f' }, Feature: { SUPPORT_DRIVES: 'sd', MULTISELECT_ENABLED: 'multi' }, Action: { PICKED: 'picked', CANCEL: 'cancel' } };
+  return pedidos;
+}
+
+test('Drive: el selector de alumnos arranca en la carpeta de Alumnos y suma varios de una vez', async () => {
+  const F = falso();
+  F.files.set('AL', { id: 'AL', name: 'Alumnos', parents: ['root'], folder: true });
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  let respuesta = [{ id: 'C1', name: 'Ana', parentId: 'AL' }, { id: 'C2', name: 'Bruno', parentId: 'AL' }];
+  const pedidos = selector(F.win, () => respuesta);
+  // primera vez: sin punto de partida, busca en todo; se marcan varias
+  assert.equal((await drive.sumarAlumnos('AIzaX')).length, 2);
+  assert.ok(pedidos[0].funciones.includes('multi'));
+  assert.ok(!pedidos[0].vistas.some((v) => v.padre));
+  assert.deepEqual((await drive.alumnos()).map((a) => a.nombre), ['Ana', 'Bruno']);
+  // queda como punto de partida la carpeta que las contiene
+  assert.deepEqual(await drive.inicioAlumnos(), { id: 'AL', nombre: 'Alumnos' });
+  respuesta = [{ id: 'C3', name: 'Carla', parentId: 'AL' }];
+  await drive.sumarAlumnos('AIzaX');
+  assert.equal(pedidos[1].vistas[0].padre, 'AL', 'la primera vista arranca en Alumnos');
+  // también se puede elegir a mano, una sola carpeta
+  respuesta = [{ id: 'OTRA', name: 'Mis alumnos', parentId: 'root' }];
+  assert.equal((await drive.elegirInicio('AIzaX')).id, 'OTRA');
+  assert.ok(!pedidos[2].funciones.includes('multi'));
+  assert.deepEqual(await drive.inicioAlumnos(), { id: 'OTRA', nombre: 'Mis alumnos' });
 });

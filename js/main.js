@@ -174,6 +174,11 @@ async function seccionDrive() {
   };
   const add = h('button', { class: 'btn', text: t('agregarAlumno') });
   add.onclick = () => { drive.preparar(); nuevoAlumno().then((f) => f && showStart()); };
+  const ini = cfg.inicioAlumnos;
+  const elegirIni = h('button', { class: 'btn chico', text: ini ? t('cambiarInicio') : t('elegirInicio') });
+  elegirIni.onclick = () => { drive.preparar(); elegirInicio().then((f) => f && showStart()); };
+  const inicio = h('p', { class: 'hint' },
+    ini ? (ini.nombre ? t('inicioEs', { x: ini.nombre }) : t('inicioSinNombre')) : t('inicioFalta'), ' ', elegirIni);
   const clave = h('input', { class: 'btn', style: 'flex:1;min-width:220px', placeholder: t('claveSelector'), 'aria-label': t('claveSelector'), autocomplete: 'off', spellcheck: 'false' });
   const guardarClave = h('button', { class: 'btn', text: t('guardarClave') });
   guardarClave.onclick = async () => {
@@ -189,6 +194,7 @@ async function seccionDrive() {
     h('h2', { text: t('alumnosDrive'), style: 'margin-top:32px' }),
     h('p', { class: 'hint', text: t('alumnosDriveAyuda') }),
     al.length ? h('ul', { class: 'alumnos' }, al.filter((a) => a.activo !== false).map(fila), al.filter((a) => a.activo === false).map(fila)) : null,
+    PICKER_KEY || cfg.clave ? inicio : null,
     h('div', { class: 'row' }, PICKER_KEY || cfg.clave ? add : null),
     PICKER_KEY ? null
       : cfg.clave ? h('p', { class: 'hint' }, t('claveLista'), ' ', cambiar)
@@ -417,10 +423,20 @@ async function nuevoAlumno() {
   const clave = PICKER_KEY || (await drive.cfg()).clave;
   if (!clave) { toast(t('faltaClave')); return null; }
   try {
-    const f = await drive.elegirCarpeta(clave);
-    if (!f) return null;
-    ui.alumnos = await drive.agregarAlumno(f);
-    toast(t('alumnoAgregado', { x: f.nombre }));
+    const fs = await drive.sumarAlumnos(clave);
+    if (!fs) return null;
+    ui.alumnos = await drive.alumnos();
+    toast(fs.length === 1 ? t('alumnoAgregado', { x: fs[0].nombre }) : t('alumnosAgregados', { n: fs.length }));
+    return fs[0];
+  } catch (e) { driveError(e); return null; }
+}
+
+async function elegirInicio() {
+  const clave = PICKER_KEY || (await drive.cfg()).clave;
+  if (!clave) { toast(t('faltaClave')); return null; }
+  try {
+    const f = await drive.elegirInicio(clave);
+    if (f) toast(t('inicioListo', { x: f.nombre }));
     return f;
   } catch (e) { driveError(e); return null; }
 }

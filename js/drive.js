@@ -283,7 +283,12 @@ export class Drive {
    * El selector de Google, para elegir la carpeta compartida de un alumno. Necesita la clave del
    * selector (se guarda en este dispositivo, en la Biblioteca) y el permiso vigente.
    */
-  async elegirCarpeta(clave) {
+  /**
+   * Abre el selector de Google para elegir carpetas. `inicio`: carpeta donde arranca (la de
+   * Alumnos), para no buscar en todo el Drive. `varias`: se pueden marcar varias de una vez.
+   * Devuelve [{id, nombre, padre}] o null si se cancela.
+   */
+  async elegirCarpeta(clave, { inicio = null, varias = true, titulo = 'Elegí las carpetas compartidas con tus alumnos' } = {}) {
     await this.permiso();
     const w = this.win;
     if (!w.google?.picker) {
@@ -296,20 +301,50 @@ export class Drive {
       });
     }
     const P = w.google.picker;
+    const vista = () => new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER);
     return new Promise((res) => {
-      const view = new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER);
-      const shared = new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER).setOwnedByMe(false);
-      new P.PickerBuilder()
-        .addView(view).addView(shared)
-        .enableFeature(P.Feature.SUPPORT_DRIVES)
-        .setOAuthToken(this.token).setDeveloperKey(clave).setAppId(CLIENT_ID.split('-')[0])
-        .setLocale('es').setTitle('Elegí la carpeta compartida con el alumno')
+      const b = new P.PickerBuilder();
+      if (inicio) b.addView(vista().setParent(inicio));
+      b.addView(vista()).addView(vista().setOwnedByMe(false))
+        .enableFeature(P.Feature.SUPPORT_DRIVES);
+      if (varias) b.enableFeature(P.Feature.MULTISELECT_ENABLED);
+      b.setOAuthToken(this.token).setDeveloperKey(clave).setAppId(CLIENT_ID.split('-')[0])
+        .setLocale('es').setTitle(titulo)
         .setCallback((d) => {
-          if (d.action === P.Action.PICKED) { const f = d.docs[0]; res({ id: f.id, nombre: f.name }); }
+          if (d.action === P.Action.PICKED) res(d.docs.map((f) => ({ id: f.id, nombre: f.name, padre: f.parentId || null })));
           else if (d.action === P.Action.CANCEL) res(null);
         })
         .build().setVisible(true);
     });
+  }
+
+  /** Carpeta de partida del selector de alumnos: {id, nombre} o null. */
+  async inicioAlumnos() { return (await this.cfg()).inicioAlumnos || null; }
+  async setInicioAlumnos(c) { await this.setCfg({ inicioAlumnos: c ? { id: c.id, nombre: c.nombre } : null }); }
+
+  /**
+   * Suma alumnos desde el selector, que arranca en la carpeta de partida. Si todavía no hay
+   * carpeta de partida, toma la que contiene a las elegidas. Devuelve las carpetas sumadas.
+   */
+  async sumarAlumnos(clave) {
+    const inicio = await this.inicioAlumnos();
+    const fs = await this.elegirCarpeta(clave, { inicio: inicio?.id });
+    if (!fs?.length) return null;
+    for (const f of fs) await this.agregarAlumno(f);
+    if (!inicio && fs[0].padre && fs.every((f) => f.padre === fs[0].padre)) {
+      let nombre = '';
+      try { nombre = (await this.api('GET', `${API}/${fs[0].padre}?fields=name&supportsAllDrives=true`))?.name || ''; } catch { /* sin permiso: queda sin nombre */ }
+      await this.setInicioAlumnos({ id: fs[0].padre, nombre });
+    }
+    return fs;
+  }
+
+  /** Elige una sola carpeta como punto de partida para buscar alumnos. */
+  async elegirInicio(clave) {
+    const fs = await this.elegirCarpeta(clave, { varias: false, titulo: 'Elegí tu carpeta de alumnos' });
+    if (!fs?.length) return null;
+    await this.setInicioAlumnos(fs[0]);
+    return fs[0];
   }
 
   async marcar(id, pendiente) {
