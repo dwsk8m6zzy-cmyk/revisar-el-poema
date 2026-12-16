@@ -263,6 +263,8 @@ Una línea divisoria que se arrastra. Tres pestañas:
 
 Se proponen solos a partir de la comparación entre el inicio y el final. El mentor confirma y escribe el fundamento.
 
+**Registro de fundamentos (hecho, 16-12-2026).** Debajo del Registro, una fila por verso que cambió: «está la semilla» pasa a «duerme la semilla». Los operadores propuestos se ven punteados, con «propuesto»; Confirmar los deja elegidos; «+ Operador» (menú) suma otro; tocar uno lo saca; «Volver a lo propuesto» deshace la elección. «Por qué»: etiquetas de un menú (economía, precisión, concreción, condensación, ritmo, sonoridad, imagen, extrañamiento, ambigüedad productiva, tensión, progresión, cierre, coherencia isotópica, registro, tono) y «Otro…», que queda en el menú propio del navegador; más un texto libre. Los menús ponen primero lo más usado: la aplicación cuenta en el navegador cada operador y etiqueta elegidos (análisis de uso; falta exportarlo). Todo se deshace y viaja con el poema (`doc.fundamentos`, por verso del inicio). La devolución toma los operadores elegidos y agrega «Fundamento: …» a la nota del verso. Lógica pura en `js/fundamentos.js`.
+
 ## Título y participante (16-12-2026)
 
 Criterio: mínimo perceptivo, máximo operativo. Cada dato aparece una sola vez, en el lugar que corresponde a su función.

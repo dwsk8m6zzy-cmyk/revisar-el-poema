@@ -147,6 +147,8 @@ export function normalize(doc) {
   if ('materiales' in d) { const mat = limpiarMateriales(d.materiales); if (mat) d.materiales = mat; else delete d.materiales; }
   // lo que el mentor corrigió en la vista previa de la devolución (js/devolucion.js)
   if ('entrega' in d) { const e = limpiarEntrega(d.entrega); if (e) d.entrega = e; else delete d.entrega; }
+  // operadores confirmados y fundamentos de cada verso (js/fundamentos.js)
+  if ('fundamentos' in d) { const f = limpiarFundamentos(d.fundamentos); if (f) d.fundamentos = f; else delete d.fundamentos; }
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   // el título como verso 0, con palabras propias (documentos anteriores: se arma de su texto)
   const titText = (x) => (x.tit?.ws || []).map((w) => x.words[w]?.t ?? '').join(' ');
@@ -156,6 +158,24 @@ export function normalize(doc) {
   }
   d.v = FORMAT;
   return d;
+}
+
+/** Operadores que se eligen del menú de fundamentos (js/fundamentos.js). */
+export const OPS_FUNDAMENTO = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado'];
+
+/** Limpia doc.fundamentos al abrir un documento guardado: operadores conocidos, etiquetas y texto. */
+export function limpiarFundamentos(F) {
+  if (!F || typeof F !== 'object' || Array.isArray(F)) return null;
+  const out = {};
+  for (const [k, f] of Object.entries(F)) {
+    if (!f || typeof f !== 'object') continue;
+    const x = {};
+    if (Array.isArray(f.ops)) x.ops = f.ops.filter((o) => OPS_FUNDAMENTO.includes(o));
+    if (Array.isArray(f.etiquetas)) { const e = f.etiquetas.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.slice(0, 60)); if (e.length) x.etiquetas = e; }
+    if (typeof f.texto === 'string' && f.texto.trim()) x.texto = f.texto.slice(0, 2000);
+    if (Object.keys(x).length) out[k] = x;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** Limpia doc.entrega al abrir un documento guardado (solo textos, números y marcas de quitar). */

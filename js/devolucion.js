@@ -14,6 +14,7 @@
 //
 // Lo escrito por el mentor siempre gana sobre lo calculado.
 
+import { filas, fundamentoDe } from './fundamentos.js';
 import { text, verseNumbers, isVerse } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { normEnd } from './heads.js';
@@ -59,12 +60,16 @@ const sin = (x) => x.trim().replace(/\.$/, '');
 
 /** Una nota por verso del inicio que cambió, con los operadores que actuaron. */
 export function notasCalculadas(doc) {
+  // lo que el mentor eligió y fundamentó en el Registro de fundamentos manda sobre lo propuesto
+  const fund = new Map(filas(doc).map((f) => [f.clave, f]));
   const nums = verseNumbers(doc.cur);
   const donde = new Map();
   for (const l of doc.cur) if (isVerse(l)) for (const w of l.ws) donde.set(w, nums[l.id]);
   const out = [];
   for (const r of compare(doc)) {
-    const ops = r.ops.filter((o) => EXPLICADOS.includes(o));
+    const f = fund.get(r.lineId);
+    const ops = (f ? f.ops : r.ops).filter((o) => EXPLICADOS.includes(o));
+    const porque = f ? fundamentoDe(f) : '';
     if (!ops.length) continue;
     const vs = r.final.flat().map((x) => donde.get(x.w));
     const lugar = vs.length ? lugarDe(vs) : `v. ${r.n} del inicio`;
@@ -77,7 +82,7 @@ export function notasCalculadas(doc) {
       lugar,
       bloque: BLOQUE_DE_OPERADOR[ops[0]] || null,
       // RAE: el punto de cierre va fuera de las comillas, sin duplicarse
-      texto: despues ? `«${sin(antes)}» pasa a «${sin(despues)}».` : `se suprime «${sin(antes)}».`,
+      texto: (despues ? `«${sin(antes)}» pasa a «${sin(despues)}».` : `se suprime «${sin(antes)}».`) + (porque ? ` Fundamento: ${porque}` : ''),
     });
   }
   return out;

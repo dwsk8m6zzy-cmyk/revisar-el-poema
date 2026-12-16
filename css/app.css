@@ -367,3 +367,21 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 svg.hilos { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .w .sub, .esp .sub { text-decoration-skip-ink: none; }
 .registro li > .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: .1em; }
+
+/* ---------- fundamentos: operadores con menú (js/fundamentos.js) ---------- */
+.fundamentos .fayuda { margin: 0 0 8px; font-size: 13px; }
+.fundamentos ol { list-style: none; padding: 0; }
+.fundamentos .frow { display: grid; gap: 6px; padding: 10px 0; border-top: 1px dashed var(--rule); }
+.fundamentos .frow:first-child { border-top: 0; }
+.fundamentos .fcambio b { font-weight: 500; color: var(--mute); margin-right: 4px; }
+.fops, .fets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fundamentos .flabel { color: var(--mute); font-size: 12px; margin-right: 2px; }
+.chip { height: 30px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 15px; background: var(--paper); color: var(--ink); font: 13px var(--sans); cursor: pointer; }
+.chip.op { border-color: var(--ink); }
+.chip.op.propuesto { border-style: dashed; color: var(--mute); }
+.chip.ok { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip.et { background: color-mix(in srgb, var(--drop) 10%, var(--paper)); }
+.chip.sutil { border: 0; background: none; color: var(--mute); text-decoration: underline; padding: 0 4px; }
+.fprop { font-size: 12px; color: var(--mute); font-style: italic; }
+.fmenu { height: 30px; padding: 0 8px; border: 1px dashed var(--rule); border-radius: 15px; background: none; color: var(--mute); font: 13px var(--sans); }
+.ftexto { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--sans); resize: vertical; box-sizing: border-box; }

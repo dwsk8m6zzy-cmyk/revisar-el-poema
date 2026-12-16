@@ -3,9 +3,12 @@
 import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
+const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
 import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, h } from './render.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
+import * as FU from './fundamentos.js';
+import { OPERATORS } from './diff.js';
 import { COLORS, STYLES, LEYENDAS, leyenda, mergeLegend, colorLabel } from './legend.js';
 import { strokeRegister } from './registro.js';
 import * as TR from './trayectoria.js';
@@ -14,7 +17,7 @@ import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 import { Drive, CARPETAS, alumnoDe } from './drive.js';
 import { PICKER_KEY } from './config.js';
-import { preguntar } from './dialogo.js';
+import { preguntar, pedir } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES } from './entrega.js';
@@ -25,7 +28,7 @@ const main = $('#main');
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null,
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null, uso: {}, propias: [],
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -610,12 +613,12 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), ui.mk.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on);
@@ -695,6 +698,59 @@ function selBar() {
     b(t('elaborar'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null); done(); }),
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
     b(t('quitarSeleccion'), done));
+}
+
+// ---------- operadores y fundamentos ----------
+
+/** Suma al análisis de uso lo elegido y lo guarda en el navegador. */
+function usar(sel) {
+  ui.uso = FU.contarUso(ui.uso, sel);
+  store.setSettings({ uso: ui.uso });
+}
+
+/**
+ * Registro de fundamentos: por cada verso que cambió, los operadores (propuestos o
+ * confirmados, con menú) y por qué (etiquetas de un menú y texto libre).
+ */
+function fundamentosPanel(doc) {
+  const fs = FU.filas(doc);
+  if (!fs.length) return null;
+  const lang = getLangSafe();
+  const chip = (txt, title, fn, cls = '') => { const b = h('button', { type: 'button', class: 'chip ' + cls, title, text: txt }); b.onclick = fn; return b; };
+  const menu = (label, opciones, fn) => {
+    const s = h('select', { class: 'fmenu', 'aria-label': label }, h('option', { value: '', text: label }), opciones.map(([v, txt]) => h('option', { value: v, text: txt })));
+    s.onchange = () => { const v = s.value; s.value = ''; if (v) fn(v); };
+    return s;
+  };
+  const rows = fs.map((x) => {
+    const ops = h('div', { class: 'fops' },
+      x.ops.map((o) => chip(`${OPERATORS[o].sym} ${OPERATORS[o][lang]}`, t('quitarOperador'), () => apply(t('op_operador'), (d) => FU.alternarOp(d, x.clave, o)), x.confirmado ? 'op' : 'op propuesto')),
+      x.confirmado ? null : h('span', { class: 'fprop', text: t('propuesto') }),
+      x.confirmado ? null : chip(t('confirmar'), t('confirmarAyuda'), () => { apply(t('op_operador'), (d) => FU.confirmar(d, x.clave)); usar({ ops: x.propuestos }); }, 'ok'),
+      menu(t('agregarOperador'), FU.MENU_OPS.filter((o) => !x.ops.includes(o)).map((o) => [o, `${OPERATORS[o].sym} ${OPERATORS[o][lang]}`]),
+        (o) => { apply(t('op_operador'), (d) => FU.alternarOp(d, x.clave, o)); usar({ ops: [o] }); }),
+      x.confirmado ? chip(t('volverPropuesto'), t('volverPropuesto'), () => apply(t('op_operador'), (d) => FU.restaurarOps(d, x.clave)), 'sutil') : null);
+    const etiquetas = h('div', { class: 'fets' }, h('span', { class: 'flabel', text: t('fundamento') }),
+      x.etiquetas.map((e) => chip(e, t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et')),
+      menu(t('agregarFundamento'), [...FU.menuEtiquetas(ui.propias, ui.uso).filter((e) => !x.etiquetas.includes(e)).map((e) => [e, e]), ['+', t('otroFundamento')]],
+        async (e) => {
+          if (e === '+') {
+            e = (await pedir(t('nuevoFundamento')))?.trim();
+            if (!e) return;
+            if (!ui.propias.includes(e) && !FU.ETIQUETAS.includes(e)) { ui.propias = [...ui.propias, e]; store.setSettings({ etiquetasPropias: ui.propias }); }
+          }
+          apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e));
+          usar({ etiquetas: [e] });
+        }));
+    const tx = h('textarea', { class: 'ftexto', rows: 1, placeholder: t('escribirFundamento'), 'aria-label': t('fundamento') });
+    tx.value = x.texto;
+    tx.onchange = () => apply(t('op_fundamento'), (d) => FU.escribir(d, x.clave, tx.value));
+    return h('li', { class: 'frow' },
+      h('div', { class: 'fcambio' }, h('b', { text: 'v' + x.n }), ' ', x.despues ? t('pasaA', { a: FU.sinPunto(x.antes), b: FU.sinPunto(x.despues) }) : t('seSuprime', { a: FU.sinPunto(x.antes) })),
+      ops, etiquetas, tx);
+  });
+  return h('section', { class: 'registro fundamentos', 'aria-label': t('fundamentos') },
+    h('h3', { text: t('fundamentos') }), h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', {}, rows));
 }
 
 // ---------- marcar: resaltado y subrayado ----------
@@ -1081,6 +1137,8 @@ async function boot() {
   if (s.size) { ui.size = s.size; document.documentElement.style.setProperty('--poem-size', s.size + 'px'); }
   if (s.night) setNight(true);
   if (s.legend?.colors) ui.legend = s.legend;
+  if (s.uso) ui.uso = s.uso;
+  if (Array.isArray(s.etiquetasPropias)) ui.propias = s.etiquetasPropias;
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
