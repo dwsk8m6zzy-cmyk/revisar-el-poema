@@ -335,11 +335,17 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - **Registro en LaTeX:** exportar las anotaciones en notación formal, listo para compilar (decidido el 16-12-2026);
 - **Ejemplario por recurso:** un fragmento marcado se guarda con un toque en una antología de ejemplos ordenada por recurso, para enseñar y publicar (decidido el 16-12-2026).
 
+- **Menús de operadores y de etiquetas** en lugar de escribirlos a mano, con **Registro de fundamentos** (la explicación de cada operación) (decidido el 16-12-2026);
+- **Análisis de uso:** la aplicación cuenta qué operadores y etiquetas se usan (los del mentor y los de los alumnos) y lo exporta; con eso se proponen etiquetas fijas y se mejora la aplicación (decidido el 16-12-2026).
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**
 - **perfil compositivo de cada alumno:** a partir de la trayectoria de todos sus poemas, qué operaciones tiende a hacer (suprime, agrega, sustituye, dónde corta); diagnóstico del proceso, no del texto (decidido el 16-12-2026);
 - **inductor de vuelta:** al terminar una revisión, una consigna para la próxima versión que viaja con el poema (decidido el 16-12-2026);
+- **álgebra de la revisión:** la revisión entera escrita como composición de operadores a partir de la trayectoria, $v_0 \xrightarrow{\sigma_1} v_1 \xrightarrow{\sigma_2 \circ \sigma_3} v_2$ (decidido el 16-12-2026);
+- **glosario vivo:** tocar un signo muestra su definición según las Normas, con un ejemplo (decidido el 16-12-2026);
+- **revelado gradual:** el alumno recibe la revisión por capas (sellos, marcas, notación), en el orden que decide el mentor (decidido el 16-12-2026);
 - **la voz:** grabar la lectura de un verso o del poema, enganchada al texto (decidido el 16-12-2026; al final de la etapa);
 - medida del verso y rima;
 - lupa de repeticiones;
@@ -351,6 +357,24 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - historial de cada verso;
 - revisiones en el campus;
 - paquete para la App Store.
+
+## Cartografía del poema (decidido el 16-12-2026)
+
+Pedido de la persona: que el poema quede visible en múltiples vistas y diagramas, como el narrógrafo, y que la entrega deje de ser solo el PDF de dos columnas.
+
+- **Un modelo, muchas vistas** (como UML): el poema anotado $\mathcal{P}$ (texto, marcas, trayectoria) es uno solo; cada diagrama es una proyección $V_k : \mathcal{P} \to \mathcal{D}_k$.
+- **Órdenes del registro:**
+  1. primer orden: Registro de operaciones (hecho) y Registro de fundamentos;
+  2. segundo orden: registro evolutivo de los cambios de la edición (la trayectoria, hecha; se amplía);
+  3. tercer orden: cartografía de diagramas orientados al análisis (narrógrafo, red, jerarquía, ejes cartesianos, grafos).
+- **Formato común de diagramas:** una especificación única (nodos, aristas, grupos, campos, ejes), escrita en las Normas, que hablan la aplicación, Claude y las aplicaciones del sitio.
+- **Narrógrafo según los documentos de la persona** («Narrógrafo», «@ Narrógrafo», «Pileta narrativa · Andariveles narrativos · Narrógrafo», en su Drive): nodos con color del campo (isotopía), oscuro para lo secreto, tamaño según relevancia, posición dentro o fuera del campo; distancia como fuerza de vinculación; aristas continua (trayecto lectorial), discontinua y punteada; grupos paratácticos e hipotácticos; narrolíneas (principal, secundaria, terciaria; positiva o negativa), narrocanales (material, inmaterial), espacios mentales.
+- **Tres caminos:**
+  1. vistas que salen solas de las marcas, sin inteligencia artificial: colores → campos, conexiones del lápiz → aristas, anidación → relevancia y grupos;
+  2. **Pasar por Claude:** un menú de pedidos predeterminados (narrógrafo, red semántica, roles, escena, presuposición, jerarquía, operadores…); primero copia el pedido con el poema y sus anotaciones en notación formal y abre Claude; la respuesta, en el formato común, se pega en la aplicación, que la dibuja y la guarda; más adelante, llamada directa a Claude desde un servidor;
+  3. las aplicaciones del sitio como vistas del mismo poema.
+- Lo que propone Claude queda como **propuesta** hasta que el mentor lo confirma, y el Registro distingue la autoría.
+- **Manual de revisión del poema** (nuevo PDF): el poema, la revisión a dos columnas, los registros de primer y segundo orden, una página por diagrama con su leyenda y el glosario.
 
 ## Problemas encontrados en la versión de Grok (para no repetirlos)
 
