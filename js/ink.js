@@ -323,7 +323,7 @@ export function figurePath(shape, box, pad = 4) {
  * x0, x1: dónde llega a cada palabra (por omisión, al centro).
  * Devuelve { d, p0, p1, dir0, dir1, bottom }.
  */
-export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f1 = 0, aire = 5, aire0 = aire, aire1 = aire, carril = null, paso = 6 } = {}) {
+export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f1 = 0, aire = 5, aire0 = aire, aire1 = aire, carril = null, paso = 6, pasos = [] } = {}) {
   const ca = x0 ?? (a.x0 + a.x1) / 2, cb = x1 ?? (b.x0 + b.x1) / 2;
   const path = (s, c1, c2, e) => `M${r1(s.x)} ${r1(s.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e.x)} ${r1(e.y)}`;
   if (Math.abs(a.y0 - b.y0) < 4) {
@@ -347,6 +347,25 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f
   // (lo que ocupa una cabeza y un poco más) para que la cabeza no choque con la línea
   const sg = down ? 1 : -1, dy = Math.abs(e.y - s.y);
   const v1 = Math.min(12, dy * 0.4), v0 = Math.min(4, dy * 0.15);
+  // si salta versos, pasa por el blanco entre palabras de cada verso intermedio (pasos: { x, t, u },
+  // con t y u el borde de arriba y de abajo de la tinta de ese verso): atraviesa cada uno en vertical
+  // y en cada blanco entre versos cambia de columna con una curva suave
+  if (pasos.length) {
+    const sv0 = { x: s.x, y: s.y + sg * Math.min(4, Math.abs(e.y - s.y) * 0.1) };
+    let d = `M${r1(s.x)} ${r1(s.y)} L${r1(sv0.x)} ${r1(sv0.y)}`, cur = sv0;
+    const curva = (p, q) => { const k = Math.abs(q.y - p.y) * 0.5; return ` C${r1(p.x)} ${r1(p.y + sg * k)} ${r1(q.x)} ${r1(q.y - sg * k)} ${r1(q.x)} ${r1(q.y)}`; };
+    for (const ps of pasos) {
+      const ent = { x: ps.x, y: (down ? ps.t : ps.u) - sg * 3 }, sal = { x: ps.x, y: (down ? ps.u : ps.t) + sg * 3 };
+      d += (Math.abs(cur.x - ent.x) < 0.5 ? ` L${r1(ent.x)} ${r1(ent.y)}` : curva(cur, ent)) + ` L${r1(sal.x)} ${r1(sal.y)}`;
+      cur = sal;
+    }
+    const dy1 = Math.abs(e.y - cur.y), t1 = Math.min(12, dy1 * 0.4), e3 = { x: e.x, y: e.y - sg * t1 };
+    let c1y, c2y;
+    if (carril == null) { const k = (e3.y - cur.y) * 0.55; c1y = cur.y + k; c2y = e3.y - k; }
+    else { const ym = Math.max(cur.y, e3.y) - Math.min(Math.abs(e3.y - cur.y) * 0.85, 5 + carril * paso); c1y = c2y = ym; }
+    d += (Math.abs(cur.x - e3.x) < 0.5 ? ` L${r1(e3.x)} ${r1(e3.y)}` : ` C${r1(cur.x)} ${r1(c1y)} ${r1(e3.x)} ${r1(c2y)} ${r1(e3.x)} ${r1(e3.y)}`) + ` L${r1(e.x)} ${r1(e.y)}`;
+    return { d, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
+  }
   const s2 = { x: s.x, y: s.y + sg * v0 }, e2 = { x: e.x, y: e.y - sg * v1 };
   // carril: las líneas que pasan por un mismo blanco entre versos hacen su tramo de costado cada
   // una a su altura (0 = la más cercana al verso de abajo), así no se tocan

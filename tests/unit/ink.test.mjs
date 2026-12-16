@@ -129,3 +129,10 @@ test('óvalo: centrado en la banda, mismo aire arriba y abajo, esquinas adentro'
   const l = ovalo({ x0: 0, x1: 120, y0: 0, y1: 18 });
   assert.ok((60 / l.rx) ** 2 + (9 / l.ry) ** 2 <= 1 + 1e-9);
 });
+
+test('línea que salta un verso: lo cruza en vertical por el paso, sin tocar sus letras', () => {
+  const a = { x0: 0, x1: 40, y0: 0, y1: 26, iy0: 7, iy1: 25 }, b = { x0: 200, x1: 240, y0: 80, y1: 106, iy0: 87, iy1: 105 };
+  const k = wordLink(a, b, { pasos: [{ x: 100, t: 47, u: 65 }] });
+  assert.match(k.d, / 100 44 L100 68 /); // entra 3 px antes de la tinta del verso y sale 3 px después
+  assert.equal(k.p1.x, 220);
+});

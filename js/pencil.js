@@ -591,6 +591,8 @@ export function createPencil(api) {
     // cada una a su altura (carril 0 = el más cercano al verso de abajo), para que no corran pegadas
     // ni formen figuras. El orden evita los cruces que se pueden evitar: si dos líneas van en el
     // mismo sentido, la que llega más lejos va más arriba; si se cruzan sí o sí, solo se separan.
+    // líneas que saltan versos: por qué blanco entre palabras cruzan cada verso intermedio
+    pasosPlan(doc, geo);
     geo.carril = new Map();
     geo.carriles = new Map();
     const blancos = new Map();
@@ -600,7 +602,10 @@ export function createPencil(api) {
       if (!a || !b || Math.abs(a.y0 - b.y0) < 4) continue;
       const [sa, sb] = sides(a, b);
       const xa = headX(geo, s.w0, sa, s.look?.h0, a), xb = headX(geo, s.w1, sb, s.look?.h1, b);
-      const [arr, abj] = a.y0 < b.y0 ? [{ w: a, x: xa }, { w: b, x: xb }] : [{ w: b, x: xb }, { w: a, x: xa }];
+      // con pasos, el tramo de costado que importa es el último: entre el último verso que cruza y b
+      const ps = geo.pasos.get(s.id), ult = ps?.[ps.length - 1];
+      const pa = ult ? { w: { line: ult.line, y0: ult.y0 }, x: ult.x } : { w: a, x: xa };
+      const [arr, abj] = pa.w.y0 < b.y0 ? [pa, { w: b, x: xb }] : [{ w: b, x: xb }, pa];
       const key = arr.w.line + '|' + Math.round(arr.w.y0) + '|' + abj.w.line + '|' + Math.round(abj.w.y0);
       if (!blancos.has(key)) blancos.set(key, { up: arr.w.line, list: [] });
       blancos.get(key).list.push({ id: s.id, t: arr.x, u: abj.x });
@@ -641,6 +646,57 @@ export function createPencil(api) {
       for (const [id, k] of linkLevels(list)) { geo.linkLevel.set(id, k); geo.linkGap.set(id, gap); geo.linkBase.set(id, con ? 18 : 6); }
     }
     return byVerse;
+  }
+  // Una línea que salta versos no pasa por encima de sus letras: cruza cada verso intermedio por el
+  // blanco entre dos palabras (el más cercano a donde pasaría derecha), o por después del final del
+  // verso, o antes de su comienzo si está sangrado. Si el blanco es angosto, se abre un microespacio
+  // (ver airear). Varias líneas por el mismo blanco van una al lado de la otra, a CARRIL.
+  const PASO = 1.5 + 2 * 4; // ancho del blanco por donde pasa una línea: el trazo y 4 px de aire a cada lado
+  function pasosPlan(doc, geo) {
+    geo.pasos = new Map();
+    const filas = new Map();
+    for (const w of geo.ctx.words) {
+      const k = w.line + '|' + Math.round(w.y0);
+      if (!filas.has(k)) filas.set(k, { line: w.line, y0: w.y0, ws: [] });
+      filas.get(k).ws.push(w);
+    }
+    const lista = [...filas.values()].map((f) => {
+      f.ws.sort((p, q) => p.x0 - q.x0);
+      return { ...f, yc: (f.y0 + f.ws[0].y1) / 2, t: Math.min(...f.ws.map((w) => w.iy0 ?? w.y0)), u: Math.max(...f.ws.map((w) => w.iy1 ?? w.y1)) };
+    });
+    const uso = new Map();
+    for (const s of doc.strokes) {
+      if (s.type !== 'linea' || s.free || !s.w1) continue;
+      const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
+      if (!a || !b || Math.abs(a.y0 - b.y0) < 4) continue;
+      const [sa, sb] = sides(a, b);
+      const xa = headX(geo, s.w0, sa, s.look?.h0, a), xb = headX(geo, s.w1, sb, s.look?.h1, b);
+      const ya = (a.y0 + a.y1) / 2, yb = (b.y0 + b.y1) / 2, lo = Math.min(ya, yb) + 4, hi = Math.max(ya, yb) - 4;
+      const medio = lista.filter((f) => f.yc > lo && f.yc < hi).sort((p, q) => (yb > ya ? p.yc - q.yc : q.yc - p.yc));
+      if (!medio.length) continue;
+      const ps = medio.map((f) => {
+        const ideal = xa + (xb - xa) * ((f.yc - ya) / (yb - ya));
+        const cands = [];
+        // no entre dos palabras de las que una está en un globo: la línea lo cortaría
+        const fig = (w) => geo.figuras?.has(w.id);
+        for (let k = 0; k + 1 < f.ws.length; k++) if (!fig(f.ws[k]) && !fig(f.ws[k + 1])) cands.push({ x: (f.ws[k].x1 + f.ws[k + 1].x0) / 2, izq: f.ws[k].id, der: f.ws[k + 1].id });
+        const fin = f.ws[f.ws.length - 1], ini = f.ws[0];
+        const sobra = (w) => (fig(w) ? 14 : 0);
+        cands.push({ x: Math.max(fin.x1 + sobra(fin) + PASO / 2, ideal), fuera: true });
+        if (ini.x0 - sobra(ini) - PASO >= geo.textLeft) cands.push({ x: Math.min(ini.x0 - sobra(ini) - PASO / 2, ideal), fuera: true });
+        const c = cands.reduce((m, x) => (Math.abs(x.x - ideal) < Math.abs(m.x - ideal) ? x : m));
+        return { ...c, ideal, line: f.line, y0: f.y0, t: f.t, u: f.u, clave: f.line + '|' + Math.round(f.y0) + '|' + (c.izq || (c.fuera ? 'fuera' : '')) };
+      });
+      for (const p of ps) { if (!uso.has(p.clave)) uso.set(p.clave, []); uso.get(p.clave).push(p); }
+      geo.pasos.set(s.id, ps);
+    }
+    // varias líneas por el mismo blanco: una al lado de la otra, ordenadas por de dónde vienen
+    for (const grupo of uso.values()) {
+      if (grupo.length < 2) continue;
+      const n = grupo.length;
+      // a la izquierda, la que pasaría derecha más a la izquierda: así no se cruzan al entrar ni al salir
+      grupo.sort((p, q) => p.ideal - q.ideal).forEach((p, i) => { p.x += (i - (n - 1) / 2) * CARRIL; p.n = n; });
+    }
   }
   // de qué lado de cada palabra sale y llega la línea
   const sides = (a, b) => (Math.abs(a.y0 - b.y0) < 4 ? ['abajo', 'abajo'] : b.y0 > a.y0 ? ['abajo', 'arriba'] : ['arriba', 'abajo']);
@@ -768,6 +824,18 @@ export function createPencil(api) {
       if (antes) pide(a.id, Math.ceil(sobraIzq.get(a.id) + (sobraDer.get(antes.id) || 0) + 3 - (a.x0 - antes.x1 - ml)), 0);
       if (despues && !sobraIzq.has(despues.id)) pide(z.id, 0, Math.ceil(sobraDer.get(z.id) + 3 - (despues.x0 - z.x1 - mr)));
     }
+    // líneas que saltan versos: el blanco entre palabras por donde cruzan un verso se abre lo justo
+    for (const ps of geo.pasos?.values() || []) {
+      for (const p of ps) {
+        if (!p.izq) continue;
+        const iz = geo.byWord.get(p.izq), de = geo.byWord.get(p.der);
+        if (!iz || !de) continue;
+        const mr = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(iz.id)}"]`)?.style.marginRight) || 0;
+        const ml = parseFloat(poemEl.querySelector(`.w[data-w="${CSS.escape(de.id)}"]`)?.style.marginLeft) || 0;
+        const falta = PASO + ((p.n || 1) - 1) * CARRIL - (de.x0 - iz.x1 - mr - ml);
+        if (falta > 0) { const m = Math.ceil(falta / 2); pide(iz.id, 0, m); pide(de.id, m, 0); }
+      }
+    }
     for (const [id, { l, r }] of lugar) {
       const el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
       if (!el) continue;
@@ -829,6 +897,20 @@ export function createPencil(api) {
       const [fu, fd] = a.y0 < b.y0 ? [adelante(s.look?.h0), adelante(s.look?.h1)] : [adelante(s.look?.h1), adelante(s.look?.h0)];
       const falta = Math.ceil(ARISTA + fu + fd + (geo.carriles?.get(up.line) || 0) * CARRIL - hueco);
       if (falta > 0) need.set(up.line, Math.max(need.get(up.line) || 0, falta));
+    }
+    // líneas que saltan versos: el blanco por donde cruzan cada verso intermedio se abre lo justo,
+    // y el último tramo (del último verso cruzado a la palabra) necesita la arista como entre vecinos
+    for (const s of doc.strokes) {
+      const ps = geo.pasos?.get(s.id);
+      if (!ps?.length) continue;
+      const b = geo.byWord.get(s.w1), ult = ps[ps.length - 1];
+      if (!b) continue;
+      const fb = conFigura(geo, b, (b.x0 + b.x1) / 2);
+      const abajo = b.y0 > ult.y0;
+      const hueco = abajo ? (fb.iy0 ?? fb.y0) - ult.u : ult.t - (fb.iy1 ?? fb.y1);
+      const arriba = abajo ? ult.line : b.line;
+      const falta = Math.ceil(ARISTA + adelante(s.look?.h1) + (geo.carriles?.get(arriba) || 0) * CARRIL - hueco);
+      if (falta > 0) need.set(arriba, Math.max(need.get(arriba) || 0, falta));
     }
     for (const [lineId, falta] of need) {
       const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"], .l0[data-id="${CSS.escape(lineId)}"]`);
@@ -1011,7 +1093,7 @@ export function createPencil(api) {
       const fa = conFigura(geo, a, xa), fb = conFigura(geo, b, xb);
       const k = wordLink(fa, fb, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.linkGap?.get(s.id) || 6, base: geo.linkBase?.get(s.id) || 6,
         x0: xa, x1: xb, f0: adelante(s.look?.h0), f1: adelante(s.look?.h1), carril: geo.carril?.get(s.id) ?? null, paso: CARRIL,
-        aire0: aireDe(fa, s.look?.h0), aire1: aireDe(fb, s.look?.h1) });
+        aire0: aireDe(fa, s.look?.h0), aire1: aireDe(fb, s.look?.h1), pasos: geo.pasos?.get(s.id) || [] });
       const g = group(svg, s);
       stroke(g, k.d, s);
       // la cabeza que ya está en esa palabra no se repite: las líneas convergen en ella
