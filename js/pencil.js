@@ -31,8 +31,8 @@ const ICON = {
   'doble-barra': '<path d="M3 8h13M16 3v10M20 3v10"/>',
   media: '<path d="M3 8h13M11 3l5 5"/>',
   'dos-copetes': '<path d="M3 8h13M11 3l5 5M16 3l5 5"/>',
-  // transición: la uve ondulada, como ≻ (sucede a)
-  transicion: '<path d="M3 8h14M7 2c4.5 0 5 5.6 10 6M7 14c4.5 0 5-5.6 10-6"/>',
+  // transición: la uve ondulada, entre ≻ y ⊱ (como una uve manuscrita)
+  transicion: '<path d="M3 8h14M10.5 1.5c0 2.6 2 4.8 6.5 6.5M10.5 14.5c0-2.6 2-4.8 6.5-6.5"/>',
   vertice: '<path d="M3 8h13M11 3l5 5-5 5"/>',
   'doble-vertice': '<path d="M3 8h13M11 3l5 5-5 5M16 3l5 5-5 5"/>',
   sube: `<path d="M12 14V3M8 7l4-4 4 4" stroke="${RED}"/>`,
@@ -939,8 +939,8 @@ export function createPencil(api) {
     const vert = (o) => `M${at(o - S, -S * 0.8)} L${at(o, 0)} L${at(o - S, S * 0.8)}`;
     const half = (o) => `M${at(o - S, -S * 0.9)} L${at(o, 0)}`;
     const bar = (o) => `M${at(o, -S)} L${at(o, S)}`;
-    // ≻, uve ondulada: cada brazo ondula del extremo a la punta
-    const curva = (o) => [-1, 1].map((k) => `M${at(o - S * 1.8, k * S * 1.15)} C${at(o - S * 1.1, k * S * 1.15)} ${at(o - S * 0.7, k * S * 0.1)} ${at(o, 0)}`).join(' ');
+    // uve ondulada, entre ≻ y ⊱: cada brazo sale de la punta en diagonal y se dobla hacia afuera
+    const curva = (o) => [-1, 1].map((k) => `M${at(o - S * 1.15, k * S * 1.3)} C${at(o - S * 1.1, k * S * 0.75)} ${at(o - S * 0.75, k * S * 0.35)} ${at(o, 0)}`).join(' ');
     switch (sign) {
       case 'barra': line(bar(0)); break;
       case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
