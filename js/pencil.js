@@ -588,7 +588,7 @@ export function createPencil(api) {
    * (más espacio debajo), para que se lean el poema y las leyendas. Devuelve si cambió algo.
    */
   // blanco mínimo entre la tinta de dos versos unidos por una línea: punta + cabeza + un tramo de línea
-  const ARISTA = 30;
+  const ARISTA = 34;
   function airear(poemEl, doc, geo) {
     const byVerse = linkPlan(doc, geo);
     let changed = false;

@@ -166,7 +166,10 @@ export function classify(pts, ctx) {
   }
 
   // corte: una raya casi recta y horizontal en el blanco entre versos (o entre estrofas)
-  if (b.h < em * 0.6 && b.w > em * 3 && len < b.w * 1.25) {
+  // (si va inclinada de una palabra a otra de otro verso, es una línea entre ellas, no un corte)
+  const wa = wordAt(ctx, p0, em * 0.5), wb = wordAt(ctx, p1, em * 0.5);
+  const enlaza = wa && wb && wa.line !== wb.line && Math.abs(p1.y - p0.y) > em * 0.3;
+  if (!enlaza && b.h < em * 0.6 && b.w > em * 3 && len < b.w * 1.25) {
     const y = (p0.y + p1.y) / 2;
     const onWord = ctx.words.some((w) => y > w.y0 + 2 && y < w.y1 - 2 && b.x1 > w.x0 && b.x0 < w.x1);
     if (!onWord) {
@@ -309,8 +312,14 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1 } = {}) {
   const top = (w) => w.iy0 ?? w.y0, bot = (w) => w.iy1 ?? w.y1;
   const s = down ? { x: ca, y: bot(a) + 3 } : { x: ca, y: top(a) - 3 };
   const e = down ? { x: cb, y: top(b) - 3 } : { x: cb, y: bot(b) + 3 };
-  const k = (e.y - s.y) * 0.5;
-  return { d: path(s, { x: s.x, y: s.y + k }, { x: e.x, y: e.y - k }, e), p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
+  // la curva hace el viaje de costado en el medio; al final, un tramo recto vertical
+  // (lo que ocupa una cabeza y un poco más) para que la cabeza no choque con la línea
+  const sg = down ? 1 : -1, dy = Math.abs(e.y - s.y);
+  const v1 = Math.min(12, dy * 0.4), v0 = Math.min(4, dy * 0.15);
+  const s2 = { x: s.x, y: s.y + sg * v0 }, e2 = { x: e.x, y: e.y - sg * v1 };
+  const k = (e2.y - s2.y) * 0.55;
+  const d = `M${r1(s.x)} ${r1(s.y)} L${r1(s2.x)} ${r1(s2.y)} C${r1(s2.x)} ${r1(s2.y + k)} ${r1(e2.x)} ${r1(e2.y - k)} ${r1(e2.x)} ${r1(e2.y)} L${r1(e.x)} ${r1(e.y)}`;
+  return { d, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
 }
 
 /**
