@@ -14,6 +14,8 @@ test('intensidad: tocar de nuevo suma; el cuarto toque quita', () => {
 });
 
 test('una sola forma de cabeza por punta; los demás signos se combinan', () => {
+  assert.equal(endText(tap([], { s: 'transicion' })), '≻');
+  assert.deepEqual(tap(tap([], { s: 'vertice' }), { s: 'transicion' }), [{ s: 'transicion' }], 'una sola forma de cabeza por punta');
   let e = tap([], { s: 'vertice' });
   e = tap(e, { s: 'doble-barra' });
   assert.deepEqual(e, [{ s: 'doble-barra' }]);

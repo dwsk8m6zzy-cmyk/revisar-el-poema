@@ -47,6 +47,7 @@ Nunca uses `*` para un juicio estético ni `✗` para la agramaticalidad. Las ma
 |---|---|---|---|
 | forma | barra, doble barra | ⊣ U+22A3, ⫤ U+2AE4 | En el Registro. No usar \| ni ‖: son pausa (AFI), cesura (métrica). Condiciones |
 | forma | media, dos copetes | ⇀ U+21C0, ⇉ U+21C9 | Habilitante, favorecedora |
+| forma | transición | ≻ U+227B | Uve ondulada (16-12-2026): pasa a otro estado temporal, hacia atrás o hacia adelante; la misma entidad, otro tiempo. Como en la teoría del orden, «sucede a»: el orden es el del paso que marca la línea, no la cronología del relato |
 | forma | vértice, doble vértice | > U+003E, » U+00BB | Causa, creación; en el Registro el vértice final se escribe → |
 | tensión | sube, baja | ↑ U+2191, ↓ U+2193 | Repetibles hasta 3 |
 | densidad | abstracto, saturación, concreto | ○ U+25CB, ⊙ U+2299, ● U+25CF | Reservados para densidad; la métrica usa ó / o y ˈ |
