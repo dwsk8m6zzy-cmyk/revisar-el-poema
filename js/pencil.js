@@ -544,19 +544,23 @@ export function createPencil(api) {
     const byVerse = new Map();
     // una sola cabeza por palabra y lado: todas las líneas convergen ahí;
     // si llegan cabezas de forma distinta, van una al lado de la otra
-    const slot = (word, side, list) => {
+    // (ordenadas según de qué lado vienen sus líneas, para que no se crucen)
+    const desde = new Map();
+    const slot = (word, side, list, from) => {
       const sh = normEnd(list).find(isShape)?.s;
       if (!sh) return;
       const key = word + '|' + side;
-      if (!geo.headSlots.has(key)) geo.headSlots.set(key, []);
-      if (!geo.headSlots.get(key).includes(sh)) geo.headSlots.get(key).push(sh);
+      if (!desde.has(key)) desde.set(key, new Map());
+      const m = desde.get(key);
+      if (!m.has(sh)) m.set(sh, []);
+      m.get(sh).push(from);
     };
     for (const s of doc.strokes) {
       if (s.type !== 'linea' || s.free || !s.w1) continue;
       const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
       if (!a || !b) continue;
       const [sa, sb] = sides(a, b);
-      slot(s.w0, sa, s.look?.h0); slot(s.w1, sb, s.look?.h1);
+      slot(s.w0, sa, s.look?.h0, (b.x0 + b.x1) / 2); slot(s.w1, sb, s.look?.h1, (a.x0 + a.x1) / 2);
       if (Math.abs(a.y0 - b.y0) >= 4) continue;
       const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
       // si la leyenda no entra dentro del arco, va debajo y ocupa un escalón más, a su ancho
@@ -567,6 +571,8 @@ export function createPencil(api) {
       if (!byVerse.has(a.line)) byVerse.set(a.line, []);
       byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b, lw, f0: adelante(s.look?.h0), f1: adelante(s.look?.h1) });
     }
+    const media = (xs) => xs.reduce((n, x) => n + x, 0) / xs.length;
+    for (const [key, m] of desde) geo.headSlots.set(key, [...m].sort((p, q) => media(p[1]) - media(q[1])).map(([sh]) => sh));
     for (const list of byVerse.values()) {
       // sin leyendas, lo mínimo para no pisarse; con leyendas, lo justo para escribirlas
       const con = list.some((x) => x.lw > 0);
@@ -582,7 +588,7 @@ export function createPencil(api) {
     const c = (box.x0 + box.x1) / 2;
     const sh = normEnd(list).find(isShape)?.s, all = geo.headSlots?.get(word + '|' + side);
     if (!sh || !all || all.length < 2) return c;
-    return c + (all.indexOf(sh) - (all.length - 1) / 2) * 11;
+    return c + (all.indexOf(sh) - (all.length - 1) / 2) * HEAD_SEP;
   };
 
 
@@ -593,9 +599,31 @@ export function createPencil(api) {
   // blanco mínimo entre la tinta de dos versos unidos por una línea: aire + cabeza + un tramo de línea
   // (más lo que avancen las cabezas)
   const ARISTA = 38;
+  // cabezas de formas distintas sobre una misma palabra: van una al lado de la otra, a HEAD_SEP;
+  // si no entran en el ancho de la palabra, la palabra recibe el espacio justo a cada lado, así
+  // ninguna cabeza cae sobre la palabra vecina (con una sola forma no hace falta: convergen)
+  const HEAD_SEP = 16, HEAD_W = 16;
   function airear(poemEl, doc, geo) {
     const byVerse = linkPlan(doc, geo);
     let changed = false;
+    const ancho = new Map();
+    for (const [key, list] of geo.headSlots) {
+      if (list.length < 2) continue;
+      const id = key.slice(0, key.lastIndexOf('|'));
+      ancho.set(id, Math.max(ancho.get(id) || 0, (list.length - 1) * HEAD_SEP + HEAD_W));
+    }
+    for (const [id, need] of ancho) {
+      const w = geo.byWord.get(id), el = poemEl.querySelector(`.w[data-w="${CSS.escape(id)}"]`);
+      if (!w || !el) continue;
+      const falta = Math.ceil((need - (w.x1 - w.x0)) / 2);
+      const actual = parseFloat(el.dataset.lugar) || 0;
+      if (falta > 0 && falta !== actual) {
+        el.style.marginLeft = el.style.marginRight = falta + 'px';
+        el.dataset.lugar = falta;
+        changed = true;
+      }
+    }
+    if (changed) return true; // se vuelve a medir con el lugar nuevo
     const lines = geo.ctx.lines;
     for (const [lineId, list] of byVerse) {
       const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"], .l0[data-id="${CSS.escape(lineId)}"]`);
@@ -664,9 +692,10 @@ export function createPencil(api) {
     poemEl.classList.toggle('inked', doc.strokes.length > 0);
     poemEl.classList.toggle('pen-finger', pen.on && !pen.sawPen);
     // aire debajo de los versos con líneas: se recalcula en cada dibujo
+    for (const w of poemEl.querySelectorAll('.w[data-lugar]')) { w.style.marginLeft = w.style.marginRight = ''; delete w.dataset.lugar; }
     for (const le of poemEl.querySelectorAll('.line[data-aire], .l0[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
     let geo = measure(poemEl);
-    for (let k = 0; k < 3 && airear(poemEl, doc, geo); k++) geo = measure(poemEl);
+    for (let k = 0; k < 4 && airear(poemEl, doc, geo); k++) geo = measure(poemEl);
     linkPlan(doc, geo);
     const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
     poemEl.append(svg);
