@@ -35,8 +35,8 @@ const ICON = {
   dilema: '<path d="M3 8h11M14 8l6-5M14 8l6 5"/>',
   // seleccionar, como ⫝: la línea termina en una copa abierta hacia adelante (elige, accede)
   seleccionar: '<path d="M3 8h9M17 3C14.2 3 12 5.2 12 8S14.2 13 17 13"/>',
-  // transición: como un ancla, un semicírculo alrededor de la punta
-  transicion: '<path d="M3 8h14M9.5 1.5L11.5 3c3 0 5.5 2.2 5.5 5s-2.5 5-5.5 5L9.5 14.5"/>',
+  // transición: la uve ondulada, entre ≻ y ⊱ (como una uve manuscrita)
+  transicion: '<path d="M3 8h14M10.5 1.5c0 2.6 2 4.8 6.5 6.5M10.5 14.5c0-2.6 2-4.8 6.5-6.5"/>',
   // transformación: atajo de ↦; la cola es tan alta como la cabeza, más corta que la barra
   transformacion: '<path d="M4 8h12M4 4v8M11 3l5 5-5 5"/>',
   vertice: '<path d="M3 8h13M11 3l5 5-5 5"/>',
@@ -1091,8 +1091,8 @@ export function createPencil(api) {
     const vert = (o) => `M${at(o - S, -S * 0.8)} L${at(o, 0)} L${at(o - S, S * 0.8)}`;
     const half = (o) => `M${at(o - S, -S * 0.9)} L${at(o, 0)}`;
     const bar = (o) => `M${at(o, -S)} L${at(o, S)}`;
-    // transición, como un ancla: un semicírculo que abraza la punta, con las uñas hacia afuera
-    const curva = (o) => { const r = S * 0.95, k = 0.5523 * r; return `M${at(o - r * 1.3, -r * 1.25)} L${at(o - r, -r)} C${at(o - r + k, -r)} ${at(o, -k)} ${at(o, 0)} C${at(o, k)} ${at(o - r + k, r)} ${at(o - r, r)} L${at(o - r * 1.3, r * 1.25)}`; };
+    // transición, la uve ondulada (entre ≻ y ⊱): cada brazo sale de la punta en diagonal y se dobla hacia afuera
+    const curva = (o) => [-1, 1].map((k) => `M${at(o - S * 1.15, k * S * 1.3)} C${at(o - S * 1.1, k * S * 0.75)} ${at(o - S * 0.75, k * S * 0.35)} ${at(o, 0)}`).join(' ');
     switch (sign) {
       case 'barra': line(bar(0)); break;
       case 'doble-barra': line(bar(0) + ' ' + bar(GAP - 1)); break;
