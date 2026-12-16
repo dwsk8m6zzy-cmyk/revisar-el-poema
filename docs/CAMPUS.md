@@ -71,6 +71,18 @@ Contiene:
 
 El archivo de trabajo (.json, con los avances) sigue en la carpeta privada. Si el alumno no tiene carpeta compartida, la carpeta de la clase va en la privada.
 
+## Lo que ya hizo el campus (revisado el 16-12-2026)
+
+En el campus publicado ya están:
+- el formulario «Dejá el poema», con el enlace del microensayo (`essay`), el enlace del diario (`diary`) y la nota de intención en dos campos obligatorios:
+  - `intent`: «Qué quisiste hacer con este poema. El foco, las dudas, lo que querés decir»;
+  - `expect`: «Qué esperás de la sesión»;
+- la vista «La clase» del mentor.
+
+Su «Revisar» lleva el poema a la caja de edición propia del campus, no a esta herramienta. Por eso lo único que falta es un botón que abra esta herramienta con todo.
+
+Cómo entran los dos campos de Grok: `intent` → `quiso` y `expect` → `espera`. Los otros campos de la nota (efecto, dudas, ayuda) quedan disponibles en `<nota-de-intencion>`, si algún día se quieren separar.
+
 ## Pieza para el campus (16-12-2026)
 
 Grok agregó los campos, pero su «Revisar» seguía llevando solo el poema. La persona pidió escribir aquí el código para que Grok lo incluya sin reescribirlo:
