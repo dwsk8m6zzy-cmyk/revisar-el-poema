@@ -8,6 +8,7 @@
 import { FORMAT, clone, plain, verseNumbers, lineText } from './model.js';
 import { strokeRegister } from './registro.js';
 import { citaMLA, fechaLarga } from './cita.js';
+import * as MAT from './materiales.js';
 
 export { fechaLarga };
 
@@ -248,7 +249,7 @@ export class Drive {
     const files = { ...(c.files || {}) };
     const prev = files[doc.id];
     const al = alumnoDe(doc, c.alumnos);
-    const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}`;
+    const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}|${MAT.firma(doc.materiales)}`;
     const entrega = entregar && al && al.activo !== false && prev?.entregado !== firma;
     if (prev && prev.firma === firma && !entrega) return 'igual';
     let parent = await this.destino(doc.tipo);
@@ -257,12 +258,28 @@ export class Drive {
     const saves = await this.store.saves(doc.id);
     const json = prev && prev.firma === firma ? { id: prev.id } : await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, saves)), mime: 'application/json' });
     let leg = prev?.leg || null, entregado = prev?.entregado || null;
+    // la carpeta de la clase: en la carpeta compartida del alumno (o, sin ella, en la privada),
+    // con la nota de intención, el micro ensayo y el diario; al entregar, también la devolución
+    const compartida = al && al.activo !== false ? al.id : null;
+    const lugarClase = compartida || parent;
+    const nombreClase = MAT.carpetaClase(doc);
+    let clase = prev?.clase && prev.clase.en === lugarClase && prev.clase.nombre === nombreClase ? prev.clase : null;
+    const firmaMat = MAT.firma(doc.materiales);
+    const mats = MAT.archivosClase(doc);
+    if ((mats.length && clase?.firma !== firmaMat) || entrega) {
+      if (!clase) clase = { id: await this.carpeta(nombreClase, lugarClase, 'clase:' + doc.id), en: lugarClase, nombre: nombreClase, archivos: {} };
+      if (clase.firma !== firmaMat) {
+        const archivos = { ...clase.archivos };
+        for (const f of mats) archivos[f.clave] = await this.archivo(archivos[f.clave], { name: f.nombre, parent: clase.id, content: f.contenido, mime: 'text/plain' });
+        clase = { ...clase, archivos, firma: firmaMat };
+      }
+    }
     if (entrega) {
       const mentor = (await this.store.settings()).mentor || '';
-      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: al.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
+      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: clase.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
       entregado = firma;
     }
-    files[doc.id] = { ...prev, ...json, leg, entregado, firma, at: new Date().toISOString() };
+    files[doc.id] = { ...prev, ...json, leg, entregado, firma, clase, at: new Date().toISOString() };
     await this.setCfg({ files });
     return entrega ? 'entregado' : 'subido';
   }

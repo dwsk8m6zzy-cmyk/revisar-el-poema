@@ -23,6 +23,7 @@
 
 import { migrateStroke } from './heads.js';
 import { tipoValido, TIPO_INICIAL } from './biblioteca.js';
+import { limpiar as limpiarMateriales } from './materiales.js';
 
 export const FORMAT = 2;
 
@@ -89,6 +90,9 @@ export function createDoc(text, meta = {}) {
     legend: null,
     relations: null,
   };
+  // lo que el alumno deja con el poema: nota de intención, micro ensayo, diario (js/materiales.js)
+  const mat = limpiarMateriales(meta.materiales);
+  if (mat) doc.materiales = mat;
   setTitle(doc, doc.title);
   return doc;
 }
@@ -140,6 +144,7 @@ export function normalize(doc) {
   if (!Array.isArray(d.trayectoria)) d.trayectoria = [];
   d.tipo = tipoValido(d.tipo) || TIPO_INICIAL;
   if (!d.items || typeof d.items !== 'object') d.items = {};
+  if ('materiales' in d) { const mat = limpiarMateriales(d.materiales); if (mat) d.materiales = mat; else delete d.materiales; }
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   // el título como verso 0, con palabras propias (documentos anteriores: se arma de su texto)
   const titText = (x) => (x.tit?.ws || []).map((w) => x.words[w]?.t ?? '').join(' ');

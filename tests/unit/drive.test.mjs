@@ -229,7 +229,10 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   const txt = [...F.files.values()].find((f) => f.name === 'Ana Pérez — Mar.txt');
   assert.equal(carpetaDe(F, json), 'Ana Pérez');
   assert.equal(F.files.get(F.files.get(json.parents[0]).parents[0]).name, CARPETAS.alumno);
-  assert.equal(txt.parents[0], 'COMP');
+  // lo que se entrega va a la carpeta de la clase, dentro de la compartida
+  const clase = F.files.get(txt.parents[0]);
+  assert.match(clase.name, /^\d{4}-\d{2}-\d{2} · Mar$/);
+  assert.equal(clase.parents[0], 'COMP');
   assert.match(txt.content, /^Mar\nAna Pérez/);
   // ya no es alumno: lo legible deja de actualizarse, el trabajo sigue en la carpeta privada
   await drive.archivarAlumno('COMP');
@@ -238,6 +241,29 @@ test('Drive: poema de un alumno con carpeta: el trabajo en Alumnos › nombre, l
   await drive.guardar(d, { toque: true, entregar: true });
   assert.equal(txt.name, 'Ana Pérez — Mar.txt', 'lo compartido no se toca');
   assert.ok([...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar nuevo.json'));
+});
+
+test('Drive: la nota de intención, el micro ensayo y el diario van a la carpeta de la clase al guardar', async () => {
+  const F = falso();
+  F.files.set('COMP', { id: 'COMP', name: 'Ana (compartida)', parents: ['root'], folder: true });
+  const store = new Store(memoryBackend());
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+  await drive.setCfg({ alumnos: [{ id: 'COMP', nombre: 'Ana Pérez', activo: true }] });
+  const materiales = { intencion: { quiso: 'Algo que crece', ayuda: 'ambas', espera: 'Ver el final' }, ensayo: { titulo: 'Sobre crecer', texto: 'Ensayo.' }, diario: { fecha: '2026-12-14', texto: 'Hoy.' }, clase: '2026-12-16' };
+  const d = createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana Pérez', tipo: 'alumno', materiales });
+  await drive.conectar(d);
+  const clase = [...F.files.values()].find((f) => f.name === '2026-12-16 · Mar');
+  assert.equal(clase?.parents[0], 'COMP');
+  const en = (n) => [...F.files.values()].find((f) => f.name === n && f.parents[0] === clase.id);
+  assert.match(en('Nota de intención.txt').content, /EL POEMA\n\nQué quise hacer con el poema\nAlgo que crece[\s\S]*LA SESIÓN[\s\S]*creativa y editorial/);
+  assert.match(en('Micro ensayo.txt').content, /^Sobre crecer\n/);
+  assert.match(en('Diario.txt').content, /^Diario · 2026-12-14\n/);
+  assert.ok(![...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar.txt'), 'guardar no entrega el poema revisado');
+  // sin cambios, no se vuelve a subir nada
+  const n = F.files.size;
+  d.updated = new Date(Date.now() + 1000).toISOString();
+  await drive.guardar(d, { toque: true });
+  assert.equal(F.files.size, n);
 });
 
 /** Selector de Google de mentira: anota cómo se lo pidió y devuelve lo que se le indique. */

@@ -13,6 +13,7 @@ import { createPencil } from './pencil.js';
 import { Drive, CARPETAS, alumnoDe } from './drive.js';
 import { PICKER_KEY } from './config.js';
 import { preguntar } from './dialogo.js';
+import * as MAT from './materiales.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -73,6 +74,8 @@ function labels() {
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
+  $('#clase span').textContent = t('clase');
+  $('#clase').title = t('claseAyuda');
   driveState(drive?.on ? 'ok' : 'off');
   const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer' };
   for (const [id, k] of Object.entries(r)) {
@@ -93,7 +96,7 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = true;
   $('#title').textContent = t('biblioteca');
   document.title = t('app');
 
@@ -207,8 +210,17 @@ async function receive(e) {
   if (!e) return false;
   const docs = await store.list();
   const dup = B.repetido(docs, { texto: e.texto, autor: e.autor });
-  if (dup) { open(await store.load(dup.id)); toast(t('yaEstaba')); return true; }
-  const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio' });
+  if (dup) {
+    const d = await store.load(dup.id);
+    // el mismo poema puede llegar otra vez con su nota de intención, su ensayo o su diario
+    if (e.materiales && MAT.firma(e.materiales) !== MAT.firma(d.materiales)) {
+      d.materiales = MAT.limpiar({ ...d.materiales, ...e.materiales });
+      await store.put(d);
+      open(d); toast(t('materialesActualizados'));
+    } else { open(d); toast(t('yaEstaba')); }
+    return true;
+  }
+  const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio', materiales: e.materiales });
   await store.put(doc);
   askPersistence();
   ui.tipo = doc.tipo;
@@ -235,6 +247,44 @@ async function goTo(id) {
   if (!id || !hist) return;
   await leave();
   open(await store.load(id));
+}
+
+// ---------- Clase: lo que el alumno dejó con el poema ----------
+
+/** Un solo botón despliega los cuatro documentos de la clase, en pestañas. */
+function verClase(pestana = null) {
+  const doc = rootDoc();
+  const m = doc.materiales || {};
+  const tabs = [
+    ['poema', () => [h('h2', { class: 'cl-tit', text: doc.title || '' }), doc.author ? h('p', { class: 'cl-autor', text: doc.author }) : '', h('pre', { class: 'cl-poema', text: M.plain(doc, 'orig') })]],
+    m.intencion && ['intencion', () => {
+      const parte = (tit, ks) => {
+        const xs = ks.filter((k) => m.intencion[k]);
+        return xs.length ? [h('h3', { text: t(tit) }), ...xs.map((k) => h('div', { class: 'cl-campo' }, h('p', { class: 'cl-rot', text: t('cl_' + k) }), h('p', { text: k === 'ayuda' ? t('ay_' + m.intencion[k]) : m.intencion[k] })))] : [];
+      };
+      return [...parte('cl_elPoema', MAT.INTENCION.poema), ...parte('cl_laSesion', MAT.INTENCION.sesion)];
+    }],
+    m.ensayo && ['ensayo', () => [h('h2', { class: 'cl-tit', text: m.ensayo.titulo || t('cl_ensayo') }), h('div', { class: 'cl-prosa', text: m.ensayo.texto })]],
+    m.diario && ['diario', () => [m.diario.fecha ? h('p', { class: 'cl-rot', text: m.diario.fecha }) : '', h('div', { class: 'cl-prosa', text: m.diario.texto })]],
+  ].filter(Boolean);
+  const fondo = h('div', { class: 'dlg-fondo cl-fondo' });
+  const cuerpo = h('div', { class: 'cl-cuerpo' });
+  const barra = h('div', { class: 'seg cl-tabs', role: 'tablist' });
+  const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); };
+  const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); cerrar(); } };
+  const ir = (k) => {
+    for (const b of barra.children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+    cuerpo.replaceChildren(...tabs.find(([x]) => x === k)[1]().filter(Boolean));
+    cuerpo.scrollTop = 0;
+  };
+  for (const [k] of tabs) { const b = h('button', { 'data-k': k, role: 'tab', text: t('cl_' + k) }); b.onclick = () => ir(k); barra.append(b); }
+  const x = h('button', { class: 'btn', text: t('cerrar') });
+  x.onclick = cerrar;
+  fondo.append(h('div', { class: 'cl', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('clase') }, h('div', { class: 'cl-cab' }, barra, x), cuerpo));
+  fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(); });
+  document.addEventListener('keydown', tecla, true);
+  document.body.append(fondo);
+  ir(pestana && tabs.some(([k]) => k === pestana) ? pestana : (tabs[1] || tabs[0])[0]);
 }
 
 // ---------- Drive ----------
@@ -290,6 +340,7 @@ function open(doc) {
   app.classList.remove('norail');
   $('#rail').hidden = false;
   $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = false;
+  $('#clase').hidden = !MAT.tiene(doc.materiales);
   ui.tipo = doc.tipo;
   drive.cargar().catch(() => {});
   drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
@@ -613,9 +664,10 @@ function wire() {
     if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;
     const m = ev.data;
     if (m?.tipo !== 'revisar-el-poema:nuevo' || typeof m.texto !== 'string') return;
-    const e = B.entrada(B.enlace('', { texto: m.texto, tipo: m.participante, autor: m.autor || '', titulo: m.titulo || '' }));
+    const e = B.entrada(B.enlace('', { texto: m.texto, tipo: m.participante, autor: m.autor || '', titulo: m.titulo || '', materiales: m.materiales }));
     receive(e).catch(report);
   });
+  $('#clase').onclick = () => { if (hist) verClase(); };
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
     drive.preparar();

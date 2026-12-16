@@ -2,6 +2,8 @@
 // poemas desde el sitio por la dirección (docs/DISENO.md, «Biblioteca y entrada
 // de poemas»). Módulo puro: recibe la lista de poemas o la dirección y devuelve datos.
 
+import { desdeParametros, aParametros } from './materiales.js';
+
 /** Los cuatro tipos de participante, en este orden. */
 export const TIPOS = ['visitante', 'alumno', 'mentor', 'autor'];
 export const TIPO_INICIAL = 'mentor';
@@ -64,18 +66,21 @@ export function entrada(hash) {
   }
   const texto = String(q.nuevo || '').slice(0, MAXTEXTO);
   if (!texto.trim()) return null;
+  const materiales = desdeParametros(q);
   return {
     texto,
     tipo: tipoValido(q.tipo) || 'visitante',
     autor: String(q.autor || '').trim().slice(0, 120),
     titulo: String(q.titulo || '').trim().slice(0, 160),
+    // nota de intención, micro ensayo y diario de la clase (js/materiales.js, docs/CAMPUS.md)
+    ...(materiales ? { materiales } : {}),
   };
 }
 
 /** La dirección que abre esta aplicación con un poema (la usa el sitio). */
-export function enlace(base, { texto, tipo = 'visitante', autor = '', titulo = '' }) {
+export function enlace(base, { texto, tipo = 'visitante', autor = '', titulo = '', materiales = null }) {
   const c = encodeURIComponent;
-  return `${base}#nuevo=${c(texto)}&tipo=${c(tipo)}${autor ? '&autor=' + c(autor) : ''}${titulo ? '&titulo=' + c(titulo) : ''}`;
+  return `${base}#nuevo=${c(texto)}&tipo=${c(tipo)}${autor ? '&autor=' + c(autor) : ''}${titulo ? '&titulo=' + c(titulo) : ''}${aParametros(materiales)}`;
 }
 
 /** La firma de un texto: lo que se compara para no duplicar un poema. */

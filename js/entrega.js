@@ -167,6 +167,22 @@ function tarjeta(t, i) {
 
 const itemRelieve = (x) => `<li><span class="sg">${SIGNO[x.tipo]}</span> «${esc(x.cita)}»${x.v ? ` <span class="vv">(v. ${esc(x.v)})</span>` : ''}${x.nota ? `: ${esc(x.nota)}` : ''}</li>`;
 
+const AYUDA = { creativa: 'revisión creativa', editorial: 'revisión editorial', ambas: 'revisión creativa y editorial' };
+/**
+ * Tu intención: la nota del alumno (js/materiales.js), en sus dos partes. El poema se mide
+ * contra lo que quiso hacer (Protocolo, fase 2), y la sesión responde a lo que pidió.
+ */
+function intencionHTML(i) {
+  if (!i) return '';
+  if (typeof i === 'string') i = { quiso: i };
+  // RAE: el punto de cierre va fuera de las comillas, y no se duplica
+  const sin = (x) => esc(String(x).trim().replace(/\.$/, ''));
+  const poema = [i.quiso, i.efecto].filter(Boolean).map((x) => `<em>«${esc(x)}»</em>`).join('<br>');
+  const pidio = [i.ayuda && `Pediste ${AYUDA[i.ayuda]}.`, i.dudas && `Tus dudas: «${sin(i.dudas)}».`, i.espera && `Esperabas: «${sin(i.espera)}».`].filter(Boolean).join(' ');
+  if (!poema && !pidio) return '';
+  return `<section class="bloque-i"><h2>Tu intención</h2>${poema ? `<p class="intencion">${poema}</p>` : ''}${pidio ? `<p class="intencion pidio">${pidio}</p>` : ''}</section>`;
+}
+
 /**
  * @param {object} E  datos de la entrega (docs/ENTREGA.md, «Datos»)
  * @param {object} [o]
@@ -216,7 +232,7 @@ ol.recursos li::before{content:counter(n) ".";position:absolute;left:0}
 .cierre{margin-top:6pt!important}
 .pie{text-align:center;font-size:9pt;line-height:1.2222;color:var(--gris-num);margin:30pt 0 0}
 .bloque-i{margin-top:22pt}
-.intencion{font-size:11pt;line-height:1.3;margin:0 auto;max-width:30em;text-align:center}
+.intencion{font-size:11pt;line-height:1.3;margin:0 auto;max-width:30em;text-align:center}.pidio{font-size:10pt;margin-top:6pt;color:#333}
 .lectura{font-size:11pt;line-height:1.35;margin:0 0 4pt;text-align:justify;hyphens:auto}
 .firma{text-align:right;font-size:10pt;margin:0}
 .cajas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12pt}
@@ -276,7 +292,7 @@ table.dec td.op{white-space:nowrap;color:var(--k-gris)}
 
 <main class="hoja">
 <header><h1>Devolución de «${esc(E.titulo)}»</h1><p class="sub">${esc(E.modalidad || 'Mentoría individual')}${E.fechaTexto ? ` · ${esc(E.fechaTexto)}` : ''}</p></header>
-${E.intencion ? `<section class="bloque-i"><h2>Tu intención</h2><p class="intencion"><em>«${esc(E.intencion)}»</em></p></section>` : ''}
+${intencionHTML(E.intencion)}
 ${lectura ? `<section class="bloque-i"><h2>Lectura devuelta</h2><p class="lectura">${esc(lectura)}</p><p class="firma">${esc(E.mentor || '')}</p></section>` : ''}
 ${R.conservar.length + R.explorar.length + R.reparar.length ? `<section class="bloque-i"><h2>Lo que se puso de relieve</h2><div class="cajas">${col('c', 'Conservar', R.conservar)}${col('e', 'Explorar', R.explorar)}${col('r', 'Reparar', R.reparar)}</div></section>` : ''}
 ${E.cita ? `<p class="cita"><b>Obra citada</b><br>${esc(E.cita)}</p>` : ''}

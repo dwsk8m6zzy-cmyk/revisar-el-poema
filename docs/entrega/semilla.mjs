@@ -26,7 +26,7 @@ export default {
     { recurso: 'Corrección de puntuación', lugar: 'v. 11', operador: 'puntuacion', bloque: 4, texto: 'la coma tras «Se mira» pasa a punto y coma.' },
   ],
   cierre: 'La herramienta principal es la depuración de adjetivos y conectores explicativos.',
-  intencion: 'Quería mostrar algo que crece pero no puede soltar lo que fue.',
+  intencion: { quiso: 'Quería mostrar algo que crece pero no puede soltar lo que fue.', ayuda: 'ambas', dudas: 'No sé si el final explica demasiado.', espera: 'Saber si el final funciona.' },
   fechaTexto: '16 de diciembre de 2026',
   lectura: {
     queda: 'Lo que me queda después de leerlo es la semilla mirándose: una planta que ya dio flores y todavía no se reconoce.',
