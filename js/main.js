@@ -586,11 +586,15 @@ function wire() {
     }
     const nombre = alumno ? (ui.alumnos || []).find((a) => a.id === alumno)?.nombre : '';
     apply(t('op_tipo'), (d) => {
-      const antes = d.tipo + ':' + (d.alumno || '');
+      const antes = d.tipo + ':' + (d.alumno || '') + ':' + (d.author || '');
+      // el nombre que se puso solo al elegir un alumno sigue a la elección: si se cambia de alumno o
+      // de tipo de participante, se cambia o se quita; el que escribió la persona no se toca
+      const previo = d.alumno ? (ui.alumnos || []).find((a) => a.id === d.alumno)?.nombre : '';
+      const automatico = !d.author || (previo && d.author === previo);
       d.tipo = tipo;
-      if (tipo === 'alumno') d.alumno = alumno || '';
-      if (nombre && !d.author) d.author = nombre;
-      return antes !== d.tipo + ':' + (d.alumno || '');
+      d.alumno = tipo === 'alumno' ? alumno || '' : '';
+      if (automatico) d.author = nombre || '';
+      return antes !== d.tipo + ':' + (d.alumno || '') + ':' + (d.author || '');
     });
     ui.tipo = tipo;
     store.flush(rootDoc()).then(navUpdate).catch(report);
