@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Revisión de «Semilla» · Laboratorio del Poeta</title>
+<style>
+@font-face{font-family:'LM Roman 17';src:url(../../fonts/lmroman17-regular.ttf) format('truetype')}
+@font-face{font-family:'LM Roman 12';font-style:italic;src:url(../../fonts/lmroman12-italic.ttf) format('truetype')}
+@font-face{font-family:'Outfit';font-weight:400;src:url(../../fonts/outfit-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-weight:500;src:url(../../fonts/outfit-latin-500-normal.woff2) format('woff2')}
+/* Parte I: plantilla «Revisión comparada», 1rem = 12 pt */
+:root{--texto:#000;--gris-num:#666;--subr-antes:#999;--subr-despues:#f5d60d;
+  --k-fondo:#fbfaf7;--k-tinta:#1d1d1f;--k-gris:#6e6e73;--k-linea:#dfdbd3;--k-amarillo:#f6da4a}
+@page{size:A4;margin:1.75cm 2.5cm 1.6cm}
+@page apoyo{margin:1.4cm 1.8cm 1.4cm;background:var(--k-fondo)}
+html{font-size:12pt}
+body{margin:0;color:var(--texto);font-family:'LM Roman 17',Georgia,serif;font-size:1rem;line-height:1.25;font-kerning:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+em{font-family:'LM Roman 12',Georgia,serif;font-style:italic}
+.hoja{break-after:page}
+h1{font-weight:400;font-size:17pt;line-height:1.2353;text-align:center;margin:0}
+.sub{font-size:10pt;line-height:1.3;text-align:center;margin:10pt 0 0}
+.columnas{display:grid;grid-template-columns:47% 47%;justify-content:space-between;margin-top:20pt;align-items:start}
+h2{font-weight:400;font-size:14pt;line-height:1.2143;text-align:center;margin:0 0 12pt}
+.estrofa{margin-bottom:7pt}.estrofa:last-child{margin-bottom:0}
+.v{position:relative;margin:0;padding-left:2.4em;text-indent:-1em}
+.n{position:absolute;left:0;top:.28em;text-indent:0;font-size:8pt;line-height:1;color:var(--gris-num)}
+.ma,.md{text-decoration-line:underline;text-underline-offset:.3em;text-decoration-skip-ink:none;text-decoration-thickness:1.33px}
+.ma{text-decoration-color:var(--subr-antes)}.md{text-decoration-color:var(--subr-despues)}
+.notas{margin-top:22pt}
+.notas-texto{font-size:11pt;line-height:1.2727}.notas-texto p{margin:0}
+ol.recursos{list-style:none;counter-reset:n;margin:6pt 0 0;padding:0}
+ol.recursos li{counter-increment:n;position:relative;padding-left:1.6em;margin-bottom:2pt;break-inside:avoid}
+ol.recursos li::before{content:counter(n) ".";position:absolute;left:0}
+.util{font-variant:small-caps}
+.cierre{margin-top:6pt!important}
+.pie{text-align:center;font-size:9pt;line-height:1.2222;color:var(--gris-num);margin:30pt 0 0}
+.cita{font-size:9pt;line-height:1.3;margin-top:14pt;padding-left:2em;text-indent:-2em}
+.cita b{font-weight:400;font-variant:small-caps;letter-spacing:.02em}
+.lectura{font-size:11pt;line-height:1.35;margin:0 0 6pt;text-align:justify;hyphens:auto}
+.firma{text-align:right;font-size:10pt;margin:0}
+.tray{display:flex;align-items:stretch;gap:0;margin:4pt 0 0;font-size:10pt}
+.tray .t{flex:1;border:.6pt solid #000;padding:6pt 7pt;line-height:1.25}
+.tray .t b{font-weight:400;font-size:12pt}
+.tray .t .f{color:var(--gris-num);font-size:8pt}
+.tray .flecha{align-self:center;padding:0 6pt;text-align:center;font-size:8.5pt;line-height:1.2;max-width:8.5em}
+.tray .flecha .eps{font-size:12pt}
+.ops{font-size:10pt;margin:6pt 0 0;color:#222}
+.cajas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9pt;margin-top:4pt}
+.caja{border-top:1.2pt solid #000;padding-top:4pt;font-size:10pt;line-height:1.25}
+.caja h3{font-weight:400;font-size:11pt;margin:0 0 3pt;font-variant:small-caps;letter-spacing:.03em}
+.caja ul{margin:0;padding-left:1em}.caja li{margin-bottom:2pt}
+/* Parte II: el Kit, Outfit y amarillo */
+.apoyo{page:apoyo;break-after:page;font-family:Outfit,system-ui,sans-serif;color:var(--k-tinta);font-size:9.5pt;line-height:1.4}
+.apoyo:last-child{break-after:auto}
+.kcab{display:flex;align-items:center;gap:6pt;font-size:7.5pt;color:var(--k-gris);margin-bottom:16pt}
+.kcab .lp{background:var(--k-amarillo);color:var(--k-tinta);font-weight:500;font-size:6.5pt;padding:2pt 3pt;border-radius:2pt}
+.kcab .sec{margin-left:auto}.kcab .sec::before{content:'';display:inline-block;width:5pt;height:5pt;border-radius:50%;background:var(--k-amarillo);margin-right:4pt}
+.ceja{font-size:7pt;letter-spacing:.14em;color:var(--k-gris);text-transform:uppercase;margin:0 0 4pt}.ceja::before{content:'— '}
+.apoyo h1{font-family:Outfit;font-weight:500;font-size:20pt;text-align:left;line-height:1.15;margin:0 0 6pt}
+.apoyo .intro{margin:0 0 12pt;max-width:34em}
+.apoyo h3{font-weight:500;font-size:10.5pt;margin:0}
+.num{display:inline-flex;align-items:center;justify-content:center;width:14pt;height:14pt;border-radius:50%;background:var(--k-amarillo);font-weight:500;font-size:7.5pt;flex:none}
+.chip{display:inline-block;border:.6pt solid var(--k-linea);border-radius:8pt;padding:0 5pt;font-size:7.5pt;color:var(--k-gris);white-space:nowrap}
+.leyenda{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8pt;margin-bottom:14pt}
+.leyenda div{background:#fff;border:.6pt solid var(--k-linea);border-radius:5pt;padding:6pt 8pt;font-size:8.5pt}
+.leyenda .m{font-family:'LM Roman 17';font-size:11pt;display:block;margin-bottom:2pt}
+.objetivo{background:#fff;border-left:3pt solid var(--k-amarillo);padding:6pt 9pt;margin:0 0 12pt;font-size:10.5pt}
+.objetivo .rot{margin:0}
+.ej{background:#fff;border:.6pt solid var(--k-linea);border-radius:6pt;padding:7pt 10pt;margin-bottom:8pt;break-inside:avoid}
+.ejcab{display:flex;align-items:center;gap:6pt;margin-bottom:3pt}.ejcab .chip{margin-left:auto}
+.consigna{margin:0 0 2pt}.porque{margin:0 0 4pt;font-size:7.5pt;color:var(--k-gris)}
+.rot{font-size:7.5pt;color:var(--k-gris);margin-top:4pt}
+.renglon{border-bottom:.6pt solid var(--k-linea);height:17pt}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12pt}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:9pt}.fila .cuadro{margin-bottom:0}
+.cuadro{background:#fff;border:.6pt solid var(--k-linea);border-radius:6pt;padding:8pt 10pt;margin-bottom:9pt}
+.bloque{margin-bottom:10pt;break-inside:avoid}.bloque .ejcab{margin-bottom:2pt}
+.check{display:flex;gap:6pt;margin:2pt 0 2pt 20pt}.check::before{content:'';flex:none;width:8pt;height:8pt;border:.7pt solid var(--k-tinta);border-radius:1.5pt;margin-top:2.5pt}
+table.dec{width:100%;border-collapse:collapse;font-size:8.5pt;background:#fff}
+table.dec th{font-weight:500;text-align:left;border-bottom:1pt solid var(--k-tinta);padding:3pt 5pt}
+table.dec td{border-bottom:.6pt solid var(--k-linea);padding:3pt 5pt;height:16pt;vertical-align:top}
+table.dec td.op{white-space:nowrap;color:var(--k-gris)}
+.ficha dt{font-size:7.5pt;color:var(--k-gris);margin-top:6pt}.ficha dd{margin:1pt 0 0;font-size:9.5pt}
+.ficha .formal{font-family:'LM Roman 17';font-size:10.5pt}
+.kpie{font-size:7pt;color:var(--k-gris);display:flex;justify-content:space-between;margin-top:14pt;border-top:.6pt solid var(--k-linea);padding-top:4pt}
+@media screen{body{background:#ccc}.hoja,.apoyo{background:#fff;width:21cm;min-height:29.7cm;box-sizing:border-box;margin:1cm auto;padding:1.75cm 2.5cm}.apoyo{background:var(--k-fondo);padding:1.4cm 1.8cm}}
+</style></head><body>
+
+<main class="hoja">
+<header><h1>Revisión de «Semilla»</h1><p class="sub">Mentoría individual</p></header>
+<div class="columnas">
+<section><h2>Antes</h2><div class="estrofa"><p class="v"><span class="n">1</span>Bajo la tierra,</p><p class="v"><span class="n">2</span><span class="ma">abandonada y a oscuras</span></p><p class="v"><span class="n">3</span><span class="ma">está</span> la semilla.</p><p class="v"><span class="n">4</span>Nadie la <span class="ma">ha regado</span>,</p><p class="v"><span class="n">5</span><span class="ma">solo algunas gotas de lluvia</span></p><p class="v"><span class="n">6</span><span class="ma">que supo aprovechar.</span></p></div><div class="estrofa"><p class="v"><span class="n">7</span><span class="ma">Creció, logró tallo, flores,</span></p><p class="v"><span class="n">8</span><span class="ma">pero</span> no se desprende</p><p class="v"><span class="n">9</span>de las marchitas.</p><p class="v"><span class="n">10</span><span class="ma">Siempre mira la semilla que fue</span></p><p class="v"><span class="n">11</span><span class="ma">y eso</span> no le deja</p><p class="v"><span class="n">12</span>ver el árbol que es hoy.</p></div></section>
+<section><h2>Después</h2><div class="estrofa"><p class="v"><span class="n">1</span><span class="md">Aquí,</span> bajo la tierra</p><p class="v"><span class="n">2</span><span class="md">una semilla.</span></p></div><div class="estrofa"><p class="v"><span class="n">3</span>Nadie la <span class="md">regó.</span></p><p class="v"><span class="n">4</span><span class="md">De la lluvia supo aprovecharse.</span></p><p class="v"><span class="n">5</span>Abandonada y <span class="md">oscura,</span></p><p class="v"><span class="n">6</span><span class="md">creció y creció,</span></p><p class="v"><span class="n">7</span><span class="md">un tallo primero, después flores:</span></p><p class="v"><span class="n">8</span><span class="md">ella</span> no se desprende</p><p class="v"><span class="n">9</span>de las marchitas.</p></div><div class="estrofa"><p class="v"><span class="n">10</span><span class="md">Pero algo la detiene.</span></p><p class="v"><span class="n">11</span><span class="md">Se mira;</span></p><p class="v"><span class="n">12</span>la semilla que fue</p><p class="v"><span class="n">13</span>no le deja ver el árbol que es hoy.</p></div></section>
+</div>
+<section class="notas"><h2>Notas explicativas</h2><div class="notas-texto">
+<p>Las modificaciones de la segunda versión responden a los recursos siguientes; los versos citados son los de la columna <em>Después</em>.</p>
+<ol class="recursos"><li><em>Depuración del título</em> (título): «Semilla melancólica» pasa a «Semilla»: se suprime el adjetivo que declaraba la emoción para que el poema la suscite.</li><li><em>Elipsis verbal, deixis y cualidad</em> (vv. 1–2, 5): «Bajo la tierra, abandonada y a oscuras / está la semilla» pasa a «Aquí, bajo la tierra / una semilla»: sin verbo, y con «Aquí» que sitúa al lector; «a oscuras» pasa a «oscura» y califica a la semilla, no al lugar.</li><li><em>Condensación y cambio de tiempo verbal</em> (vv. 3–4): «Nadie la ha regado» pasa a «Nadie la regó», y las gotas de lluvia se resumen en un solo verso; el pretérito indefinido cierra el hecho en lugar de dejarlo abierto.</li><li><em>Repetición y gradación</em> (vv. 6–7): «Creció, logró tallo, flores» pasa a «creció y creció, un tallo primero, después flores»: la repetición da duración y «primero... después» convierte la enumeración en secuencia.</li><li><em>Desplazamiento del giro y asíndeton</em> (vv. 10–13): el «pero» sale de «pero no se desprende» y reaparece en un verso nuevo, «Pero algo la detiene», que abre la estrofa final con suspenso; se suprime «y eso» y la causa queda yuxtapuesta.</li><li><em>Reflexividad y estructura</em> (vv. 11–13): «Siempre mira la semilla que fue» pasa a «Se mira»: la semilla se vuelve objeto de su propia mirada. Las dos estrofas de seis versos pasan a tres (2, 7 y 4).</li><li><em>Corrección de puntuación</em> (v. 11): la coma tras «Se mira» pasa a punto y coma.</li></ol>
+<p class="cierre">La herramienta principal es la depuración de adjetivos y conectores explicativos.</p>
+</div></section>
+<p class="pie">© 2026 Laboratorio del Poeta</p>
+</main>
+
+<main class="hoja">
+<h2>Lectura devuelta</h2><p class="lectura">Lo que me queda después de leerlo es la semilla mirándose: una planta que ya dio flores y todavía no se reconoce. Imaginé un jardín de invierno, la tierra fría y la lluvia como único cuidado. Me detuve en «y eso no le deja»: ahí el poema me explicaba lo que yo ya estaba sintiendo, y la imagen perdía fuerza. También en «Semilla melancólica», que me anticipaba la emoción antes de que el poema me la diera. Lo que más vive es el contraste entre lo que fue y lo que es: es el centro del poema y merece todo el espacio.</p><p class="firma">Mentor</p>
+<h2 style="margin-top:22pt">Trayectoria del poema</h2>
+<div class="tray"><div class="t"><b><em>T</em><sub>0</sub></b> <span class="f">borrador</span><br>12 versos, 2 estrofas; título «Semilla melancólica».</div><div class="flecha"><span class="eps">→</span><br><em>ε</em><sub>1</sub>: supresión, sustitución, adición, traslado, corte</div><div class="t"><b><em>T</em><sub>1</sub></b> <span class="f">avance 2</span><br>13 versos, 3 estrofas (2, 7, 4); título «Semilla».</div></div>
+
+<h2 style="margin-top:22pt">Qué se decide</h2><div class="cajas"><div class="caja c"><h3>Conservar</h3><ul><li>La oposición entre la semilla que fue y el árbol que es.</li><li>El verso «de las marchitas», sin cambios.</li></ul></div><div class="caja m"><h3>Modificar</h3><ul><li>Los adjetivos y conectores que explican la emoción.</li><li>El orden de la estrofa final, para que el giro llegue con suspenso.</li></ul></div><div class="caja r"><h3>Revisar antes de decidir</h3><ul><li>Si «Aquí» sitúa o sobra: probalo en voz alta con y sin él.</li></ul></div></div>
+<p class="cita"><b>Obra citada</b><br>Autor, Nombre. «Semilla». Poema inédito, revisado por Mentor, sesión de mentoría, avance 2, Laboratorio del Poeta, 16 de diciembre de 2026.</p>
+<p class="pie">© 2026 Laboratorio del Poeta</p>
+</main>
+
+<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución</span><span class="sec">Para seguir</span></header><p class="ceja">Para seguir</p><h1>Tu plan de reescritura</h1>
+<p class="intro">La revisión no termina en el después: es el punto de partida del próximo avance. Estos ejercicios salen de las notas de tu poema; cada uno remite a un bloque de la checklist del Kit.</p>
+<div class="objetivo"><p class="rot">Objetivo del próximo avance</p>Que la imagen de la semilla diga sola lo que hoy explican los conectores.</div>
+<section class="ej"><div class="ejcab"><span class="num">1</span><h3>Sacar la explicación</h3><span class="chip">9 · Cortes: qué sacar</span></div>
+<p class="consigna">Tachá en una copia impresa todo lo que el lector ya entiende por la imagen: adjetivos que repiten, conectores que explican, un final que resume. Leé lo que queda.</p><p class="porque">Por las notas 1, 6 · Revisiones · Ronda 4 del Kit</p><div class="rot">Lo que taché</div><div class="renglon"></div><div class="rot">Lo que la imagen dice sola</div><div class="renglon"></div></section><section class="ej"><div class="ejcab"><span class="num">2</span><h3>Cambiá el «es»</h3><span class="chip">3 · Verbos</span></div>
+<p class="consigna">Buscá en tu poema los verbos que solo enlazan (es, está, hay, tiene). Para cada uno, probá un verbo con movimiento y fijate qué desvío aparece.</p><p class="porque">Por las notas 2, 3 · Cuaderno 2 · 5 del Kit</p><div class="rot">Tu verso con «es»</div><div class="renglon"></div><div class="rot">Verbos con movimiento posibles</div><div class="renglon"></div><div class="rot">Tu verso con movimiento</div><div class="renglon"></div></section><section class="ej"><div class="ejcab"><span class="num">3</span><h3>Dos cortes para una oración</h3><span class="chip">4 · Ritmo y sonido</span></div>
+<p class="consigna">Escribí en una sola línea, sin cortes, la estrofa que más te importa. Leela en voz alta, marcá con / las pausas y probá dos maneras de cortarla en versos.</p><p class="porque">Por las notas 4, 7 · Cuaderno 3 · 1 del Kit</p><div class="dos"><div><div class="rot">Corte A</div><div class="renglon"></div></div><div><div class="rot">Corte B</div><div class="renglon"></div></div></div><div class="rot">¿Qué palabra se destaca en cada versión?</div><div class="renglon"></div></section>
+<div class="fila"><div class="cuadro"><h3>Lectura modelo</h3><p class="consigna">Alejandra Pizarnik, «Árbol de Diana» (1962).</p><p class="porque">¿Cómo dice una pérdida sin nombrar la emoción?</p></div>
+<div class="cuadro"><h3>Cómo vas a saber que lo lograste</h3><p class="consigna">En el próximo avance no queda ningún conector explicativo («y eso», «porque», «siempre») y cada estrofa se sostiene con un solo verbo con movimiento.</p><p class="porque">Próximo avance: antes del próximo encuentro</p></div></div></div>
+
+<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución</span><span class="sec">Checklist y decisiones</span></header><p class="ceja">Checklist</p><h1>Los bloques de esta revisión</h1>
+<p class="intro">Recorré con tu poema los bloques que tocó la revisión. Lo que no marques es tu próximo paso.</p>
+<div class="leyenda">
+<div><span class="m"><span class="ma">palabra</span></span>Subrayado gris: lo que cambió en el <b>antes</b>.</div>
+<div><span class="m"><span class="md">palabra</span></span>Subrayado amarillo: lo que llegó en el <b>después</b>.</div>
+<div><span class="m"><span class="chip">4 · Ritmo y sonido</span></span>Bloque de la checklist que trabaja ese cambio.</div>
+</div>
+<div class="bloque"><div class="ejcab"><span class="num">9</span><h3>Cortes: qué sacar</h3><span class="chip">notas 1, 6</span></div><div class="check">Adjetivos que repiten lo que la imagen ya dice.</div><div class="check">Explicaciones: lo que el lector puede descubrir solo.</div><div class="check">Un final que explica la imagen. Dejala hablar sola.</div></div><div class="bloque"><div class="ejcab"><span class="num">3</span><h3>Verbos</h3><span class="chip">notas 2, 3</span></div><div class="check">¿Dónde usaste «es»? ¿Podés cambiarlo por un verbo con movimiento?</div><div class="check">¿El verbo abre un pequeño acontecimiento, un trayecto?</div><div class="check">¿Hay un desvío deliberado que vuelve interesante la imagen?</div></div><div class="bloque"><div class="ejcab"><span class="num">4</span><h3>Ritmo y sonido</h3><span class="chip">notas 4, 7</span></div><div class="check">¿Lo leíste en voz alta?</div><div class="check">¿Las pausas caen donde respirás?</div><div class="check">¿Cada corte de verso destaca la palabra que querés destacar?</div><div class="check">¿Hay palabras que traban al leer?</div></div>
+<p class="ceja" style="margin-top:16pt">Nota de decisiones</p><h1>Qué hiciste con cada sugerencia</h1>
+<p class="intro">Con tu próximo avance, completá esta tabla. Adoptar, adaptar o rechazar son decisiones igual de válidas si sabés por qué.</p>
+<table class="dec"><thead><tr><th style="width:42%">Sugerencia</th><th style="width:22%">Decisión</th><th>Razón</th></tr></thead><tbody>
+<tr><td>1. Depuración del título</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>2. Elipsis verbal, deixis y cualidad</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>3. Condensación y cambio de tiempo verbal</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>4. Repetición y gradación</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>5. Desplazamiento del giro y asíndeton</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>6. Reflexividad y estructura</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr><tr><td>7. Corrección de puntuación</td><td class="op">adoptada · adaptada · rechazada</td><td></td></tr>
+</tbody></table></div>
+
+<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución</span><span class="sec">Ficha de progreso</span></header><p class="ceja">Ficha de progreso</p><h1>Dónde está tu escritura hoy</h1>
+<div class="cuadro ficha"><dl>
+<dt>Fecha y texto</dt><dd>16 de diciembre de 2026 · «Semilla» · avance 2</dd>
+<dt>Prioridades de esta entrega</dt><dd>9 · Cortes: qué sacar — 3 · Verbos — 4 · Ritmo y sonido</dd>
+<dt>Patrón recurrente</dt><dd>Adjetivo o conector que declara la emoción que la imagen ya produce.<br><span class="formal"><em>τ</em><sub>n+1</sub> = <em>τ</em><sub>n</sub> ∖ (<em>Adj</em><sub>emo</sub> ∪ <em>Conect</em><sub>expl</sub>)</span></dd>
+<dt>Recurso incorporado</dt><dd>Elipsis verbal y deixis («Aquí, bajo la tierra / una semilla»).</dd>
+<dt>Próximo objetivo</dt><dd>Que la imagen de la semilla diga sola lo que hoy explican los conectores.</dd>
+</dl></div>
+<div class="kpie"><span>laboratoriodelpoeta.com</span><span>© 2026 Laboratorio del Poeta</span></div></div>
+</body></html>
