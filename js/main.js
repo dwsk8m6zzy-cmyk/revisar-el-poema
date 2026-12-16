@@ -14,6 +14,8 @@ import { Drive, CARPETAS, alumnoDe } from './drive.js';
 import { PICKER_KEY } from './config.js';
 import { preguntar } from './dialogo.js';
 import * as MAT from './materiales.js';
+import * as DV from './devolucion.js';
+import { entregaHTML, BLOQUES } from './entrega.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -76,6 +78,8 @@ function labels() {
   $('#save').textContent = t('guardar');
   $('#clase span').textContent = t('clase');
   $('#clase').title = t('claseAyuda');
+  $('#devolucion span').textContent = t('devolucion');
+  $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
   const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
@@ -96,7 +100,7 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = true;
   cerrarClase();
   $('#title').textContent = t('biblioteca');
   document.title = t('app');
@@ -314,6 +318,99 @@ function verClase(pestana = null) {
   if (destino) destino.scrollIntoView({ block: 'start' });
 }
 
+/** El botón de Drive entrega: además del respaldo, la versión que se lee va a la carpeta del alumno. */
+async function entregarDrive() {
+  drive.preparar();
+  const doc = M.clone(rootDoc());
+  const ida = drive.guardar(doc, { toque: true, entregar: true });
+  await store.flush(rootDoc());
+  ida.then((r) => {
+    if (r === 'entregado') toast(t('driveEntregado', { x: (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre || doc.author || t('tp_alumno') }));
+    else if (r === 'ok') toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }));
+  }).catch(driveError);
+}
+
+// ---------- Devolución: se lee, se corrige y recién después se hace el PDF ----------
+
+/** Los datos de la devolución de este poema, con lo que el mentor ya corrigió (js/devolucion.js). */
+async function datosDevolucion() {
+  const doc = rootDoc();
+  const [cfg, saves] = await Promise.all([store.settings(), store.saves(doc.id)]);
+  return DV.datosEntrega(doc, { mentor: cfg.mentor || '', version: saves.at(-1)?.n || 0 });
+}
+
+/** Imprime la devolución sin los recuadros de edición: «Guardar como PDF» en el diálogo de impresión. */
+function imprimir(html) {
+  const f = h('iframe', { class: 'dv-imprimir', 'aria-hidden': 'true', tabindex: '-1' });
+  f.onload = () => {
+    const w = f.contentWindow;
+    const listo = () => { w.focus(); w.print(); setTimeout(() => f.remove(), 60e3); };
+    (w.document.fonts?.ready || Promise.resolve()).then(listo, listo);
+  };
+  f.srcdoc = html;
+  document.body.append(f);
+}
+
+/**
+ * La devolución entera, en las cuatro páginas del PDF, con recuadros para escribir y corregir
+ * (lectura devuelta, notas, relieve, foco, lectura modelo, patrón). Cada corrección es un paso
+ * que se puede deshacer y queda con el poema (doc.entrega). Abajo: PDF, Compartir, Copiar y,
+ * si viene de Drive, Entregar.
+ */
+async function verDevolucion({ entregar = false } = {}) {
+  if (!hist) return;
+  if (ui.stack.length) writeBack();
+  const fondo = h('div', { class: 'dlg-fondo cl-fondo dv-fondo' });
+  const marco = h('iframe', { class: 'dv-hoja', title: t('devolucion') });
+  const foco = h('select', { class: 'btn', 'aria-label': t('dv_foco') });
+  foco.append(h('option', { value: '', text: t('dv_focoAuto') }), ...Object.entries(BLOQUES).map(([b, x]) => h('option', { value: b, text: `${b} · ${x.nombre}` })));
+  let E = null;
+  const pintar = async () => {
+    E = await datosDevolucion();
+    foco.value = String(rootDoc().entrega?.foco?.bloque || '');
+    const y = marco.contentWindow?.scrollY || 0;
+    marco.onload = () => {
+      const d = marco.contentDocument;
+      marco.contentWindow.scrollTo(0, y);
+      d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-campo]')) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') cerrar(); });
+      d.addEventListener('focusout', (e) => {
+        const el = e.target.closest?.('[data-campo]');
+        if (!el) return;
+        const v = el.textContent.replace(/\s+/g, ' ').trim();
+        if (v === el.dataset.v) return;
+        el.dataset.v = v;
+        apply(t('devolucion'), (doc) => { DV.anotar(doc, el.dataset.campo, v); return true; });
+        E = null; // se recalcula al copiar, compartir o imprimir
+      });
+    };
+    marco.srcdoc = entregaHTML(E, { editable: true });
+  };
+  foco.onchange = () => { apply(t('dv_foco'), (doc) => { DV.anotar(doc, 'foco.bloque', foco.value ? Number(foco.value) : ''); return true; }); pintar(); };
+  const actual = async () => E || (E = await datosDevolucion());
+  const b = (k, fn, cls = 'btn') => { const x = h('button', { class: cls, text: t(k) }); x.onclick = fn; return x; };
+  const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); };
+  const tecla = (e) => { if (e.key === 'Escape' && !e.target.closest?.('input, select')) { e.preventDefault(); cerrar(); } };
+  const texto = async () => DV.devolucionTexto(await actual());
+  const copiar = async () => { try { await navigator.clipboard.writeText(await texto()); toast(t('dv_copiado')); } catch { toast(t('dv_sinCopiar')); } };
+  const pie = h('div', { class: 'dv-pie' },
+    h('p', { class: 'dv-ayuda', text: t('dv_ayuda') }),
+    b('dv_pdf', async () => imprimir(entregaHTML(await actual()))),
+    b('dv_compartir', async () => {
+      const x = await actual();
+      const datos = { title: `Devolución de «${x.titulo}»`, text: DV.devolucionTexto(x) };
+      if (navigator.share) navigator.share(datos).catch((e) => { if (e?.name !== 'AbortError') copiar(); });
+      else copiar();
+    }),
+    b('dv_copiar', copiar),
+    entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn primary') : '');
+  fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
+    h('div', { class: 'cl-cab' }, h('h2', { class: 'dv-tit', text: t('devolucion') }), h('label', { class: 'dv-foco' }, h('span', { text: t('dv_foco') }), foco), b('cerrar', cerrar)),
+    marco, pie));
+  fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(); });
+  document.addEventListener('keydown', tecla, true);
+  document.body.append(fondo);
+  await pintar();
+}
 
 // ---------- Drive ----------
 
@@ -367,7 +464,7 @@ function open(doc) {
   tabs?.open(doc.id);
   app.classList.remove('norail');
   $('#rail').hidden = false;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = false;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = $('#devolucion').hidden = false;
   $('#clase').hidden = $('#claseRail').hidden = !MAT.tiene(doc.materiales);
   if (!MAT.tiene(doc.materiales)) cerrarClase();
   ui.tipo = doc.tipo;
@@ -713,14 +810,11 @@ function wire() {
       await store.flush(rootDoc());
       return ida.then(() => { draw(); toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) })); }).catch(driveError);
     }
-    // el botón de Drive entrega: además del respaldo, la versión que se lee va a la carpeta del alumno
-    const ida = drive.guardar(doc, { toque: true, entregar: true });
-    await store.flush(rootDoc());
-    ida.then((r) => {
-      if (r === 'entregado') toast(t('driveEntregado', { x: (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre || doc.author || t('tp_alumno') }));
-      else if (r === 'ok') toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }));
-    }).catch(driveError);
+    // a un alumno se le entrega la devolución: antes se lee y se corrige entera, después se entrega
+    if (doc.alumno || doc.tipo === 'alumno') return verDevolucion({ entregar: true });
+    entregarDrive();
   };
+  $('#devolucion').onclick = () => verDevolucion({ entregar: drive.on && (!!rootDoc()?.alumno || rootDoc()?.tipo === 'alumno') });
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
   $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };

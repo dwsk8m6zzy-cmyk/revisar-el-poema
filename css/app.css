@@ -338,3 +338,12 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
     height: 42dvh; z-index: 25; border-left: 0; border-top: 1px solid var(--rule);
   }
 }
+/* ---------- Devolución: vista previa que se corrige antes del PDF (js/main.js, verDevolucion) ---------- */
+.dv { width: min(64rem, 97vw); height: 94vh; max-height: none; }
+.dv-tit { font: 500 16px var(--sans); margin: 0; flex: 1; }
+.dv-foco { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); }
+.dv-foco select { max-width: 15rem; }
+.dv-hoja { flex: 1; width: 100%; border: 0; background: #ccc; }
+.dv-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+.dv-ayuda { flex: 1; min-width: 14rem; margin: 0; font-size: 13px; color: var(--mute); }
+.dv-imprimir { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; }

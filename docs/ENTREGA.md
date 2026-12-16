@@ -147,3 +147,13 @@ Si el mentor no elige el bloque de una nota, lo sugiere el operador:
 - Nota de intención del alumno, en el enlace del campus.
 
 **Notación:** la plantilla escribe «vv. 1–2» con raya corta y la skill de notación, «vv. 3-5» con guion. Por ahora se respeta la plantilla.
+
+## En la aplicación: se corrige antes del PDF
+
+El botón **Devolución** (y, con un alumno, **Guardar en Drive**) abre las cuatro páginas tal como van a imprimirse, con recuadros amarillos donde el mentor escribe o corrige: la lectura devuelta (qué queda, qué imaginé, dónde me detuve), la firma, cada nota (recurso, texto, utilidad), cada marca de relieve, la pregunta de exploración, el objetivo y el criterio de logro, la lectura modelo, el patrón (en palabras y en notación), el recurso incorporado, el cierre y la obra citada. Arriba se elige el foco (o queda el automático). Así no hace falta pasar el PDF a un documento para corregirlo: se corrige antes.
+
+- `js/devolucion.js` calcula los datos desde la revisión: versos antes y después con lo que cambió entre `[[ ]]`, una nota por verso que cambió (operadores del Registro, lugar, bloque sugerido), las marcas del lápiz que juzgan (✓ ✗ ? y los sellos), la trayectoria y la nota de intención del alumno.
+- Lo que escribe el mentor queda en `doc.entrega` y gana sobre lo calculado; borrar un recuadro devuelve lo calculado. Cada corrección se puede deshacer.
+- Abajo: **PDF** (imprime sin los recuadros; en el iPad, «Guardar en Archivos» o «Guardar como PDF»), **Compartir** y **Copiar** (la devolución como texto) y, si se abrió desde Drive, **Entregar en Drive**.
+
+Pendiente: que el PDF se produzca dentro de la aplicación (pdf-lib, con Latin Modern y Outfit incrustadas) y se suba solo a la carpeta de la clase, en lugar de la versión .txt.

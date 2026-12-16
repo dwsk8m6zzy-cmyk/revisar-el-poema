@@ -145,6 +145,8 @@ export function normalize(doc) {
   d.tipo = tipoValido(d.tipo) || TIPO_INICIAL;
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if ('materiales' in d) { const mat = limpiarMateriales(d.materiales); if (mat) d.materiales = mat; else delete d.materiales; }
+  // lo que el mentor corrigió en la vista previa de la devolución (js/devolucion.js)
+  if ('entrega' in d) { const e = limpiarEntrega(d.entrega); if (e) d.entrega = e; else delete d.entrega; }
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
   // el título como verso 0, con palabras propias (documentos anteriores: se arma de su texto)
   const titText = (x) => (x.tit?.ws || []).map((w) => x.words[w]?.t ?? '').join(' ');
@@ -154,6 +156,22 @@ export function normalize(doc) {
   }
   d.v = FORMAT;
   return d;
+}
+
+/** Limpia doc.entrega al abrir un documento guardado (solo textos, números y marcas de quitar). */
+export function limpiarEntrega(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const hoja = (x) => typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean';
+  const rec = (o, prof) => {
+    const out = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (hoja(v) && v !== '') out[k] = typeof v === 'string' ? v.slice(0, 4000) : v;
+      else if (v && typeof v === 'object' && !Array.isArray(v) && prof < 3) { const r = rec(v, prof + 1); if (Object.keys(r).length) out[k] = r; }
+    }
+    return out;
+  };
+  const r = rec(e, 0);
+  return Object.keys(r).length ? r : null;
 }
 
 // ---------- lectura ----------

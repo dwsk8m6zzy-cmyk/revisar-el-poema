@@ -123,7 +123,7 @@ export function plan(E) {
   const abrir = rel.explorar[0] || null;
   const tarjetas = [];
   if (foco) tarjetas.push({ dir: 'reparar', b: foco, ...EJERCICIOS[foco], notas: ranking.find((r) => r.b === foco)?.notas || [] });
-  if (abrir) tarjetas.push({ dir: 'explorar', b: abrir.bloque, titulo: 'Explorá', consigna: abrir.pregunta || `Volvé a «${abrir.cita}» y escribí tres versiones distintas, sin corregir ninguna.`, cita: abrir.cita, v: abrir.v, campos: [['Versión 1'], ['Versión 2'], ['Versión 3']] });
+  if (abrir) tarjetas.push({ dir: 'explorar', id: abrir.id, b: abrir.bloque, titulo: 'Explorá', consigna: abrir.pregunta || `Volvé a «${abrir.cita}» y escribí tres versiones distintas, sin corregir ninguna.`, cita: abrir.cita, v: abrir.v, campos: [['Versión 1'], ['Versión 2'], ['Versión 3']] });
   if (fuerte) tarjetas.push({ dir: 'desarrollar', b: fuerte, titulo: 'Llevalo a otro poema', consigna: `Escribí un poema breve, de tema nuevo, que use lo que ya hacés bien: ${BLOQUES[fuerte].capacidad}.`, campos: [['Tu poema breve'], [''], ['']] });
   return {
     foco, fuerte, abrir, tarjetas, rel,
@@ -132,6 +132,15 @@ export function plan(E) {
     despues: ranking.filter((r) => r.b !== foco).map((r) => r.b),
   };
 }
+
+let EDITABLE = false;
+/**
+ * Un texto que el mentor puede corregir en la vista previa (js/main.js, verDevolucion):
+ * con `editable`, un tramo con data-campo (el camino en doc.entrega) y un rótulo cuando está vacío.
+ */
+const ed = (campo, valor, ph = '') => (EDITABLE && campo
+  ? `<span class="ed" contenteditable="plaintext-only" data-campo="${esc(campo)}" data-v="${esc(valor || '')}" data-ph="${esc(ph)}">${esc(valor || '')}</span>`
+  : esc(valor));
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -146,10 +155,18 @@ function columna(versos, cls) {
   return estrofas.filter((e) => e.length).map((e) => `<div class="estrofa">${e.map((v) => `<p class="v"><span class="n">${++n}</span>${marcas(v, cls)}</p>`).join('')}</div>`).join('');
 }
 
-const nota = (x) => `<li><em>${esc(x.recurso)}</em> (${esc(x.lugar)}): ${esc(x.texto)}${x.utilidad ? ` Utilidad: ${esc(x.utilidad)}` : ''}</li>`;
+const nota = (x) => {
+  const k = x.clave && `notas.${x.clave}`;
+  const util = EDITABLE && k ? ` Utilidad: ${ed(k + '.utilidad', x.utilidad, 'para qué le sirve al alumno')}` : x.utilidad ? ` Utilidad: ${esc(x.utilidad)}` : '';
+  return `<li><em>${ed(k && k + '.recurso', x.recurso)}</em> (${esc(x.lugar)}): ${ed(k && k + '.texto', x.texto, 'qué cambió y por qué')}${util}</li>`;
+};
 
 /** Lectura devuelta: los tres movimientos del Protocolo (qué queda, qué imaginé, dónde me detuve). */
 const lecturaTexto = (l) => (typeof l === 'string' ? l : [l?.queda, l?.imagine, l?.detuve].filter(Boolean).join(' '));
+const LECTURA_PH = { queda: 'Qué te queda después de leerlo.', imagine: 'Qué imaginaste, qué sentiste.', detuve: 'Dónde te detuviste.' };
+const lecturaHTML = (l) => (EDITABLE && typeof l !== 'string'
+  ? ['queda', 'imagine', 'detuve'].map((k) => ed('lectura.' + k, l?.[k], LECTURA_PH[k])).join(' ')
+  : esc(lecturaTexto(l)));
 
 const renglon = '<div class="renglon"></div>';
 function campo(c) {
@@ -160,12 +177,12 @@ function campo(c) {
 const DIR = { reparar: 'Reparar', explorar: 'Explorar', desarrollar: 'Desarrollar' };
 function tarjeta(t, i) {
   const chip = t.b ? `<span class="chip">${t.b} · ${esc(BLOQUES[t.b].nombre)}</span>` : '';
-  const porque = t.dir === 'reparar' ? `Por las notas ${t.notas.join(', ')} · ${esc(t.kit)} del Kit` : t.dir === 'explorar' ? `«${esc(t.cita)}»${t.v ? ` (v. ${esc(t.v)})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
+  const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')} · ` : ''}${esc(t.kit)} del Kit` : t.dir === 'explorar' ? `«${esc(t.cita)}»${t.v ? ` (v. ${esc(t.v)})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
   return `<section class="ej"><div class="ejcab"><span class="num">${i}</span><span class="dir">${DIR[t.dir]}</span><h3>${esc(t.titulo)}</h3>${chip}</div>
-<p class="consigna">${esc(t.consigna)}</p><p class="porque">${porque}</p>${t.campos.map(campo).join('')}</section>`;
+<p class="consigna">${t.dir === 'explorar' && t.id ? ed(`marcas.${t.id}.pregunta`, t.consigna) : esc(t.consigna)}</p><p class="porque">${porque}</p>${t.campos.map(campo).join('')}</section>`;
 }
 
-const itemRelieve = (x) => `<li><span class="sg">${SIGNO[x.tipo]}</span> «${esc(x.cita)}»${x.v ? ` <span class="vv">(v. ${esc(x.v)})</span>` : ''}${x.nota ? `: ${esc(x.nota)}` : ''}</li>`;
+const itemRelieve = (x) => `<li><span class="sg">${SIGNO[x.tipo]}</span> «${esc(x.cita)}»${x.v ? ` <span class="vv">(v. ${esc(x.v)})</span>` : ''}${EDITABLE && x.id ? `: ${ed(`marcas.${x.id}.nota`, x.nota, 'una línea')}` : x.nota ? `: ${esc(x.nota)}` : ''}</li>`;
 
 const AYUDA = { creativa: 'revisión creativa', editorial: 'revisión editorial', ambas: 'revisión creativa y editorial' };
 /**
@@ -188,7 +205,12 @@ function intencionHTML(i) {
  * @param {object} [o]
  * @param {string} [o.fuentes]  carpeta de las fuentes, relativa al HTML
  */
-export function entregaHTML(E, { fuentes = 'fonts/' } = {}) {
+export function entregaHTML(E, { fuentes = 'fonts/', editable = false } = {}) {
+  EDITABLE = editable;
+  try { return pagina(E, fuentes); } finally { EDITABLE = false; }
+}
+
+function pagina(E, fuentes) {
   const P = plan(E);
   const R = P.rel;
   const anio = new Date(E.fecha).getFullYear();
@@ -287,15 +309,18 @@ table.dec td.op{white-space:nowrap;color:var(--k-gris)}
 .tray .t b{font-family:'LM Roman 12';font-weight:400;font-style:italic;font-size:10.5pt}
 .tray .f{color:var(--k-gris);font-size:7.5pt;text-align:center;max-width:9em}
 .kpie{font-size:7pt;color:var(--k-gris);display:flex;justify-content:space-between;margin-top:12pt;border-top:.6pt solid var(--k-linea);padding-top:4pt}
+.ed{outline:1px dashed #c9b75a;outline-offset:1px;border-radius:2px;background:rgba(246,218,74,.12);cursor:text}
+.ed:focus{outline:1.5px solid #c9a400;background:rgba(246,218,74,.22)}
+.ed:empty{display:inline-block;min-width:10em}.ed:empty::before{content:attr(data-ph);color:#9a9a9a;font-style:italic}
 @media screen{body{background:#ccc}.hoja,.apoyo{background:#fff;width:21cm;min-height:29.7cm;box-sizing:border-box;margin:1cm auto;padding:1.75cm 2.5cm}.apoyo{background:var(--k-fondo);padding:1.4cm 1.8cm}}
 </style></head><body>
 
 <main class="hoja">
 <header><h1>Devolución de «${esc(E.titulo)}»</h1><p class="sub">${esc(E.modalidad || 'Mentoría individual')}${E.fechaTexto ? ` · ${esc(E.fechaTexto)}` : ''}</p></header>
 ${intencionHTML(E.intencion)}
-${lectura ? `<section class="bloque-i"><h2>Lectura devuelta</h2><p class="lectura">${esc(lectura)}</p><p class="firma">${esc(E.mentor || '')}</p></section>` : ''}
+${lectura || EDITABLE ? `<section class="bloque-i"><h2>Lectura devuelta</h2><p class="lectura">${lecturaHTML(E.lectura)}</p><p class="firma">${ed('mentor', E.mentor || '', 'Tu nombre')}</p></section>` : ''}
 ${R.conservar.length + R.explorar.length + R.reparar.length ? `<section class="bloque-i"><h2>Lo que se puso de relieve</h2><div class="cajas">${col('c', 'Conservar', R.conservar)}${col('e', 'Explorar', R.explorar)}${col('r', 'Reparar', R.reparar)}</div></section>` : ''}
-${E.cita ? `<p class="cita"><b>Obra citada</b><br>${esc(E.cita)}</p>` : ''}
+${E.cita ? `<p class="cita"><b>Obra citada</b><br>${ed('cita', E.cita)}</p>` : ''}
 <p class="pie">© ${anio} Laboratorio del Poeta</p>
 </main>
 
@@ -308,7 +333,7 @@ ${E.cita ? `<p class="cita"><b>Obra citada</b><br>${esc(E.cita)}</p>` : ''}
 <section class="notas"><h2>Notas explicativas</h2><div class="notas-texto">
 <p>${esc(E.notasIntro || 'Las modificaciones de la segunda versión responden a los recursos siguientes; los versos citados son los de la columna')} <em>Después</em>${E.notasIntro ? '' : '.'}</p>
 <ol class="recursos">${E.notas.map(nota).join('')}</ol>
-${E.cierre ? `<p class="cierre">${esc(E.cierre)}</p>` : ''}
+${E.cierre || EDITABLE ? `<p class="cierre">${ed('cierre', E.cierre, 'Cierre: la herramienta principal de esta revisión.')}</p>` : ''}
 </div></section>
 <p class="pie">© ${anio} Laboratorio del Poeta</p>
 </main>
@@ -320,10 +345,10 @@ ${P.fuerte ? `<div><p class="rot">Ya sabés</p>${esc(BLOQUES[P.fuerte].capacidad
 ${P.foco ? `<div class="foco"><p class="rot">Tu foco</p>${esc(BLOQUES[P.foco].capacidad)}</div>` : ''}
 ${P.abrir ? `<div><p class="rot">Por abrir</p>${esc(P.abrir.bloque && P.abrir.bloque !== P.fuerte ? BLOQUES[P.abrir.bloque].capacidad : `«${P.abrir.cita}»`)}</div>` : ''}
 </div>
-<div class="objetivo"><p class="rot">Objetivo del próximo avance</p>${esc(P.objetivo)}</div>
+<div class="objetivo"><p class="rot">Objetivo del próximo avance</p>${ed('foco.objetivo', P.objetivo, 'Qué va a poder hacer en el próximo avance.')}</div>
 ${P.tarjetas.map((t, i) => tarjeta(t, i + 1)).join('')}
-<div class="fila"><div class="cuadro"><h3>Cómo vas a saber que lo lograste</h3><p class="consigna">${esc(P.logro)}</p></div>
-${E.lecturaModelo ? `<div class="cuadro"><h3>Lectura modelo</h3><p class="consigna">${esc(E.lecturaModelo.obra)}</p><p class="porque">${esc(E.lecturaModelo.pregunta || '')}</p></div>` : ''}</div>`)}
+<div class="fila"><div class="cuadro"><h3>Cómo vas a saber que lo lograste</h3><p class="consigna">${ed('foco.logro', P.logro, 'Un criterio que pueda verificar.')}</p></div>
+${E.lecturaModelo || EDITABLE ? `<div class="cuadro"><h3>Lectura modelo</h3><p class="consigna">${ed('lecturaModelo.obra', E.lecturaModelo?.obra, 'Autor, «Obra» (año).')}</p><p class="porque">${ed('lecturaModelo.pregunta', E.lecturaModelo?.pregunta || '', 'Qué mirar al leerla.')}</p></div>` : ''}</div>`)}
 
 ${apoyo('Toma de conciencia', `<p class="ceja">Toma de conciencia</p><h1>Tu próximo proceso</h1>
 <p class="intro">No es una lista para el poema, sino para vos mientras escribís. Marcá lo que notaste; lo que no marques, miralo la próxima vez.</p>
@@ -337,8 +362,8 @@ ${E.notas.map((x, i) => `<tr><td>${i + 1}. ${esc(x.recurso)}</td><td class="op">
 <h2>Tu proceso hasta acá</h2>
 ${tray.length > 1 ? `<div class="tray">${tray.map((t, i) => `${i ? `<span class="f">→<br>${esc(t.ops || '')}</span>` : ''}<span class="t"><b>T</b><sub>${i}</sub> ${esc(t.nombre)}<br>${esc(t.resumen || '')}</span>`).join('')}</div>` : ''}
 <dl class="ficha">
-${E.patron ? `<div><dt>Patrón que vuelve</dt><dd>${esc(E.patron.texto)}${E.patron.formal ? `<br><span class="formal">${formal(E.patron.formal)}</span>` : ''}</dd></div>` : ''}
-${E.recurso ? `<div><dt>Recurso incorporado</dt><dd>${esc(E.recurso)}</dd></div>` : ''}
+${E.patron || EDITABLE ? `<div><dt>Patrón que vuelve</dt><dd>${ed('patron.texto', E.patron?.texto, 'Lo que vuelve de poema en poema.')}${EDITABLE ? `<br><span class="formal">${ed('patron.formal', E.patron?.formal, 'en notación: τ_{n+1} = …')}</span>` : E.patron.formal ? `<br><span class="formal">${formal(E.patron.formal)}</span>` : ''}</dd></div>` : ''}
+${E.recurso || EDITABLE ? `<div><dt>Recurso incorporado</dt><dd>${ed('recurso', E.recurso, 'El recurso nuevo que ya usa.')}</dd></div>` : ''}
 ${P.fuerte ? `<div><dt>Lo que no hay que perder</dt><dd>${esc(BLOQUES[P.fuerte].capacidad)}${R.conservar[0] ? `, como en «${esc(R.conservar[0].cita)}»` : ''}.</dd></div>` : ''}
 ${P.despues.length ? `<div><dt>Para más adelante</dt><dd>${P.despues.map((b) => `${b} · ${esc(BLOQUES[b].nombre)}`).join('; ')}</dd></div>` : ''}
 </dl>
