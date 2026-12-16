@@ -4,7 +4,7 @@
 // «Libertad ante el sistema».
 
 import { uid } from './model.js';
-import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, wave, polyPath, bbox, bandsPath } from './ink.js';
+import { classify, toLocal, fromLocal, simplify, nestPath, figurePath, wordLink, linkLevels, wave, polyPath, bbox, bandsPath } from './ink.js';
 import { layout, fit, crosses, rightArc, resolveThemes, LETTERS } from './nest.js';
 import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
@@ -510,6 +510,78 @@ export function createPencil(api) {
     return ARM + depth * STEP + 30;
   }
 
+  /**
+   * Líneas entre palabras de un mismo verso: escalones para que no se pisen
+   * (geo.linkLevel) y la distancia entre escalones, lo justo para escribir una leyenda.
+   */
+  function linkPlan(doc, geo) {
+    geo.gap = Math.max(16, Math.round(geo.em * 0.85));
+    geo.linkLevel = new Map();
+    geo.labelOut = new Map();
+    const byVerse = new Map();
+    for (const s of doc.strokes) {
+      if (s.type !== 'linea' || s.free || !s.w1) continue;
+      const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
+      if (!a || !b || Math.abs(a.y0 - b.y0) >= 4) continue;
+      const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
+      // si la leyenda no entra dentro del arco, va debajo y ocupa un escalón más, a su ancho
+      const lw = rowWidth(normEnd(s.look?.hm), ''), w = Math.abs(cb - ca), c = (ca + cb) / 2;
+      const fuera = lw > 0 && lw + 8 > w;
+      geo.labelOut.set(s.id, fuera);
+      const half = Math.max(w, fuera ? lw : 0) / 2;
+      if (!byVerse.has(a.line)) byVerse.set(a.line, []);
+      byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b });
+    }
+    for (const list of byVerse.values()) for (const [id, k] of linkLevels(list)) geo.linkLevel.set(id, k);
+    return byVerse;
+  }
+
+  /**
+   * Si las líneas de un verso bajan hasta el verso siguiente, se le da aire a ese verso
+   * (más espacio debajo), para que se lean el poema y las leyendas. Devuelve si cambió algo.
+   */
+  function airear(poemEl, doc, geo) {
+    const byVerse = linkPlan(doc, geo);
+    let changed = false;
+    const lines = geo.ctx.lines;
+    for (const [lineId, list] of byVerse) {
+      const le = poemEl.querySelector(`.line[data-id="${CSS.escape(lineId)}"]`);
+      if (!le) continue;
+      const own = geo.ctx.words.filter((w) => w.line === lineId);
+      // renglones del verso (si es largo, ocupa más de uno)
+      const rows = [...new Set(own.map((w) => Math.round(w.y0)))].sort((p, q) => p - q);
+      const bottomOf = (row) => Math.max(-Infinity, ...list.filter((x) => Math.abs(x.a.y0 - row) < 4).map((x) => wordLink(x.a, x.b, { level: geo.linkLevel.get(x.id), gap: geo.gap }).bottom + (geo.labelOut.get(x.id) ? 16 : 0)));
+      // entre renglones del mismo verso: más interlineado en ese verso
+      let inner = 0;
+      for (let r = 0; r < rows.length - 1; r++) inner = Math.max(inner, bottomOf(rows[r]) + 10 - rows[r + 1]);
+      if (inner > 0) {
+        const ws = le.querySelector('.ws');
+        const pitch = rows[1] - rows[0];
+        if (ws) {
+          // el interlineado reparte el aire arriba y abajo de cada renglón: se compensa
+          // arriba del primero y abajo del último, para que solo crezca el blanco de entre medio
+          const add = (parseFloat(ws.dataset.add) || 0) + Math.ceil(inner);
+          ws.dataset.add = add;
+          ws.style.lineHeight = Math.ceil(pitch + inner) + 'px';
+          ws.style.marginTop = ws.style.marginBottom = -add / 2 + 'px';
+          le.dataset.aire = '1'; changed = true;
+        }
+        continue; // se vuelve a medir y se calcula el resto con el nuevo interlineado
+      }
+      // debajo del último renglón: espacio antes del verso siguiente
+      const i = lines.findIndex((l) => l.id === lineId);
+      const next = lines.slice(i + 1).map((l) => geo.ctx.words.filter((w) => w.line === l.id)).find((ws) => ws.length);
+      const nextTop = next ? Math.min(...next.map((w) => w.y0)) : geo.height;
+      const extra = Math.ceil(bottomOf(rows[rows.length - 1]) + 10 - nextTop);
+      if (extra > 0) {
+        le.style.paddingBottom = (parseFloat(le.style.paddingBottom) || 0) + extra + 'px';
+        le.dataset.aire = '1';
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function render(poemEl, doc) {
     if (!poemEl) return;
     poemEl.querySelector('svg.ink')?.remove();
@@ -518,7 +590,11 @@ export function createPencil(api) {
     poemEl.classList.toggle('penon', pen.on);
     poemEl.classList.toggle('inked', doc.strokes.length > 0);
     poemEl.classList.toggle('pen-finger', pen.on && !pen.sawPen);
-    const geo = measure(poemEl);
+    // aire debajo de los versos con líneas: se recalcula en cada dibujo
+    for (const le of poemEl.querySelectorAll('.line[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
+    let geo = measure(poemEl);
+    for (let k = 0; k < 3 && airear(poemEl, doc, geo); k++) geo = measure(poemEl);
+    linkPlan(doc, geo);
     const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
     poemEl.append(svg);
     const order = verseOrder(doc);
@@ -640,12 +716,29 @@ export function createPencil(api) {
     if (s.type === 'linea' && !s.free) {
       const a = W(s.w0), b = W(s.w1);
       if (!a || !b) return false;
-      const k = wordLink(a, b);
+      const k = wordLink(a, b, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.gap || 16 });
       const g = group(svg, s);
       stroke(g, k.d, s);
       ends(g, s, { ...k.p0, dir: k.dir0 }, { ...k.p1, dir: k.dir1 });
-      const m = midOf(g, k.d);
-      row(g, normEnd(s.look?.hm), m.x + 6, m.y - 6, 1, color(s));
+      const hm = normEnd(s.look?.hm);
+      if (hm.length) {
+        const lw = rowWidth(hm, '');
+        let x, y;
+        if (Math.abs(a.y0 - b.y0) < 4) {
+          // mismo renglón: la leyenda, centrada, justo encima del punto más bajo, en el aire reservado
+          x = (k.p0.x + k.p1.x) / 2 - lw / 2;
+          y = geo.labelOut?.get(s.id) ? k.bottom + 10 : k.bottom - 8;
+        } else {
+          const m = midOf(g, k.d);
+          x = m.x + 6; y = m.y - 6;
+        }
+        // si pisa otra leyenda, baja de a un renglón (hasta cuatro)
+        geo.placed = geo.placed || [];
+        const hit = (yy) => geo.placed.some((o) => x < o.x1 + 4 && o.x0 < x + lw + 4 && Math.abs(o.y - yy) < 14);
+        for (let n = 0; n < 4 && hit(y); n++) y += 14;
+        geo.placed.push({ x0: x, x1: x + lw, y });
+        row(g, hm, x, y, 1, color(s));
+      }
       return g;
     }
     if (s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') {

@@ -283,18 +283,52 @@ export function figurePath(shape, box, pad = 4) {
  * primera y llega por arriba (o por debajo) de la segunda, por el blanco entre versos.
  * a, b: cuadros de palabra {x0, x1, y0, y1}.
  */
-export function wordLink(a, b) {
+/**
+ * Línea de una palabra a otra. Sale y llega en diagonal, con una curva amplia,
+ * y las cabezas siguen la dirección con que la línea llega a la palabra.
+ * level: en el mismo verso, cada línea que envuelve o cruza a otra baja un
+ * escalón de `gap` (lo justo para escribir una leyenda entre las dos).
+ * Devuelve { d, p0, p1, dir0, dir1, bottom }.
+ */
+export function wordLink(a, b, { level = 0, gap = 16 } = {}) {
   const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
+  const unit = (x, y) => { const L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
+  const path = (s, c1, c2, e) => `M${r1(s.x)} ${r1(s.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e.x)} ${r1(e.y)}`;
   if (Math.abs(a.y0 - b.y0) < 4) {
-    // mismo verso: un arco por debajo
-    const y = Math.max(a.y1, b.y1) + 2, dip = y + Math.min(18, 6 + Math.abs(cb - ca) * 0.12);
-    return { d: `M${r1(ca)} ${r1(y)} C${r1(ca)} ${r1(dip)} ${r1(cb)} ${r1(dip)} ${r1(cb)} ${r1(y)}`, p0: { x: ca, y }, p1: { x: cb, y }, dir0: [0, -1], dir1: [0, -1] };
+    // mismo verso: un arco por debajo, que sale y llega en diagonal
+    const y = Math.max(a.y1, b.y1) + 2, w = Math.abs(cb - ca), sg = cb >= ca ? 1 : -1;
+    const depth = 9 + Math.min(14, w * 0.06) + level * gap;
+    const s = { x: ca, y }, e = { x: cb, y };
+    const c1 = { x: ca + sg * w * 0.14, y: y + depth * 1.33 }, c2 = { x: cb - sg * w * 0.14, y: y + depth * 1.33 };
+    return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: unit(s.x - c1.x, s.y - c1.y), dir1: unit(e.x - c2.x, e.y - c2.y), bottom: y + depth };
   }
   const down = b.y0 > a.y0;
   const s = down ? { x: ca, y: a.y1 + 2 } : { x: ca, y: a.y0 - 2 };
   const e = down ? { x: cb, y: b.y0 - 2 } : { x: cb, y: b.y1 + 2 };
-  const k = (e.y - s.y) * 0.45;
-  return { d: `M${r1(s.x)} ${r1(s.y)} C${r1(s.x)} ${r1(s.y + k)} ${r1(e.x)} ${r1(e.y - k)} ${r1(e.x)} ${r1(e.y)}`, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1] };
+  const k = (e.y - s.y) * 0.5, dx = e.x - s.x;
+  // sale casi vertical y llega en diagonal, como un trazo de la mano
+  const lean = Math.sign(dx) * Math.min(Math.abs(dx) * 0.25, Math.abs(k) * 0.8);
+  const c1 = { x: s.x + dx * 0.08, y: s.y + k }, c2 = { x: e.x - lean, y: e.y - k };
+  return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: unit(s.x - c1.x, s.y - c1.y), dir1: unit(e.x - c2.x, e.y - c2.y), bottom: Math.max(s.y, e.y) };
+}
+
+/**
+ * Escalones de las líneas de un mismo verso: [{ id, x0, x1, h }] → Map(id → nivel).
+ * Las cortas van más cerca del texto; la que envuelve o cruza a otra, más abajo.
+ * h: escalones que ocupa (2 si su leyenda va por debajo del arco).
+ */
+export function linkLevels(spans, pad = 8) {
+  const out = new Map(), placed = [];
+  const sorted = spans.slice().sort((p, q) => (p.x1 - p.x0) - (q.x1 - q.x0) || p.x0 - q.x0);
+  for (const sp of sorted) {
+    const h = sp.h || 1;
+    const busy = (k) => placed.some((o) => k >= o.k && k < o.k + o.h && sp.x0 < o.x1 + pad && o.x0 < sp.x1 + pad);
+    let k = 0;
+    while ([...Array(h).keys()].some((j) => busy(k + j))) k++;
+    placed.push({ ...sp, k, h });
+    out.set(sp.id, k);
+  }
+  return out;
 }
 
 /** Ondula una polilínea: para el estilo «ondulante». */
