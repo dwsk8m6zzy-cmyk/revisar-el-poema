@@ -259,7 +259,7 @@ Se proponen solos a partir de la comparación entre el inicio y el final. El men
 ## Título y participante (16-12-2026)
 
 - Encima del poema, muy chico y en gris: tipo · nombre del participante (dato administrativo, para saber de quién es; no se analiza).
-- El título es el **verso 0**: en itálica, un poco más chico, numerado 0 y alineado con los versos. Se lee y se puede comentar, sin competir con el texto. Tocar el título o el nombre permite cambiarlos; se puede deshacer.
+- El título es el **verso 0**: en itálica, un poco más chico, numerado 0 y alineado con los versos. Se lee sin competir con el texto. Marcar sus palabras con el lápiz, como un verso más, queda para un paso siguiente (pide que el título entre en el formato del texto, con sus versiones). Tocar el título o el nombre permite cambiarlos; se puede deshacer.
 - La barra de arriba queda libre: ‹ › pasan de poema y cambian a la vez nombre y título.
 
 ## Vistas
