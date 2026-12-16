@@ -317,3 +317,4 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .cl-campo { margin-bottom: 14px; }
 .cl-campo .cl-rot { margin: 0 0 2px; }
 .cl-campo p:last-child { margin: 0; font: 17px/1.5 "Latin Modern Roman", Georgia, serif; white-space: pre-wrap; }
+.cl-abrir { display: inline-block; margin: 4px 0 16px; text-decoration: none; color: var(--ink); }

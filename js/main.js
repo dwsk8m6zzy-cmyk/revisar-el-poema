@@ -255,6 +255,11 @@ async function goTo(id) {
 function verClase(pestana = null) {
   const doc = rootDoc();
   const m = doc.materiales || {};
+  // el texto, si llegó; el documento del alumno, si llegó su enlace (se abre aparte)
+  const pieza = (x, rot) => [
+    x.url ? h('a', { class: 'btn cl-abrir', href: x.url, target: '_blank', rel: 'noopener noreferrer', text: t(rot) }) : '',
+    x.texto ? h('div', { class: 'cl-prosa', text: x.texto }) : '',
+  ];
   const tabs = [
     ['poema', () => [h('h2', { class: 'cl-tit', text: doc.title || '' }), doc.author ? h('p', { class: 'cl-autor', text: doc.author }) : '', h('pre', { class: 'cl-poema', text: M.plain(doc, 'orig') })]],
     m.intencion && ['intencion', () => {
@@ -264,8 +269,8 @@ function verClase(pestana = null) {
       };
       return [...parte('cl_elPoema', MAT.INTENCION.poema), ...parte('cl_laSesion', MAT.INTENCION.sesion)];
     }],
-    m.ensayo && ['ensayo', () => [h('h2', { class: 'cl-tit', text: m.ensayo.titulo || t('cl_ensayo') }), h('div', { class: 'cl-prosa', text: m.ensayo.texto })]],
-    m.diario && ['diario', () => [m.diario.fecha ? h('p', { class: 'cl-rot', text: m.diario.fecha }) : '', h('div', { class: 'cl-prosa', text: m.diario.texto })]],
+    m.ensayo && ['ensayo', () => [h('h2', { class: 'cl-tit', text: m.ensayo.titulo || t('cl_ensayo') }), ...pieza(m.ensayo, 'abrirEnsayo')]],
+    m.diario && ['diario', () => [m.diario.fecha ? h('p', { class: 'cl-rot', text: m.diario.fecha }) : '', ...pieza(m.diario, 'abrirDiario')]],
   ].filter(Boolean);
   const fondo = h('div', { class: 'dlg-fondo cl-fondo' });
   const cuerpo = h('div', { class: 'cl-cuerpo' });

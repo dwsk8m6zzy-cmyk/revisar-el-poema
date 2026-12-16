@@ -216,6 +216,21 @@ export class Drive {
   async olvidarCarpetas() { await this.setCfg({ root: null, folders: {} }); }
 
   /** Crea o actualiza un archivo (y lo mueve o renombra si hace falta). Devuelve su registro. */
+  /**
+   * Un acceso directo, en la carpeta de la clase, al documento del alumno (su micro ensayo, su
+   * diario). Si Drive no lo permite, queda un archivo con el enlace.
+   */
+  async atajo(prev, { name, parent, target, url }) {
+    if (prev?.target === target && prev.parent === parent) return prev;
+    try {
+      const r = await this.api('POST', `${API}?fields=id`, { json: { name, mimeType: 'application/vnd.google-apps.shortcut', shortcutDetails: { targetId: target }, parents: [parent] } });
+      return { id: r.id, parent, name, target };
+    } catch {
+      const r = await this.archivo(null, { name: `${name} (enlace).txt`, parent, content: `${name}\n${url}\n`, mime: 'text/plain' });
+      return { ...r, target };
+    }
+  }
+
   async archivo(prev, { name, parent, content, mime }) {
     const p = plan(prev, { name, parent });
     if (p.op === 'crear') {
@@ -270,7 +285,7 @@ export class Drive {
       if (!clase) clase = { id: await this.carpeta(nombreClase, lugarClase, 'clase:' + doc.id), en: lugarClase, nombre: nombreClase, archivos: {} };
       if (clase.firma !== firmaMat) {
         const archivos = { ...clase.archivos };
-        for (const f of mats) archivos[f.clave] = await this.archivo(archivos[f.clave], { name: f.nombre, parent: clase.id, content: f.contenido, mime: 'text/plain' });
+        for (const f of mats) archivos[f.clave] = f.atajo ? await this.atajo(archivos[f.clave], { name: f.nombre, parent: clase.id, target: f.atajo, url: f.url }) : await this.archivo(archivos[f.clave], { name: f.nombre, parent: clase.id, content: f.contenido, mime: 'text/plain' });
         clase = { ...clase, archivos, firma: firmaMat };
       }
     }

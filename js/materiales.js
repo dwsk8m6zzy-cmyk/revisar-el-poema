@@ -3,7 +3,8 @@
 //     busca, dónde duda) y la sesión (qué ayuda pide, qué espera);
 //   - el micro ensayo;
 //   - la entrada del diario de la semana.
-// Llegan del campus con el poema y viajan en el documento (`doc.materiales`).
+// Llegan del campus con el poema y viajan en el documento (`doc.materiales`). El micro
+// ensayo y el diario pueden llegar como texto o como enlace al documento del alumno.
 // Módulo puro.
 
 export const MAX = 20000;
@@ -19,11 +20,24 @@ export const AYUDAS = ['creativa', 'editorial', 'ambas'];
 export const PARAMETROS = {
   quiso: 'intencion_quiso', efecto: 'intencion_efecto', dudas: 'intencion_dudas',
   ayuda: 'sesion_ayuda', espera: 'sesion_espera',
-  ensayo: 'ensayo', ensayoTitulo: 'ensayo_titulo', diario: 'diario', diarioFecha: 'diario_fecha', clase: 'clase',
+  ensayo: 'ensayo', ensayoTitulo: 'ensayo_titulo', ensayoUrl: 'ensayo_url',
+  diario: 'diario', diarioFecha: 'diario_fecha', diarioUrl: 'diario_url', clase: 'clase',
 };
 
 const txt = (x, n = MAX) => String(x ?? '').replace(/\r\n?/g, '\n').trim().slice(0, n);
 const fecha = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : '');
+/** Solo enlaces web (https o http); cualquier otra cosa se descarta. */
+export const enlaceValido = (x) => { try { const u = new URL(String(x || '').trim()); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+
+/** El identificador de un archivo de Google Drive o Docs en su enlace, si lo es. */
+export function idDrive(url) {
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)google\.com$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/\/d\/([\w-]{10,})/);
+    return m ? m[1] : u.searchParams.get('id') || null;
+  } catch { return null; }
+}
 
 /**
  * Deja solo lo que vale y descarta lo vacío. Devuelve null si no hay nada:
@@ -38,8 +52,15 @@ export function limpiar(m) {
   if (txt(i.espera, 2000)) intencion.espera = txt(i.espera, 2000);
   const out = {};
   if (Object.keys(intencion).length) out.intencion = intencion;
-  if (txt(m.ensayo?.texto)) out.ensayo = { titulo: txt(m.ensayo.titulo, 200), texto: txt(m.ensayo.texto) };
-  if (txt(m.diario?.texto)) out.diario = { fecha: fecha(m.diario.fecha), texto: txt(m.diario.texto) };
+  // el micro ensayo y el diario llegan como texto, como enlace (un documento del alumno) o los dos
+  const pieza = (x, extra) => {
+    const texto = txt(x?.texto), url = enlaceValido(x?.url);
+    return texto || url ? { ...extra(x), ...(texto ? { texto } : {}), ...(url ? { url } : {}) } : null;
+  };
+  const ensayo = pieza(m.ensayo, (x) => (txt(x.titulo, 200) ? { titulo: txt(x.titulo, 200) } : {}));
+  const diario = pieza(m.diario, (x) => (fecha(x.fecha) ? { fecha: fecha(x.fecha) } : {}));
+  if (ensayo) out.ensayo = ensayo;
+  if (diario) out.diario = diario;
   if (fecha(m.clase)) out.clase = fecha(m.clase);
   return out.intencion || out.ensayo || out.diario ? out : null;
 }
@@ -49,8 +70,8 @@ export function desdeParametros(q = {}) {
   const P = PARAMETROS;
   return limpiar({
     intencion: { quiso: q[P.quiso], efecto: q[P.efecto], dudas: q[P.dudas], ayuda: q[P.ayuda], espera: q[P.espera] },
-    ensayo: { titulo: q[P.ensayoTitulo], texto: q[P.ensayo] },
-    diario: { fecha: q[P.diarioFecha], texto: q[P.diario] },
+    ensayo: { titulo: q[P.ensayoTitulo], texto: q[P.ensayo], url: q[P.ensayoUrl] },
+    diario: { fecha: q[P.diarioFecha], texto: q[P.diario], url: q[P.diarioUrl] },
     clase: q[P.clase],
   });
 }
@@ -62,8 +83,8 @@ export function aParametros(m) {
   const P = PARAMETROS, c = encodeURIComponent, out = [];
   const put = (k, v) => { if (v) out.push(`${P[k]}=${c(v)}`); };
   for (const k of [...INTENCION.poema, ...INTENCION.sesion]) put(k, l.intencion?.[k]);
-  put('ensayoTitulo', l.ensayo?.titulo); put('ensayo', l.ensayo?.texto);
-  put('diarioFecha', l.diario?.fecha); put('diario', l.diario?.texto);
+  put('ensayoTitulo', l.ensayo?.titulo); put('ensayo', l.ensayo?.texto); put('ensayoUrl', l.ensayo?.url);
+  put('diarioFecha', l.diario?.fecha); put('diario', l.diario?.texto); put('diarioUrl', l.diario?.url);
   put('clase', l.clase);
   return out.length ? '&' + out.join('&') : '';
 }
@@ -97,16 +118,24 @@ export function notaTexto(m) {
 }
 
 /**
- * Los archivos de la clase para Drive: la nota de intención, el micro ensayo y el diario
- * (el poema va aparte, con sus avances). Nombres fijos, como las carpetas.
+ * Lo que va a la carpeta de la clase en Drive: la nota de intención, el micro ensayo y el
+ * diario (el poema va aparte, con sus avances). Un texto va como archivo; un enlace a un
+ * documento de Drive, como acceso directo (`atajo`, el identificador del documento); otro
+ * enlace, como archivo con el enlace. Nombres fijos, como las carpetas.
  */
 export function archivosClase(doc) {
   const m = doc.materiales;
   const autor = doc.author ? `${doc.author}\n` : '';
   const out = [];
   if (m?.intencion) out.push({ clave: 'intencion', nombre: 'Nota de intención.txt', contenido: `Nota de intención · «${doc.title || 'Sin título'}»\n${autor}\n${notaTexto(m)}\n` });
-  if (m?.ensayo) out.push({ clave: 'ensayo', nombre: 'Micro ensayo.txt', contenido: `${m.ensayo.titulo || 'Micro ensayo'}\n${autor}\n${m.ensayo.texto}\n` });
-  if (m?.diario) out.push({ clave: 'diario', nombre: 'Diario.txt', contenido: `Diario${m.diario.fecha ? ' · ' + m.diario.fecha : ''}\n${autor}\n${m.diario.texto}\n` });
+  const pieza = (clave, nombre, x, cabeza) => {
+    if (!x) return;
+    if (x.texto) out.push({ clave, nombre: `${nombre}.txt`, contenido: `${cabeza}\n${autor}\n${x.texto}\n${x.url ? `\n${x.url}\n` : ''}` });
+    else if (idDrive(x.url)) out.push({ clave, nombre, atajo: idDrive(x.url), url: x.url });
+    else out.push({ clave, nombre: `${nombre} (enlace).txt`, contenido: `${cabeza}\n${autor}\n${x.url}\n` });
+  };
+  pieza('ensayo', 'Micro ensayo', m?.ensayo, m?.ensayo?.titulo || 'Micro ensayo');
+  pieza('diario', 'Diario', m?.diario, `Diario${m?.diario?.fecha ? ' · ' + m.diario.fecha : ''}`);
   return out;
 }
 

@@ -41,8 +41,8 @@ Es el mismo de siempre (`docs/DISENO.md`, «Entrada desde el sitio»): el botón
 | `intencion_dudas` | ¿Dónde tenés dudas? |
 | `sesion_ayuda` | `creativa`, `editorial` o `ambas` |
 | `sesion_espera` | ¿Qué esperás de la sesión? |
-| `ensayo_titulo`, `ensayo` | El micro ensayo |
-| `diario_fecha` (AAAA-MM-DD), `diario` | La entrada del diario |
+| `ensayo_url`, `ensayo_titulo`, `ensayo` | El micro ensayo: enlace a su documento, título, texto |
+| `diario_url`, `diario_fecha` (AAAA-MM-DD), `diario` | La entrada del diario: enlace, fecha, texto |
 | `clase` (AAAA-MM-DD) | Día de la clase; si falta, el día en que llega |
 
 Si la aplicación va dentro de un marco, el mensaje `revisar-el-poema:nuevo` suma el campo `materiales`:
@@ -65,32 +65,17 @@ Código:
 La carpeta de la clase está dentro de la carpeta compartida del alumno y se llama `2026-12-16 · Semilla`: la fecha primero, así las clases se ordenan solas.
 
 Contiene:
-- `Nota de intención.txt`, `Micro ensayo.txt` y `Diario.txt`, que se suben con el primer guardado y de nuevo solo si cambian;
+- `Nota de intención.txt`, que se sube con el primer guardado y de nuevo solo si cambia;
+- el micro ensayo y el diario: si llegaron como enlace a un documento de Drive, un acceso directo a ese documento (si Drive no lo permite, un archivo con el enlace); si llegaron como texto, un archivo de texto;
 - al entregar (botón de Drive), la devolución.
 
 El archivo de trabajo (.json, con los avances) sigue en la carpeta privada. Si el alumno no tiene carpeta compartida, la carpeta de la clase va en la privada.
 
-## Pedido para Grok (campus)
+## Pieza para el campus (16-12-2026)
 
-Texto listo para pegar:
+Grok agregó los campos, pero su «Revisar» seguía llevando solo el poema. La persona pidió escribir aquí el código para que Grok lo incluya sin reescribirlo:
+- `campus/revisar-el-poema.js`: el elemento `<nota-de-intencion>` y `RevisarElPoema.abrir(datos)`;
+- `campus/ejemplo.html`: un ejemplo que funciona;
+- `campus/PARA-GROK.md`: las instrucciones para pegarle a Grok.
 
-> En el campus, en el lugar donde el alumno deja su poema, agregá una sección «Nota de intención» con estos campos, en este orden:
->
-> **El poema**
-> 1. «¿Qué quisiste hacer con el poema?» (obligatorio, 2 a 4 renglones);
-> 2. «¿Qué efecto buscás en el lector?» (optativo);
-> 3. «¿Dónde tenés dudas?» (optativo).
->
-> **La sesión**
-> 4. «¿Qué ayuda pedís?», con tres botones: Creativa, Editorial, Ambas;
-> 5. «¿Qué esperás de la sesión?» (optativo).
->
-> Guardalos junto con el poema, el micro ensayo y la entrada del diario de esa semana.
->
-> En la vista del mentor, el botón «Revisar» de ese poema tiene que abrir la herramienta Revisar el poema con todo junto, sumando a la dirección actual (`#nuevo=…&tipo=alumno&autor=…&titulo=…`) estos parámetros, cada uno con `encodeURIComponent` y solo si tiene contenido:
-> `intencion_quiso`, `intencion_efecto`, `intencion_dudas`, `sesion_ayuda` (creativa, editorial o ambas), `sesion_espera`, `ensayo_titulo`, `ensayo`, `diario_fecha` (AAAA-MM-DD), `diario`, `clase` (AAAA-MM-DD, el día de la clase).
->
-> Si la herramienta va dentro de un marco, mandá lo mismo en el mensaje `revisar-el-poema:nuevo`, en un campo `materiales`:
-> `{ intencion: { quiso, efecto, dudas, ayuda, espera }, ensayo: { titulo, texto }, diario: { fecha, texto }, clase }`.
->
-> No cambies nada más del campus.
+`tests/unit/campus.test.mjs` comprueba que la pieza y la herramienta usan los mismos parámetros y que todo llega entero.

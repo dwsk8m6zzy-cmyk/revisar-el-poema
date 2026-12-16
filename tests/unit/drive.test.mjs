@@ -52,7 +52,8 @@ function falso() {
     }
     if (method === 'POST' && !u.pathname.startsWith('/upload')) {
       const j = JSON.parse(body); const id = 'id' + ++n;
-      files.set(id, { id, name: j.name, parents: j.parents || ['root'], folder: true, rep: j.appProperties?.rep });
+      if (j.shortcutDetails && falso.sinAtajos) return { ok: false, status: 403, json: async () => ({}) };
+      files.set(id, { id, name: j.name, parents: j.parents || ['root'], folder: !j.shortcutDetails, rep: j.appProperties?.rep, target: j.shortcutDetails?.targetId });
       return ok({ id });
     }
     if (method === 'PATCH' && !u.pathname.startsWith('/upload')) {
@@ -264,6 +265,26 @@ test('Drive: la nota de intención, el micro ensayo y el diario van a la carpeta
   d.updated = new Date(Date.now() + 1000).toISOString();
   await drive.guardar(d, { toque: true });
   assert.equal(F.files.size, n);
+});
+
+test('Drive: el micro ensayo y el diario como enlace: acceso directo al documento, o el enlace en un archivo', async () => {
+  for (const sinAtajos of [false, true]) {
+    falso.sinAtajos = sinAtajos;
+    const F = falso();
+    F.files.set('COMP', { id: 'COMP', name: 'Ana (compartida)', parents: ['root'], folder: true });
+    const store = new Store(memoryBackend());
+    const drive = new Drive({ store, fetch: F.fetch, win: F.win });
+    await drive.setCfg({ alumnos: [{ id: 'COMP', nombre: 'Ana Pérez', activo: true }] });
+    const materiales = { intencion: { quiso: 'x' }, ensayo: { url: 'https://docs.google.com/document/d/1AbCdEfGhIjKlMn/edit' }, diario: { url: 'https://ejemplo.org/diario' }, clase: '2026-12-16' };
+    const d = createDoc('la sal', { title: 'Mar', author: 'Ana Pérez', tipo: 'alumno', materiales });
+    await drive.conectar(d);
+    const clase = [...F.files.values()].find((f) => f.name === '2026-12-16 · Mar');
+    const en = (n) => [...F.files.values()].find((f) => f.name === n && f.parents[0] === clase.id);
+    if (!sinAtajos) assert.equal(en('Micro ensayo')?.target, '1AbCdEfGhIjKlMn');
+    else assert.match(en('Micro ensayo (enlace).txt').content, /docs\.google\.com\/document\/d\/1AbCdEfGhIjKlMn/);
+    assert.match(en('Diario (enlace).txt').content, /https:\/\/ejemplo\.org\/diario/);
+  }
+  falso.sinAtajos = false;
 });
 
 /** Selector de Google de mentira: anota cómo se lo pidió y devuelve lo que se le indique. */

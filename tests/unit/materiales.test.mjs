@@ -10,7 +10,8 @@ test('limpiar: descarta lo vacío y lo que no vale; nada → null', () => {
   assert.equal(limpiar({}), null);
   assert.equal(limpiar({ intencion: { quiso: '  ' }, clase: '2026-12-16' }), null);
   assert.deepEqual(limpiar({ intencion: { ayuda: 'toda' , quiso: ' x ' } }), { intencion: { quiso: 'x' } });
-  assert.deepEqual(limpiar({ diario: { fecha: 'ayer', texto: 'a' } }), { diario: { fecha: '', texto: 'a' } });
+  assert.deepEqual(limpiar({ diario: { fecha: 'ayer', texto: 'a' } }), { diario: { texto: 'a' } });
+  assert.deepEqual(limpiar({ ensayo: { url: 'https://docs.google.com/document/d/1AbCdEfGhIjKlMn/edit' }, diario: { url: 'javascript:x' } }), { ensayo: { url: 'https://docs.google.com/document/d/1AbCdEfGhIjKlMn/edit' } });
 });
 
 test('la dirección del campus lleva y trae los cuatro documentos', () => {

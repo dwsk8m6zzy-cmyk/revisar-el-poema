@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejemplo · Dejar el poema · Laboratorio del Poeta</title>
+<style>
+  body{font:16px/1.45 system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#fbfaf7;margin:0}
+  main{max-width:40rem;margin:0 auto;padding:28px 18px 60px}
+  h1{font-weight:500;font-size:24px;margin:0 0 4px}
+  h2{font-weight:500;font-size:17px;margin:28px 0 10px}
+  .hint{opacity:.65;font-size:14px;margin:0 0 18px}
+  label{display:block;margin:0 0 12px}
+  label span{display:block;font-weight:500;margin-bottom:4px}
+  input,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #d6d1c7;border-radius:8px;background:#fff}
+  textarea.poema{min-height:9em;font-family:Georgia,serif}
+  .row{display:flex;gap:10px;margin-top:20px}
+  button.primario{font:inherit;font-weight:500;padding:10px 18px;border:0;border-radius:8px;background:#f6da4a;cursor:pointer}
+</style></head>
+<body><main>
+<h1>Dejá tu poema</h1>
+<p class="hint">Ejemplo del formulario del campus con la nota de intención. Al final, el botón hace lo que hará «Revisar» en la vista del mentor.</p>
+
+<label><span>Título</span><input id="titulo" value="Semilla"></label>
+<label><span>Poema</span><textarea id="poema" class="poema">Bajo la tierra,
+abandonada y a oscuras
+está la semilla.</textarea></label>
+<label><span>Enlace del micro ensayo</span><input id="ensayo" type="url" placeholder="https://docs.google.com/document/d/…"></label>
+<label><span>Enlace del diario</span><input id="diario" type="url" placeholder="https://docs.google.com/document/d/…"></label>
+
+<h2>Nota de intención</h2>
+<nota-de-intencion id="nota"></nota-de-intencion>
+
+<div class="row"><button class="primario" id="revisar" type="button">Revisar (vista del mentor)</button></div>
+</main>
+<script src="revisar-el-poema.js"></script>
+<script>
+  // para probar con la herramienta en otra dirección: ejemplo.html?app=http://localhost:8090/
+  const app = new URLSearchParams(location.search).get('app');
+  if (app) RevisarElPoema.APP = app;
+  document.getElementById('revisar').onclick = () => {
+    const nota = document.getElementById('nota');
+    if (!nota.validar()) return;
+    RevisarElPoema.abrir({
+      poema: document.getElementById('poema').value,
+      titulo: document.getElementById('titulo').value,
+      autor: 'Ana Pérez',
+      intencion: nota.value,
+      ensayo: { url: document.getElementById('ensayo').value },
+      diario: { url: document.getElementById('diario').value },
+      clase: new Date().toISOString().slice(0, 10),
+    });
+  };
+</script>
+</body></html>
