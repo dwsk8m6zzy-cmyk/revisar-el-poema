@@ -4,7 +4,7 @@
 // reparten la altura de la palabra; varios subrayados van uno debajo del otro.
 
 import { text, uid } from './model.js';
-import { COLORS, STYLES, colorLabel } from './legend.js';
+import { COLORS, STYLES, colorLabel, isotopicChains } from './legend.js';
 
 export const TIPOS = ['resaltado', 'subrayado'];
 
@@ -145,7 +145,13 @@ export function marcasRegister(doc, legend, lang = 'es') {
       out.push({ v, id: m.id, color: m.color, text: `v${v} ${que}${etiqueta ? ` (${etiqueta})` : ''}: ${ws.map((w) => '«' + text(doc, w) + '»').join(' ')}` });
     }
   }
-  return out.sort((a, b) => a.v - b.v);
+  out.sort((a, b) => a.v - b.v);
+  // cadena isotópica: lo resaltado con un color de isotopía, en orden de lectura (va al final)
+  for (const c of isotopicChains(doc, legend)) {
+    const nombre = c.label || COLORS.find((x) => x.id === c.color)?.name[lang].toLowerCase();
+    out.push({ v: Infinity, id: 'iso-' + c.color, color: c.color, text: `cadena isotópica (${nombre}): ${c.items.map((x) => `«${x.t}» v${x.n}`).join(', ')}` });
+  }
+  return out;
 }
 
 export { colorLabel };

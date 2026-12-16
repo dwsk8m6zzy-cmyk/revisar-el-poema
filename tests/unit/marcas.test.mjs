@@ -80,3 +80,13 @@ test('leyendas de partida y su copia guardada', () => {
   assert.equal(lg.id, 'energia');
   assert.equal(lg.colors.rojo.label, 'alta');
 });
+
+test('Registro: la cadena isotópica va al final, en orden de lectura', () => {
+  const d = poema();
+  const lg = leyenda('isotopias');
+  lg.colors.azul.label = 'agua';
+  const [agua] = d.cur[0].ws;
+  const [, sed, , rio] = d.cur[2].ws;
+  marcar(d, { type: 'resaltado', color: 'azul', ws: [rio, sed, agua] });
+  assert.equal(marcasRegister(d, lg).at(-1).text, 'cadena isotópica (agua): «agua» v1, «sed» v2, «río» v2');
+});

@@ -4,7 +4,7 @@ import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, h } from './render.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
 import { COLORS, STYLES, LEYENDAS, leyenda, mergeLegend, colorLabel } from './legend.js';
 import { strokeRegister } from './registro.js';
@@ -620,6 +620,7 @@ function draw() {
   main.replaceChildren(...[elabBar(), ui.mk.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on);
   pencil.render(curPoem(), doc);
+  hilos(curPoem(), doc, lg);
   applyVeil();
   if (!inElab) tipoMenu(doc);
   scrollTo(0, scroll);
@@ -747,7 +748,11 @@ function marcarPanel(doc, lg) {
     const i = h('input', { value: lg.colors[c.id]?.label || '', placeholder: c.name.es, 'aria-label': t('nombreColor', { c: c.name.es }), autocomplete: 'off' });
     i.onchange = () => { const n = M.clone(lg); n.colors[c.id] = { ...n.colors[c.id], label: i.value.trim() }; cambiarLeyenda(n); };
     i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); };
-    return h('label', { class: 'nombre' }, h('span', { class: 'sw', style: `background:${c.hex}` }), i);
+    // qué hace el color: nada más que nombrar, elaborar una cadena isotópica o tender un hilo en el margen
+    const k = h('select', { 'aria-label': t('usoColor', { c: c.name.es }) }, ['libre', 'isotopia', 'hilo'].map((x) => h('option', { value: x, text: t('kd_' + x) })));
+    k.value = lg.colors[c.id]?.kind || 'libre';
+    k.onchange = () => { const n = M.clone(lg); n.colors[c.id] = { ...n.colors[c.id], kind: k.value }; cambiarLeyenda(n); };
+    return h('label', { class: 'nombre' }, h('span', { class: 'sw', style: `background:${c.hex}` }), i, k);
   })) : null;
   return h('div', { class: 'penpanel mkpanel', role: 'toolbar', 'aria-label': t('marcar') }, tipos, colores, estilos, ley, nombres,
     h('p', { class: 'mkayuda', text: t('marcarAyuda') }));
@@ -960,8 +965,8 @@ function wire() {
   $('#marcar').onclick = () => abrirMarcar();
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => hist && pencil.render(curPoem(), hist.doc), 120); });
-  document.fonts?.ready.then(() => hist && pencil.render(curPoem(), hist.doc));
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hist) { pencil.render(curPoem(), hist.doc); hilos(curPoem(), hist.doc, legendOf(hist.doc)); } }, 120); });
+  document.fonts?.ready.then(() => { if (hist) { pencil.render(curPoem(), hist.doc); hilos(curPoem(), hist.doc, legendOf(hist.doc)); } });
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);

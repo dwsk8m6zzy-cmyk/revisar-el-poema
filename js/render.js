@@ -35,6 +35,30 @@ function palabra(doc, w, cls, opts) {
   return e;
 }
 
+/**
+ * El blanco entre dos palabras: si las dos llevan la misma capa, la capa sigue
+ * por el blanco, así una frase resaltada o subrayada se lee de un trazo.
+ */
+function espacio(a, b, opts) {
+  const ca = opts.capas?.get(a), cb = opts.capas?.get(b);
+  if (!ca || !cb) return ' ';
+  const res = ca.res.filter((c) => cb.res.includes(c));
+  // los subrayados siguen mientras coincidan desde arriba (el mismo color y estilo en el mismo renglón)
+  const sub = [];
+  for (let i = 0; i < Math.min(ca.sub.length, cb.sub.length); i++) {
+    if (ca.sub[i].color !== cb.sub[i].color || ca.sub[i].style !== cb.sub[i].style) break;
+    sub.push(ca.sub[i]);
+  }
+  // las franjas del blanco tienen la altura que tienen en las palabras, si coinciden en orden
+  const mismas = res.length && res.length === ca.res.length && res.length === cb.res.length && ca.res.every((c, i) => cb.res[i] === c);
+  if (!mismas && !sub.length) return ' ';
+  let dentro = document.createTextNode(' ');
+  for (const st of subrayados(sub, opts).reverse()) dentro = h('span', { class: 'sub', style: st }, dentro);
+  const e = h('span', { class: 'esp', style: mismas ? fondo(res, opts) : null });
+  e.append(dentro);
+  return e;
+}
+
 /** Poema como lista de versos. `which` = 'cur' (editable) u 'orig' (inicio, solo lectura). */
 export function poem(doc, which, opts = {}) {
   const lines = doc[which];
@@ -50,7 +74,7 @@ export function poem(doc, which, opts = {}) {
     // sus palabras son palabras como las de cualquier verso (data-w): el lápiz las dibuja igual
     const tw = doc.tit?.ws || [];
     const tit = h('span', { class: 'tit ws' + (tw.length ? '' : ' vacio'), 'data-campo': editable ? 'title' : null });
-    if (tw.length) tw.forEach((w, i) => { if (i) tit.append(' '); tit.append(palabra(doc, w, 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), opts)); });
+    if (tw.length) tw.forEach((w, i) => { if (i) tit.append(espacio(tw[i - 1], w, opts)); tit.append(palabra(doc, w, 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), opts)); });
     else tit.textContent = doc.title || t('sinTitulo');
     root.append(h('div', { class: 'l0', 'data-id': tw.length && which === 'cur' ? doc.tit.id : null },
       h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }), tit));
@@ -64,6 +88,7 @@ export function poem(doc, which, opts = {}) {
       continue;
     }
     const ws = h('span', { class: 'ws' });
+    let prev = null;
     for (const w of l.ws) {
       let cls = 'w';
       if (which === 'orig' && live && !live.has(w)) cls += ' del';
@@ -71,8 +96,9 @@ export function poem(doc, which, opts = {}) {
         if (!homeLine.has(w)) cls += ' ins';
       }
       if (which === 'cur' && sel.words.has(w)) cls += ' sel';
-      if (ws.childNodes.length) ws.append(' ');
+      if (ws.childNodes.length) ws.append(espacio(prev, w, opts));
       ws.append(palabra(doc, w, cls, opts));
+      prev = w;
     }
     const line = h('div', { class: 'line' + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
@@ -90,6 +116,40 @@ export function leyendaVista(usados, legend, { solo } = {}) {
     return h('li', { class: solo && solo !== color ? 'tenue' : null },
       h('span', { class: 'sw', style: `background:${hex}` }), colorLabel(legend, color, lang));
   }));
+}
+
+/**
+ * Hilo (docs/DISENO.md): para cada color de la leyenda marcado como hilo, una
+ * línea en el margen derecho une los versos donde aparece, con un punto en cada uno.
+ * Se dibuja después de ubicar las palabras (hace falta medirlas).
+ */
+export function hilos(poemEl, doc, legend) {
+  poemEl?.querySelector('svg.hilos')?.remove();
+  if (!poemEl) return;
+  const cols = Object.entries(legend?.colors || {}).filter(([, c]) => c.kind === 'hilo').map(([id]) => id);
+  if (!cols.length) return;
+  const pr = poemEl.getBoundingClientRect();
+  const derecha = Math.max(0, ...[...poemEl.querySelectorAll('.w')].map((e) => e.getBoundingClientRect().right - pr.left));
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'hilos');
+  svg.setAttribute('aria-hidden', 'true');
+  let i = 0;
+  for (const color of cols) {
+    const ws = new Set();
+    for (const m of doc.marks || []) if (m.color === color) m.ws.forEach((w) => ws.add(w));
+    const ys = [...new Set([...ws].map((w) => poemEl.querySelector(`.w[data-w="${w}"]`)).filter(Boolean)
+      .map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2 - pr.top); }))].sort((a, b) => a - b);
+    if (!ys.length) continue;
+    const x = derecha + 22 + i++ * 12;
+    const hex = COLORS.find((c) => c.id === color)?.hex || '#999';
+    const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); svg.append(e); };
+    if (ys.length > 1) el('path', { d: `M${x} ${ys[0]}V${ys.at(-1)}`, stroke: hex, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' });
+    for (const y of ys) el('circle', { cx: x, cy: y, r: 3.2, fill: hex });
+  }
+  svg.setAttribute('width', poemEl.clientWidth);
+  svg.setAttribute('height', poemEl.clientHeight);
+  poemEl.append(svg);
 }
 
 const range = (f) => (!f ? '' : f.a === f.b ? `v. ${f.a}` : `vv. ${f.a}–${f.b}`);
@@ -168,7 +228,7 @@ export function registro(doc, strokeRegister) {
   return h('section', { class: 'registro', 'aria-label': t('registro') },
     h('h3', { text: t('registro') }),
     r.themes ? h('p', { class: 'rtemas' }, h('span', { text: t('formaTematica') + ': ' }), h('b', { text: r.themes })) : null,
-    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id, class: x.aplicado ? 'aplicado' : null }, sups(x.text),
+    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id, class: x.aplicado ? 'aplicado' : null }, x.color ? h('span', { class: 'sw', style: `background:${COLORS.find((c) => c.id === x.color)?.hex}` }) : null, sups(x.text),
       x.aplicable ? [' ', h('button', { class: 'aplicar', 'data-aplicar': x.id, title: t('aplicarTachadoAyuda'), text: t('aplicar') })] : null))));
 }
 

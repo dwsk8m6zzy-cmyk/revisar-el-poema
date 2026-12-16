@@ -350,7 +350,7 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 
 /* ---------- marcar: resaltado y subrayado (js/marcas.js) ---------- */
 /* las franjas del resaltado se reparten la altura de la letra; los subrayados son envoltorios */
-.w.marcada { border-radius: 2px; }
+.w.marcada { border-radius: 0; }
 .w .sub { text-decoration-skip-ink: none; }
 .marcando .poem .w { cursor: cell; }
 .mkpanel .pb.color { gap: 5px; grid-auto-flow: column; padding: 0 9px 0 7px; }
@@ -364,3 +364,6 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .leyenda li { display: inline-flex; align-items: center; gap: 6px; }
 .leyenda li.tenue { opacity: .35; }
 @media (max-width: 700px) { .leyenda { padding-left: calc(2 * var(--poem-size)); } .mkpanel .pb.color .cn { display: none; } }
+svg.hilos { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.w .sub, .esp .sub { text-decoration-skip-ink: none; }
+.registro li > .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: .1em; }
