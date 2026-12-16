@@ -5,7 +5,8 @@
 //
 // La parte de arriba es pura (sin red ni DOM) y tiene pruebas; la clase Drive habla con Google.
 
-import { FORMAT, clone } from './model.js';
+import { FORMAT, clone, plain, verseNumbers, lineText } from './model.js';
+import { strokeRegister } from './registro.js';
 
 export const CLIENT_ID = '657825494685-8kisbgg6og1n92kn7uhjtoeequb7gp5k.apps.googleusercontent.com';
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file';
@@ -49,6 +50,44 @@ export function multipart(meta, content, boundary = 'rep' + Math.random().toStri
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${content}\r\n--${boundary}--`;
   return { body, type: `multipart/related; boundary=${boundary}` };
+}
+
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * La carpeta compartida del alumno de un poema: la elegida, o la de un alumno con el mismo nombre
+ * que el autor (así un poema que llega del campus va solo a su carpeta).
+ */
+export function alumnoDe(doc, alumnos = []) {
+  if (doc.tipo !== 'alumno') return null;
+  const activos = alumnos.filter((a) => a.activo !== false);
+  if (doc.alumno) return alumnos.find((a) => a.id === doc.alumno) || null;
+  const n = norm(doc.author);
+  return n ? activos.find((a) => norm(a.nombre) === n) || null : null;
+}
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const fechaLarga = (iso) => { const d = new Date(iso); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const legible = (s) => s.replace(/\^(\d+)/g, (_, n) => [...n].map((c) => SUP[c]).join('')).replace(/_\{([^}]*)\}/g, '_$1');
+
+/** Versión que se lee en Drive sin la aplicación: el poema, el inicio si cambió y las anotaciones. */
+export function lectura(doc) {
+  const verso = (lines) => {
+    const nums = verseNumbers(lines);
+    return lines.map((l) => (l.gap ? '' : l.slot ? '' : `${String(nums[l.id]).padStart(3)}  ${'    '.repeat(l.ind || 0)}${lineText(doc, l)}`)).join('\n');
+  };
+  const out = [doc.title || 'Sin título', doc.author || '', `Revisión del ${fechaLarga(doc.updated || new Date().toISOString())} · Laboratorio del Poeta`, ''];
+  out.push('VERSIÓN REVISADA', '', verso(doc.cur), '');
+  if (plain(doc, 'orig') !== plain(doc, 'cur')) out.push('VERSIÓN DE INICIO', '', verso(doc.orig), '');
+  const r = strokeRegister(doc);
+  if (r.lines.length) {
+    out.push('ANOTACIONES', '');
+    if (r.themes) out.push('Forma temática: ' + legible(r.themes), '');
+    r.lines.forEach((x, i) => out.push(`${i + 1}. ${legible(x.text)}`));
+    out.push('');
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
 const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -171,35 +210,100 @@ export class Drive {
 
   async olvidarCarpetas() { await this.setCfg({ root: null, folders: {} }); }
 
-  /** Sube o actualiza el archivo de un poema. */
+  /** Crea o actualiza un archivo (y lo mueve o renombra si hace falta). Devuelve su registro. */
+  async archivo(prev, { name, parent, content, mime }) {
+    const p = plan(prev, { name, parent });
+    if (p.op === 'crear') {
+      const m = multipart({ name, parents: [parent], mimeType: mime, description: 'Revisar el poema · Laboratorio del Poeta' }, content);
+      const r = await this.api('POST', `${UP}?uploadType=multipart&fields=id`, m);
+      return { id: r.id, parent, name };
+    }
+    const m = multipart(p.name ? { name: p.name } : {}, content);
+    const extra = (p.add ? `&addParents=${p.add}` : '') + (p.remove ? `&removeParents=${p.remove}` : '');
+    try {
+      const r = await this.api('PATCH', `${UP}/${p.id}?uploadType=multipart&fields=id${extra}`, m);
+      return { id: r.id, parent, name };
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      return this.archivo(null, { name, parent, content, mime }); // lo borraron en Drive: se crea de nuevo
+    }
+  }
+
+  /**
+   * Sube o actualiza un poema. El archivo de trabajo (.json) va a la carpeta privada del tipo
+   * (y, si es de un alumno con carpeta, a «Alumnos › nombre»); la versión que se lee (.txt) va
+   * a la carpeta compartida con ese alumno.
+   */
   async subir(doc) {
     const c = await this.cfg();
     const files = { ...(c.files || {}) };
     const prev = files[doc.id];
-    if (prev && prev.updated === doc.updated && prev.tipo === doc.tipo) return 'igual';
-    const parent = await this.destino(doc.tipo);
+    const al = alumnoDe(doc, c.alumnos);
+    const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}`;
+    if (prev && prev.firma === firma) return 'igual';
+    let parent = await this.destino(doc.tipo);
+    if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
     const name = nombreArchivo(doc);
-    const content = JSON.stringify(paquete(doc, await this.store.saves(doc.id)));
-    const p = plan(prev, { name, parent });
-    let r;
-    if (p.op === 'crear') {
-      const m = multipart({ name, parents: [parent], mimeType: 'application/json', description: 'Revisar el poema · Laboratorio del Poeta' }, content);
-      r = await this.api('POST', `${UP}?uploadType=multipart&fields=id`, m);
-    } else {
-      const m = multipart(p.name ? { name: p.name } : {}, content);
-      const extra = (p.add ? `&addParents=${p.add}` : '') + (p.remove ? `&removeParents=${p.remove}` : '');
-      try {
-        r = await this.api('PATCH', `${UP}/${p.id}?uploadType=multipart&fields=id${extra}`, m);
-      } catch (e) {
-        if (e.status !== 404) throw e;
-        delete files[doc.id]; // lo borraron en Drive: se crea de nuevo
-        await this.setCfg({ files });
-        return this.subir(doc);
-      }
+    const json = await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, await this.store.saves(doc.id))), mime: 'application/json' });
+    let leg = prev?.leg || null;
+    if (al && al.activo !== false) {
+      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: al.id, content: lectura(doc), mime: 'text/plain' });
     }
-    files[doc.id] = { id: r.id, parent, name, updated: doc.updated, tipo: doc.tipo, at: new Date().toISOString() };
+    files[doc.id] = { ...json, leg, firma, at: new Date().toISOString() };
     await this.setCfg({ files });
     return 'subido';
+  }
+
+  // ---------- alumnos: sus carpetas compartidas ----------
+
+  async alumnos() { return (await this.cfg()).alumnos || []; }
+
+  async agregarAlumno({ id, nombre }) {
+    const list = (await this.alumnos()).filter((a) => a.id !== id);
+    list.push({ id, nombre, activo: true });
+    list.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    await this.setCfg({ alumnos: list });
+    return list;
+  }
+
+  /** «Ya no es alumno»: sale de los menús; lo que está en Drive queda donde está. */
+  async archivarAlumno(id, activo = false) {
+    const list = (await this.alumnos()).map((a) => (a.id === id ? { ...a, activo } : a));
+    await this.setCfg({ alumnos: list });
+    return list;
+  }
+
+  /**
+   * El selector de Google, para elegir la carpeta compartida de un alumno. Necesita la clave del
+   * selector (se guarda en este dispositivo, en la Biblioteca) y el permiso vigente.
+   */
+  async elegirCarpeta(clave) {
+    await this.permiso();
+    const w = this.win;
+    if (!w.google?.picker) {
+      await new Promise((res, rej) => {
+        const s = w.document.createElement('script');
+        s.src = 'https://apis.google.com/js/api.js';
+        s.onload = () => w.gapi.load('picker', { callback: res, onerror: rej });
+        s.onerror = () => rej(new Error('google'));
+        w.document.head.append(s);
+      });
+    }
+    const P = w.google.picker;
+    return new Promise((res) => {
+      const view = new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER);
+      const shared = new P.DocsView(P.ViewId.FOLDERS).setIncludeFolders(true).setSelectFolderEnabled(true).setMimeTypes(FOLDER).setOwnedByMe(false);
+      new P.PickerBuilder()
+        .addView(view).addView(shared)
+        .enableFeature(P.Feature.SUPPORT_DRIVES)
+        .setOAuthToken(this.token).setDeveloperKey(clave).setAppId(CLIENT_ID.split('-')[0])
+        .setLocale('es').setTitle('Elegí la carpeta compartida con el alumno')
+        .setCallback((d) => {
+          if (d.action === P.Action.PICKED) { const f = d.docs[0]; res({ id: f.id, nombre: f.name }); }
+          else if (d.action === P.Action.CANCEL) res(null);
+        })
+        .build().setVisible(true);
+    });
   }
 
   async marcar(id, pendiente) {

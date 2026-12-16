@@ -96,6 +96,17 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .w.ins { color: var(--ins); }
 .w.moved { text-decoration: underline dotted var(--drop); }
 .w.lifted { opacity: .25; }
+.poem .meta { padding-left: calc(2.6 * var(--poem-size)); font: 400 11.5px/1.5 var(--sans); letter-spacing: .04em; color: var(--mute); }
+.poem .l0 { position: relative; min-height: 1.8em; padding-left: calc(2.6 * var(--poem-size)); margin-bottom: .4em; font-style: italic; font-size: .88em; line-height: 2; color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
+.poem .l0 .n0 { position: absolute; left: 0; top: 0; width: 24px; padding-right: 2px; text-align: right; font: 12px/calc(2 * .88 * var(--poem-size)) var(--sans); font-style: normal; color: var(--mute); opacity: .75; }
+.poem .meta select.carpeta { font: 500 16px var(--sans); color: var(--mute); background: none; border: 0; border-bottom: 1px dotted var(--rule); padding: 0 2px; max-width: 80%; zoom: .72; } /* 16 px para que Safari no agrande al tocar; zoom lo deja chiquito */
+.zdrive .alumnos { list-style: none; padding: 0; margin: 8px 0; }
+.zdrive .alumnos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.zdrive .alumnos li.antes span { color: var(--mute); font-style: italic; }
+.btn.chico { font-size: 13px; padding: 4px 10px; }
+.poem [data-campo] { cursor: text; border-radius: 4px; }
+.poem [data-campo]:hover { background: color-mix(in srgb, var(--drop) 8%, transparent); }
+.poem .vacio { opacity: .5; }
 .line.lifted { opacity: .3; }
 .readonly .w, .readonly .num { cursor: default; }
 
@@ -160,6 +171,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   .top:has(#nav:not([hidden])) h1, .top:has(#nav:not([hidden])) .logo { display: none; }
   .top .drive { min-width: 34px; padding: 0 4px; }
   .line { padding-left: 2em; }
+  .poem .meta, .poem .l0 { padding-left: calc(2 * var(--poem-size)); }
   .line .num { width: 1.6em; }
 }
 @media (max-width: 1000px) { .top .drive .wide { display: none; } }

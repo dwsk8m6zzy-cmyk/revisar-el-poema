@@ -27,6 +27,18 @@ export function poem(doc, which, opts = {}) {
   const homeLine = opts.homeLine; // Map palabra → número de verso de origen
   const sel = opts.sel || { lines: new Set(), words: new Set() };
   const root = h('div', { class: 'poem' + (which === 'orig' ? ' readonly' : ''), 'data-which': which });
+  // Encima del poema: quién lo escribió (dato administrativo, chiquito) y el título como verso 0,
+  // en itálica: se lee y se puede comentar, pero no compite con el texto.
+  if (opts.encabezado) {
+    const editable = which === 'cur';
+    root.append(h('div', { class: 'meta' },
+      h('span', { class: 'mtipo', text: t('tp_' + (doc.tipo || 'visitante')) }),
+      ' · ',
+      h('span', { class: 'mautor' + (doc.author ? '' : ' vacio'), 'data-campo': editable ? 'author' : null, text: doc.author || t('sinAutor') })));
+    root.append(h('div', { class: 'l0' },
+      h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }),
+      h('span', { class: 'tit' + (doc.title ? '' : ' vacio'), 'data-campo': editable ? 'title' : null, text: doc.title || t('sinTitulo') })));
+  }
   for (const l of lines) {
     if (l.gap) { root.append(h('div', { class: 'gap', 'data-id': l.id })); continue; }
     if (l.slot) {

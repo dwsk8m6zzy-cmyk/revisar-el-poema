@@ -256,6 +256,12 @@ Una línea divisoria que se arrastra. Tres pestañas:
 
 Se proponen solos a partir de la comparación entre el inicio y el final. El mentor confirma y escribe el fundamento.
 
+## Título y participante (16-12-2026)
+
+- Encima del poema, muy chico y en gris: tipo · nombre del participante (dato administrativo, para saber de quién es; no se analiza).
+- El título es el **verso 0**: en itálica, un poco más chico, numerado 0 y alineado con los versos. Se lee y se puede comentar, sin competir con el texto. Tocar el título o el nombre permite cambiarlos; se puede deshacer.
+- La barra de arriba queda libre: ‹ › pasan de poema y cambian a la vez nombre y título.
+
 ## Vistas
 
 - Inicio, Los dos, Final.
@@ -336,6 +342,8 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
   - crea en el Drive propio «Revisar el poema» con Visitantes, Alumnos, Mentor y Autores; cada poema es un archivo «Título — Autor.json», con el formato de la copia de seguridad (se vuelve a abrir con «Recuperar una copia»);
   - después sube solo al Guardar, al volver a la Biblioteca y al pasar a otro poema; si cambia el tipo, el archivo se mueve de carpeta; sin conexión o sin permiso queda «Pendiente» y se sube la próxima vez;
   - cada alumno hace lo mismo en su Drive; «Dejar de guardar en Drive» está en la Biblioteca;
+  - las carpetas llevan una marca invisible (appProperties): se las encuentra aunque se muevan o cambien de nombre, desde cualquier dispositivo;
+  - **carpetas compartidas de los alumnos** (16-12-2026): en la línea chiquita de arriba de un poema de alumno, un menú elige su carpeta compartida (o la toma sola si el nombre del autor coincide); «Agregar alumno…» abre el selector de Google una vez por alumno. El archivo de trabajo (.json) queda en la carpeta privada «Revisar el poema › Alumnos › nombre»; en la compartida va solo la versión que se lee (.txt por ahora; el PDF cuando esté). «Ya no es alumno» lo saca de los menús y deja de actualizar lo compartido; lo que está en Drive queda. La clave del selector de Google se pega una vez en la Biblioteca y queda solo en ese dispositivo;
   - proyecto de Google «Revisar el poema» en modo de prueba: solo entran las cuentas anotadas como usuarios de prueba (hasta 100); para abrirlo a todos hace falta la verificación de Google, con política de privacidad.
 - **Registro en LaTeX:** exportar las anotaciones en notación formal, listo para compilar (decidido el 16-12-2026);
 - **Ejemplario por recurso:** un fragmento marcado se guarda con un toque en una antología de ejemplos ordenada por recurso, para enseñar y publicar (decidido el 16-12-2026).

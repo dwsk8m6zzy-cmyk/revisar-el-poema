@@ -10,7 +10,7 @@ import * as TR from './trayectoria.js';
 import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
-import { Drive, CARPETAS } from './drive.js';
+import { Drive, CARPETAS, alumnoDe } from './drive.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -133,6 +133,7 @@ async function showStart(tipo = ui.tipo) {
 
   const desc = h('button', { class: 'btn', text: t('driveDesconectar') });
   desc.onclick = async () => { await drive.desconectar(); toast(t('driveDesconectado')); showStart(); };
+  const zonaDrive = drive.on ? await seccionDrive() : null;
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
   dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -150,8 +151,41 @@ async function showStart(tipo = ui.tipo) {
     nav, chips,
     n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
     h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
+    zonaDrive,
     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
+}
+
+/** Biblioteca › Drive: los alumnos con carpeta compartida y la clave del selector de Google. */
+async function seccionDrive() {
+  const cfg = await drive.cfg();
+  const al = (ui.alumnos = cfg.alumnos || []);
+  const fila = (a) => {
+    const b = h('button', { class: 'btn chico', text: a.activo === false ? t('volverAlumno') : t('yaNoAlumno') });
+    b.onclick = async () => { ui.alumnos = await drive.archivarAlumno(a.id, a.activo === false); showStart(); };
+    return h('li', { class: a.activo === false ? 'antes' : null }, h('span', { text: a.nombre }), b);
+  };
+  const add = h('button', { class: 'btn', text: t('agregarAlumno') });
+  add.onclick = () => { drive.preparar(); nuevoAlumno().then((f) => f && showStart()); };
+  const clave = h('input', { class: 'btn', style: 'flex:1;min-width:220px', placeholder: t('claveSelector'), 'aria-label': t('claveSelector'), autocomplete: 'off', spellcheck: 'false' });
+  const guardarClave = h('button', { class: 'btn', text: t('guardarClave') });
+  guardarClave.onclick = async () => {
+    const v = clave.value.trim();
+    if (!/^AIza[0-9A-Za-z_-]{20,}$/.test(v)) return toast(t('claveRara'));
+    await drive.setCfg({ clave: v });
+    toast(t('claveGuardada'));
+    showStart();
+  };
+  const cambiar = h('button', { class: 'btn chico', text: t('cambiarClave') });
+  cambiar.onclick = async () => { await drive.setCfg({ clave: '' }); showStart(); };
+  return h('section', { class: 'zdrive' },
+    h('h2', { text: t('alumnosDrive'), style: 'margin-top:32px' }),
+    h('p', { class: 'hint', text: t('alumnosDriveAyuda') }),
+    al.length ? h('ul', { class: 'alumnos' }, al.filter((a) => a.activo !== false).map(fila), al.filter((a) => a.activo === false).map(fila)) : null,
+    h('div', { class: 'row' }, cfg.clave ? add : null),
+    cfg.clave
+      ? h('p', { class: 'hint' }, t('claveLista'), ' ', cambiar)
+      : h('div', { class: 'row' }, clave, guardarClave));
 }
 
 /** Un poema que llega del sitio por la dirección (#nuevo=…) o por mensaje desde la página que la inserta. */
@@ -317,7 +351,8 @@ function draw() {
   if (!hist) return;
   const doc = hist.doc;
   const inElab = ui.stack.length > 0;
-  $('#title').textContent = inElab ? `${doc.title} · ${t('componenteDe', { t: ui.stack.at(-1).title })}` : doc.title || t('app');
+  // el título y el autor van encima del poema (verso 0); la barra queda libre
+  $('#title').textContent = inElab ? `${doc.title} · ${t('componenteDe', { t: ui.stack.at(-1).title })}` : '';
   document.title = (doc.title ? doc.title + ' · ' : '') + t('app');
   setBack(inElab ? t('volverAlPoema') : t('biblioteca'));
   document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
@@ -333,18 +368,53 @@ function draw() {
   if (ui.view === 'both') {
     content = h('div', {},
       h('div', { class: 'cols two' },
-        h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel, encabezado: !inElab }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
-    content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live }));
+    content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel, encabezado: !inElab }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
   pencil.render(curPoem(), doc);
   applyVeil();
+  if (!inElab) carpetaAlumno(doc);
   scrollTo(0, scroll);
+}
+
+/** En la línea chiquita de arriba del poema de un alumno: a qué carpeta compartida va. */
+function carpetaAlumno(doc) {
+  const meta = curPoem()?.querySelector('.meta');
+  if (!meta || doc.tipo !== 'alumno' || !drive.on) return;
+  const al = ui.alumnos || [];
+  const auto = !doc.alumno ? alumnoDe(doc, al) : null;
+  const sel = h('select', { class: 'carpeta', 'aria-label': t('carpetaAlumno') },
+    h('option', { value: '', text: auto ? t('carpetaAuto', { x: auto.nombre }) : t('sinCarpeta') }),
+    al.filter((a) => a.activo !== false || a.id === doc.alumno).map((a) => h('option', { value: a.id, text: a.nombre })),
+    h('option', { value: '+', text: t('agregarAlumno') }));
+  sel.value = doc.alumno || '';
+  sel.onchange = async () => {
+    const v = sel.value;
+    if (v !== '+') { apply(t('op_alumno'), (d) => { if ((d.alumno || '') === v) return false; d.alumno = v; }); return store.flush(rootDoc()).catch(report); }
+    sel.value = doc.alumno || '';
+    const f = await nuevoAlumno();
+    if (f) { apply(t('op_alumno'), (d) => { d.alumno = f.id; }); store.flush(rootDoc()).catch(report); }
+  };
+  meta.append(' · ', sel);
+}
+
+/** Elegir con el selector de Google la carpeta compartida de un alumno y sumarlo a la lista. */
+async function nuevoAlumno() {
+  const clave = (await drive.cfg()).clave;
+  if (!clave) { toast(t('faltaClave')); return null; }
+  try {
+    const f = await drive.elegirCarpeta(clave);
+    if (!f) return null;
+    ui.alumnos = await drive.agregarAlumno(f);
+    toast(t('alumnoAgregado', { x: f.nombre }));
+    return f;
+  } catch (e) { driveError(e); return null; }
 }
 
 /** Barra del segmento en elaboración: de dónde salió y Reintegrar. */
@@ -390,6 +460,35 @@ function apply(label, fn) {
 }
 
 // ---------- reescribir una palabra ----------
+
+/** Título o autor: se tocan y se escriben ahí mismo. Se puede deshacer. */
+function editCampo(el) {
+  const campo = el.dataset.campo;
+  const r = el.getBoundingClientRect();
+  const actual = hist.doc[campo] || '';
+  const input = h('input', { class: 'editor campo', value: actual, 'aria-label': t(campo === 'title' ? 'tituloOpc' : 'autorOpc'), autocomplete: 'off' });
+  input.style.left = r.left + scrollX - 5 + 'px';
+  input.style.top = r.top + scrollY - 3 + 'px';
+  input.style.width = Math.max(220, r.width + 60) + 'px';
+  document.body.append(input);
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = (ok) => {
+    if (done) return;
+    done = true;
+    input.remove();
+    const v = input.value.trim();
+    if (!ok || v === actual) return;
+    apply(t(campo === 'title' ? 'op_titulo' : 'op_autor'), (d) => { d[campo] = v; });
+    store.flush(rootDoc()).catch(report);
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') finish(false);
+  });
+  input.addEventListener('blur', () => finish(true));
+}
 
 function edit(span) {
   const wid = span.dataset.w;
@@ -455,7 +554,7 @@ function wire() {
     if (!drive.on) {
       const ida = drive.conectar(doc); // el permiso se pide ya, dentro del toque
       await store.flush(rootDoc());
-      return ida.then(() => toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }))).catch(driveError);
+      return ida.then(() => { draw(); toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) })); }).catch(driveError);
     }
     const ida = drive.guardar(doc, { toque: true });
     await store.flush(rootDoc());
@@ -517,6 +616,11 @@ function wire() {
   });
   addEventListener('pagehide', () => { if (hist) store.flush(rootDoc()).catch(() => {}); });
 
+  main.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-campo]');
+    if (c && hist) editCampo(c);
+  });
+
   // Botones de las tarjetas de Elaborar
   main.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
@@ -560,6 +664,7 @@ async function boot() {
   store = new Store(await pickBackend());
   drive = new Drive({ store, onState: driveState });
   await drive.iniciar();
+  ui.alumnos = await drive.alumnos();
   const s = await store.settings();
   if (s.size) { ui.size = s.size; document.documentElement.style.setProperty('--poem-size', s.size + 'px'); }
   if (s.night) setNight(true);
