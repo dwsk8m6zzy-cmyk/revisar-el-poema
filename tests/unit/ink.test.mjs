@@ -80,12 +80,14 @@ test('geometría', () => {
   assert.match(nestPath('llave', 10, 30, 20, 100), /^M30 20 Q/);
   const l = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 100, x1: 140, y0: 40, y1: 60 });
   assert.deepEqual([l.p0, l.p1], [{ x: 20, y: 22 }, { x: 120, y: 38 }]); // por el blanco entre versos
-  assert.ok(l.dir1[0] > 0.2 && l.dir1[1] > 0.6, 'llega en diagonal y la cabeza sigue esa dirección');
+  assert.deepEqual(l.dir1, [0, 1], 'la cabeza, perpendicular a la palabra');
   // mismo verso: cada escalón baja lo justo para escribir una leyenda
   const m0 = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 200, x1: 240, y0: 0, y1: 20 });
   const m1 = wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 200, x1: 240, y0: 0, y1: 20 }, { level: 1, gap: 16 });
   assert.equal(m1.bottom - m0.bottom, 16);
-  assert.ok(m0.dir1[0] > 0.1 && m0.dir1[1] < -0.5, 'sube a la palabra en diagonal');
+  assert.ok(m0.bottom - 22 <= 12, 'sin leyendas, lo mínimo');
+  assert.deepEqual(m0.dir1, [0, -1], 'sube a la palabra en vertical');
+  assert.equal(wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 200, x1: 240, y0: 0, y1: 20 }, { x1: 226 }).p1.x, 226);
   const lv = linkLevels([{ id: 'ancha', x0: 0, x1: 300 }, { id: 'a', x0: 0, x1: 100 }, { id: 'b', x0: 150, x1: 250 }, { id: 'cruza', x0: 80, x1: 180 }]);
   assert.deepEqual([lv.get('a'), lv.get('b'), lv.get('cruza'), lv.get('ancha')], [0, 0, 1, 2]);
   assert.match(figurePath('rect', { x0: 0, x1: 10, y0: 0, y1: 10 }), /^M-4 -4 H14 V14 H-4Z$/);

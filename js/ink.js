@@ -284,32 +284,31 @@ export function figurePath(shape, box, pad = 4) {
  * a, b: cuadros de palabra {x0, x1, y0, y1}.
  */
 /**
- * Línea de una palabra a otra. Sale y llega en diagonal, con una curva amplia,
- * y las cabezas siguen la dirección con que la línea llega a la palabra.
- * level: en el mismo verso, cada línea que envuelve o cruza a otra baja un
- * escalón de `gap` (lo justo para escribir una leyenda entre las dos).
+ * Línea de una palabra a otra. Las cabezas van perpendiculares a la palabra
+ * (vertical), y la línea llega en vertical, para que la cabeza se lea y no la
+ * pise: si viene muy horizontal, baja lo justo para engancharla.
+ * level/gap: en el mismo renglón, cada línea que envuelve o cruza a otra baja
+ * un escalón (lo justo para no pisarse; más si hay leyendas que escribir).
+ * base: lo que baja el primer escalón (más si lleva una leyenda adentro).
+ * x0, x1: dónde llega a cada palabra (por omisión, al centro).
  * Devuelve { d, p0, p1, dir0, dir1, bottom }.
  */
-export function wordLink(a, b, { level = 0, gap = 16 } = {}) {
-  const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
-  const unit = (x, y) => { const L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
+export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1 } = {}) {
+  const ca = x0 ?? (a.x0 + a.x1) / 2, cb = x1 ?? (b.x0 + b.x1) / 2;
   const path = (s, c1, c2, e) => `M${r1(s.x)} ${r1(s.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e.x)} ${r1(e.y)}`;
   if (Math.abs(a.y0 - b.y0) < 4) {
-    // mismo verso: un arco por debajo, que sale y llega en diagonal
-    const y = Math.max(a.y1, b.y1) + 2, w = Math.abs(cb - ca), sg = cb >= ca ? 1 : -1;
-    const depth = 9 + Math.min(14, w * 0.06) + level * gap;
+    // mismo renglón: por debajo, saliendo y llegando en vertical
+    const y = Math.max(a.y1, b.y1) + 2, w = Math.abs(cb - ca);
+    const depth = base + Math.min(6, w * 0.02) + level * gap;
     const s = { x: ca, y }, e = { x: cb, y };
-    const c1 = { x: ca + sg * w * 0.14, y: y + depth * 1.33 }, c2 = { x: cb - sg * w * 0.14, y: y + depth * 1.33 };
-    return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: unit(s.x - c1.x, s.y - c1.y), dir1: unit(e.x - c2.x, e.y - c2.y), bottom: y + depth };
+    const c1 = { x: ca, y: y + depth * 1.33 }, c2 = { x: cb, y: y + depth * 1.33 };
+    return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: [0, -1], dir1: [0, -1], bottom: y + depth };
   }
   const down = b.y0 > a.y0;
   const s = down ? { x: ca, y: a.y1 + 2 } : { x: ca, y: a.y0 - 2 };
   const e = down ? { x: cb, y: b.y0 - 2 } : { x: cb, y: b.y1 + 2 };
-  const k = (e.y - s.y) * 0.5, dx = e.x - s.x;
-  // sale casi vertical y llega en diagonal, como un trazo de la mano
-  const lean = Math.sign(dx) * Math.min(Math.abs(dx) * 0.25, Math.abs(k) * 0.8);
-  const c1 = { x: s.x + dx * 0.08, y: s.y + k }, c2 = { x: e.x - lean, y: e.y - k };
-  return { d: path(s, c1, c2, e), p0: s, p1: e, dir0: unit(s.x - c1.x, s.y - c1.y), dir1: unit(e.x - c2.x, e.y - c2.y), bottom: Math.max(s.y, e.y) };
+  const k = (e.y - s.y) * 0.5;
+  return { d: path(s, { x: s.x, y: s.y + k }, { x: e.x, y: e.y - k }, e), p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
 }
 
 /**

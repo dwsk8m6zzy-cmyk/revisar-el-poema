@@ -515,14 +515,29 @@ export function createPencil(api) {
    * (geo.linkLevel) y la distancia entre escalones, lo justo para escribir una leyenda.
    */
   function linkPlan(doc, geo) {
-    geo.gap = Math.max(16, Math.round(geo.em * 0.85));
+    const labelGap = Math.max(16, Math.round(geo.em * 0.85));
     geo.linkLevel = new Map();
+    geo.linkGap = new Map();
+    geo.linkBase = new Map();
     geo.labelOut = new Map();
+    geo.headSlots = new Map();
     const byVerse = new Map();
+    // una sola cabeza por palabra y lado: todas las líneas convergen ahí;
+    // si llegan cabezas de forma distinta, van una al lado de la otra
+    const slot = (word, side, list) => {
+      const sh = normEnd(list).find(isShape)?.s;
+      if (!sh) return;
+      const key = word + '|' + side;
+      if (!geo.headSlots.has(key)) geo.headSlots.set(key, []);
+      if (!geo.headSlots.get(key).includes(sh)) geo.headSlots.get(key).push(sh);
+    };
     for (const s of doc.strokes) {
       if (s.type !== 'linea' || s.free || !s.w1) continue;
       const a = geo.byWord.get(s.w0), b = geo.byWord.get(s.w1);
-      if (!a || !b || Math.abs(a.y0 - b.y0) >= 4) continue;
+      if (!a || !b) continue;
+      const [sa, sb] = sides(a, b);
+      slot(s.w0, sa, s.look?.h0); slot(s.w1, sb, s.look?.h1);
+      if (Math.abs(a.y0 - b.y0) >= 4) continue;
       const ca = (a.x0 + a.x1) / 2, cb = (b.x0 + b.x1) / 2;
       // si la leyenda no entra dentro del arco, va debajo y ocupa un escalón más, a su ancho
       const lw = rowWidth(normEnd(s.look?.hm), ''), w = Math.abs(cb - ca), c = (ca + cb) / 2;
@@ -530,11 +545,26 @@ export function createPencil(api) {
       geo.labelOut.set(s.id, fuera);
       const half = Math.max(w, fuera ? lw : 0) / 2;
       if (!byVerse.has(a.line)) byVerse.set(a.line, []);
-      byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b });
+      byVerse.get(a.line).push({ id: s.id, x0: c - half, x1: c + half, h: fuera ? 2 : 1, a, b, lw });
     }
-    for (const list of byVerse.values()) for (const [id, k] of linkLevels(list)) geo.linkLevel.set(id, k);
+    for (const list of byVerse.values()) {
+      // sin leyendas, lo mínimo para no pisarse; con leyendas, lo justo para escribirlas
+      const con = list.some((x) => x.lw > 0);
+      const gap = con ? labelGap : 6;
+      for (const [id, k] of linkLevels(list)) { geo.linkLevel.set(id, k); geo.linkGap.set(id, gap); geo.linkBase.set(id, con ? 18 : 6); }
+    }
     return byVerse;
   }
+  // de qué lado de cada palabra sale y llega la línea
+  const sides = (a, b) => (Math.abs(a.y0 - b.y0) < 4 ? ['abajo', 'abajo'] : b.y0 > a.y0 ? ['abajo', 'arriba'] : ['arriba', 'abajo']);
+  // dónde llega a la palabra: al centro, o corrida si hay cabezas de varias formas
+  const headX = (geo, word, side, list, box) => {
+    const c = (box.x0 + box.x1) / 2;
+    const sh = normEnd(list).find(isShape)?.s, all = geo.headSlots?.get(word + '|' + side);
+    if (!sh || !all || all.length < 2) return c;
+    return c + (all.indexOf(sh) - (all.length - 1) / 2) * 11;
+  };
+
 
   /**
    * Si las líneas de un verso bajan hasta el verso siguiente, se le da aire a ese verso
@@ -550,10 +580,10 @@ export function createPencil(api) {
       const own = geo.ctx.words.filter((w) => w.line === lineId);
       // renglones del verso (si es largo, ocupa más de uno)
       const rows = [...new Set(own.map((w) => Math.round(w.y0)))].sort((p, q) => p - q);
-      const bottomOf = (row) => Math.max(-Infinity, ...list.filter((x) => Math.abs(x.a.y0 - row) < 4).map((x) => wordLink(x.a, x.b, { level: geo.linkLevel.get(x.id), gap: geo.gap }).bottom + (geo.labelOut.get(x.id) ? 16 : 0)));
+      const bottomOf = (row) => Math.max(-Infinity, ...list.filter((x) => Math.abs(x.a.y0 - row) < 4).map((x) => wordLink(x.a, x.b, { level: geo.linkLevel.get(x.id), gap: geo.linkGap.get(x.id), base: geo.linkBase.get(x.id) }).bottom + (geo.labelOut.get(x.id) ? 16 : 0)));
       // entre renglones del mismo verso: más interlineado en ese verso
       let inner = 0;
-      for (let r = 0; r < rows.length - 1; r++) inner = Math.max(inner, bottomOf(rows[r]) + 10 - rows[r + 1]);
+      for (let r = 0; r < rows.length - 1; r++) inner = Math.max(inner, bottomOf(rows[r]) + 6 - rows[r + 1]);
       if (inner > 0) {
         const ws = le.querySelector('.ws');
         const pitch = rows[1] - rows[0];
@@ -572,7 +602,7 @@ export function createPencil(api) {
       const i = lines.findIndex((l) => l.id === lineId);
       const next = lines.slice(i + 1).map((l) => geo.ctx.words.filter((w) => w.line === l.id)).find((ws) => ws.length);
       const nextTop = next ? Math.min(...next.map((w) => w.y0)) : geo.height;
-      const extra = Math.ceil(bottomOf(rows[rows.length - 1]) + 10 - nextTop);
+      const extra = Math.ceil(bottomOf(rows[rows.length - 1]) + 6 - nextTop);
       if (extra > 0) {
         le.style.paddingBottom = (parseFloat(le.style.paddingBottom) || 0) + extra + 'px';
         le.dataset.aire = '1';
@@ -716,10 +746,25 @@ export function createPencil(api) {
     if (s.type === 'linea' && !s.free) {
       const a = W(s.w0), b = W(s.w1);
       if (!a || !b) return false;
-      const k = wordLink(a, b, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.gap || 16 });
+      const [sa, sb] = sides(a, b);
+      const k = wordLink(a, b, { level: geo.linkLevel?.get(s.id) || 0, gap: geo.linkGap?.get(s.id) || 6, base: geo.linkBase?.get(s.id) || 6,
+        x0: headX(geo, s.w0, sa, s.look?.h0, a), x1: headX(geo, s.w1, sb, s.look?.h1, b) });
       const g = group(svg, s);
       stroke(g, k.d, s);
-      ends(g, s, { ...k.p0, dir: k.dir0 }, { ...k.p1, dir: k.dir1 });
+      // la cabeza que ya está en esa palabra no se repite: las líneas convergen en ella
+      geo.drawnHeads = geo.drawnHeads || new Set();
+      const once = (list, word, side) => {
+        const h = normEnd(list), sh = h.find(isShape);
+        const all = word + '|' + side + '|' + JSON.stringify(h);
+        if (geo.drawnHeads.has(all)) return []; // la misma punta, completa, ya está dibujada
+        geo.drawnHeads.add(all);
+        if (!sh) return h;
+        const key = word + '|' + side + '|' + sh.s;
+        if (geo.drawnHeads.has(key)) return h.filter((x) => x !== sh);
+        geo.drawnHeads.add(key);
+        return h;
+      };
+      ends(g, { ...s, orig: s.look, look: { ...s.look, h0: once(s.look?.h0, s.w0, sa), h1: once(s.look?.h1, s.w1, sb) } }, { ...k.p0, dir: k.dir0 }, { ...k.p1, dir: k.dir1 });
       const hm = normEnd(s.look?.hm);
       if (hm.length) {
         const lw = rowWidth(hm, '');
@@ -931,14 +976,15 @@ export function createPencil(api) {
   function ends(g, s, p0, p1) {
     const lk = s.look || {};
     const h0 = normEnd(lk.h0), h1 = normEnd(lk.h1);
+    const o0 = normEnd((s.orig || lk).h0), o1 = normEnd((s.orig || lk).h1);
     // barra en el origen con vértice al final: es ↦, y la barra se dibuja como su cola
     const cola = (h, otra) => h.some((x) => x.s === 'barra') && otra.some((x) => x.s === 'vertice' || x.s === 'transformacion');
-    if (p0) tipSigns(g, cola(h0, h1) ? h0.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h0, p0, color(s), '');
-    if (p1) tipSigns(g, cola(h1, h0) ? h1.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h1, p1, color(s), '');
+    if (p0) tipSigns(g, cola(h0, o1) ? h0.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h0, p0, color(s), '');
+    if (p1) tipSigns(g, cola(h1, o0) ? h1.map((x) => (x.s === 'barra' ? { s: 'cola' } : x)) : h1, p1, color(s), '');
     // transformación (↦): la cabeza en su punta y la cola, corta, en la otra
     const trans = (h) => h.some((x) => x.s === 'transformacion');
-    if (p0 && p1 && trans(h1) && !h0.some(isShape)) glyph(g, 'cola', p0, color(s));
-    if (p0 && p1 && trans(h0) && !h1.some(isShape)) glyph(g, 'cola', p1, color(s));
+    if (p0 && p1 && trans(o1) && !o0.some(isShape)) glyph(g, 'cola', p0, color(s));
+    if (p0 && p1 && trans(o0) && !o1.some(isShape)) glyph(g, 'cola', p1, color(s));
   }
 
   // filas del margen pendientes: se ubican todas juntas para que no se pisen
