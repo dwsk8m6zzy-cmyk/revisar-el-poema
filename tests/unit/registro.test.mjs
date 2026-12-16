@@ -83,3 +83,21 @@ test('el título se anota como verso 0', () => {
   assert.ok(txt.some((x) => x.startsWith('v0 «Mar»') && x.endsWith('v1 «dos»')), txt.join(' | '));
   assert.ok(txt.includes('corte entre v0 y v1 (seguro)'), txt.join(' | '));
 });
+
+test('aplicar una tachadura: la palabra sale del texto y el Registro la recuerda', async () => {
+  const { aplicarTachado, liveWords } = await import('../../js/model.js');
+  const d = createDoc('uno dos tres\ncuatro cinco');
+  const w = d.cur[0].ws[1];
+  d.strokes.push({ id: 't', type: 'tachar', ws: [w], look: {} });
+  const antes = strokeRegister(d).lines[0];
+  assert.equal(antes.text, 'v1 tachado: «dos»');
+  assert.equal(antes.aplicable, true);
+  assert.equal(aplicarTachado(d, 't'), true);
+  assert.equal(d.cur[0].ws.length, 2);
+  assert.ok(!liveWords(d).has(w)); // el inicio la muestra tachada
+  assert.ok(d.orig[0].ws.includes(w));
+  const despues = strokeRegister(d).lines[0];
+  assert.equal(despues.text, 'v1 tachado: «dos» — aplicado');
+  assert.ok(!despues.aplicable);
+  assert.equal(aplicarTachado(d, 't'), false); // una sola vez
+});

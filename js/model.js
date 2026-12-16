@@ -308,6 +308,30 @@ export function insertWords(doc, lineId, index, value) {
   return ids;
 }
 
+/**
+ * Aplica una tachadura del lápiz: sus palabras salen de la versión trabajada (no van a la espera:
+ * es una supresión decidida). No se pierden: siguen en el inicio, que las muestra tachadas, y la
+ * marca queda con `aplicado` ({ en, v, ws }) para que el Registro diga qué se suprimió y dónde.
+ * Las palabras del título no se suprimen así (el título se reescribe con su campo).
+ */
+export function aplicarTachado(doc, strokeId) {
+  const s = (doc.strokes || []).find((x) => x.id === strokeId);
+  if (!s || s.type !== 'tachar' || s.aplicado) return false;
+  const nums = verseNumbers(doc.cur);
+  const ws = [];
+  let v = null;
+  for (const w of s.ws || []) {
+    const f = findWord(doc.cur, w);
+    if (!f || !isVerse(f.line)) continue;
+    if (v == null) v = nums[f.line.id] ?? null;
+    f.line.ws.splice(f.wi, 1);
+    ws.push(w);
+  }
+  if (!ws.length) return false;
+  s.aplicado = { en: new Date().toISOString(), v, ws };
+  return true;
+}
+
 /** Vuelve la versión trabajada al inicio (Restaurar). */
 export function restore(doc) {
   doc.cur = clone(doc.orig);

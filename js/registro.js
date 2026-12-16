@@ -51,7 +51,17 @@ export function strokeRegister(doc) {
   const tf = themeForm(spans, labels);
   for (const s of strokes) {
     const v = (w) => where.get(w), has = (w) => where.has(w);
-    let line = null, at = null;
+    let line = null, at = null, aplicable = false;
+    // tachadura aplicada: sus palabras ya no están en el texto, pero se dicen igual, con el verso
+    // que tenían; queda la memoria de lo suprimido
+    if (s.type === 'tachar' && s.aplicado) {
+      const rest = (s.ws || []).filter(has);
+      at = s.aplicado.v ?? (rest.length ? v(rest[0]) : 0);
+      line = `v${at} tachado: ${s.aplicado.ws.map((w) => q(doc, w)).join(' ')} — aplicado`;
+      if (rest.length) line += `; sin aplicar: ${rest.map((w) => q(doc, w)).join(' ')}`;
+      out.push({ v: at, id: s.id, text: line, aplicado: true });
+      continue;
+    }
     if (s.type === 'conexion' && has(s.w0) && has(s.w1)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ⌒ v${v(s.w1)} ${q(doc, s.w1)}` + (endText(s.look?.h0) || endText(s.look?.h1) ? '  ' + arrow(s.look) : ''); at = Math.min(v(s.w0), v(s.w1)); }
     else if (s.type === 'linea' && has(s.w0) && (s.w1 ? has(s.w1) : true)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ${arrow(s.look)} ${s.w1 ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`; at = v(s.w0); }
     else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') && (s.ws || []).some(has)) {
@@ -62,7 +72,7 @@ export function strokeRegister(doc) {
       const names = s.type === 'figura' && whole ? (vs.length > 1 ? `v${vs[0]} … v${vs[vs.length - 1]}` : `v${vs[0]}`) : ws.map((w) => q(doc, w)).join(' ');
       const shape = { ovalo: '◯', rect: '▭', triangulo: '△' }[s.shape] || '◯';
       at = v(ws[0]);
-      if (s.type === 'tachar') line = `v${at} tachado: ${names}`;
+      if (s.type === 'tachar') line = `v${at} tachado: ${names}`, aplicable = true;
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && has(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && s.line && order.has(s.line)) { at = order.get(s.line); line = `v${at} ${endText(s.items)} (todo el verso)`; }
@@ -78,7 +88,7 @@ export function strokeRegister(doc) {
       const ends = [endText(s.look?.h0), endText(s.look?.hm), endText(s.look?.h1)].filter(Boolean).join(' ');
       line = (a != null && b != null ? `corte entre v${a} y v${b}` : a != null ? `corte después de v${a}` : `corte antes de v${b}`) + ` (${CUT[st] || st})` + (ends ? ' ' + ends : '');
     } else if (s.type === 'libre' && has(s.raw?.w)) { at = v(s.raw.w); line = `v${at} trazo libre junto a ${q(doc, s.raw.w)}`; }
-    if (line) out.push({ v: at, id: s.id, text: line });
+    if (line) out.push({ v: at, id: s.id, text: line, ...(aplicable && (s.ws || []).some((w) => has(w) && v(w) > 0) ? { aplicable: true } : {}) });
   }
   out.sort((a, b) => a.v - b.v);
   return { lines: out, themes: tf };

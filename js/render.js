@@ -141,7 +141,8 @@ export function registro(doc, strokeRegister) {
   return h('section', { class: 'registro', 'aria-label': t('registro') },
     h('h3', { text: t('registro') }),
     r.themes ? h('p', { class: 'rtemas' }, h('span', { text: t('formaTematica') + ': ' }), h('b', { text: r.themes })) : null,
-    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id }, sups(x.text)))));
+    h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id, class: x.aplicado ? 'aplicado' : null }, sups(x.text),
+      x.aplicable ? [' ', h('button', { class: 'aplicar', 'data-aplicar': x.id, title: t('aplicarTachadoAyuda'), text: t('aplicar') })] : null))));
 }
 
 // ^n → exponente (nivel); _{A} → subíndice (tema)

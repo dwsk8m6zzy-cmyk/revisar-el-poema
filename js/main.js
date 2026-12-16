@@ -600,6 +600,13 @@ function wire() {
     store.flush(rootDoc()).then(navUpdate).catch(report);
   };
   $('#autor').onclick = (e) => { if (hist && !ui.stack.length) editCampo(e.currentTarget); };
+  // Registro: «Aplicar» una tachadura del lápiz (sus palabras salen del texto; el inicio las guarda)
+  main.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button[data-aplicar]');
+    if (!b || !hist) return;
+    apply(t('op_aplicarTachado'), (d) => M.aplicarTachado(d, b.dataset.aplicar));
+    toast(t('tachadoAplicado'));
+  });
   addEventListener('hashchange', () => { const e = B.entrada(location.hash); if (e) receive(e).catch(report); });
   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
   addEventListener('message', (ev) => {
