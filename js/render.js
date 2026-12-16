@@ -1,10 +1,12 @@
 // Dibuja el poema. Cada palabra es un <span class="w" data-w="id">, cada verso
-// un <div class="line" data-id="id">. Las marcas (próxima pieza) se dibujan
-// encima, en capas, a partir de los identificadores.
+// un <div class="line" data-id="id">. El resaltado y el subrayado se dibujan en
+// la palabra misma, en capas, a partir de los identificadores (js/marcas.js).
 
 import { text, verseNumbers, unitWords } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
+import { fondo, subrayados } from './marcas.js';
+import { COLORS, colorLabel } from './legend.js';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -18,6 +20,20 @@ const h = (tag, attrs = {}, ...kids) => {
   return e;
 };
 export { h };
+
+/**
+ * Una palabra con sus capas: el resaltado es el fondo; cada subrayado, un
+ * envoltorio con su línea un poco más abajo que el anterior. El texto de la
+ * palabra no cambia (textContent), así el lápiz y los gestos la leen igual.
+ */
+function palabra(doc, w, cls, opts) {
+  const c = opts.capas?.get(w);
+  const e = h('span', { class: cls + (c ? ' marcada' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null });
+  let dentro = document.createTextNode(text(doc, w));
+  if (c?.sub.length) for (const st of subrayados(c.sub, opts).reverse()) dentro = h('span', { class: 'sub', style: st }, dentro);
+  e.append(dentro);
+  return e;
+}
 
 /** Poema como lista de versos. `which` = 'cur' (editable) u 'orig' (inicio, solo lectura). */
 export function poem(doc, which, opts = {}) {
@@ -34,7 +50,7 @@ export function poem(doc, which, opts = {}) {
     // sus palabras son palabras como las de cualquier verso (data-w): el lápiz las dibuja igual
     const tw = doc.tit?.ws || [];
     const tit = h('span', { class: 'tit ws' + (tw.length ? '' : ' vacio'), 'data-campo': editable ? 'title' : null });
-    if (tw.length) tw.forEach((w, i) => { if (i) tit.append(' '); tit.append(h('span', { class: 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), 'data-w': w, text: text(doc, w) })); });
+    if (tw.length) tw.forEach((w, i) => { if (i) tit.append(' '); tit.append(palabra(doc, w, 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), opts)); });
     else tit.textContent = doc.title || t('sinTitulo');
     root.append(h('div', { class: 'l0', 'data-id': tw.length && which === 'cur' ? doc.tit.id : null },
       h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }), tit));
@@ -56,13 +72,24 @@ export function poem(doc, which, opts = {}) {
       }
       if (which === 'cur' && sel.words.has(w)) cls += ' sel';
       if (ws.childNodes.length) ws.append(' ');
-      ws.append(h('span', { class: cls, 'data-w': w, text: text(doc, w) }));
+      ws.append(palabra(doc, w, cls, opts));
     }
     const line = h('div', { class: 'line' + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
     root.append(line);
   }
   return root;
+}
+
+/** La leyenda a la vista, debajo del poema: solo los colores que se usan, con su nombre. */
+export function leyendaVista(usados, legend, { solo } = {}) {
+  if (!usados.length) return null;
+  const lang = getLang();
+  return h('ul', { class: 'leyenda', 'aria-label': t('leyenda') }, usados.map(({ color }) => {
+    const hex = COLORS.find((c) => c.id === color)?.hex;
+    return h('li', { class: solo && solo !== color ? 'tenue' : null },
+      h('span', { class: 'sw', style: `background:${hex}` }), colorLabel(legend, color, lang));
+  }));
 }
 
 const range = (f) => (!f ? '' : f.a === f.b ? `v. ${f.a}` : `vv. ${f.a}–${f.b}`);

@@ -212,6 +212,7 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
   - Hay leyendas propias: isotopías, líneas narrativas, energía.
   - Las leyendas se guardan en el navegador y dentro de cada guardado.
 - **Solo este color:** lo demás baja casi a transparente y el resaltado se vuelve suave.
+- **Cómo se usa (hecho, 16-12-2026):** el botón Marcar del costado abre la paleta: Resaltar o Subrayar, los ocho colores con su nombre, el estilo del subrayado (los seis del lápiz), Quitar, Solo este color y la leyenda (Revisión, Isotopías, Líneas narrativas, Energía, Libre; Nombres para escribir los propios). Con la paleta abierta, lo que se toca o se recorre queda marcado al soltar; tocar de nuevo con lo mismo lo quita. También el título. Atajos: R resalta, S subraya (con selección, marca ya). Varios resaltados se reparten la altura de la palabra en franjas; los subrayados van uno debajo del otro. Cada capa se dice en el Registro: `v2 subrayado azul, cortado (sugerencia): «sed»`. Lógica pura en `js/marcas.js`.
 - **Hilo:** una línea en el margen une las apariciones de un color.
 - **Cadena isotópica:** se elabora sola en el Cuaderno a partir de lo resaltado con ese color.
 - **Sellos** (nombres editables):

@@ -22,6 +22,20 @@ export function defaultLegend() {
 }
 // kind: 'libre' | 'isotopia' (genera cadena isotópica) | 'hilo' (línea narrativa)
 
+// Leyendas de partida (docs/DISENO.md, «Leyendas por análisis»). La de base es la de Revisión.
+const REVISION = { rojo: 'problema de construcción', amarillo: 'observación', verde: 'acierto', azul: 'sugerencia', violeta: 'posibilidad compositiva' };
+export const LEYENDAS = ['revision', 'isotopias', 'narrativa', 'energia', 'libre'];
+/** Una leyenda de partida, con su nombre: revisión, isotopías, líneas narrativas, energía o libre. */
+export function leyenda(id = 'revision') {
+  const lg = defaultLegend();
+  lg.id = LEYENDAS.includes(id) ? id : 'revision';
+  if (lg.id === 'revision') for (const [c, label] of Object.entries(REVISION)) lg.colors[c].label = label;
+  if (lg.id === 'isotopias') for (const c of Object.values(lg.colors)) c.kind = 'isotopia';
+  if (lg.id === 'narrativa') for (const c of Object.values(lg.colors)) c.kind = 'hilo';
+  if (lg.id === 'energia') Object.assign(lg.colors.rojo, { label: 'alta' }), Object.assign(lg.colors.naranja, { label: 'media' }), Object.assign(lg.colors.azul, { label: 'baja' });
+  return lg;
+}
+
 // Sellos de la mentora. Los signos de tensión, valor y esferas (sube, baja,
 // positivo, negativo, abstracto, saturación, concreto) también se ponen como
 // sello, pero salen de la paleta de signos del lápiz: no se repiten acá.
@@ -81,6 +95,7 @@ export function defaultRelations() {
 /** Combina lo guardado en el navegador con lo que falta del catálogo de base. */
 export function mergeLegend(saved) {
   const base = defaultLegend();
+  if (saved?.id) base.id = saved.id;
   if (!saved?.colors) return base;
   for (const [k, v] of Object.entries(saved.colors)) base.colors[k] = { ...base.colors[k], ...v };
   return base;

@@ -347,3 +347,20 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .dv-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
 .dv-ayuda { flex: 1; min-width: 14rem; margin: 0; font-size: 13px; color: var(--mute); }
 .dv-imprimir { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; }
+
+/* ---------- marcar: resaltado y subrayado (js/marcas.js) ---------- */
+/* las franjas del resaltado se reparten la altura de la letra; los subrayados son envoltorios */
+.w.marcada { border-radius: 2px; }
+.w .sub { text-decoration-skip-ink: none; }
+.marcando .poem .w { cursor: cell; }
+.mkpanel .pb.color { gap: 5px; grid-auto-flow: column; padding: 0 9px 0 7px; }
+.mkpanel .pb.color .cn { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.mkpanel select { height: 32px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.mkpanel .nombre { display: inline-flex; align-items: center; gap: 4px; }
+.mkpanel .nombre input { width: 11em; height: 30px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 16px; }
+.mkpanel .sw, .leyenda .sw { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.mkayuda { margin: 2px 0 0; color: var(--mute); font-size: 12px; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 8px 0 0 calc(2.6 * var(--poem-size)); list-style: none; border-top: 1px solid var(--rule); font: 13px var(--sans); color: var(--mute); }
+.leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda li.tenue { opacity: .35; }
+@media (max-width: 700px) { .leyenda { padding-left: calc(2 * var(--poem-size)); } .mkpanel .pb.color .cn { display: none; } }

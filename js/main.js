@@ -4,7 +4,9 @@ import * as M from './model.js';
 import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t } from './i18n.js';
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, h } from './render.js';
+import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
+import { COLORS, STYLES, LEYENDAS, leyenda, mergeLegend, colorLabel } from './legend.js';
 import { strokeRegister } from './registro.js';
 import * as TR from './trayectoria.js';
 import * as B from './biblioteca.js';
@@ -22,7 +24,9 @@ const $ = (s) => document.querySelector(s);
 const main = $('#main');
 const app = $('#app');
 
-const ui = { tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
+// mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null,
+  tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
@@ -31,7 +35,7 @@ const pencil = createPencil({
   doc: () => hist.doc,
   apply: (label, fn) => apply(label, fn),
   toast: (msg, action) => toast(msg, action),
-  redraw: () => draw(),
+  redraw: () => { if (pencil?.pen.on) ui.mk.on = false; draw(); },
 });
 const curPoem = () => main.querySelector('.poem[data-which=cur]');
 
@@ -82,7 +86,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -592,23 +596,29 @@ function draw() {
   $('#redo').disabled = !hist.canRedo;
   $('#veil').setAttribute('aria-pressed', String(ui.veil));
   $('#pen').setAttribute('aria-pressed', String(pencil.pen.on));
+  $('#marcar').setAttribute('aria-pressed', String(ui.mk.on));
 
   const scroll = scrollY;
   const live = M.liveWords(doc);
   const home = homeLines(doc);
+  const lg = legendOf(doc);
+  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(doc), solo: ui.mk.on ? ui.mk.solo : null };
+  // el Registro dice el lápiz y las marcas, en el orden del poema
+  const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg)].sort((a, b) => a.v - b.v); return r; };
   let content;
   if (ui.view === 'both') {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', { homeLine: home, sel: ui.sel, encabezado: !inElab }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', { homeLine: home, sel: ui.sel, encabezado: !inElab }), registro(doc, strokeRegister), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
-  main.replaceChildren(...[elabBar(), selBar(), ui.view === 'orig' ? null : pencil.panel(), content].filter(Boolean));
+  main.replaceChildren(...[elabBar(), ui.mk.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), content].filter(Boolean));
+  main.classList.toggle('marcando', ui.mk.on);
   pencil.render(curPoem(), doc);
   applyVeil();
   if (!inElab) tipoMenu(doc);
@@ -684,6 +694,93 @@ function selBar() {
     b(t('elaborar'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null); done(); }),
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
     b(t('quitarSeleccion'), done));
+}
+
+// ---------- marcar: resaltado y subrayado ----------
+
+/** La leyenda del poema: la que viaja con él o, si todavía no tiene, la del navegador (Revisión de partida). */
+function legendOf(doc) {
+  if (doc?.legend?.colors) return mergeLegend(doc.legend);
+  return ui.legend ? mergeLegend(ui.legend) : leyenda('revision');
+}
+
+/** Cambia la leyenda del poema (se puede deshacer) y la deja como la del navegador para los próximos. */
+function cambiarLeyenda(lg) {
+  apply(t('op_leyenda'), (d) => { d.legend = M.clone(lg); });
+  ui.legend = M.clone(lg);
+  store.setSettings({ legend: ui.legend });
+}
+
+/** Paleta de Marcar: tipo, colores con su nombre, estilo del subrayado, quitar, solo este color, leyenda. */
+function marcarPanel(doc, lg) {
+  if (!ui.mk.on) return null;
+  const mk = ui.mk;
+  const set = (patch) => { Object.assign(mk, patch); draw(); };
+  const pb = (label, pressed, fn, kids, extra = {}) => {
+    const b = h('button', { type: 'button', class: 'pb wide', title: label, 'aria-pressed': pressed == null ? null : String(!!pressed), ...extra }, kids ?? label);
+    b.onclick = fn;
+    return b;
+  };
+  const row = (cls, ...kids) => h('div', { class: 'prow ' + cls }, ...kids);
+  const tipos = row('tools',
+    pb(t('resaltar'), mk.type === 'resaltado' && !mk.quitar, () => set({ type: 'resaltado', quitar: false })),
+    pb(t('subrayar'), mk.type === 'subrayado' && !mk.quitar, () => set({ type: 'subrayado', quitar: false })),
+    pb(t('borrarMarca'), mk.quitar, () => set({ quitar: !mk.quitar })),
+    h('span', { class: 'psep' }),
+    pb(t('soloEsteColor'), !!mk.solo, () => set({ solo: mk.solo ? null : mk.color })),
+    h('span', { class: 'psp' }),
+    pb(t('cerrarMarcar'), null, () => set({ on: false, solo: null, nombres: false })));
+  const colores = row('colores', COLORS.map((c) => {
+    const nombre = colorLabel(lg, c.id);
+    return pb(nombre, mk.color === c.id && !mk.quitar, () => set({ color: c.id, quitar: false, solo: mk.solo ? c.id : null }),
+      [h('span', { class: 'sw', style: `background:${c.hex}` }), h('span', { class: 'cn', text: nombre })], { class: 'pb wide color' });
+  }));
+  const estilos = mk.type === 'subrayado' && !mk.quitar
+    ? row('styles', h('span', { class: 'plabel', text: t('estilo') }), STYLES.map((st) => pb(t('st_' + st), mk.style === st, () => set({ style: st }))))
+    : null;
+  const sel = h('select', { 'aria-label': t('leyenda') }, LEYENDAS.map((id) => h('option', { value: id, text: t('ly_' + id) })));
+  sel.value = lg.id || 'revision';
+  sel.onchange = () => cambiarLeyenda(leyenda(sel.value));
+  const ley = row('ley', h('span', { class: 'plabel', text: t('leyenda') }), sel,
+    pb(t('nombres'), mk.nombres, () => set({ nombres: !mk.nombres })));
+  const nombres = mk.nombres ? row('nombres', COLORS.map((c) => {
+    const i = h('input', { value: lg.colors[c.id]?.label || '', placeholder: c.name.es, 'aria-label': t('nombreColor', { c: c.name.es }), autocomplete: 'off' });
+    i.onchange = () => { const n = M.clone(lg); n.colors[c.id] = { ...n.colors[c.id], label: i.value.trim() }; cambiarLeyenda(n); };
+    i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); };
+    return h('label', { class: 'nombre' }, h('span', { class: 'sw', style: `background:${c.hex}` }), i);
+  })) : null;
+  return h('div', { class: 'penpanel mkpanel', role: 'toolbar', 'aria-label': t('marcar') }, tipos, colores, estilos, ley, nombres,
+    h('p', { class: 'mkayuda', text: t('marcarAyuda') }));
+}
+
+/** Palabras de la selección: los versos elegidos se marcan enteros (el título es el verso 0). */
+function palabrasSel(doc) {
+  if (ui.sel.words.size) return [...ui.sel.words];
+  return [doc.tit, ...doc.cur].filter((l) => l && ui.sel.lines.has(l.id) && l.ws).flatMap((l) => l.ws);
+}
+
+/** Al soltar el dedo con Marcar abierto, lo seleccionado queda marcado (o se le quitan las marcas). */
+function aplicarMarca(type = ui.mk.type) {
+  const doc = hist.doc;
+  const ws = palabrasSel(doc);
+  clearSel();
+  if (ws.length) {
+    const lg = legendOf(doc);
+    if (ui.mk.quitar) apply(t('op_borrarMarca'), (d) => borrarMarcas(d, ws) > 0);
+    else apply(t(type === 'subrayado' ? 'op_subrayar' : 'op_resaltar'), (d) => {
+      if (!d.legend) d.legend = M.clone(lg); // la leyenda viaja con el poema
+      return marcar(d, { type, color: ui.mk.color, style: ui.mk.style, ws }) !== null;
+    });
+  }
+  draw();
+}
+
+function abrirMarcar(on = !ui.mk.on) {
+  if (on && ui.view === 'orig') ui.view = 'cur';
+  ui.mk.on = on;
+  if (!on) Object.assign(ui.mk, { solo: null, nombres: false });
+  if (on && pencil.pen.on) pencil.toggle(false);
+  else draw();
 }
 
 function applyVeil() {
@@ -860,6 +957,7 @@ function wire() {
   $('#redo').onclick = () => hist?.redo();
   $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };
   $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; pencil.toggle(); };
+  $('#marcar').onclick = () => abrirMarcar();
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => hist && pencil.render(curPoem(), hist.doc), 120); });
@@ -875,6 +973,13 @@ function wire() {
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? hist.redo() : hist.undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); hist.redo(); }
     else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); $('#save').click(); }
+    else if (!mod && !e.altKey && (e.key === 'r' || e.key === 's') && !e.target.closest('select, [contenteditable]') && ui.view !== 'orig') {
+      // R resalta, S subraya: con algo seleccionado lo marca ya; si no, abre Marcar con ese tipo
+      const type = e.key === 'r' ? 'resaltado' : 'subrayado';
+      Object.assign(ui.mk, { type, quitar: false });
+      if (ui.sel.words.size || ui.sel.lines.size) aplicarMarca(type);
+      else abrirMarcar(true);
+    }
     else if (ui.veil && (e.key === 'ArrowDown' || e.key === 'ArrowRight')) { ui.focus++; applyVeil(); }
     else if (ui.veil && (e.key === 'ArrowUp' || e.key === 'ArrowLeft')) { ui.focus--; applyVeil(); }
   });
@@ -914,7 +1019,7 @@ function wire() {
 
   main.addEventListener('click', (e) => {
     const c = e.target.closest('[data-campo]');
-    if (c && hist) editCampo(c);
+    if (c && hist && !(ui.mk.on && e.target.closest('.w'))) editCampo(c);
   });
 
   // Botones de las tarjetas de Elaborar
@@ -937,6 +1042,12 @@ function wire() {
     confirm: ask,
     reintegrate,
     edit,
+    marcando: () => ui.mk.on,
+  });
+  // con Marcar abierto, lo que se selecciona (un toque, un recorrido, un verso) se marca al soltar
+  main.addEventListener('pointerup', (e) => {
+    if (!ui.mk.on || !hist || e.target.closest?.('.mkpanel')) return;
+    if (ui.sel.words.size || ui.sel.lines.size) aplicarMarca();
   });
 }
 
@@ -964,6 +1075,7 @@ async function boot() {
   const s = await store.settings();
   if (s.size) { ui.size = s.size; document.documentElement.style.setProperty('--poem-size', s.size + 'px'); }
   if (s.night) setNight(true);
+  if (s.legend?.colors) ui.legend = s.legend;
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
