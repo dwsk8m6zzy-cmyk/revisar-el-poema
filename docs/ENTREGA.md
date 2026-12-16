@@ -156,4 +156,11 @@ El botón **Devolución** (y, con un alumno, **Guardar en Drive**) abre las cuat
 - Lo que escribe el mentor queda en `doc.entrega` y gana sobre lo calculado; borrar un recuadro devuelve lo calculado. Cada corrección se puede deshacer.
 - Abajo: **PDF** (imprime sin los recuadros; en el iPad, «Guardar en Archivos» o «Guardar como PDF»), **Compartir** y **Copiar** (la devolución como texto) y, si se abrió desde Drive, **Entregar en Drive**.
 
-Pendiente: que el PDF se produzca dentro de la aplicación (pdf-lib, con Latin Modern y Outfit incrustadas) y se suba solo a la carpeta de la clase, en lugar de la versión .txt.
+## El PDF, producido en la aplicación
+
+`js/entregapdf.js` dibuja las mismas cuatro páginas con pdf-lib (texto vectorial, se puede buscar y copiar) y las fuentes incrustadas: Latin Modern, Outfit (en TTF: pdf-lib no incrusta WOFF2) y un subconjunto de DejaVu Sans para los signos que les faltan (✓ ✦ ✗ ▲ τ ∖ ∪ ∅ ↦; la lupa ⌕ se dibuja). Las bibliotecas (`js/vendor/`) y las fuentes se cargan solo al pedir el PDF.
+
+- **PDF** en la hoja: en el iPad abre la hoja de Compartir (Guardar en Archivos, Mail…); en la computadora, lo descarga.
+- **Entregar en Drive**: el PDF va a la carpeta de la clase, dentro de la carpeta compartida del alumno; cada entrega actualiza el mismo archivo. Si el PDF no se pudiera producir, se entrega la versión en texto, como antes.
+- Las fuentes se incrustan enteras (unos 290 KB por PDF): el recorte de fontkit pierde los contornos de las letras.
+- Si una página no alcanza (un poema largo), sigue en otra con el mismo estilo.

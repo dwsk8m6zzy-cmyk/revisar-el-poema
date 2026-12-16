@@ -38,6 +38,7 @@ function falso() {
   let n = 0;
   const calls = [];
   const fetch = async (url, { method, body }) => {
+    if (typeof Blob !== 'undefined' && body instanceof Blob) body = await body.text();
     calls.push(method + ' ' + url.replace(/\?.*/, ''));
     const u = new URL(url);
     const ok = (j) => ({ ok: true, status: 200, json: async () => j });
@@ -303,6 +304,33 @@ function selector(win, elegir) {
   win.google.picker = { DocsView: V, PickerBuilder: B, ViewId: { FOLDERS: 'f' }, Feature: { SUPPORT_DRIVES: 'sd', MULTISELECT_ENABLED: 'multi' }, Action: { PICKED: 'picked', CANCEL: 'cancel' } };
   return pedidos;
 }
+
+test('Drive: con la devolución en PDF, se entrega el PDF en la carpeta de la clase (y si falla, el texto)', async () => {
+  const F = falso();
+  F.files.set('COMP', { id: 'COMP', name: 'Ana (compartida)', parents: ['root'], folder: true });
+  const store = new Store(memoryBackend());
+  let falla = false;
+  const devolucion = async (doc) => { if (falla) throw new Error('sin fuentes'); return { name: `Devolución de «${doc.title}».pdf`, bytes: new TextEncoder().encode('%PDF-1.7 prueba') }; };
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win, devolucion });
+  await drive.setCfg({ alumnos: [{ id: 'COMP', nombre: 'Ana Pérez', activo: true }] });
+  const d = createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana Pérez', tipo: 'alumno' });
+  await drive.conectar(d);
+  assert.equal(await drive.guardar(d, { toque: true, entregar: true }), 'entregado');
+  const pdf = [...F.files.values()].find((f) => f.name === 'Devolución de «Mar».pdf');
+  assert.ok(pdf, 'el PDF está');
+  assert.match(pdf.content, /^%PDF/);
+  assert.equal(F.files.get(pdf.parents[0]).parents[0], 'COMP');
+  assert.ok(![...F.files.values()].some((f) => f.name.endsWith('.txt')), 'con PDF no hace falta el texto');
+  // otra entrega actualiza el mismo PDF
+  d.updated = new Date(Date.now() + 1000).toISOString();
+  await drive.guardar(d, { toque: true, entregar: true });
+  assert.equal([...F.files.values()].filter((f) => f.name.endsWith('.pdf')).length, 1);
+  // si el PDF no se puede producir, se entrega la versión en texto
+  falla = true;
+  d.updated = new Date(Date.now() + 2000).toISOString();
+  await drive.guardar(d, { toque: true, entregar: true });
+  assert.ok([...F.files.values()].some((f) => f.name === 'Ana Pérez — Mar.txt'));
+});
 
 test('Drive: el selector de alumnos arranca en la carpeta de Alumnos y suma varios de una vez', async () => {
   const F = falso();

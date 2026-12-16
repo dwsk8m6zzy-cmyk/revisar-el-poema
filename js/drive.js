@@ -50,13 +50,18 @@ export function plan(prev, { name, parent }) {
   };
 }
 
-/** Cuerpo multipart/related: metadatos y contenido en una sola subida. */
-export function multipart(meta, content, boundary = 'rep' + Math.random().toString(36).slice(2)) {
-  const body =
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${content}\r\n--${boundary}--`;
+/**
+ * Cuerpo multipart/related: metadatos y contenido en una sola subida. Un contenido binario
+ * (los bytes del PDF) va en un Blob, con su tipo.
+ */
+export function multipart(meta, content, boundary = 'rep' + Math.random().toString(36).slice(2), mime = 'application/json; charset=UTF-8') {
+  const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`;
+  const tail = `\r\n--${boundary}--`;
+  const body = typeof content === 'string' ? head + content + tail : new Blob([head, content, tail]);
   return { body, type: `multipart/related; boundary=${boundary}` };
 }
+
+const tipoParte = (mime = 'application/json') => (/^(text\/|application\/json)/.test(mime) ? `${mime}; charset=UTF-8` : mime);
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -105,8 +110,10 @@ export class Drive {
    * @param {import('./store.js').Store} o.store
    * @param {(estado: string) => void} [o.onState]  'off' | 'subiendo' | 'ok' | 'pendiente'
    */
-  constructor({ store, onState = () => {}, fetch: f = (...a) => globalThis.fetch(...a), win = globalThis }) {
+  constructor({ store, onState = () => {}, fetch: f = (...a) => globalThis.fetch(...a), win = globalThis, devolucion = null }) {
     this.store = store;
+    // (doc) => Promise<{ name, bytes }>: el PDF de la devolución (js/entregapdf.js); sin él, se entrega la versión .txt
+    this.devolucion = devolucion;
     this.onState = onState;
     this.fetch = f;
     this.win = win;
@@ -234,11 +241,11 @@ export class Drive {
   async archivo(prev, { name, parent, content, mime }) {
     const p = plan(prev, { name, parent });
     if (p.op === 'crear') {
-      const m = multipart({ name, parents: [parent], mimeType: mime, description: 'Revisar el poema · Laboratorio del Poeta' }, content);
+      const m = multipart({ name, parents: [parent], mimeType: mime, description: 'Revisar el poema · Laboratorio del Poeta' }, content, undefined, tipoParte(mime));
       const r = await this.api('POST', `${UP}?uploadType=multipart&fields=id`, m);
       return { id: r.id, parent, name };
     }
-    const m = multipart(p.name ? { name: p.name } : {}, content);
+    const m = multipart(p.name ? { name: p.name } : {}, content, undefined, tipoParte(mime));
     const extra = (p.add ? `&addParents=${p.add}` : '') + (p.remove ? `&removeParents=${p.remove}` : '');
     try {
       const r = await this.api('PATCH', `${UP}/${p.id}?uploadType=multipart&fields=id${extra}`, m);
@@ -289,12 +296,18 @@ export class Drive {
         clase = { ...clase, archivos, firma: firmaMat };
       }
     }
+    let pdf = prev?.pdf || null;
     if (entrega) {
-      const mentor = (await this.store.settings()).mentor || '';
-      leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: clase.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
+      // la devolución en PDF; si no se pudo producir, la versión que se lee en texto
+      const hecho = this.devolucion ? await this.devolucion(doc).catch((e) => { console.warn(e); return null; }) : null;
+      if (hecho) pdf = await this.archivo(pdf?.parent === clase.id ? pdf : null, { name: hecho.name, parent: clase.id, content: hecho.bytes, mime: 'application/pdf' });
+      else {
+        const mentor = (await this.store.settings()).mentor || '';
+        leg = await this.archivo(leg, { name: name.replace(/\.json$/, '.txt'), parent: clase.id, content: lectura(doc, { mentor, version: saves.at(-1)?.n || 0 }), mime: 'text/plain' });
+      }
       entregado = firma;
     }
-    files[doc.id] = { ...prev, ...json, leg, entregado, firma, clase, at: new Date().toISOString() };
+    files[doc.id] = { ...prev, ...json, leg, pdf, entregado, firma, clase, at: new Date().toISOString() };
     await this.setCfg({ files });
     return entrega ? 'entregado' : 'subido';
   }

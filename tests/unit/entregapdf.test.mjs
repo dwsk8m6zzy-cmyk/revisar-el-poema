@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import { entregaPDF, nombrePDF, FUENTES } from '../../js/entregapdf.js';
+import E from '../../docs/entrega/semilla.mjs';
+
+const R = new URL('../../', import.meta.url);
+// pdf-lib y fontkit son UMD, como se cargan en el navegador: quedan en globalThis
+globalThis.self = globalThis;
+for (const f of ['pdf-lib.min.js', 'fontkit.umd.min.js']) vm.runInThisContext(fs.readFileSync(new URL('js/vendor/' + f, R), 'utf8'), { filename: f });
+const { PDFLib, fontkit } = globalThis;
+const fuentes = Object.fromEntries(Object.entries(FUENTES).map(([k, f]) => [k, fs.readFileSync(new URL('fonts/' + f, R))]));
+
+test('el PDF de la devolución: cuatro páginas A4, título y fuentes incrustadas', async () => {
+  const bytes = await entregaPDF(E, { PDFLib, fontkit, fuentes });
+  const pdf = await PDFLib.PDFDocument.load(bytes);
+  assert.equal(pdf.getPageCount(), 4);
+  assert.deepEqual(pdf.getPage(0).getSize(), { width: 595.28, height: 841.89 });
+  assert.equal(pdf.getTitle(), 'Devolución de «Semilla»');
+  const BF = PDFLib.PDFName.of('BaseFont');
+  const base = pdf.context.enumerateIndirectObjects().map(([, o]) => o instanceof PDFLib.PDFDict && o.get(BF)?.toString()).filter(Boolean).join(' ');
+  for (const f of ['LMRoman17-Regular', 'LMRoman12-Italic', 'Outfit', 'DejaVuSans']) assert.ok(base.includes(f), f);
+});
+
+test('un poema largo y sin lectura sigue en otra página, sin cortar nada', async () => {
+  const largo = { ...E, lectura: '', marcas: [], antes: Array.from({ length: 70 }, (_, i) => `verso ${i + 1} del inicio`), despues: Array.from({ length: 70 }, (_, i) => `[[verso]] ${i + 1} del final`) };
+  const pdf = await PDFLib.PDFDocument.load(await entregaPDF(largo, { PDFLib, fontkit, fuentes }));
+  assert.ok(pdf.getPageCount() >= 5);
+});
+
+test('nombre del archivo: fecha y título, sin barras', () => {
+  assert.equal(nombrePDF({ fecha: '2026-12-16T12:00:00', titulo: 'Sal / mar' }), '2026-12-16 · Devolución de «Sal - mar».pdf');
+});

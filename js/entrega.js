@@ -60,7 +60,7 @@ export const CONCIENCIA = {
   10: ['¿Cómo querés que suene al final?', '¿Te escuchás mientras escribís?', '¿Lo leíste entero en voz alta después del último cambio?'],
 };
 /** La pregunta de la intención: abre y cierra el proceso (Protocolo, fase 2). */
-const INTENCION = ['¿Qué querés que le pase al lector?', null, '¿El poema hace lo que querías, o descubrió algo mejor? Las dos cosas valen.'];
+export const INTENCION = ['¿Qué querés que le pase al lector?', null, '¿El poema hace lo que querías, o descubrió algo mejor? Las dos cosas valen.'];
 export const MOMENTOS = ['Antes de escribir', 'Mientras escribís', 'Al revisar'];
 
 /** Bloque que sugiere cada operador del Registro, si el mentor no elige otro. */
@@ -174,7 +174,7 @@ function campo(c) {
   return `${c[0] ? `<div class="rot">${esc(c[0])}</div>` : ''}${renglon}`;
 }
 
-const DIR = { reparar: 'Reparar', explorar: 'Explorar', desarrollar: 'Desarrollar' };
+export const DIR = { reparar: 'Reparar', explorar: 'Explorar', desarrollar: 'Desarrollar' };
 function tarjeta(t, i) {
   const chip = t.b ? `<span class="chip">${t.b} · ${esc(BLOQUES[t.b].nombre)}</span>` : '';
   const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')} · ` : ''}${esc(t.kit)} del Kit` : t.dir === 'explorar' ? `«${esc(t.cita)}»${t.v ? ` (v. ${esc(t.v)})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
@@ -184,7 +184,7 @@ function tarjeta(t, i) {
 
 const itemRelieve = (x) => `<li><span class="sg">${SIGNO[x.tipo]}</span> «${esc(x.cita)}»${x.v ? ` <span class="vv">(v. ${esc(x.v)})</span>` : ''}${EDITABLE && x.id ? `: ${ed(`marcas.${x.id}.nota`, x.nota, 'una línea')}` : x.nota ? `: ${esc(x.nota)}` : ''}</li>`;
 
-const AYUDA = { creativa: 'revisión creativa', editorial: 'revisión editorial', ambas: 'revisión creativa y editorial' };
+export const AYUDA = { creativa: 'revisión creativa', editorial: 'revisión editorial', ambas: 'revisión creativa y editorial' };
 /**
  * Tu intención: la nota del alumno (js/materiales.js), en sus dos partes. El poema se mide
  * contra lo que quiso hacer (Protocolo, fase 2), y la sesión responde a lo que pidió.
@@ -372,4 +372,4 @@ ${P.despues.length ? `<div><dt>Para más adelante</dt><dd>${P.despues.map((b) =>
 }
 
 /** Notación formal mínima: «τ_{n+1}» o «Adj_emo» → base en cursiva con subíndice. */
-const formal = (s) => esc(s).replace(/([A-Za-zÁ-úτ]+)_(?:\{([^}]+)\}|([A-Za-zÁ-ú0-9]+))/g, (m, b, x, y) => `<em>${b}</em><sub>${x || y}</sub>`);
+export const formal = (s) => esc(s).replace(/([A-Za-zÁ-úτ]+)_(?:\{([^}]+)\}|([A-Za-zÁ-ú0-9]+))/g, (m, b, x, y) => `<em>${b}</em><sub>${x || y}</sub>`);

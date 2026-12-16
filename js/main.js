@@ -16,6 +16,7 @@ import { preguntar } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES } from './entrega.js';
+import { cargarPDF, nombrePDF } from './entregapdf.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -333,10 +334,33 @@ async function entregarDrive() {
 // ---------- Devolución: se lee, se corrige y recién después se hace el PDF ----------
 
 /** Los datos de la devolución de este poema, con lo que el mentor ya corrigió (js/devolucion.js). */
-async function datosDevolucion() {
-  const doc = rootDoc();
+async function datosDevolucion(doc = rootDoc()) {
   const [cfg, saves] = await Promise.all([store.settings(), store.saves(doc.id)]);
   return DV.datosEntrega(doc, { mentor: cfg.mentor || '', version: saves.at(-1)?.n || 0 });
+}
+
+/** El PDF de la devolución, producido en la aplicación (js/entregapdf.js). */
+async function pdfDevolucion(doc = rootDoc()) {
+  const E = await datosDevolucion(doc);
+  return { name: nombrePDF(E), bytes: await cargarPDF(E) };
+}
+
+/** Lo entrega al dispositivo: en el iPad, la hoja de Compartir (Guardar en Archivos, Mail…); si no, la descarga. */
+async function bajarPDF() {
+  toast(t('dv_preparando'));
+  let x;
+  try { x = await pdfDevolucion(); } catch (e) { console.warn(e); toast(t('dv_sinPDF')); return imprimir(entregaHTML(await datosDevolucion())); }
+  const file = new File([x.bytes], x.name, { type: 'application/pdf' });
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  if (tactil && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: x.name.replace(/\.pdf$/, '') }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file);
+  const a = h('a', { href: url, download: x.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60e3);
 }
 
 /** Imprime la devolución sin los recuadros de edición: «Guardar como PDF» en el diálogo de impresión. */
@@ -394,7 +418,7 @@ async function verDevolucion({ entregar = false } = {}) {
   const copiar = async () => { try { await navigator.clipboard.writeText(await texto()); toast(t('dv_copiado')); } catch { toast(t('dv_sinCopiar')); } };
   const pie = h('div', { class: 'dv-pie' },
     h('p', { class: 'dv-ayuda', text: t('dv_ayuda') }),
-    b('dv_pdf', async () => imprimir(entregaHTML(await actual()))),
+    b('dv_pdf', () => bajarPDF()),
     b('dv_compartir', async () => {
       const x = await actual();
       const datos = { title: `Devolución de «${x.titulo}»`, text: DV.devolucionTexto(x) };
@@ -917,7 +941,7 @@ async function setNight(on) {
 async function boot() {
   labels();
   store = new Store(await pickBackend());
-  drive = new Drive({ store, onState: driveState });
+  drive = new Drive({ store, onState: driveState, devolucion: (doc) => pdfDevolucion(doc) });
   await drive.iniciar();
   ui.alumnos = await drive.alumnos();
   const s = await store.settings();
