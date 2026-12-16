@@ -4,4 +4,4 @@
 // (Google Picker API). Lo secreto (el «secreto del cliente») nunca va acá ni en ningún archivo.
 
 /** Clave de API del selector de Google (empieza con AIza). Vacía: se pide en la Biblioteca. */
-export const PICKER_KEY = '';
+export const PICKER_KEY = 'AIzaSyCNd2Vo1supj_fHsHzgqhByPB6hULNvFxc';
