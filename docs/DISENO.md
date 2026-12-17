@@ -393,6 +393,8 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - **Escribir en el texto (17-12-2026).** Reescribir una palabra: quieta medio segundo y soltar, o seleccionarla y «Reescribir»; varias palabras separadas por espacios entran todas; vacía, va a En espera. Agregar palabras: seleccionar el verso (su número) y «Escribir en el verso», que las suma al final; un verso vacío (doble toque a la derecha de un verso lo crea) se escribe con un toque.
 - **Subrayados apilados (17-12-2026):** el verso se hace más alto para que no tapen el de abajo.
 
+- **Isotopías con nombre (17-12-2026).** En Marcar, con Resaltar, el botón «Isotopía» hace del color elegido una isotopía (en este poema). Todo lo resaltado con ese color, en cualquier verso, salteado o de corrido, forma una sola isotopía. Debajo del poema, un solo titulillo «Isotopías» y, por cada una, una esfera del color y, a la derecha, su nombre en ese color, que se escribe ahí mismo (casa, astronomía, botánica); se puede deshacer. Los nombres son de cada poema: no pasan a los demás. El Registro dice el nombre: `v1 resaltado rosa (astronomía): «tierra»` y `cadena isotópica (astronomía): «tierra» v1, «raíces.» v5`. Los colores que no son isotopía siguen en la leyenda de siempre, debajo.
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**

@@ -112,15 +112,36 @@ export function poem(doc, which, opts = {}) {
   return root;
 }
 
-/** La leyenda a la vista, debajo del poema: solo los colores que se usan, con su nombre. */
-export function leyendaVista(usados, legend, { solo } = {}) {
+/**
+ * La leyenda a la vista, debajo del poema: solo los colores que se usan, con su nombre.
+ * Los colores de isotopía van aparte, bajo un solo titulillo «Isotopías»: una esfera del color y,
+ * a la derecha, el nombre de la isotopía en ese color, que se escribe ahí mismo (`nombrar`).
+ */
+export function leyendaVista(usados, legend, { solo, nombrar } = {}) {
   if (!usados.length) return null;
   const lang = getLang();
-  return h('ul', { class: 'leyenda', 'aria-label': t('leyenda') }, usados.map(({ color }) => {
-    const hex = COLORS.find((c) => c.id === color)?.hex;
-    return h('li', { class: solo && solo !== color ? 'tenue' : null },
-      h('span', { class: 'sw', style: `background:${hex}` }), colorLabel(legend, color, lang));
-  }));
+  const hexDe = (color) => COLORS.find((c) => c.id === color)?.hex || '#999999';
+  const esIso = (color) => legend?.colors?.[color]?.kind === 'isotopia';
+  const iso = usados.filter(({ color }) => esIso(color));
+  const resto = usados.filter(({ color }) => !esIso(color));
+  const isotopias = iso.length ? h('div', { class: 'isotopias' },
+    h('div', { class: 'iso-tit', text: t('isotopias') }),
+    h('ul', {}, iso.map(({ color, n }) => {
+      const hex = hexDe(color);
+      const label = legend.colors[color]?.label || '';
+      let nombre;
+      if (nombrar) {
+        nombre = h('input', { class: 'iso-nombre', value: label, placeholder: t('nombreIsotopia'), 'aria-label': t('nombreIsotopiaDe', { c: colorLabel(null, color, lang) }), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', style: `--c:${hex}` });
+        nombre.onchange = () => nombrar(color, nombre.value.trim());
+        nombre.onkeydown = (e) => { if (e.key === 'Enter') nombre.blur(); };
+      } else nombre = h('span', { class: 'iso-nombre', style: `--c:${hex}`, text: label || colorLabel(null, color, lang) });
+      return h('li', { class: solo && solo !== color ? 'tenue' : null },
+        h('span', { class: 'esfera', style: `--c:${hex}` }), nombre, h('span', { class: 'iso-n', text: t('palabrasN', { n }) }));
+    }))) : null;
+  const otros = resto.length ? h('ul', { class: 'leyenda', 'aria-label': t('leyenda') }, resto.map(({ color }) =>
+    h('li', { class: solo && solo !== color ? 'tenue' : null },
+      h('span', { class: 'sw', style: `background:${hexDe(color)}` }), colorLabel(legend, color, lang)))) : null;
+  return h('div', { class: 'leyendas' }, isotopias, otros);
 }
 
 /**

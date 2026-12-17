@@ -366,7 +366,19 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; padding: 8px 0 0 calc(2.6 * var(--poem-size)); list-style: none; border-top: 1px solid var(--rule); font: 13px var(--sans); color: var(--mute); }
 .leyenda li { display: inline-flex; align-items: center; gap: 6px; }
 .leyenda li.tenue { opacity: .35; }
-@media (max-width: 700px) { .leyenda { padding-left: calc(2 * var(--poem-size)); } .mkpanel .pb.color .cn { display: none; } }
+/* isotopías: un titulillo y, debajo, una esfera del color con el nombre en ese color */
+.isotopias { margin: 6px 0 0; padding: 10px 0 0 calc(2.6 * var(--poem-size)); border-top: 1px solid var(--rule); }
+.isotopias + .leyenda { border-top: 0; }
+.iso-tit { font: 600 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+.isotopias ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.isotopias li { display: flex; align-items: center; gap: 10px; }
+.isotopias li.tenue { opacity: .35; }
+.esfera { width: 14px; height: 14px; border-radius: 50%; flex: none; background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c) 35%, #fff) 0, var(--c) 48%, color-mix(in srgb, var(--c) 70%, #000) 100%); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.iso-nombre { font: italic 17px/1.4 var(--serif); color: color-mix(in srgb, var(--c) 72%, var(--ink)); background: transparent; border: 0; border-bottom: 1px dashed transparent; padding: 2px 0; width: 12em; field-sizing: content; min-width: 9em; outline: none; }
+input.iso-nombre:hover, input.iso-nombre:focus { border-bottom-color: var(--rule); }
+input.iso-nombre::placeholder { color: var(--mute); font-style: italic; opacity: .8; }
+.iso-n { font: 12px var(--sans); color: var(--mute); }
+@media (max-width: 700px) { .leyenda, .isotopias { padding-left: calc(2 * var(--poem-size)); } .mkpanel .pb.color .cn { display: none; } }
 svg.hilos { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .w .sub, .esp .sub { text-decoration-skip-ink: none; }
 .registro li > .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: .1em; }

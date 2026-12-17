@@ -728,12 +728,12 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, pOpts), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, pOpts), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
@@ -984,6 +984,19 @@ function cambiarLeyenda(lg) {
   store.setSettings({ legend: ui.legend });
 }
 
+/** Cambia solo la leyenda de este poema (los nombres de sus isotopías no pasan a los demás). */
+function leyendaDelPoema(lg, label = t('op_leyenda')) {
+  apply(label, (d) => { d.legend = M.clone(lg); });
+}
+
+/** Nombre de una isotopía, escrito debajo del poema. */
+function nombrarIsotopia(color, nombre) {
+  const lg = legendOf(hist.doc);
+  if ((lg.colors[color]?.label || '') === nombre) return;
+  lg.colors[color] = { ...lg.colors[color], label: nombre };
+  leyendaDelPoema(lg, t('op_nombreIsotopia'));
+}
+
 /** Paleta de Marcar: tipo, colores con su nombre, estilo del subrayado, quitar, solo este color, leyenda. */
 function marcarPanel(doc, lg) {
   if (!ui.mk.on) return null;
@@ -1001,6 +1014,12 @@ function marcarPanel(doc, lg) {
     pb(t('borrarMarca'), mk.quitar, () => set({ quitar: !mk.quitar })),
     h('span', { class: 'psep' }),
     pb(t('soloEsteColor'), !!mk.solo, () => set({ solo: mk.solo ? null : mk.color })),
+    // el color elegido forma una isotopía: sus palabras, en todo el poema, van bajo un nombre
+    mk.type === 'resaltado' && !mk.quitar ? pb(t('esIsotopia'), lg.colors[mk.color]?.kind === 'isotopia', () => {
+      const n = M.clone(lg);
+      n.colors[mk.color] = { ...n.colors[mk.color], kind: n.colors[mk.color]?.kind === 'isotopia' ? 'libre' : 'isotopia' };
+      leyendaDelPoema(n);
+    }) : null,
     h('span', { class: 'psp' }),
     pb(t('cerrarMarcar'), null, () => set({ on: false, solo: null, nombres: false })));
   const colores = row('colores', COLORS.map((c) => {
