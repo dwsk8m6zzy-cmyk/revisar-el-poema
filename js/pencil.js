@@ -10,6 +10,7 @@ import { STYLES, COLORS } from './legend.js';
 import { GROUPS, SHAPES, normEnd, tapLook, clearLook, count, themeOf, migrateStroke } from './heads.js';
 import { t } from './i18n.js';
 import { h } from './render.js';
+import { contornoEscalera } from './conceptos.js';
 import { preguntar, pedir } from './dialogo.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -154,7 +155,7 @@ export function createPencil(api) {
       btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
       btn(t('borrarTodo'), null, () => clearAll(), null, { disabled: api.doc().strokes.length ? null : true }),
       h('span', { class: 'psp' }),
-      btn(t('paleta'), !pen.compact, () => set({ compact: !pen.compact, menu: '' })),
+      btn(t('paleta'), null, () => set({ compact: !pen.compact, menu: '' }), null, { class: 'pb wide opciones', 'aria-expanded': String(!pen.compact) }),
       btn(t('cerrarLapiz'), null, () => set({ on: false })));
     if (pen.compact) return h('div', { class: 'penpanel compact', role: 'toolbar', 'aria-label': t('lapiz') }, tools);
     const styles = row('styles', h('span', { class: 'plabel', text: t('estilo') }),
@@ -319,13 +320,12 @@ export function createPencil(api) {
       return;
     }
     if (pen.tool === 'recorte') {
-      // recorte: como un resaltador; encierra el texto desde la palabra donde empieza el trazo hasta donde termina
-      const a = nearestWord(geo, c.pts[0]), b = nearestWord(geo, c.pts[c.pts.length - 1]);
-      if (!a || !b) return;
+      // recorte: el dedo dibuja; encierra solo las palabras por las que pasó (no todo lo que queda entre medio)
       const doc = api.doc();
       const flat = withTitle(doc).filter((l) => !l.gap && !l.slot).flatMap((l) => l.ws);
-      const [w0, w1] = flat.indexOf(a.id) <= flat.indexOf(b.id) ? [a.id, b.id] : [b.id, a.id];
-      const st = { id: uid('k'), at: Date.now(), type: 'recorte', color: pen.color || null, w0, w1, look: currentLook('recorte') };
+      let ws = tocadas(geo, c.pts).sort((x, y) => flat.indexOf(x) - flat.indexOf(y));
+      if (!ws.length) { const a = nearestWord(geo, c.pts[0]); if (!a) return; ws = [a.id]; }
+      const st = { id: uid('k'), at: Date.now(), type: 'recorte', color: pen.color || null, ws, w0: ws[0], w1: ws[ws.length - 1], look: currentLook('recorte') };
       fixAuto(st, doc);
       api.apply(t('op_lapiz'), (d) => { d.strokes.push(st); return true; });
       api.redraw();
@@ -1065,6 +1065,17 @@ export function createPencil(api) {
       if (rest.length) row(g, rest, w.x0, w.y0 - 7, 1, color(s));
       return g;
     }
+    if (s.type === 'recorte' && s.ws) {
+      // solo las palabras tocadas: una figura (en escalera si hace falta) a través de los versos
+      const figs = figurasRecorte(s, geo);
+      if (!figs) return false;
+      const g = group(svg, s);
+      for (const f of figs) stroke(g, f.d, s);
+      const L = (e) => normEnd(s.look?.[e]);
+      const ult = figs.at(-1).ultima;
+      filaOGlosa(g, [...L('h0'), ...L('hm'), ...L('h1')], ult.r + 5, ult.b, 1, color(s));
+      return g;
+    }
     if (s.type === 'recorte') {
       const bands = flowBands(s, geo);
       if (!bands) return false;
@@ -1244,6 +1255,55 @@ export function createPencil(api) {
       else { const q = yOf(vi(r.id) + 1); y1 = q ? Math.min((r.y1 + q.y0) / 2 - AIR, r.y1 + PAD + 2) : r.y1 + PAD; }
       return { x0, x1, y0, y1 };
     });
+  }
+
+  /**
+   * Palabras por las que pasó el trazo (o el blanco que la separa de la vecina, hasta la mitad):
+   * el camino se recorre cada pocos píxeles, también entre dos puntos alejados.
+   */
+  function tocadas(geo, pts) {
+    const out = [];
+    const cajas = geo.ctx.words.map((w) => ({ id: w.id, l: w.x0 - 3, r: w.x1 + 3, t: w.y0 - 2, b: w.y1 + 2 }));
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[i];
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3));
+      for (let k = 1; k <= n; k++) {
+        const x = a.x + ((b.x - a.x) * k) / n, y = a.y + ((b.y - a.y) * k) / n;
+        for (const c of cajas) if (x >= c.l && x <= c.r && y >= c.t && y <= c.b && !out.includes(c.id)) out.push(c.id);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Figuras de un recorte por contacto: un tramo por renglón (de la primera a la última palabra tocada en él),
+   * con aire hasta la mitad del blanco con la vecina, y los renglones seguidos unidos en una sola figura.
+   */
+  function figurasRecorte(s, geo) {
+    const ws = s.ws.map((id) => geo.byWord.get(id)).filter(Boolean);
+    if (!ws.length) return null;
+    const PAD = 5, AIR = 3;
+    const filas = [];
+    for (const w of ws) {
+      const f = filas.find((x) => x.line === w.line && Math.abs(x.y0 - w.y0) < 4);
+      if (f) f.ws.push(w); else filas.push({ line: w.line, y0: w.y0, ws: [w] });
+    }
+    const rows = filas.map((f) => {
+      const all = geo.ctx.words.filter((w) => w.line === f.line && Math.abs(w.y0 - f.y0) < 4).sort((a, b) => a.x0 - b.x0);
+      const sel = f.ws.sort((a, b) => a.x0 - b.x0);
+      const a = sel[0], z = sel[sel.length - 1];
+      const prev = all[all.indexOf(a) - 1], next = all[all.indexOf(z) + 1];
+      return {
+        l: prev ? a.x0 - Math.min(PAD, (a.x0 - prev.x1) / 2 - AIR / 2) : a.x0 - PAD,
+        r: next ? z.x1 + Math.min(PAD, (next.x0 - z.x1) / 2 - AIR / 2) : z.x1 + PAD,
+        t: Math.min(...all.map((w) => w.y0)) - PAD + 1, b: Math.max(...all.map((w) => w.y1)) + PAD - 1,
+      };
+    });
+    const alto = Math.max(...rows.map((r) => r.b - r.t));
+    const figs = contornoEscalera(rows, { salto: alto * 1.3 });
+    const ultima = [...rows].sort((a, b) => a.t - b.t).at(-1);
+    figs.at(-1).ultima = ultima;
+    return figs;
   }
 
   /** El verso tocado a la izquierda de su primera letra (entre el número y el texto), si lo hay. */

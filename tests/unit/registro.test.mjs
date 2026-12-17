@@ -101,3 +101,10 @@ test('aplicar una tachadura: la palabra sale del texto y el Registro la recuerda
   assert.ok(!despues.aplicable);
   assert.equal(aplicarTachado(d, 't'), false); // una sola vez
 });
+
+test('recorte por contacto: el Registro nombra solo las palabras tocadas, verso por verso', () => {
+  const d = createDoc('uno dos\ntres cuatro\ncinco seis');
+  const w = (i, j) => d.cur[i].ws[j];
+  d.strokes.push({ id: 'r', type: 'recorte', ws: [w(0, 0), w(1, 1), w(2, 1)], w0: w(0, 0), w1: w(2, 1), look: {} });
+  assert.deepEqual(strokeRegister(d).lines.map((x) => x.text), ['v1 ▭(«uno», v2 «cuatro», v3 «seis»)']);
+});

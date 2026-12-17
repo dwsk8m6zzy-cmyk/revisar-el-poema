@@ -77,7 +77,14 @@ export function strokeRegister(doc) {
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && has(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && s.line && order.has(s.line)) { at = order.get(s.line); line = `v${at} ${endText(s.items)} (todo el verso)`; }
     else if (s.type === 'sello' && has(s.w)) { at = v(s.w); line = `v${at} ${endText(s.items)} ${q(doc, s.w)}`.replace(/\s+/g, ' '); }
-    else if (s.type === 'recorte' && has(s.w0) && has(s.w1)) {
+    else if (s.type === 'recorte' && Array.isArray(s.ws) && s.ws.some(has)) {
+      // por contacto: las palabras tocadas, verso por verso
+      const ws = s.ws.filter(has);
+      at = v(ws[0]);
+      const porVerso = [];
+      for (const w of ws) { const n = v(w); const g = porVerso.find((x) => x.n === n); if (g) g.ws.push(w); else porVerso.push({ n, ws: [w] }); }
+      line = `v${at} ▭(${porVerso.map((g, i) => (i ? `v${g.n} ` : '') + g.ws.map((w) => q(doc, w)).join(' ')).join(', ')})` + marks(s.look);
+    } else if (s.type === 'recorte' && has(s.w0) && has(s.w1)) {
       at = v(s.w0);
       const one = s.w0 === s.w1;
       line = `v${at} ▭(${q(doc, s.w0)}${one ? '' : ` … v${v(s.w1)} ${q(doc, s.w1)}`})` + marks(s.look);

@@ -526,3 +526,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 
 - Con Concepto › Recuadro, el dedo dibuja: entran solo las palabras por las que pasa (o por el blanco que la separa de la vecina, hasta la mitad), no todo lo que queda entre medio como al resaltar. Se iluminan mientras pasa; al levantar el dedo se produce el recuadro.
 - El recuadro es una sola figura a través de los versos (`contornoEscalera`, en js/conceptos.js): un rectángulo por renglón y, entre dos renglones, cada borde cambia de ancho en el blanco que hay entre ellos (hacia afuera apenas termina el renglón de arriba, hacia adentro justo antes del de abajo). Una diagonal queda como escalera, sin divisiones internas y sin cruzar las palabras de afuera. Renglones lejanos (otra estrofa) van en figuras aparte; si en un renglón quedan palabras sueltas con otras en el medio, ese recuadro vuelve a ir por tramos.
+
+## Recorte del lápiz por contacto y barras de opciones en el teléfono (17-12-2026)
+
+- Lápiz › Recorte ahora también dibuja por contacto: encierra solo las palabras por las que pasó el trazo (`ws` en el trazo; `w0`/`w1` quedan como primera y última), en una sola figura en escalera a través de los versos (`contornoEscalera`). Los recortes viejos, con solo `w0`/`w1`, se siguen dibujando como antes. El Registro los escribe verso por verso: `v1 ▭(«uno», v2 «cuatro», v3 «seis»)`.
+- En el teléfono la fila de herramientas de cada panel (Lápiz, Marcar, Concepto) baja a otro renglón en vez de esconderse a la derecha: «Opciones» (antes «Paleta», con una flechita que indica si está abierto) y «Cerrar» siempre se ven. Las filas largas de signos y colores se deslizan y se desvanecen en el borde derecho para que se note que siguen.
