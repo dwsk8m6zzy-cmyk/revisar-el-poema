@@ -24,6 +24,12 @@ export const BLOQUES = {
   8: { nombre: 'Evitar lo obvio', capacidad: 'desviar lo esperable' },
   9: { nombre: 'Cortes: qué sacar', capacidad: 'confiar en la imagen y sacar lo que explica' },
   10: { nombre: 'Lectura final en voz alta', capacidad: 'escucharte' },
+  // agregados a pedido de la persona (17-12-2026)
+  11: { nombre: 'Expansión', capacidad: 'desplegar una imagen hasta que muestre lo que contiene' },
+  12: { nombre: 'Condensación', capacidad: 'decir más con menos' },
+  13: { nombre: 'Sinceridad', capacidad: 'decir la verdad de la experiencia, sin pose' },
+  14: { nombre: 'Contemporaneidad', capacidad: 'escribir con el lenguaje y el mundo de hoy' },
+  15: { nombre: 'Fuerza', capacidad: 'que cada verso tenga intensidad' },
 };
 
 /**
@@ -41,6 +47,11 @@ export const EJERCICIOS = {
   8: { titulo: 'Sugerir en lugar de nombrar', kit: 'Checklist · 8', consigna: 'Buscá la palabra más esperable de tu poema (el «sol» de siempre). Escribila de tres maneras que la sugieran sin nombrarla.', campos: [['La palabra esperable'], ['Tres maneras de sugerirla']], logro: 'No queda ninguna frase hecha ni imagen esperable sin desvío.' },
   9: { titulo: 'Sacar la explicación', kit: 'Revisiones · Ronda 4', consigna: 'Tachá en una copia impresa todo lo que el lector ya entiende por la imagen: adjetivos que repiten, conectores que explican, un final que resume. Leé lo que queda.', campos: [['Lo que taché', 'Lo que la imagen dice sola']], logro: 'No queda ninguna palabra que explique lo que la imagen ya dice.' },
   10: { titulo: 'Lectura final en voz alta', kit: 'Checklist · 10', consigna: 'Leé el poema en voz alta, despacio, y grabalo. Escuchalo al día siguiente y marcá dónde se traba.', campos: [['Dónde se traba', 'Qué cambio']], logro: 'Lo leíste entero en voz alta después del último cambio, sin trabas.' },
+  11: { titulo: 'Abrir el verso', kit: null, consigna: 'Elegí el verso que guarda más de lo que dice. Escribí tres versos que lo desplieguen: qué se ve, qué se oye, qué pasa después. Quedate con lo que el poema necesita.', campos: [['El verso elegido'], ['Lo que despliega']], logro: 'El verso elegido muestra lo que antes solo insinuaba, sin explicarlo.' },
+  12: { titulo: 'Decirlo en la mitad', kit: null, consigna: 'Tomá la estrofa más larga y escribila con la mitad de las palabras sin perder la imagen. Después probá decirla en un solo verso.', campos: [['La estrofa en la mitad'], ['En un solo verso']], logro: 'Cada palabra que queda carga sentido: no se puede sacar ninguna sin perder algo.' },
+  13: { titulo: 'Sin pose', kit: null, consigna: 'Marcá los versos que suenan a «poético» más que a vos. Reescribí uno como se lo dirías a alguien de confianza, sin perder la imagen.', campos: [['Verso con pose', 'Verso dicho de verdad']], logro: 'Ningún verso suena a pose: cada uno lo podría decir tu propia voz.' },
+  14: { titulo: 'El poema en tu tiempo', kit: null, consigna: 'Buscá palabras o imágenes que suenen a otra época (otrora, gentil, el ruiseñor de siempre). Para cada una, buscá su equivalente en tu mundo de hoy.', campos: [['De otra época', 'Su equivalente de hoy']], logro: 'El poema habla con palabras y cosas de tu tiempo, salvo donde elegiste otra época a propósito.' },
+  15: { titulo: 'El verso más fuerte', kit: null, consigna: 'Señalá el verso más fuerte del poema y el más débil. Reescribí el débil con la energía del fuerte: un verbo, una imagen o un corte.', campos: [['El más fuerte', 'El más débil, reescrito']], logro: 'Ningún verso baja la intensidad del poema sin una razón.' },
 };
 
 /**
@@ -58,16 +69,45 @@ export const CONCIENCIA = {
   8: ['¿Qué esperaría el lector que digas?', 'Cuando aparece una frase hecha, ¿la dejás pasar?', '¿Qué podés sugerir en lugar de nombrar?'],
   9: ['¿Confiás en que la imagen diga sola lo que sentís?', 'Cuando sentís el impulso de explicar, ¿lo notás?', 'Si el lector ya entendió, ¿qué sobra?'],
   10: ['¿Cómo querés que suene al final?', '¿Te escuchás mientras escribís?', '¿Lo leíste entero en voz alta después del último cambio?'],
+  11: ['¿Qué imagen pide más espacio del que le diste?', '¿Te detenés donde el poema quiere seguir?', '¿Lo desplegado muestra o explica?'],
+  12: ['¿Qué es lo esencial de lo que vas a decir?', '¿Notás cuándo una palabra solo acompaña?', '¿Podrías decirlo con menos?'],
+  13: ['¿Qué es lo verdadero de esta experiencia, aunque no sea bello?', '¿Escribís lo que sentís o lo que suena bien?', '¿Hay algún verso que no te creerías?'],
+  14: ['¿Qué del mundo de hoy entra en lo que vas a escribir?', '¿Elegís palabras porque suenan «poéticas» o porque son tuyas?', '¿El poema podría haberse escrito hoy?'],
+  15: ['¿Dónde está la energía de lo que querés decir?', '¿Sentís cuándo un verso se afloja?', '¿El final tiene la fuerza del mejor verso?'],
 };
 /** La pregunta de la intención: abre y cierra el proceso (Protocolo, fase 2). */
 export const INTENCION = ['¿Qué querés que le pase al lector?', null, '¿El poema hace lo que querías, o descubrió algo mejor? Las dos cosas valen.'];
 export const MOMENTOS = ['Antes de escribir', 'Mientras escribís', 'Al revisar'];
 
+/**
+ * Categorías propias del mentor (docs/DISENO.md, «Devolución: categorías»): viajan con el poema
+ * en doc.entrega.bloques = { 'p-…': { nombre, capacidad } }, así el PDF sale igual en cualquier
+ * dispositivo. Estas funciones dan lo de cada categoría, sea del Kit o propia.
+ */
+export const esPropio = (b) => typeof b === 'string' && b.startsWith('p-');
+export function bloqueInfo(b, E) {
+  const x = BLOQUES[b] || E?.bloques?.[b];
+  if (x) return { nombre: x.nombre || String(b), capacidad: x.capacidad || `trabajar ${String(x.nombre || b).toLowerCase()}` };
+  return { nombre: String(b), capacidad: String(b) };
+}
+/** «3 · Verbos» para las del Kit; el nombre solo para las propias. */
+export const rotuloBloque = (b, E) => (BLOQUES[b] ? `${b} · ${BLOQUES[b].nombre}` : bloqueInfo(b, E).nombre);
+export function ejercicioDe(b, E) {
+  if (EJERCICIOS[b]) return EJERCICIOS[b];
+  const { nombre, capacidad } = bloqueInfo(b, E);
+  return { titulo: nombre, kit: null, consigna: `Buscá en tu poema el lugar donde más puede crecer esto: ${capacidad}. Escribilo de dos maneras nuevas y elegí una.`, campos: [['Versión A', 'Versión B']], logro: `Se nota en el poema: ${capacidad}.` };
+}
+export function concienciaDe(b, E) {
+  if (CONCIENCIA[b]) return CONCIENCIA[b];
+  const n = bloqueInfo(b, E).nombre.toLowerCase();
+  return [`¿Cómo entra ${n} en lo que vas a escribir?`, `Mientras escribís, ¿notás cuándo aparece ${n}?`, `¿El poema sostiene ${n} al releerlo?`];
+}
+
 /** Bloque que sugiere cada operador del Registro, si el mentor no elige otro. */
 export const BLOQUE_DE_OPERADOR = {
   supresion: 9, adicion: 1, sustitucion: 1, permutacion: 6, negacion: 2,
   corte: 4, union: 4, traslado: 6, puntuacion: 4,
-  expansion: 1, condensacion: 9, integracion: 2,
+  expansion: 11, condensacion: 12, integracion: 2,
 };
 
 /**
@@ -123,18 +163,19 @@ export function plan(E) {
   const fuerte = E.afianzado?.bloque || rel.conservar.find((x) => x.bloque)?.bloque || null;
   const abrir = rel.explorar[0] || null;
   const tarjetas = [];
-  if (foco) tarjetas.push({ dir: 'reparar', b: foco, ...EJERCICIOS[foco], notas: ranking.find((r) => r.b === foco)?.notas || [] });
+  if (foco) tarjetas.push({ dir: 'reparar', b: foco, ...ejercicioDe(foco, E), notas: ranking.find((r) => r.b === foco)?.notas || [] });
   if (abrir) tarjetas.push({ dir: 'explorar', id: abrir.id, b: abrir.bloque, titulo: 'Explorá', consigna: abrir.pregunta || `Volvé a «${abrir.cita}» y escribí tres versiones distintas, sin corregir ninguna.`, cita: abrir.cita, v: abrir.v, campos: [['Versión 1'], ['Versión 2'], ['Versión 3']] });
-  if (fuerte) tarjetas.push({ dir: 'desarrollar', b: fuerte, titulo: 'Llevalo a otro poema', consigna: `Escribí un poema breve, de tema nuevo, que use lo que ya hacés bien: ${BLOQUES[fuerte].capacidad}.`, campos: [['Tu poema breve'], [''], ['']] });
+  if (fuerte) tarjetas.push({ dir: 'desarrollar', b: fuerte, titulo: 'Llevalo a otro poema', consigna: `Escribí un poema breve, de tema nuevo, que use lo que ya hacés bien: ${bloqueInfo(fuerte, E).capacidad}.`, campos: [['Tu poema breve'], [''], ['']] });
   return {
     foco, fuerte, abrir, tarjetas, rel,
-    objetivo: E.foco?.objetivo || (foco ? `Trabajar una capacidad: ${BLOQUES[foco].capacidad}.` : ''),
-    logro: E.foco?.logro || (foco ? EJERCICIOS[foco].logro : ''),
+    objetivo: E.foco?.objetivo || (foco ? `Trabajar una capacidad: ${bloqueInfo(foco, E).capacidad}.` : ''),
+    logro: E.foco?.logro || (foco ? ejercicioDe(foco, E).logro : ''),
     despues: ranking.filter((r) => r.b !== foco).map((r) => r.b),
   };
 }
 
 let EDITABLE = false;
+let EN_CURSO = null; // los datos de la devolución que se está dibujando (para las categorías propias)
 /**
  * Un texto que el mentor puede corregir en la vista previa (js/main.js, verDevolucion):
  * con `editable`, un tramo con data-campo (el camino en doc.entrega) y un rótulo cuando está vacío.
@@ -177,8 +218,8 @@ function campo(c) {
 
 export const DIR = { reparar: 'Reparar', explorar: 'Explorar', desarrollar: 'Desarrollar' };
 function tarjeta(t, i) {
-  const chip = t.b ? `<span class="chip">${t.b} · ${esc(BLOQUES[t.b].nombre)}</span>` : '';
-  const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')} · ` : ''}${esc(t.kit)} del Kit` : t.dir === 'explorar' ? `«${esc(t.cita)}»${t.v ? ` (v. ${esc(t.v)})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
+  const chip = t.b ? `<span class="chip">${esc(rotuloBloque(t.b, EN_CURSO))}</span>` : '';
+  const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')}` : ''}${t.kit ? `${t.notas.length ? ' · ' : ''}${esc(t.kit)} del Kit` : ''}` : t.dir === 'explorar' ? `«${esc(t.cita)}»${t.v ? ` (v. ${esc(t.v)})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
   return `<section class="ej"><div class="ejcab"><span class="num">${i}</span><span class="dir">${DIR[t.dir]}</span><h3>${esc(t.titulo)}</h3>${chip}</div>
 <p class="consigna">${t.dir === 'explorar' && t.id ? ed(`marcas.${t.id}.pregunta`, t.consigna) : esc(t.consigna)}</p><p class="porque">${porque}</p>${t.campos.map(campo).join('')}</section>`;
 }
@@ -208,7 +249,8 @@ function intencionHTML(i) {
  */
 export function entregaHTML(E, { fuentes = 'fonts/', editable = false } = {}) {
   EDITABLE = editable;
-  try { return pagina(E, fuentes); } finally { EDITABLE = false; }
+  EN_CURSO = E;
+  try { return pagina(E, fuentes); } finally { EDITABLE = false; EN_CURSO = null; }
 }
 
 function pagina(E, fuentes) {
@@ -220,7 +262,7 @@ function pagina(E, fuentes) {
   const col = (cls, titulo, xs) => (xs.length ? `<div class="caja ${cls}"><h3>${titulo}</h3><ul>${xs.map(itemRelieve).join('')}</ul></div>` : '');
   const pie = `<p class="pie">© ${anio} Laboratorio del Poeta</p>`;
   const apoyo = (cuerpo) => `<div class="apoyo"><header class="kcab"><span class="lp">LP</span><span>Revisar el poema · Devolución de «${esc(E.titulo)}»</span></header>${cuerpo}${pie}</div>`;
-  const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [CONCIENCIA[b], b])];
+  const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [concienciaDe(b, E), b])];
 
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
@@ -345,9 +387,9 @@ ${pie}
 ${apoyo(`<p class="ceja">Para seguir</p><h1>Tu escritura en este poema</h1>
 <p class="intro">Un poema muestra el texto y también a quien lo escribe. Esto es lo que este dejó ver de tu escritura, y por dónde seguir.</p>
 <div class="capas">
-${P.fuerte ? `<div><p class="rot">Ya sabés</p>${esc(BLOQUES[P.fuerte].capacidad)}</div>` : ''}
-${P.foco ? `<div class="foco"><p class="rot">Tu foco</p>${esc(BLOQUES[P.foco].capacidad)}</div>` : ''}
-${P.abrir ? `<div><p class="rot">Por abrir</p>${esc(P.abrir.bloque && P.abrir.bloque !== P.fuerte ? BLOQUES[P.abrir.bloque].capacidad : `«${P.abrir.cita}»`)}</div>` : ''}
+${P.fuerte ? `<div><p class="rot">Ya sabés</p>${esc(bloqueInfo(P.fuerte, E).capacidad)}</div>` : ''}
+${P.foco ? `<div class="foco"><p class="rot">Tu foco</p>${esc(bloqueInfo(P.foco, E).capacidad)}</div>` : ''}
+${P.abrir ? `<div><p class="rot">Por abrir</p>${esc(P.abrir.bloque && P.abrir.bloque !== P.fuerte ? bloqueInfo(P.abrir.bloque, E).capacidad : `«${P.abrir.cita}»`)}</div>` : ''}
 </div>
 <div class="objetivo"><p class="rot">Objetivo del próximo avance</p>${ed('foco.objetivo', P.objetivo, 'Qué va a poder hacer en el próximo avance.')}</div>
 ${P.tarjetas.map((t, i) => tarjeta(t, i + 1)).join('')}
@@ -368,8 +410,8 @@ ${tray.length > 1 ? `<div class="tray">${tray.map((t, i) => `${i ? `<span class=
 <dl class="ficha">
 ${E.patron || EDITABLE ? `<div><dt>Patrón que vuelve</dt><dd>${ed('patron.texto', E.patron?.texto, 'Lo que vuelve de poema en poema.')}${EDITABLE ? `<br><span class="formal">${ed('patron.formal', E.patron?.formal, 'en notación: τ_{n+1} = …')}</span>` : E.patron.formal ? `<br><span class="formal">${formal(E.patron.formal)}</span>` : ''}</dd></div>` : ''}
 ${E.recurso || EDITABLE ? `<div><dt>Recurso incorporado</dt><dd>${ed('recurso', E.recurso, 'El recurso nuevo que ya usa.')}</dd></div>` : ''}
-${P.fuerte ? `<div><dt>Lo que no hay que perder</dt><dd>${esc(BLOQUES[P.fuerte].capacidad)}${R.conservar[0] ? `, como en «${esc(R.conservar[0].cita)}»` : ''}.</dd></div>` : ''}
-${P.despues.length ? `<div><dt>Para más adelante</dt><dd>${P.despues.map((b) => `${b} · ${esc(BLOQUES[b].nombre)}`).join('; ')}</dd></div>` : ''}
+${P.fuerte ? `<div><dt>Lo que no hay que perder</dt><dd>${esc(bloqueInfo(P.fuerte, E).capacidad)}${R.conservar[0] ? `, como en «${esc(R.conservar[0].cita)}»` : ''}.</dd></div>` : ''}
+${P.despues.length ? `<div><dt>Para más adelante</dt><dd>${P.despues.map((b) => esc(rotuloBloque(b, E))).join('; ')}</dd></div>` : ''}
 </dl>
 `)}
 </body></html>`;

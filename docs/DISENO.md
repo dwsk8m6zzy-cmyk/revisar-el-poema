@@ -387,6 +387,8 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 - **Menús de operadores y de etiquetas** en lugar de escribirlos a mano, con **Registro de fundamentos** (la explicación de cada operación) (decidido el 16-12-2026);
 - **Análisis de uso:** la aplicación cuenta qué operadores y etiquetas se usan (los del mentor y los de los alumnos) y lo exporta; con eso se proponen etiquetas fijas y se mejora la aplicación (decidido el 16-12-2026).
 
+- **Devolución: categorías (17-12-2026).** Al Kit (1 a 10) se suman Expansión, Condensación, Sinceridad, Contemporaneidad y Fuerza (11 a 15), con su ejercicio y su toma de conciencia; el operador de expansión lleva a la 11 y el de condensación a la 12. En el menú Foco, «Agregar categoría…» pide un nombre y la capacidad que trabaja: queda guardada en el dispositivo (`bloquesPropios`) para todos los poemas, y la elegida viaja con el poema (`entrega.bloques`), así que se ve en la devolución y en el PDF aunque después se borre de la lista. «Elegir cuáles se ven…» permite ocultar categorías del Kit (`bloquesOcultos`) y borrar las propias, con confirmación.
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**

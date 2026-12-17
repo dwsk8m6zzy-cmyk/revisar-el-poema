@@ -40,3 +40,11 @@ test('las horquillas de expansión y condensación se dibujan con su fuente', as
   const base = pdf.context.enumerateIndirectObjects().map(([, o]) => o instanceof PDFLib.PDFDict && o.get(BF)?.toString()).filter(Boolean).join(' ');
   assert.ok(/NotoMusic/i.test(base), base);
 });
+
+test('una categoría propia como foco sale en el PDF', async () => {
+  const F = { ...E, foco: { bloque: 'p-abc' }, bloques: { 'p-abc': { nombre: 'Humor', capacidad: 'reírse con el poema' } } };
+  const pdf = await PDFLib.PDFDocument.load(await entregaPDF(F, { PDFLib, fontkit, fuentes }));
+  assert.equal(pdf.getPageCount(), 4);
+  const G = { ...E, foco: { bloque: 13 } };
+  assert.ok((await entregaPDF(G, { PDFLib, fontkit, fuentes })).length > 1000);
+});

@@ -34,7 +34,8 @@ button { font: inherit; color: inherit; }
 .top {
   position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 6px;
   height: 52px; padding: 0 10px; padding-top: env(safe-area-inset-top);
-  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+  /* fondo liso: el desenfoque detrás de la barra obligaba al iPad a recalcular cada paso del desplazamiento */
+  background: var(--bg);
   border-bottom: 1px solid var(--rule);
 }
 .top .logo { display: inline-flex; flex: none; }
@@ -256,7 +257,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 svg.ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 0; }
 /* el dibujo pasa por detrás de las letras, que llevan un halo del color del papel: siempre se leen */
 .poem .line { z-index: 1; }
-.poem.inked .w { text-shadow: 0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg); }
+.poem.inked .w { text-shadow: 0 0 3px var(--bg); } /* una sola sombra: tres por palabra pesaban al desplazar */
 svg.ink .live { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
 svg.ink .hit { pointer-events: none; }
 svg.ink.erasing .hit { pointer-events: stroke; cursor: crosshair; }
@@ -494,3 +495,12 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 input, select, textarea { font-size: max(16px, 1em) !important; }
 .poem, .poem .line, .poem .l0, .poem .num { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .poem input { -webkit-user-select: text; user-select: text; }
+
+/* ---------- categorías de la devolución ---------- */
+.dlg.cats { max-width: 420px; }
+.cats-lista { list-style: none; margin: 8px 0; padding: 0; max-height: 55dvh; overflow: auto; }
+.cats-lista li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.cats-lista label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.cats-lista input { width: 20px; height: 20px; }
+.cats-lista .cats-grupo { margin-top: 8px; font: 600 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.cats-lista .cats-vacio { color: var(--mute); font-size: 14px; }

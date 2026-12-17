@@ -49,3 +49,24 @@ test('escapa el texto del poema', () => {
   const h = entregaHTML({ ...E, antes: ['a <b> & [[c]]'], notas: [] });
   assert.match(h, /a &lt;b&gt; &amp; <span class="ma">c<\/span>/);
 });
+
+test('categorías nuevas y propias: foco, ficha y PDF con su nombre', async () => {
+  const { bloqueInfo, rotuloBloque, ejercicioDe, concienciaDe, BLOQUE_DE_OPERADOR } = await import('../../js/entrega.js');
+  for (const [b, n] of [[11, 'Expansión'], [12, 'Condensación'], [13, 'Sinceridad'], [14, 'Contemporaneidad'], [15, 'Fuerza']]) assert.equal(BLOQUES[b].nombre, n);
+  assert.equal(BLOQUE_DE_OPERADOR.expansion, 11);
+  assert.equal(BLOQUE_DE_OPERADOR.condensacion, 12);
+  const F = { ...E, foco: { bloque: 'p-abc' }, bloques: { 'p-abc': { nombre: 'Humor', capacidad: 'reírse con el poema' } } };
+  assert.equal(bloqueInfo('p-abc', F).capacidad, 'reírse con el poema');
+  assert.equal(rotuloBloque('p-abc', F), 'Humor');
+  assert.equal(rotuloBloque(3, F), '3 · Verbos');
+  assert.equal(concienciaDe('p-abc', F).length, 3);
+  assert.match(ejercicioDe('p-abc', F).consigna, /reírse con el poema/);
+  const P = plan(F);
+  assert.equal(P.foco, 'p-abc');
+  assert.match(P.objetivo, /reírse con el poema/);
+  const html = entregaHTML(F);
+  assert.match(html, /Humor/);
+  assert.doesNotMatch(html, /undefined|null del Kit/);
+  // una categoría propia que no viajó con el poema no rompe la ficha
+  assert.equal(bloqueInfo('p-zzz', E).nombre, 'p-zzz');
+});

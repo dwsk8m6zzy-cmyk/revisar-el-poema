@@ -24,7 +24,7 @@ import { PICKER_KEY } from './config.js';
 import { preguntar, pedir } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
-import { entregaHTML, BLOQUES } from './entrega.js';
+import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF } from './entregapdf.js';
 
 const $ = (s) => document.querySelector(s);
@@ -405,6 +405,44 @@ function imprimir(html) {
 }
 
 /**
+ * Qué categorías se ven en el menú Foco: las del Kit se ocultan o se vuelven a mostrar
+ * (no se borran); las propias se ocultan o se borran. Se guarda en el navegador.
+ */
+async function ordenarCategorias(listo) {
+  const cfg = await store.settings();
+  let ocultas = new Set(cfg.bloquesOcultos || []);
+  let propias = [...(cfg.bloquesPropios || [])];
+  const guardar = () => store.setSettings({ bloquesOcultos: [...ocultas], bloquesPropios: propias });
+  const fondo = h('div', { class: 'dlg-fondo' });
+  const caja = h('div', { class: 'dlg cats', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('dv_catOrdenar') });
+  const fila = (id, nombre, propia) => {
+    const c = h('input', { type: 'checkbox', 'aria-label': t('dv_catVer', { x: nombre }) });
+    c.checked = !ocultas.has(id);
+    c.onchange = () => { c.checked ? ocultas.delete(id) : ocultas.add(id); guardar(); };
+    const borrar = propia ? h('button', { class: 'chip sutil', text: t('dv_catBorrar') }) : null;
+    if (borrar) borrar.onclick = async () => {
+      if (!(await preguntar(t('dv_catBorrarP', { x: nombre })))) return;
+      propias = propias.filter((x) => x.id !== id); ocultas.delete(id); guardar(); pintarLista();
+    };
+    return h('li', {}, h('label', {}, c, h('span', { text: nombre })), borrar);
+  };
+  const lista = h('ul', { class: 'cats-lista' });
+  const pintarLista = () => lista.replaceChildren(
+    h('li', { class: 'cats-grupo', text: t('dv_catKit') }),
+    ...Object.entries(BLOQUES).map(([b, x]) => fila(b, `${b} · ${x.nombre}`, false)),
+    h('li', { class: 'cats-grupo', text: t('dv_catPropias') }),
+    ...(propias.length ? propias.map((x) => fila(x.id, x.nombre, true)) : [h('li', { class: 'cats-vacio', text: t('dv_catSinPropias') })]));
+  pintarLista();
+  const ok = h('button', { class: 'btn primary', text: t('aceptar') });
+  const cerrar = () => { fondo.remove(); listo?.(); };
+  ok.onclick = cerrar;
+  fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(); });
+  caja.append(h('p', { text: t('dv_catAyuda') }), lista, h('div', { class: 'row' }, ok));
+  fondo.append(caja);
+  document.body.append(fondo);
+}
+
+/**
  * La devolución entera, en las cuatro páginas del PDF, con recuadros para escribir y corregir
  * (lectura devuelta, notas, relieve, foco, lectura modelo, patrón). Cada corrección es un paso
  * que se puede deshacer y queda con el poema (doc.entrega). Abajo: PDF, Compartir, Copiar y,
@@ -416,11 +454,24 @@ async function verDevolucion({ entregar = false } = {}) {
   const fondo = h('div', { class: 'dlg-fondo cl-fondo dv-fondo' });
   const marco = h('iframe', { class: 'dv-hoja', title: t('devolucion') });
   const foco = h('select', { class: 'btn', 'aria-label': t('dv_foco') });
-  foco.append(h('option', { value: '', text: t('dv_focoAuto') }), ...Object.entries(BLOQUES).map(([b, x]) => h('option', { value: b, text: `${b} · ${x.nombre}` })));
+  // el menú de categorías: las del Kit que no se ocultaron, las propias, y cómo agregar u ordenar
+  const menuFoco = async () => {
+    const cfg = await store.settings();
+    const ocultas = new Set(cfg.bloquesOcultos || []);
+    const propias = (cfg.bloquesPropios || []).filter((x) => !ocultas.has(x.id));
+    const actual = rootDoc().entrega?.foco?.bloque;
+    const enDoc = esPropio(actual) && !propias.some((x) => x.id === actual) ? rootDoc().entrega?.bloques?.[actual] : null;
+    foco.replaceChildren(h('option', { value: '', text: t('dv_focoAuto') }),
+      h('optgroup', { label: t('dv_catKit') }, Object.entries(BLOQUES).filter(([b]) => !ocultas.has(b) || String(actual) === b).map(([b, x]) => h('option', { value: b, text: `${b} · ${x.nombre}` }))),
+      propias.length || enDoc ? h('optgroup', { label: t('dv_catPropias') }, propias.map((x) => h('option', { value: x.id, text: x.nombre })), enDoc ? h('option', { value: actual, text: enDoc.nombre }) : null) : null,
+      h('option', { value: '+', text: t('dv_catAgregar') }),
+      h('option', { value: '=', text: t('dv_catOrdenar') }));
+    foco.value = String(actual || '');
+  };
   let E = null;
   const pintar = async () => {
     E = await datosDevolucion();
-    foco.value = String(rootDoc().entrega?.foco?.bloque || '');
+    await menuFoco();
     const y = marco.contentWindow?.scrollY || 0;
     marco.onload = () => {
       const d = marco.contentDocument;
@@ -438,7 +489,32 @@ async function verDevolucion({ entregar = false } = {}) {
     };
     marco.srcdoc = entregaHTML(E, { editable: true });
   };
-  foco.onchange = () => { apply(t('dv_foco'), (doc) => { DV.anotar(doc, 'foco.bloque', foco.value ? Number(foco.value) : ''); return true; }); pintar(); };
+  const elegirFoco = async (v) => {
+    const cfg = await store.settings();
+    const propia = (cfg.bloquesPropios || []).find((x) => x.id === v);
+    apply(t('dv_foco'), (doc) => {
+      DV.anotar(doc, 'foco.bloque', !v ? '' : esPropio(v) ? v : Number(v));
+      // la definición de una categoría propia viaja con el poema: el PDF sale igual en otro dispositivo
+      if (propia) DV.anotar(doc, 'bloques.' + v, { nombre: propia.nombre, capacidad: propia.capacidad });
+      return true;
+    });
+    pintar();
+  };
+  foco.onchange = async () => {
+    const v = foco.value;
+    if (v === '+') {
+      const nombre = (await pedir(t('dv_catNombre')))?.trim().replace(/\s+/g, ' ');
+      if (!nombre) { await menuFoco(); return; }
+      const capacidad = (await pedir(t('dv_catCapacidad', { x: nombre }), `trabajar ${nombre.toLowerCase()}`))?.trim() || `trabajar ${nombre.toLowerCase()}`;
+      const cfg = await store.settings();
+      const nueva = { id: 'p-' + M.uid(), nombre, capacidad };
+      await store.setSettings({ bloquesPropios: [...(cfg.bloquesPropios || []), nueva] });
+      toast(t('dv_catAgregada', { x: nombre }));
+      return elegirFoco(nueva.id);
+    }
+    if (v === '=') { await menuFoco(); return ordenarCategorias(() => menuFoco()); }
+    elegirFoco(v);
+  };
   const actual = async () => E || (E = await datosDevolucion());
   const b = (k, fn, cls = 'btn') => { const x = h('button', { class: cls, text: t(k) }); x.onclick = fn; return x; };
   const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); };

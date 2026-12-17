@@ -8,7 +8,7 @@
 // Módulo puro: recibe pdf-lib, fontkit y los bytes de las fuentes, y devuelve los
 // bytes del PDF. En el navegador los carga cargarPDF(); en las pruebas, Node.
 
-import { plan, BLOQUES, EJERCICIOS, CONCIENCIA, MOMENTOS, INTENCION, AYUDA, DIR, SIGNO } from './entrega.js';
+import { plan, bloqueInfo, rotuloBloque, concienciaDe, MOMENTOS, INTENCION, AYUDA, DIR, SIGNO } from './entrega.js';
 
 const CM = 72 / 2.54;
 const A4 = [595.28, 841.89];
@@ -432,9 +432,9 @@ function paginaEscritura(Z, E, P) {
   c = encabezadoKit(Z, c, 'Para seguir', 'Tu escritura en este poema', 'Un poema muestra el texto y también a quien lo escribe. Esto es lo que este dejó ver de tu escritura, y por dónde seguir.');
 
   const capas = [
-    P.fuerte && ['Ya sabés', BLOQUES[P.fuerte].capacidad, false],
-    P.foco && ['Tu foco', BLOQUES[P.foco].capacidad, true],
-    P.abrir && ['Por abrir', P.abrir.bloque && P.abrir.bloque !== P.fuerte ? BLOQUES[P.abrir.bloque].capacidad : `«${P.abrir.cita}»`, false],
+    P.fuerte && ['Ya sabés', bloqueInfo(P.fuerte, E).capacidad, false],
+    P.foco && ['Tu foco', bloqueInfo(P.foco, E).capacidad, true],
+    P.abrir && ['Por abrir', P.abrir.bloque && P.abrir.bloque !== P.fuerte ? bloqueInfo(P.abrir.bloque, E).capacidad : `«${P.abrir.cita}»`, false],
   ].filter(Boolean);
   if (capas.length) {
     const g = 8, w = (KW - 2 * g) / 3;
@@ -453,7 +453,7 @@ function paginaEscritura(Z, E, P) {
     c.y -= 10;
   }
   P.tarjetas.forEach((t, k) => {
-    const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')} · ` : ''}${t.kit} del Kit` : t.dir === 'explorar' ? `«${t.cita}»${t.v ? ` (v. ${t.v})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
+    const porque = t.dir === 'reparar' ? `${t.notas.length ? `Por ${t.notas.length > 1 ? 'las notas' : 'la nota'} ${t.notas.join(', ')}` : ''}${t.kit ? `${t.notas.length ? ' · ' : ''}${t.kit} del Kit` : ''}` : t.dir === 'explorar' ? `«${t.cita}»${t.v ? ` (v. ${t.v})` : ''}` : 'Lo que este poema mostró que ya sabés hacer';
     c = cajaKit(Z, c, K.l, KW, (d, i) => {
       // cabecera de la tarjeta: número, dirección, título y bloque
       const hc = 16;
@@ -466,7 +466,7 @@ function paginaEscritura(Z, E, P) {
         const xd = Z.dibujar(pg, dir, i.x + 20, cy - 2.5);
         Z.dibujar(pg, [{ t: t.titulo, f: 'o5', s: 10.5, c: COLOR.tinta }], xd + 6, cy - 3.6);
         if (t.b) {
-          const ch = [{ t: `${t.b} · ${BLOQUES[t.b].nombre}`, f: 'o4', s: 7.5, c: COLOR.gris }];
+          const ch = [{ t: rotuloBloque(t.b, E), f: 'o4', s: 7.5, c: COLOR.gris }];
           const wc = Z.ancho(ch) + 10;
           Z.caja(pg, i.x + i.w - wc, cy + 6, wc, 12, { r: 6, fondo: COLOR.blanco, borde: COLOR.linea });
           Z.dibujar(pg, ch, i.x + i.w - wc + 5, cy - 2.6);
@@ -503,7 +503,7 @@ function paginaProceso(Z, E, P) {
   const p = Z.nueva(K, cabeceraKit(Z, E));
   let c = { p, y: p.y0 };
   c = encabezadoKit(Z, c, 'Toma de conciencia', 'Tu próximo proceso', 'No es una lista para el poema, sino para vos mientras escribís. Marcá lo que notaste; lo que no marques, miralo la próxima vez.');
-  const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [CONCIENCIA[b], b])];
+  const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [concienciaDe(b, E), b])];
 
   // tres momentos, con casillas
   const g = 8, w = (KW - 2 * g) / 3;
@@ -597,8 +597,8 @@ function paginaProceso(Z, E, P) {
   const ficha = [
     E.patron && ['Patrón que vuelve', [...cuerpo(E.patron.texto)], E.patron.formal ? formalPiezas(E.patron.formal, 10.5) : null],
     E.recurso && ['Recurso incorporado', cuerpo(E.recurso)],
-    P.fuerte && ['Lo que no hay que perder', cuerpo(`${BLOQUES[P.fuerte].capacidad}${R.conservar[0] ? `, como en «${R.conservar[0].cita}»` : ''}.`)],
-    P.despues.length && ['Para más adelante', cuerpo(P.despues.map((b) => `${b} · ${BLOQUES[b].nombre}`).join('; '))],
+    P.fuerte && ['Lo que no hay que perder', cuerpo(`${bloqueInfo(P.fuerte, E).capacidad}${R.conservar[0] ? `, como en «${R.conservar[0].cita}»` : ''}.`)],
+    P.despues.length && ['Para más adelante', cuerpo(P.despues.map((b) => rotuloBloque(b, E)).join('; '))],
   ].filter(Boolean);
   const fw = (KW - 14) / 2;
   for (let k = 0; k < ficha.length; k += 2) {

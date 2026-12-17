@@ -19,7 +19,7 @@ import { text, verseNumbers, isVerse } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { normEnd } from './heads.js';
 import { citaMLA, fechaLarga } from './cita.js';
-import { BLOQUE_DE_OPERADOR, DIRECCION, BLOQUES, plan } from './entrega.js';
+import { BLOQUE_DE_OPERADOR, DIRECCION, bloqueInfo, plan } from './entrega.js';
 
 /** Operadores que se explican en las notas (elaboración y espera son estados, no cambios). */
 const EXPLICADOS = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado', 'expansion', 'condensacion', 'integracion'];
@@ -185,6 +185,7 @@ export function datosEntrega(doc, { mentor = '', fecha, previos = [], version = 
     marcas,
     trayectoria: trayectoriaDe(doc, notasAuto, avance),
     foco: ed.foco || null,
+    bloques: ed.bloques || {}, // categorías propias usadas en este poema
     previos,
     lecturaModelo: ed.lecturaModelo?.obra ? ed.lecturaModelo : null,
     patron: ed.patron?.texto ? ed.patron : null,
@@ -225,7 +226,7 @@ export function devolucionTexto(E) {
     if (E.cierre) out.push('', E.cierre);
     out.push('');
   }
-  if (P.foco) out.push('TU FOCO', '', BLOQUES[P.foco].capacidad, P.objetivo, `Cómo vas a saber que lo lograste: ${P.logro}`, '');
+  if (P.foco) out.push('TU FOCO', '', bloqueInfo(P.foco, E).capacidad, P.objetivo, `Cómo vas a saber que lo lograste: ${P.logro}`, '');
   P.tarjetas.forEach((t, i) => out.push(`${i + 1}. ${t.titulo}. ${t.consigna}`));
   if (P.tarjetas.length) out.push('');
   if (E.lecturaModelo) out.push(`Lectura modelo: ${E.lecturaModelo.obra}${E.lecturaModelo.pregunta ? ' ' + E.lecturaModelo.pregunta : ''}`, '');
