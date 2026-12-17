@@ -673,6 +673,21 @@ export function moveLines(doc, ids, at) {
   return true;
 }
 
+/**
+ * Mete versos enteros dentro de otro verso, en el hueco `index` (contado antes de sacarlos):
+ * sus palabras entran en orden y los versos de origen, ya vacíos, desaparecen.
+ */
+export function linesIntoLine(doc, ids, toLineId, index) {
+  if (ids.includes(toLineId)) return false;
+  const src = doc.cur.filter((l) => ids.includes(l.id) && isVerse(l));
+  const wids = src.flatMap((l) => l.ws);
+  if (!wids.length) return false;
+  if (!moveWords(doc, wids, toLineId, index)) return false;
+  doc.cur = doc.cur.filter((l) => !(ids.includes(l.id) && isVerse(l) && !l.ws.length));
+  tidy(doc);
+  return true;
+}
+
 /** Mueve varias palabras juntas, en su orden, al hueco `index` de un verso (contado antes de sacarlas). */
 export function moveWords(doc, wids, toLineId, index) {
   const li = lineIndex(doc, toLineId);

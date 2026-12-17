@@ -1,18 +1,22 @@
-// Gramática de gestos (docs/DISENO.md). Umbral de quietud: 0,5 s.
+// Gramática de gestos (docs/DISENO.md). Umbral de quietud: un cuarto de segundo con el dedo,
+// medio segundo con el lápiz o el mouse.
 //
 // Palabra:   un toque → seleccionarla (otro toque la suelta); doble toque → todo el verso;
 //            tocar y deslizar enseguida → seleccionar como un texto: palabra a palabra en el
 //            verso y, al pasar a otro verso, todo lo que queda entre medio (si se empieza sobre
 //            la selección, se extiende desde su ancla);
-//            quieto medio segundo y mover → se levanta (o toda la selección, si está seleccionada);
-//            quieto y soltar sin mover → reescribirla (varias palabras separadas por espacios entran todas;
-//            vacía, la palabra va a En espera).
+//            quieto y mover → se levanta (o toda la selección, si está seleccionada);
+//            quieto y soltar sin mover → queda seleccionada; si se sostuvo más de 0,7 s, reescribirla
+//            (varias palabras separadas por espacios entran todas; vacía, la palabra va a En espera).
 // Verso vacío: un toque → escribir en él.
 // Número:    un toque → seleccionar el verso; quieto y mover → se levanta el verso (o el bloque seleccionado);
 //            deslizar por la columna de números → seleccionar varios versos;
 //            doble toque → unir con el verso de arriba.
-// Blanco del verso: doble toque entre palabras → cortar; a la derecha → verso nuevo;
-//            a la izquierda de la primera palabra → unir con el de arriba.
+// Blanco del verso: doble toque entre palabras (o en el borde de una palabra, junto al hueco) → cortar;
+//            a la derecha → verso nuevo; a la izquierda o sobre la primera letra → unir con el de arriba;
+//            quieto → se levanta el verso (o los versos seleccionados) y se puede llevar entre versos
+//            o dentro de un verso, entre palabras; soltar sin mover → queda seleccionado.
+// Mientras algo está levantado, cerca del borde de arriba o de abajo la página se desplaza sola.
 // En espera: quieto y mover una unidad → devolverla al poema o llevarla a Elaborar.
 // Elaborar:  quieto y mover una tarjeta → reintegrar en ese lugar.
 // Destinos:  En espera, Elaborar, entre versos, entre palabras.
@@ -20,9 +24,13 @@
 import * as M from './model.js';
 import { t } from './i18n.js';
 
-export const HOLD = 500;
+export const HOLD = 500; // lápiz y mouse
+export const HOLD_DEDO = 250; // dedo
+const EDITAR = 700; // sostener sin mover más que esto reescribe la palabra
 const SLOP = 8;
-const DOUBLE = 320;
+const DOUBLE = 400;
+const DOUBLE_DIST = 32;
+const BORDE_HUECO = 12; // px desde el hueco entre palabras que todavía cuentan como hueco
 
 export function attachGestures(root, api) {
   // api: { doc(), apply(label, fn), sel(), setSel(sel), clearSel(), select(wid), edit(span), confirm(msg) }
@@ -50,16 +58,18 @@ export function attachGestures(root, api) {
     const num = inCur ? e.target.closest('.num') : null;
     const line = inCur ? e.target.closest('.line') : null;
     p = {
-      id: e.pointerId, x: e.clientX, y: e.clientY, lifted: false, moved: false,
+      id: e.pointerId, x: e.clientX, y: e.clientY, lifted: false, moved: false, t0: performance.now(),
       w: w?.dataset.w, wEl: w, num: !!num, line: line?.dataset.id,
       unit: unitEl?.dataset.unit, unitEl, card: cardEl?.dataset.ecard, cardEl,
     };
     if (w) p.anchor = selected(p.w) ? farEnd(p.w) : p.w; // sobre la selección, se extiende: queda fijo el extremo lejano
     if (num) p.rangeFrom = p.line;
-    if (w || num || unitEl || cardEl) {
+    // el blanco de un verso: quieto, se levanta el verso entero
+    p.blank = !!(line && !w && !num && !l0);
+    if (w || num || unitEl || cardEl || p.blank) {
       try { root.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
       // al marcar no se levanta ni se reescribe: mantener el dedo es solo seleccionar más despacio
-      if (!marcando) p.timer = setTimeout(() => lift(), HOLD);
+      if (!marcando) p.timer = setTimeout(() => lift(), e.pointerType === 'touch' ? HOLD_DEDO : HOLD);
     }
   });
 
@@ -83,21 +93,63 @@ export function attachGestures(root, api) {
     }
     p.moved = true;
     e.preventDefault();
+    p.cx = e.clientX; p.cy = e.clientY;
     p.ghost.style.left = e.clientX + 'px';
     p.ghost.style.top = e.clientY + 'px';
     p.target = target(e.clientX, e.clientY);
+    desplazar();
   });
+
+  // ---------- desplazamiento solo, con algo levantado ----------
+
+  /** Franjas de arriba y de abajo donde la página se desplaza: por debajo de la barra superior y por encima de la inferior. */
+  function franjas() {
+    const vv = window.visualViewport;
+    const alto = vv ? vv.height : innerHeight;
+    const top = document.querySelector('.top')?.getBoundingClientRect().bottom || 0;
+    const rail = document.querySelector('.rail');
+    const rr = rail?.getBoundingClientRect();
+    const abajo = rr && rr.top > alto / 2 && rr.top < alto ? rr.top : alto;
+    return { arriba: Math.max(0, top) + 56, abajo: abajo - 56 };
+  }
+
+  function desplazar() {
+    if (!p?.lifted || p.rueda) return;
+    const paso = () => {
+      if (!p?.lifted) return;
+      const { arriba, abajo } = franjas();
+      const y = p.cy ?? p.y;
+      // lento cerca del borde, algo más rápido cuanto más se acerca
+      let v = 0;
+      if (y < arriba) v = -Math.min(10, 2 + (arriba - y) / 6);
+      else if (y > abajo) v = Math.min(10, 2 + (y - abajo) / 6);
+      if (!v) { p.rueda = null; return; }
+      const antes = scrollY;
+      scrollBy(0, v);
+      if (scrollY !== antes) p.target = target(p.cx ?? p.x, y);
+      p.rueda = requestAnimationFrame(paso);
+    };
+    p.rueda = requestAnimationFrame(paso);
+  }
 
   const end = (e, cancelled) => {
     if (!p || e.pointerId !== p.id) return;
     clearTimeout(p.timer);
     const g = p;
     p = null;
+    if (g.rueda) cancelAnimationFrame(g.rueda);
     cleanup(g);
     if (g.mode === 'range' || g.mode === 'flow') return;
     if (g.lifted) {
       if (cancelled) return;
-      if (!g.moved && g.what === 'word' && g.wEl) return api.edit(g.wEl);
+      if (!g.moved) {
+        // soltar sin mover: lo levantado queda seleccionado; con la palabra sostenida un rato, reescribirla
+        if (g.what === 'word' && g.wEl && performance.now() - g.t0 >= EDITAR) return api.edit(g.wEl);
+        if (g.what === 'word') return api.setSel({ lines: [], words: [g.w] });
+        if (g.what === 'words') return api.setSel({ lines: [], words: g.ids });
+        if (g.what === 'lines') return api.setSel({ lines: g.ids, words: [] });
+        return;
+      }
       return drop(g);
     }
     if (cancelled || g.moved) return;
@@ -196,25 +248,26 @@ export function attachGestures(root, api) {
       p.unitKind = k;
       ghost.textContent = p.unitEl.textContent.trim().slice(0, 60);
       els.push(p.unitEl);
-    } else if (p.num && sel.lines.has(p.line) && sel.lines.size > 1) {
+    } else if ((p.num || p.blank) && sel.lines.has(p.line) && sel.lines.size > 1) {
       p.what = 'lines';
       p.ids = [...sel.lines];
       ghost.classList.add('line-ghost');
-      ghost.textContent = t('seleccion', { n: p.ids.length });
+      versosEnFantasma(ghost, p.ids);
       p.ids.forEach((id) => els.push(root.querySelector(`.line[data-id="${id}"]`)));
-    } else if (p.num) {
+    } else if (p.num || p.blank) {
+      const lineEl = root.querySelector(`.poem[data-which=cur] .line[data-id="${p.line}"]`);
+      if (!lineEl) { p.lifted = false; return; }
       p.what = 'lines';
       p.ids = [p.line];
-      const lineEl = root.querySelector(`.line[data-id="${p.line}"]`);
       ghost.classList.add('line-ghost');
-      ghost.textContent = lineEl.querySelector('.ws').textContent;
+      ghost.textContent = lineEl.querySelector('.ws')?.textContent || ' ';
       els.push(lineEl);
     } else if (p.w && sel.lines.size && selected(p.w)) {
       // la palabra está en versos seleccionados enteros: se levantan esos versos
       p.what = 'lines';
       p.ids = [...sel.lines];
       ghost.classList.add('line-ghost');
-      ghost.textContent = p.ids.length > 1 ? t('seleccion', { n: p.ids.length }) : root.querySelector(`.line[data-id="${p.ids[0]}"] .ws`)?.textContent;
+      versosEnFantasma(ghost, p.ids);
       p.ids.forEach((id) => els.push(root.querySelector(`.line[data-id="${id}"]`)));
     } else if (p.w && sel.words.has(p.w) && sel.words.size > 1) {
       p.what = 'words';
@@ -233,6 +286,15 @@ export function attachGestures(root, api) {
     document.body.append(ghost);
     p.ghost = ghost;
     navigator.vibrate?.(8);
+  }
+
+  /** El fantasma de varios versos muestra los versos mismos, en relieve (hasta cinco y un renglón «…»). */
+  function versosEnFantasma(ghost, ids) {
+    const filas = ids.map((id) => root.querySelector(`.poem[data-which=cur] .line[data-id="${id}"] .ws`)?.textContent || ' ');
+    const ver = filas.length > 5 ? [...filas.slice(0, 4), '…'] : filas;
+    ghost.classList.add('varios');
+    ghost.replaceChildren(...ver.map((x) => { const d = document.createElement('div'); d.textContent = x; return d; }));
+    if (filas.length > 1) ghost.title = t('seleccion', { n: filas.length });
   }
 
   function cleanup(g) {
@@ -268,7 +330,21 @@ export function attachGestures(root, api) {
     const pr = poemEl()?.getBoundingClientRect();
     if (!pr || y > pr.bottom + 40 || y < pr.top - 40) return null;
     const byLines = p.what === 'lines' || p.what === 'card' || (p.what === 'unit' && (p.unitKind === 'verso' || p.unitKind === 'bloque'));
+    // versos levantados: sobre el centro de otro verso, entre sus palabras, entran dentro de él
+    if (p.what === 'lines' && dentroDeVerso(x, y)) return wordTarget(x, y);
     return byLines ? lineTarget(y) : wordTarget(x, y);
+  }
+
+  /** ¿El dedo está en la franja central de un verso que no se está moviendo, a la altura de sus palabras? */
+  function dentroDeVerso(x, y) {
+    const l = lineAtY(y);
+    if (!l || l.classList.contains('l0') || p.ids.includes(l.dataset.id)) return false;
+    const ws = l.querySelectorAll('.w');
+    if (!ws.length) return false;
+    const r = l.getBoundingClientRect();
+    if (y < r.top + r.height * 0.3 || y > r.bottom - r.height * 0.3) return false;
+    const a = ws[0].getBoundingClientRect(), b = ws[ws.length - 1].getBoundingClientRect();
+    return x > a.left - 6 && x < b.right + 6;
   }
 
   function wordTarget(x, y) {
@@ -335,6 +411,10 @@ export function attachGestures(root, api) {
     const sel = g.what === 'lines' ? { lines: g.ids } : { words: g.ids };
     if (tg.zone === 'tray') return done(api.apply(t('op_espera'), (d) => M.selectionToTray(d, sel) !== false));
     if (tg.zone === 'elab') return done(api.apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null));
+    if (g.what === 'lines' && tg.line) {
+      if (!(await api.confirm(t(g.ids.length > 1 ? 'confirmarVersosDentro' : 'confirmarVersoDentro')))) return;
+      return done(api.apply(t('op_versosDentro'), (d) => M.linesIntoLine(d, g.ids, tg.line, tg.index)));
+    }
     if (g.what === 'lines') return done(api.apply(g.ids.length > 1 ? t('op_moverSeleccion') : t('op_moverVerso'), (d) => M.moveLines(d, g.ids, tg.at)));
     if (tg.line) return done(api.apply(t('op_moverSeleccion'), (d) => M.moveWords(d, g.ids, tg.line, tg.index)));
   }
@@ -343,7 +423,9 @@ export function attachGestures(root, api) {
 
   function tap(e, g) {
     const now = performance.now();
-    const isDouble = lastTap && now - lastTap.at < DOUBLE && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 24;
+    const isDouble = lastTap && now - lastTap.at < DOUBLE && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < DOUBLE_DIST;
+    // en un doble toque vale el lugar del primer toque: el segundo suele caer corrido
+    const x0 = isDouble ? lastTap.x : e.clientX;
     lastTap = isDouble ? null : { at: now, x: e.clientX, y: e.clientY };
     if (g.w && !isDouble) {
       // un toque selecciona la palabra; otro toque sobre la única seleccionada la suelta
@@ -364,18 +446,45 @@ export function attachGestures(root, api) {
     if (g.num) api.clearSel();
     if (g.unit || g.card) return;
     if (g.w && !g.line) return api.setSel({ lines: [], words: [...g.wEl.closest('.l0').querySelectorAll('.w')].map((el) => el.dataset.w) }); // doble toque en el título: todo el título
-    if (g.w) return api.setSel({ lines: [g.line], words: [] }); // doble toque: todo el verso
+    if (g.w) {
+      // un doble toque en el borde de una palabra, junto al hueco, corta o une como sobre el blanco
+      const r = bordeDeVerso(g.line, x0);
+      if (r) return r;
+      return api.setSel({ lines: [g.line], words: [] }); // doble toque: todo el verso
+    }
     if (!g.line) return;
     if (g.num) return api.apply(t('op_unir'), (d) => M.joinLine(d, g.line));
     const lineEl = root.querySelector(`.line[data-id="${g.line}"]`);
     if (!lineEl || !lineEl.closest('.poem[data-which=cur]')) return;
     const words = [...lineEl.querySelectorAll('.w')];
-    const x = e.clientX;
+    const x = x0;
     if (!words.length || x > words[words.length - 1].getBoundingClientRect().right) {
       return api.apply(t('op_versoNuevo'), (d) => M.insertLine(d, g.line));
     }
-    if (x < words[0].getBoundingClientRect().left) return api.apply(t('op_unir'), (d) => M.joinLine(d, g.line));
+    if (x < words[0].getBoundingClientRect().left) return unir(g.line);
     const at = words.findIndex((w) => x < w.getBoundingClientRect().left);
-    if (at > 0) return api.apply(t('op_cortar'), (d) => M.splitLine(d, g.line, at) !== null);
+    if (at > 0) return cortar(g.line, at);
+  }
+
+  function unir(lineId) { api.clearSel(); return api.apply(t('op_unir'), (d) => M.joinLine(d, lineId)); }
+  function cortar(lineId, at) { api.clearSel(); return api.apply(t('op_cortar'), (d) => M.splitLine(d, lineId, at) !== null); }
+
+  /**
+   * Un dedo no acierta a un hueco de pocos píxeles: cerca del hueco entre dos palabras se corta ahí;
+   * sobre la primera letra del verso, se une con el de arriba. El margen se achica en palabras cortas.
+   */
+  function bordeDeVerso(lineId, x) {
+    const lineEl = root.querySelector(`.poem[data-which=cur] .line[data-id="${lineId}"]`);
+    if (!lineEl) return null;
+    const rs = [...lineEl.querySelectorAll('.w')].map((w) => w.getBoundingClientRect());
+    if (!rs.length) return null;
+    const margen = (r) => Math.min(BORDE_HUECO, r.width * 0.3);
+    if (x < rs[0].left + margen(rs[0])) return unir(lineId);
+    for (let i = 1; i < rs.length; i++) {
+      const hueco = (rs[i - 1].right + rs[i].left) / 2;
+      const m = Math.min(margen(rs[i - 1]), margen(rs[i])) + (rs[i].left - rs[i - 1].right) / 2;
+      if (Math.abs(x - hueco) <= m) return cortar(lineId, i);
+    }
+    return null;
   }
 }

@@ -149,3 +149,13 @@ test('el título es el verso 0, con palabras propias que conservan su identidad'
   assert.deepEqual(n.tit.ws.map((w) => n.words[w].t), ['Viejo', 'título']);
   assert.equal(viejo.words[n.tit.ws[0]], undefined, 'no toca el documento leído');
 });
+
+test('linesIntoLine: versos enteros entran entre palabras de otro verso y desaparecen', () => {
+  const d = M.createDoc('uno dos\ntres cuatro\ncinco seis\nsiete');
+  const [a, b, c, e] = d.cur;
+  assert.ok(M.linesIntoLine(d, [b.id, c.id], e.id, 0));
+  assert.equal(d.cur.length, 2);
+  assert.equal(M.lineText(d, d.cur[1]), 'tres cuatro cinco seis siete');
+  assert.equal(M.lineText(d, d.cur[0]), 'uno dos');
+  assert.equal(M.linesIntoLine(d, [a.id], a.id, 1), false);
+});

@@ -513,3 +513,11 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 
 - En pantallas angostas la barra inferior muestra solo íconos (40×40, sin rótulos); el nombre de cada botón queda en `title` y `aria-label`. Así no se superponen las palabras y la barra ocupa una sola franja baja.
 - Enfoque: en la vista Inicio, un doble toque sobre la hoja sube la barra superior y baja la inferior; queda solo el poema con su numeración. Otro doble toque las devuelve. La primera vez se muestra una ayuda breve. Al cambiar de vista se sale del Enfoque.
+
+## Gestos más fáciles con el dedo (17-12-2026)
+
+- Quietud: un cuarto de segundo con el dedo (medio segundo con lápiz o mouse) levanta lo que está debajo. Soltar sin mover deja eso seleccionado; sostener más de 0,7 s sobre una palabra y soltar la reescribe.
+- Sostener sobre el blanco de un verso lo levanta entero (o todos los versos seleccionados, si es uno de ellos). Para mover una estrofa: seleccionar sus versos (deslizar por los números o recorrer las palabras), sostener sobre cualquiera y llevarla.
+- Lo levantado flota en relieve con sombra; varios versos se ven como versos (hasta cinco). Se puede soltar entre versos o, sobre el centro de otro verso, entre sus palabras: entonces sus palabras entran en ese verso (con confirmación) y los versos de origen desaparecen (`linesIntoLine`).
+- Mientras algo está levantado, cerca del borde de arriba o de abajo (junto a las barras) la página se desplaza sola, despacio y más rápido cuanto más cerca del borde.
+- Doble toque: ventana de 0,4 s y 32 px; vale el lugar del primer toque. Cerca del hueco entre dos palabras (hasta 12 px, menos en palabras cortas) corta el verso ahí; sobre la primera letra del verso lo une con el de arriba; en el centro de una palabra sigue seleccionando el verso.
