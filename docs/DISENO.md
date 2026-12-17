@@ -249,6 +249,8 @@ Una línea divisoria que se arrastra. Tres pestañas:
    - Valoración: sin responder → de acuerdo · lo conversamos.
    - La aplicación propone «¿ya está hecha?» cuando el verso de una tarea cambió.
 
+**Hecho (17-12-2026).** Botón Cuaderno en el costado; el panel ocupa la parte de abajo y la línea divisoria se arrastra (el alto queda guardado). Esquema: varios por poema; el nombre es la raíz; se escribe como lista (Enter, Tab, Mayúscula + Tab; Borrar en una rama vacía la quita); Anclar engancha una rama a las palabras seleccionadas y muestra sus versos (tocarla en el dibujo las muestra en el poema); árbol, llaves o cadena (la cadena une cada rama con la siguiente en orden de lectura); «binario» aparece solo y el binario estricto señala lo que no lo es; en el Registro se escribe con corchetes: `«La semilla»[«Encierro»[«tierra» (v1), «oscuras»], «Espera»]`. Registro: todo junto, con filtros (lápiz, marcas, fundamentos, esquemas; el filtro por autor y guardado queda para cuando haya más de un autor); tocar una línea muestra sus palabras en el poema; Quitar la borra del poema; los Fundamentos van ahí mientras el Cuaderno está abierto. Lista: una tarea se engancha a las palabras seleccionadas; si se reescriben, sigue en su verso. Lógica pura en `js/esquema.js` y `js/lista.js`; el panel, en `js/cuaderno.js`.
+
 ## Operadores
 
 | Operador | Símbolo |

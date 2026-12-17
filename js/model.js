@@ -147,6 +147,10 @@ export function normalize(doc) {
   if ('materiales' in d) { const mat = limpiarMateriales(d.materiales); if (mat) d.materiales = mat; else delete d.materiales; }
   // lo que el mentor corrigió en la vista previa de la devolución (js/devolucion.js)
   if ('entrega' in d) { const e = limpiarEntrega(d.entrega); if (e) d.entrega = e; else delete d.entrega; }
+  // esquemas del Cuaderno (js/esquema.js)
+  d.schemas = limpiarEsquemas(d.schemas);
+  // Lista para el alumno (js/lista.js)
+  if ('lista' in d) { const l = limpiarLista(d.lista); if (l.length) d.lista = l; else delete d.lista; }
   // operadores confirmados y fundamentos de cada verso (js/fundamentos.js)
   if ('fundamentos' in d) { const f = limpiarFundamentos(d.fundamentos); if (f) d.fundamentos = f; else delete d.fundamentos; }
   if (!d.words || !Array.isArray(d.orig) || !Array.isArray(d.cur)) throw new Error('Faltan el texto o los versos');
@@ -176,6 +180,32 @@ export function limpiarFundamentos(F) {
     if (Object.keys(x).length) out[k] = x;
   }
   return Object.keys(out).length ? out : null;
+}
+
+/** Limpia doc.schemas al abrir un documento guardado. */
+export function limpiarEsquemas(S) {
+  if (!Array.isArray(S)) return [];
+  return S.filter((e) => e && Array.isArray(e.nodos)).map((e) => {
+    const nodos = e.nodos.filter((n) => n && typeof n.id === 'string').map((n) => ({ id: n.id, nivel: Math.max(0, Math.floor(+n.nivel || 0)), t: String(n.t ?? '').slice(0, 200), ws: Array.isArray(n.ws) ? n.ws.filter((w) => typeof w === 'string') : [] }));
+    // ningún salto de más de un nivel
+    nodos.forEach((n, i) => { n.nivel = i === 0 ? 0 : Math.min(n.nivel, nodos[i - 1].nivel + 1); });
+    return { id: typeof e.id === 'string' ? e.id : uid('e'), nombre: String(e.nombre ?? '').slice(0, 120), vista: ['arbol', 'llaves', 'cadena'].includes(e.vista) ? e.vista : 'arbol', estricto: !!e.estricto, nodos: nodos.length ? nodos : [{ id: uid('n'), nivel: 0, t: '', ws: [] }] };
+  });
+}
+
+/** Limpia doc.lista (js/lista.js) al abrir un documento guardado. */
+export function limpiarLista(L) {
+  if (!Array.isArray(L)) return [];
+  return L.filter((t) => t && typeof t.texto === 'string' && t.texto.trim()).map((t) => ({
+    id: typeof t.id === 'string' ? t.id : uid('t'),
+    at: Number(t.at) || 0,
+    texto: t.texto.slice(0, 1000),
+    ws: Array.isArray(t.ws) ? t.ws.filter((w) => typeof w === 'string') : [],
+    ls: Array.isArray(t.ls) ? t.ls.filter((w) => typeof w === 'string') : [],
+    foto: typeof t.foto === 'string' ? t.foto : '',
+    estado: t.estado === 'hecha' ? 'hecha' : 'pendiente',
+    valoracion: ['sin', 'acuerdo', 'conversar'].includes(t.valoracion) ? t.valoracion : 'sin',
+  }));
 }
 
 /** Limpia doc.entrega al abrir un documento guardado (solo textos, números y marcas de quitar). */

@@ -5,9 +5,11 @@ import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t, getLang } from './i18n.js';
 const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h } from './render.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
 import * as FU from './fundamentos.js';
+import * as ESQ from './esquema.js';
+import { createCuaderno } from './cuaderno.js';
 import { OPERATORS } from './diff.js';
 import { COLORS, STYLES, LEYENDAS, leyenda, mergeLegend, colorLabel } from './legend.js';
 import { strokeRegister } from './registro.js';
@@ -89,7 +91,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', cuadernoRail: 'cuaderno', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -613,17 +615,19 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), registro(doc, registroDe), fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), ui.mk.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on);
   pencil.render(curPoem(), doc);
   hilos(curPoem(), doc, lg);
+  cuaderno.panel(inElab ? null : doc);
+  $('#cuadernoRail').setAttribute('aria-pressed', String(cuaderno.ui.on));
   applyVeil();
   if (!inElab) tipoMenu(doc);
   scrollTo(0, scroll);
@@ -699,6 +703,59 @@ function selBar() {
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
     b(t('quitarSeleccion'), done));
 }
+
+// ---------- Cuaderno ----------
+
+/** Palabras de un trazo del lápiz (para mostrarlas desde el Registro). */
+function palabrasTrazo(doc, s) {
+  if (s.ws?.length) return s.ws;
+  if (s.line) return [doc.tit, ...doc.cur].find((l) => l?.id === s.line)?.ws || [];
+  if (s.type === 'nido') return [doc.tit, ...doc.cur].filter((l) => l && (l.id === s.la || l.id === s.lb)).flatMap((l) => l.ws);
+  return [s.w, s.w0, s.w1, s.raw?.w].filter(Boolean);
+}
+
+/** Todas las líneas del Registro, con su tipo, para el Cuaderno (filtros y edición desde ahí). */
+function registroLineas(doc) {
+  const lg = legendOf(doc);
+  const hex = (c) => COLORS.find((x) => x.id === c)?.hex;
+  const out = [];
+  const r = strokeRegister(doc);
+  if (r.themes) out.push({ v: -1, tipo: 'lapiz', text: t('formaTematica') + ': ' + r.themes });
+  for (const x of r.lines) {
+    const s = doc.strokes.find((y) => y.id === x.id);
+    out.push({ ...x, tipo: 'lapiz', nodo: sups(x.text), ws: s ? palabrasTrazo(doc, s) : [], quitable: !!s });
+  }
+  for (const x of marcasRegister(doc, lg)) {
+    const m = doc.marks.find((y) => y.id === x.id);
+    out.push({ ...x, tipo: 'marcas', color: hex(x.color), ws: m ? m.ws : [], quitable: !!m });
+  }
+  for (const x of FU.registroFundamentos(doc, getLangSafe())) out.push({ ...x, tipo: 'fundamentos' });
+  doc.schemas.forEach((e) => out.push({ v: Infinity, id: e.id, tipo: 'esquemas', text: ESQ.esquemaTexto(doc, e), ws: e.nodos.flatMap((n) => n.ws) }));
+  return out.sort((a, b) => a.v - b.v);
+}
+
+/** Muestra en el poema las palabras de una anotación: un destello breve, a la vista. */
+function destello(ws) {
+  const els = ws.map((w) => main.querySelector(`.poem[data-which=cur] .w[data-w="${w}"]`)).filter(Boolean);
+  if (!els.length) { toast(t('noEstaEnPoema')); return; }
+  els[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  els.forEach((e) => { e.classList.remove('destello'); void e.offsetWidth; e.classList.add('destello'); });
+  setTimeout(() => els.forEach((e) => e.classList.remove('destello')), 1800);
+}
+
+const cuaderno = createCuaderno({
+  doc: () => hist?.doc,
+  apply: (label, fn) => apply(label, fn),
+  draw: () => draw(),
+  toast: (m) => toast(m),
+  selWords: () => (hist ? palabrasSel(hist.doc) : []),
+  clearSel: () => clearSel(),
+  registroLineas,
+  fundamentos: (doc) => fundamentosPanel(doc),
+  flash: destello,
+  quitar: (id) => apply(t('quitar'), (d) => M.removeAnnotation(d, id)),
+  get store() { return store; },
+});
 
 // ---------- operadores y fundamentos ----------
 
@@ -1062,6 +1119,7 @@ function wire() {
   $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };
   $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; pencil.toggle(); };
   $('#marcar').onclick = () => abrirMarcar();
+  $('#cuadernoRail').onclick = () => cuaderno.toggle();
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hist) { pencil.render(curPoem(), hist.doc); hilos(curPoem(), hist.doc, legendOf(hist.doc)); } }, 120); });
@@ -1183,6 +1241,7 @@ async function boot() {
   if (s.uso) ui.uso = s.uso;
   if (Array.isArray(s.etiquetasPropias)) ui.propias = s.etiquetasPropias;
   if (Array.isArray(s.ocultas)) ui.ocultas = s.ocultas;
+  if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();

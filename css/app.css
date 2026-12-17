@@ -398,3 +398,66 @@ svg.hilos { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
 .luso .n { min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 10px; text-align: center; }
 .luso.op { cursor: default; }
 @media (max-width: 700px) { .listauso .lnombre { width: 100%; } }
+
+/* ---------- Cuaderno: panel inferior, pantalla dividida (js/cuaderno.js) ---------- */
+:root { --cuaderno: 42dvh; }
+body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
+#cuaderno { position: fixed; left: 0; right: 0; bottom: 0; height: var(--cuaderno); z-index: 30; display: flex; flex-direction: column;
+  background: var(--paper); border-top: 1px solid var(--rule); box-shadow: 0 -6px 18px #0000000f; font: 14px/1.45 var(--sans); color: var(--ink); }
+@media (min-width: 701px) { #cuaderno { left: var(--rail); } .app.norail ~ #cuaderno { left: 0; } }
+.cu-div { display: grid; place-items: center; height: 16px; margin-top: -8px; cursor: row-resize; touch-action: none; }
+.cu-div span { width: 56px; height: 5px; border-radius: 3px; background: var(--rule); }
+.cu-div:focus-visible span, .cu-div:hover span { background: var(--mute); }
+.cu-cab { display: flex; align-items: center; gap: 8px; padding: 0 14px 6px; border-bottom: 1px solid var(--rule); }
+.cu-tabs { display: flex; gap: 4px; flex: 1; }
+.cu-tab { height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--mute); font: 500 14px var(--sans); cursor: pointer; }
+.cu-tab[aria-selected=true] { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.cu-cuerpo { flex: 1; overflow-y: auto; padding: 10px clamp(12px, 3vw, 32px) 24px; }
+.cu-ayuda { margin: 6px 0; color: var(--mute); font-size: 12px; }
+.cu-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.cu-fila select, .cu-nombre, .cu-nueva { height: 32px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: 16px var(--sans); }
+.cu-nombre { min-width: 14em; flex: 1; }
+.cu-nueva { flex: 1; min-width: 14em; }
+.cu-check { display: inline-flex; align-items: center; gap: 5px; color: var(--mute); font-size: 13px; }
+.cu-esqs { display: flex; flex-wrap: wrap; gap: 4px; }
+.cu-esqs .chip[aria-pressed=true] { border-color: var(--ink); }
+.cu-dos { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .cu-dos { grid-template-columns: 1fr; } }
+.cu-nodos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cu-nodos li { display: flex; align-items: center; gap: 5px; }
+.cu-nodos input { flex: 1; min-width: 6em; height: 30px; padding: 0 8px; border: 1px solid transparent; border-bottom-color: var(--rule); border-radius: 6px; background: none; color: var(--ink); font: 16px var(--sans); }
+.cu-nodos input:focus { border-color: var(--ink); outline: 0; background: var(--paper); }
+.chip.ancla { height: 26px; padding: 0 9px; font-size: 12px; color: var(--mute); border-style: dashed; }
+.chip.ancla.con { border-style: solid; color: var(--ink); }
+.cu-bin { font: 11px var(--sans); font-variant: small-caps; color: var(--mute); }
+.cu-bin.fuera { color: #c8443a; }
+.cu-dibujo { overflow: auto; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); }
+.cu-svg { display: block; }
+.cu-svg .cu-arista, .cu-svg .cu-llave { fill: none; stroke: var(--mute); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.cu-svg .cu-llave { stroke: var(--ink); stroke-width: 1.5; }
+.cu-svg .cu-t { font: 14px Outfit, system-ui, sans-serif; fill: var(--ink); }
+.cu-svg .cu-t.raiz { font-weight: 500; }
+.cu-svg .cu-t.fuera { fill: #c8443a; }
+.cu-svg .cu-t.anclado { cursor: pointer; }
+.cu-svg .cu-v { fill: var(--mute); font-size: 11px; }
+.cu-svg .cu-bin-t { font: 10px Outfit, system-ui, sans-serif; font-variant: small-caps; fill: var(--mute); }
+.cu-vacio { max-width: 40em; }
+.cu-filtros { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.cu-filtros .chip[aria-pressed=true] { border-color: var(--ink); background: var(--bg); }
+.cu-rlista { margin: 0; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
+.cu-r { padding: 3px 0; }
+.cu-r.va { cursor: pointer; }
+.cu-r.va:hover .cu-rt { text-decoration: underline; text-decoration-color: var(--rule); }
+.cu-r .sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
+.cu-r .chip { height: 22px; margin-left: 6px; font-size: 12px; }
+#cuaderno .fundamentos { margin-top: 12px; padding: 0; border-top: 0; }
+.cu-tareas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cu-tarea { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--rule); }
+.cu-ttx { flex: 1; min-width: 12em; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink); font: 16px var(--sans); }
+.cu-ttx:focus { border-color: var(--ink); outline: 0; }
+.cu-ttx.hecha { color: var(--mute); }
+.chip.estado.hecha { background: #3c8c5a; border-color: #3c8c5a; color: #fff; }
+.chip.val.acuerdo { border-color: #3c8c5a; color: #3c8c5a; }
+.chip.val.conversar { border-color: #b07a2a; color: #b07a2a; }
+.w.destello { animation: destello 1.6s ease-out; }
+@keyframes destello { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--drop) 55%, transparent); background-color: color-mix(in srgb, var(--drop) 25%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
