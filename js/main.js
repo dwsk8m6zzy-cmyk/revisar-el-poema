@@ -110,7 +110,7 @@ function labels() {
 
 async function showStart(tipo = ui.tipo) {
   hist = null;
-  ui.lectura = false; document.body.classList.remove('lectura');
+  ui.lectura = false; document.body.classList.remove('lectura', 'enfoque');
   ui.tipo = B.tipoValido(tipo) || B.TIPO_INICIAL;
   store.setSettings({ tipo: ui.tipo });
   tabs?.open(null);
@@ -908,6 +908,7 @@ function draw() {
   }
   main.replaceChildren(...(ui.lectura ? [salirLectura(), content] : [elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content]).filter(Boolean));
   document.body.classList.toggle('lectura', ui.lectura);
+  if (ui.view !== 'orig') document.body.classList.remove('enfoque');
   $('#lecturaRail').setAttribute('aria-pressed', String(ui.lectura));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
   ubicarSelbar();
@@ -1970,6 +1971,19 @@ function wire() {
   $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; if (!pencil.pen.on) mostrarCapas(['lapiz']); pencil.toggle(); };
   $('#capasRail').onclick = () => panelCapas();
   $('#lecturaRail').onclick = () => alternarLectura();
+  // Enfoque: en Inicio, doble toque sobre el poema; el encabezado sube, la botonera baja y queda
+  // solo el texto con su numeración. Otro doble toque los devuelve.
+  let previo = null;
+  main.addEventListener('pointerup', (e) => {
+    if (!hist || ui.view !== 'orig' || !e.target.closest?.('.sheet') || e.target.closest('button, a, input, select, textarea')) { previo = null; return; }
+    const ahora = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (previo && ahora.at - previo.at < 400 && Math.hypot(ahora.x - previo.x, ahora.y - previo.y) < 30) {
+      previo = null;
+      const on = !document.body.classList.contains('enfoque');
+      document.body.classList.toggle('enfoque', on);
+      if (on && !ui.enfoqueVisto) { ui.enfoqueVisto = true; store.setSettings({ enfoqueVisto: true }); toast(t('enfoqueAyuda')); }
+    } else previo = ahora;
+  });
   // en la columna (y bajo el poema), tocar la esfera de una isotopía o el color de la leyenda deja solo ese
   main.addEventListener('click', (e) => {
     const x = e.target.closest?.('.leyendas [data-color]');
@@ -2122,6 +2136,7 @@ async function boot() {
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (s.anchoColumna) ui.anchoCol = s.anchoColumna;
   if (s.modoColumna) ui.modoCol = s.modoColumna;
+  if (s.enfoqueVisto) ui.enfoqueVisto = true;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
   if (Array.isArray(s.conceptosOrden)) ui.conceptosOrden = s.conceptosOrden;

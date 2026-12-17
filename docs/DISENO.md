@@ -508,3 +508,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - **El poema abre aire para sus glosas**: en Glosa, si una glosa no entra a la par de su verso, el poema deja aire antes del verso, como un códice glosado, y una línea de puntos en el margen lo distingue de un blanco entre estrofas. Al abrir una glosa para escribir, el poema no salta (cuenta con el alto que tenía cerrada).
 - Con dos columnas, la barra de lo seleccionado va centrada sobre el poema y no tapa la columna.
 - En la Biblioteca, cada poema tiene un botón para abrirlo directo en Lectura.
+
+## Celular vertical: barra compacta y Enfoque
+
+- En pantallas angostas la barra inferior muestra solo íconos (40×40, sin rótulos); el nombre de cada botón queda en `title` y `aria-label`. Así no se superponen las palabras y la barra ocupa una sola franja baja.
+- Enfoque: en la vista Inicio, un doble toque sobre la hoja sube la barra superior y baja la inferior; queda solo el poema con su numeración. Otro doble toque las devuelve. La primera vez se muestra una ayuda breve. Al cambiar de vista se sale del Enfoque.
