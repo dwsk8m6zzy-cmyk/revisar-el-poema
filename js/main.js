@@ -7,6 +7,7 @@ import { t, getLang } from './i18n.js';
 const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
 import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h, rotulos, conceptosVista, notasVista } from './render.js';
 import * as CC from './conceptos.js';
+import { registroLatex, nombreTex } from './latex.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
 import * as FU from './fundamentos.js';
 import * as ESQ from './esquema.js';
@@ -495,6 +496,36 @@ async function leave() {
   if (drive.on) drive.guardar(M.clone(doc), { toque: true }).catch(driveError);
 }
 
+// ---------- Registro en LaTeX (js/latex.js) ----------
+
+async function latexDe(doc = hist.doc) {
+  const [cfg, saves] = await Promise.all([store.settings(), store.saves(rootDoc().id)]);
+  return registroLatex(doc, { legend: legendOf(doc), lang: getLangSafe(), mentor: cfg.mentor || '', version: saves.at(-1)?.n || 0, fecha: new Date().toISOString() });
+}
+
+/** Descarga un archivo de texto (en el iPad va a Archivos, en la carpeta Descargas). */
+function bajarTexto(name, texto, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([texto], { type: type + ';charset=utf-8' }));
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+const latex = {
+  descargar: async () => { try { bajarTexto(nombreTex(hist.doc), await latexDe(), 'application/x-tex'); toast(t('latexBajado')); } catch (e) { report(e); } },
+  // Safari solo deja copiar dentro del toque: se le da la promesa del texto, no el texto ya hecho
+  copiar: async () => {
+    const texto = latexDe();
+    try {
+      if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': texto.then((x) => new Blob([x], { type: 'text/plain' })) })]);
+      else await navigator.clipboard.writeText(await texto);
+      toast(t('latexCopiado'));
+    } catch { toast(t('dv_sinCopiar')); }
+  },
+};
+
 function download(name, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
   const a = h('a', { href: url, download: name });
@@ -754,6 +785,7 @@ const cuaderno = createCuaderno({
   selWords: () => (hist ? palabrasSel(hist.doc) : []),
   clearSel: () => clearSel(),
   registroLineas,
+  latex,
   fundamentos: (doc) => fundamentosPanel(doc),
   flash: destello,
   quitar: (id) => apply(t('quitar'), (d) => M.removeAnnotation(d, id)),

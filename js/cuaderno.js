@@ -166,7 +166,10 @@ export function createCuaderno(api) {
       if (x.ws?.length) li.onclick = () => api.flash(x.ws);
       return li;
     });
-    return h('div', { class: 'cu-registro' }, filtros,
+    const exportar = api.latex ? h('div', { class: 'cu-fila cu-latex' },
+      boton(t('bajarLatex'), () => api.latex.descargar(), { class: 'chip', title: t('latexAyuda') }),
+      boton(t('copiarLatex'), () => api.latex.copiar(), { class: 'chip', title: t('latexAyuda') })) : null;
+    return h('div', { class: 'cu-registro' }, filtros, exportar,
       items.length ? h('ol', { class: 'cu-rlista' }, items) : h('p', { class: 'cu-ayuda', text: t('registroVacio') }),
       ui.filtro === 'todo' || ui.filtro === 'fundamentos' ? api.fundamentos(doc) : null,
       h('p', { class: 'cu-ayuda', text: t('registroAyuda') }));
