@@ -127,11 +127,11 @@ export function leyendaVista(usados, legend, { solo, nombrar } = {}) {
   const lang = getLang();
   const hexDe = (color) => COLORS.find((c) => c.id === color)?.hex || '#999999';
   const esIso = (color) => legend?.colors?.[color]?.kind === 'isotopia';
-  const iso = usados.filter(({ color }) => esIso(color));
-  const resto = usados.filter(({ color }) => !esIso(color));
+  const iso = usados.filter(({ color, nRes }) => esIso(color) && nRes !== 0);
+  const resto = usados.filter(({ color, nRes }) => !esIso(color) || nRes === 0);
   const isotopias = iso.length ? h('div', { class: 'isotopias' },
     h('div', { class: 'iso-tit', text: t('isotopias') }),
-    h('ul', {}, iso.map(({ color, n }) => {
+    h('ul', {}, iso.map(({ color, nRes: n }) => {
       const hex = hexDe(color);
       const label = legend.colors[color]?.label || '';
       let nombre;

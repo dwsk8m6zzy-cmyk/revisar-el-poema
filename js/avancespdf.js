@@ -166,3 +166,11 @@ export async function avancesPDF(D, { PDFLib, fontkit, fuentes }) {
   }
   return pdf.save();
 }
+
+/** Agrega las páginas de `extra` al final de `base` (los dos, bytes de PDF). */
+export async function unirPDF(base, extra, { PDFLib }) {
+  const a = await PDFLib.PDFDocument.load(base);
+  const b = await PDFLib.PDFDocument.load(extra);
+  for (const p of await a.copyPages(b, b.getPageIndices())) a.addPage(p);
+  return a.save();
+}

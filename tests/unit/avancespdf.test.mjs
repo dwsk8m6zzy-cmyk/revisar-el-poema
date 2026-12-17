@@ -57,3 +57,13 @@ test('PDF: un poema largo sigue en otra página', async () => {
   const pdf = await PDFLib.PDFDocument.load(await avancesPDF({ titulo: 'Largo', paginas: [{ titulo: 'Avance 1', escena }] }, { PDFLib, fontkit, fuentes }));
   assert.ok(pdf.getPageCount() >= 3);
 });
+
+test('unir: las páginas de la lámina van al final de la devolución', async () => {
+  const escena = { ancho: 600, alto: 100, cortes: [], prims: [{ k: 'text', x: 0, base: 30, t: 'verso', f: 'lm', s: 19, c: '#000' }] };
+  const uno = await avancesPDF({ titulo: 'A', paginas: [{ titulo: 'Uno', escena }] }, { PDFLib, fontkit, fuentes });
+  const dos = await avancesPDF({ titulo: 'B', paginas: [{ titulo: 'Dos', escena }, { titulo: 'Tres', escena }] }, { PDFLib, fontkit, fuentes });
+  const { unirPDF } = await import('../../js/avancespdf.js');
+  const pdf = await PDFLib.PDFDocument.load(await unirPDF(uno, dos, { PDFLib }));
+  assert.equal(pdf.getPageCount(), 3);
+  assert.equal(pdf.getTitle(), 'Avances de «A»');
+});

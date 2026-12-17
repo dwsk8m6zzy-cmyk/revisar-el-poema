@@ -37,7 +37,7 @@ test('borrar quita todas las capas o solo las de un color', () => {
   marcar(d, { type: 'resaltado', color: 'verde', ws: [agua] });
   marcar(d, { type: 'subrayado', color: 'azul', ws: [agua] });
   assert.equal(borrarMarcas(d, [agua], { color: 'azul' }), 1);
-  assert.deepEqual(enUso(d), [{ color: 'verde', n: 1 }]);
+  assert.deepEqual(enUso(d), [{ color: 'verde', n: 1, nRes: 1 }]);
   borrarMarcas(d, [agua]);
   assert.equal(d.marks.length, 0);
 });
@@ -91,4 +91,12 @@ test('Registro: la cadena isotópica va al final, en orden de lectura', () => {
   const [, sed, , rio] = d.cur[2].ws;
   marcar(d, { type: 'resaltado', color: 'azul', ws: [rio, sed, agua] });
   assert.equal(marcasRegister(d, lg).at(-1).text, 'cadena isotópica (agua): «agua» v1, «sed» v2, «río» v2');
+});
+
+test('una isotopía cuenta solo sus palabras resaltadas, no los subrayados del mismo color', () => {
+  const d = poema();
+  const [a, b] = d.cur[0].ws;
+  marcar(d, { type: 'resaltado', color: 'azul', ws: [a] });
+  marcar(d, { type: 'subrayado', color: 'azul', ws: [a, b] });
+  assert.deepEqual(enUso(d), [{ color: 'azul', n: 3, nRes: 1 }]);
 });

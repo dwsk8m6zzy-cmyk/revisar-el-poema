@@ -27,7 +27,7 @@ import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF, cargarLibreria } from './entregapdf.js';
-import { avancesPDF, avancesDistintos, huella, nombreAvances } from './avancespdf.js';
+import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 
 const $ = (s) => document.querySelector(s);
@@ -357,7 +357,10 @@ async function datosDevolucion(doc = rootDoc()) {
 /** El PDF de la devolución, producido en la aplicación (js/entregapdf.js). */
 async function pdfDevolucion(doc = rootDoc()) {
   const E = await datosDevolucion(doc);
-  return { name: nombrePDF(E), bytes: await cargarPDF(E) };
+  let bytes = await cargarPDF(E);
+  // al final, la lámina: el poema visto (si falla, la devolución sale igual)
+  try { const L = await laminaDe(doc); if (L) bytes = await unirPDF(bytes, L, { PDFLib: globalThis.PDFLib }); } catch (e) { console.warn(e); }
+  return { name: nombrePDF(E), bytes };
 }
 
 /** El PDF producido, o null (si no se pudo, se abre para imprimir). */
@@ -1166,6 +1169,28 @@ async function avancesDe(doc = rootDoc()) {
   }
   const bytes = await avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
   return { name: nombreAvances(doc.title), bytes };
+}
+
+/**
+ * La lámina para el alumno, al final de la devolución: pocas imágenes y elegidas, sin repetir.
+ * 1. El poema con toda la revisión, como quedó. 2. Si hay isotopías con color, una página solo
+ *    con ellas (sus resaltados y sus nombres), que es lo que más se entiende mirando.
+ * Si el poema no tiene ninguna marca, no hay lámina.
+ */
+async function laminaDe(doc) {
+  const d = M.normalize(M.clone(doc));
+  const n = CA.cuantas(d);
+  if (!CA.CAPAS.some((c) => n[c])) return null;
+  const lg = legendOf(d);
+  const fecha = fechaLarga(new Date().toISOString());
+  const paginas = [{ titulo: t('laminaPoema'), sub: fecha, escena: await escenaDe(d) }];
+  const iso = new Set(Object.entries(lg.colors).filter(([, c]) => c.kind === 'isotopia').map(([id]) => id));
+  const soloIso = { ...d, marks: d.marks.filter((m) => m.type === 'resaltado' && iso.has(m.color)) };
+  // la página de isotopías solo si dice algo distinto de la primera
+  if (soloIso.marks.length && (n.subrayado || n.lapiz || n.conceptos || soloIso.marks.length < n.resaltado)) {
+    paginas.push({ titulo: t('isotopias'), sub: t('laminaIsotopias'), escena: await escenaDe(soloIso, ['subrayado', 'lapiz', 'conceptos']) });
+  }
+  return avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
 }
 
 async function bajarAvances() {

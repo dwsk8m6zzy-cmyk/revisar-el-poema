@@ -70,9 +70,15 @@ export function capas(doc) {
 
 /** Colores que se usan, con cuántas palabras tiene cada uno (para la leyenda a la vista). */
 export function enUso(doc) {
-  const n = new Map();
-  for (const m of doc.marks || []) if (TIPOS.includes(m.type)) n.set(m.color, (n.get(m.color) || 0) + m.ws.length);
-  return COLORS.filter((c) => n.has(c.id)).map((c) => ({ color: c.id, n: n.get(c.id) }));
+  const n = new Map(), res = new Map();
+  for (const m of doc.marks || []) {
+    if (!TIPOS.includes(m.type)) continue;
+    n.set(m.color, (n.get(m.color) || 0) + m.ws.length);
+    if (m.type === 'resaltado') res.set(m.color, (res.get(m.color) || new Set()));
+    if (m.type === 'resaltado') m.ws.forEach((w) => res.get(m.color).add(w));
+  }
+  // nRes: palabras resaltadas con ese color (lo que cuenta una isotopía)
+  return COLORS.filter((c) => n.has(c.id)).map((c) => ({ color: c.id, n: n.get(c.id), nRes: res.get(c.id)?.size || 0 }));
 }
 
 const HEX = Object.fromEntries(COLORS.map((c) => [c.id, c.hex]));
