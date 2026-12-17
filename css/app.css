@@ -275,12 +275,13 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .registro button.aplicar { margin-left: 6px; padding: 1px 9px; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--mute); font: 500 12px var(--sans); cursor: pointer; }
 .registro button.aplicar:hover { color: var(--ink); border-color: var(--ink); }
 .registro li.aplicado { color: var(--mute); }
-.trayectoria summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
-.trayectoria summary::-webkit-details-marker { display: none; }
-.trayectoria summary::before { content: '›'; color: var(--mute); transition: transform .15s; }
-.trayectoria[open] summary::before { transform: rotate(90deg); }
-.trayectoria summary h3 { margin: 0; }
-.trayectoria .tsum { font-size: 12px; }
+.plegable > summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; padding: 4px 0; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: '›'; color: var(--mute); transition: transform .15s; }
+.plegable[open] > summary::before { transform: rotate(90deg); }
+.plegable > summary h3 { margin: 0; }
+.plegable[open] > summary { margin-bottom: 6px; }
+.plegable .tsum { font-size: 12px; }
 .trayectoria > ol > li { margin: 6px 0 10px; }
 .trayectoria .tsteps { list-style: none; padding-left: 0; }
 .trayectoria .tsteps li { color: var(--mute); }
@@ -536,3 +537,9 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 /* PDF de los avances: el poema se dibuja fuera de la pantalla, siempre con los colores claros */
 .escena-pdf { position: fixed; left: -12000px; top: 0; width: 620px; padding: 0 70px 12px 0; background: #ffffff; color: #1d1d1f; color-scheme: light; pointer-events: none;
   --bg: #ffffff; --paper: #ffffff; --ink: #1d1d1f; --mute: #6e6e73; --rule: #e6e2da; --acc: #1d1d1f; --concepto: #2c6e72; --poem-size: 19px; }
+
+/* Elegir una opción (js/dialogo.js elegir) */
+.dlg-opciones { display: flex; flex-wrap: wrap; gap: 6px; max-height: 50vh; overflow: auto; }
+.dlg-opciones .btn.on { border-color: var(--ink); font-weight: 600; }
+.luso.propia { font-style: italic; }
+.luso .cat { margin-left: 4px; border: none; background: none; color: var(--mute); font: inherit; font-size: 11px; cursor: pointer; padding: 0 2px; }

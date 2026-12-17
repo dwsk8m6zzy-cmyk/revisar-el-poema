@@ -22,7 +22,7 @@ import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
 import { Drive, CARPETAS, alumnoDe, fechaLarga } from './drive.js';
 import { PICKER_KEY } from './config.js';
-import { preguntar, pedir } from './dialogo.js';
+import { preguntar, pedir, elegir } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
@@ -36,7 +36,7 @@ const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
 // cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], etiquetasCategoria: {}, ocultas: [], listaUso: false, abiertos: {},
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -742,6 +742,7 @@ function draw() {
   }
   main.replaceChildren(...[elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
+  plegables(main);
   superpuestos(doc, lg);
   cuaderno.panel(inElab ? null : doc);
   $('#cuadernoRail').setAttribute('aria-pressed', String(cuaderno.ui.on));
@@ -873,7 +874,7 @@ const cuaderno = createCuaderno({
   registroLineas,
   latex,
   avances: bajarAvances,
-  fundamentos: (doc) => fundamentosPanel(doc),
+  fundamentos: (doc) => { const f = fundamentosPanel(doc); if (f) f.open = true; return f; },
   flash: destello,
   quitar: (id) => apply(t('quitar'), (d) => M.removeAnnotation(d, id)),
   get store() { return store; },
@@ -921,13 +922,19 @@ function fundamentosPanel(doc) {
         (o) => { apply(t('op_operador'), (d) => FU.alternarOp(d, x.clave, o)); usar({ ops: [o] }); }),
       x.confirmado ? chip(t('volverPropuesto'), t('volverPropuesto'), () => apply(t('op_operador'), (d) => FU.restaurarOps(d, x.clave)), 'sutil') : null);
     const etiquetas = h('div', { class: 'fets' }, h('span', { class: 'flabel', text: t('fundamento') }),
-      x.etiquetas.map((e) => chip(e, (FU.categoriaDe(e) && FU.categoriaDe(e).nombre !== e ? FU.categoriaDe(e).nombre + ' · ' : '') + t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et')),
-      menuFundamento(FU.menuEtiquetas(ui.propias, ui.uso, x.etiquetas, ui.ocultas),
+      x.etiquetas.map((e) => { const c = FU.categoriaDe(e, ui.etiquetasCategoria); return chip(e, (c && c.nombre !== e ? c.nombre + ' · ' : '') + t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et'); }),
+      menuFundamento(FU.menuEtiquetas(ui.propias, ui.uso, x.etiquetas, ui.ocultas, ui.etiquetasCategoria),
         async (e) => {
           if (e === '+') {
             e = (await pedir(t('nuevoFundamento')))?.trim();
             if (!e) return;
-            if (!ui.propias.includes(e) && !FU.ETIQUETAS.includes(e)) { ui.propias = [...ui.propias, e]; store.setSettings({ etiquetasPropias: ui.propias }); }
+            if (!ui.propias.includes(e) && !FU.ETIQUETAS.includes(e)) {
+              const cat = await elegirCategoria(e);
+              if (cat === null) return;
+              ui.propias = [...ui.propias, e];
+              if (cat) ui.etiquetasCategoria = { ...ui.etiquetasCategoria, [e]: cat };
+              store.setSettings({ etiquetasPropias: ui.propias, etiquetasCategoria: ui.etiquetasCategoria });
+            }
           }
           apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e));
           usar({ etiquetas: [e] });
@@ -940,10 +947,33 @@ function fundamentosPanel(doc) {
       ops, etiquetas, tx);
   });
   const lista = chip(t('listaEtiquetas'), t('listaEtiquetasAyuda'), () => { ui.listaUso = !ui.listaUso; draw(); }, 'sutil');
-  return h('section', { class: 'registro fundamentos', 'aria-label': t('fundamentos') },
-    h('div', { class: 'fcab' }, h('h3', { text: t('fundamentos') }), lista),
+  return h('details', { class: 'registro plegable fundamentos', 'data-pliegue': 'fundamentos', 'aria-label': t('fundamentos') },
+    h('summary', {}, h('h3', { text: t('fundamentos') }), h('span', { class: 'tsum', text: fs.length === 1 ? t('fundResumen1') : t('fundResumen', { n: fs.length }) })),
+    h('div', { class: 'fcab' }, lista),
     ui.listaUso ? listaUso() : null,
     h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', {}, rows));
+}
+
+/** Elegir la categoría de una etiqueta propia: las nueve en orden alfabético y «Sin categoría» (''). Null si se cancela. */
+function elegirCategoria(e) {
+  const ops = FU.categoriasOrdenadas().map((g) => ({ valor: g.id, texto: g.nombre }));
+  return elegir(t('dondeVa', { x: e }), [...ops, { valor: '', texto: t('propios') }], ui.etiquetasCategoria[e] ?? null);
+}
+
+/**
+ * Secciones plegables bajo el poema (Registro, Fundamentos, Trayectoria): cerradas
+ * de entrada; cada una recuerda si quedó abierta, también al redibujar.
+ */
+function plegables(raiz) {
+  for (const d of raiz.querySelectorAll('details[data-pliegue]')) {
+    const k = d.dataset.pliegue;
+    d.open = !!ui.abiertos[k];
+    d.addEventListener('toggle', () => {
+      if (!!ui.abiertos[k] === d.open) return;
+      ui.abiertos = { ...ui.abiertos, [k]: d.open };
+      store.setSettings({ abiertos: ui.abiertos });
+    });
+  }
 }
 
 /**
@@ -951,10 +981,21 @@ function fundamentosPanel(doc) {
  * cuántas veces se eligió; tocarla la saca del menú o la vuelve a poner.
  */
 function listaUso() {
-  const tb = FU.tablaUso(ui.propias, ui.uso, ui.ocultas);
+  const tb = FU.tablaUso(ui.propias, ui.uso, ui.ocultas, ui.etiquetasCategoria);
   const item = (x) => {
-    const b = h('button', { type: 'button', class: 'luso' + (x.visible ? '' : ' fuera'), 'aria-pressed': String(x.visible), title: t(x.visible ? 'sacarDelMenu' : 'ponerEnMenu') },
-      h('span', { class: 'cuadro', 'aria-hidden': 'true' }), x.e, x.n ? h('span', { class: 'n', text: String(x.n) }) : null);
+    const cat = x.propia ? h('span', { class: 'cat', role: 'button', tabindex: '0', title: t('cambiarCategoria'), 'aria-label': t('cambiarCategoria'), text: '⋯' }) : null;
+    const b = h('button', { type: 'button', class: 'luso' + (x.visible ? '' : ' fuera') + (x.propia ? ' propia' : ''), 'aria-pressed': String(x.visible), title: t(x.visible ? 'sacarDelMenu' : 'ponerEnMenu') },
+      h('span', { class: 'cuadro', 'aria-hidden': 'true' }), x.e, x.n ? h('span', { class: 'n', text: String(x.n) }) : null, cat);
+    if (cat) cat.onclick = async (ev) => {
+      ev.stopPropagation();
+      const c = await elegirCategoria(x.e);
+      if (c === null) return;
+      const m = { ...ui.etiquetasCategoria };
+      if (c) m[x.e] = c; else delete m[x.e];
+      ui.etiquetasCategoria = m;
+      store.setSettings({ etiquetasCategoria: m });
+      draw();
+    };
     b.onclick = () => {
       ui.ocultas = x.visible ? [...ui.ocultas, x.e] : ui.ocultas.filter((e) => e !== x.e);
       store.setSettings({ ocultas: ui.ocultas });
@@ -965,7 +1006,7 @@ function listaUso() {
   const fila = (nombre, items) => h('div', { class: 'lgrupo' }, h('span', { class: 'lnombre', text: nombre }), items.map(item));
   const copiar = h('button', { type: 'button', class: 'chip', text: t('copiarLista') });
   copiar.onclick = async () => {
-    try { await navigator.clipboard.writeText(FU.usoTexto(FU.tablaUso(ui.propias, ui.uso, ui.ocultas), getLangSafe())); toast(t('listaCopiada')); }
+    try { await navigator.clipboard.writeText(FU.usoTexto(FU.tablaUso(ui.propias, ui.uso, ui.ocultas, ui.etiquetasCategoria), getLangSafe())); toast(t('listaCopiada')); }
     catch { toast(t('dv_sinCopiar')); }
   };
   const ops = h('div', { class: 'lgrupo' }, h('span', { class: 'lnombre', text: t('operadores') }),
@@ -1522,13 +1563,13 @@ function escribirEnVerso(lineId) {
  * El poema, En espera y Elaborar tienen sus propios gestos de doble toque (por pointer events, que ya
  * ocurrieron cuando llega este touchend): ahí solo se cancela el zoom. Safari no entiende
  * `touch-action: pan-y pinch-zoom` de los versos y por eso agrandaba al tocar rápido sobre el poema.
- * El pellizco con dos dedos sigue funcionando.
+ * Tampoco acerca el pellizco desde el tamaño normal (el texto se agranda con Aa); si la página quedó acercada, se puede alejar.
  */
 function sinZoomDobleToque() {
   let ultimo = 0;
   document.addEventListener('touchend', (e) => {
     const ahora = e.timeStamp;
-    const rapido = ahora - ultimo < 350;
+    const rapido = ahora - ultimo < 500;
     ultimo = ahora;
     if (!rapido || e.touches.length || e.changedTouches.length !== 1) return;
     const el = e.target instanceof Element ? e.target : e.target.parentElement;
@@ -1539,6 +1580,13 @@ function sinZoomDobleToque() {
     const control = el.closest('button, a[href], label, [role=button]');
     if (control && !control.disabled) control.click();
   }, { passive: false });
+  // Safari no hace caso de maximum-scale: un segundo dedo o la palma apoyada acercan la página.
+  // Sin acercar desde el tamaño normal; si ya quedó acercada, se puede volver a alejar.
+  const normal = () => !window.visualViewport || window.visualViewport.scale <= 1.01;
+  for (const tipo of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(tipo, (e) => { if (normal() || e.scale > 1) e.preventDefault(); }, { passive: false });
+  }
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && normal() && !e.target.closest?.('.poem.pen-finger')) e.preventDefault(); }, { passive: false });
 }
 
 function wire() {
@@ -1757,6 +1805,8 @@ async function boot() {
   if (s.uso) ui.uso = s.uso;
   if (Array.isArray(s.etiquetasPropias)) ui.propias = s.etiquetasPropias;
   if (Array.isArray(s.ocultas)) ui.ocultas = s.ocultas;
+  if (s.etiquetasCategoria) ui.etiquetasCategoria = s.etiquetasCategoria;
+  if (s.abiertos) ui.abiertos = s.abiertos;
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;

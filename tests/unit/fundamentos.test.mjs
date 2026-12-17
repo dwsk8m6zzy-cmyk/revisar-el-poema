@@ -59,7 +59,7 @@ test('análisis de uso: los más usados primero en el menú', () => {
   const m = F.menuEtiquetas(['mi razón'], u, ['ritmo']);
   assert.deepEqual(m.usadas, ['tono']); // ritmo ya está elegido
   assert.equal(m.grupos.length, 9);
-  assert.deepEqual(m.grupos.find((g) => g.nombre === 'ritmo').items.slice(0, 2), ['acentuación', 'pausas']);
+  assert.deepEqual(m.grupos.find((g) => g.nombre === 'ritmo').items.slice(0, 3), ['acentuación', 'cadencia', 'pausas']); // «ritmo» ya está elegido
   assert.deepEqual(m.propias, ['mi razón']);
   assert.equal(F.categoriaDe('pausas').nombre, 'ritmo');
   assert.equal(new Set(F.ETIQUETAS).size, F.ETIQUETAS.length); // ninguna se repite entre categorías
@@ -89,11 +89,31 @@ test('lista de uso: cuántas veces, qué queda fuera del menú, exportable', () 
   const u = F.contarUso({}, { ops: ['condensacion'], etiquetas: ['pausas', 'pausas', 'mía'] });
   const tb = F.tablaUso(['mía'], u, ['tono']);
   const ritmo = tb.grupos.find((g) => g.nombre === 'ritmo').items.find((x) => x.e === 'pausas');
-  assert.deepEqual(ritmo, { e: 'pausas', n: 2, visible: true });
+  assert.deepEqual(ritmo, { e: 'pausas', n: 2, visible: true, propia: false });
   assert.equal(tb.grupos.find((g) => g.nombre === 'enunciación').items.find((x) => x.e === 'tono').visible, false);
   assert.ok(!F.menuEtiquetas([], u, [], ['tono']).grupos.find((g) => g.nombre === 'enunciación').items.includes('tono'));
   const txt = F.usoTexto(tb);
   assert.match(txt, /^Fundamentos\n2\tpausas \(ritmo\)\n1\tmía \(propia\)/);
   assert.match(txt, /tono \(enunciación\) \[fuera del menú\]/);
   assert.match(txt, /Operadores\n1\t\u{1D193} condensación/u);
+});
+
+test('orden alfabético: categorías y distinciones; la categoría entera primero', () => {
+  const m = F.menuEtiquetas();
+  assert.deepEqual(m.grupos.map((g) => g.nombre), ['enunciación', 'estructura', 'imaginario', 'lenguaje', 'proyecto poético', 'ritmo', 'significación', 'sintaxis', 'sonoridad']);
+  assert.deepEqual(m.grupos.find((g) => g.nombre === 'imaginario').items.slice(0, 5), ['imaginario', 'analogía', 'asociación', 'concreción', 'extrañamiento']);
+});
+
+test('las propias van en la categoría que se eligió, en su lugar alfabético', () => {
+  const cats = { 'contemporaneidad': 'enunciacion', 'fuerza': 'lenguaje' };
+  const m = F.menuEtiquetas(['contemporaneidad', 'fuerza', 'vieja'], {}, [], [], cats);
+  assert.deepEqual(m.grupos.find((g) => g.id === 'enunciacion').items, ['enunciación', 'contemporaneidad', 'destinatario', 'distancia', 'focalización', 'perspectiva', 'tono', 'voz']);
+  assert.ok(m.grupos.find((g) => g.id === 'lenguaje').items.includes('fuerza'));
+  assert.deepEqual(m.propias, ['vieja']); // solo la que no tiene categoría queda aparte
+  assert.equal(F.categoriaDe('fuerza', cats).nombre, 'lenguaje');
+  assert.equal(F.categoriaDe('vieja', cats), null);
+  const tb = F.tablaUso(['fuerza'], { etiquetas: { fuerza: 1 } }, [], cats);
+  assert.equal(tb.propias.length, 0);
+  assert.deepEqual(tb.grupos.find((g) => g.id === 'lenguaje').items.find((x) => x.e === 'fuerza'), { e: 'fuerza', n: 1, visible: true, propia: true });
+  assert.match(F.usoTexto(tb), /^Fundamentos\n1\tfuerza \(lenguaje\)/);
 });

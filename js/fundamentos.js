@@ -30,8 +30,25 @@ export const CATEGORIAS = [
   { id: 'enunciacion', nombre: 'enunciación', subs: ['voz', 'perspectiva', 'focalización', 'distancia', 'tono', 'destinatario'] },
 ];
 export const ETIQUETAS = CATEGORIAS.flatMap((c) => [c.nombre, ...c.subs]);
-/** Categoría a la que pertenece una etiqueta (null si es propia). */
-export const categoriaDe = (e) => CATEGORIAS.find((c) => c.nombre === e || c.subs.includes(e)) || null;
+/** Orden alfabético del español (la á junto a la a). */
+export const alfabetico = (xs) => [...xs].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+/**
+ * Categoría a la que pertenece una etiqueta: la del sistema o, para una propia,
+ * la que eligió el mentor al agregarla (cats: etiqueta → id de categoría). Null si no tiene.
+ */
+export const categoriaDe = (e, cats = {}) => CATEGORIAS.find((c) => c.nombre === e || c.subs.includes(e))
+  || CATEGORIAS.find((c) => c.id === cats[e]) || null;
+/**
+ * Las categorías en orden alfabético, cada una con la categoría entera primero
+ * («ritmo en general») y después sus distinciones, las propias incluidas, en orden alfabético.
+ */
+export function categoriasOrdenadas(propias = [], cats = {}) {
+  const suyas = (c) => propias.filter((e) => !ETIQUETAS.includes(e) && cats[e] === c.id);
+  return alfabetico(CATEGORIAS.map((c) => c.nombre)).map((n) => CATEGORIAS.find((c) => c.nombre === n))
+    .map((c) => ({ id: c.id, nombre: c.nombre, items: [c.nombre, ...alfabetico([...c.subs, ...suyas(c)])] }));
+}
+/** Las propias que todavía no tienen categoría (las de antes de poder elegirla). */
+const sinCategoria = (propias, cats) => alfabetico(propias.filter((e) => !ETIQUETAS.includes(e) && !CATEGORIAS.some((c) => c.id === cats[e])));
 
 /** RAE: el punto de cierre va fuera de las comillas: se saca el del verso. */
 export const sinPunto = (s) => s.replace(/[.,;:]+$/, '');
@@ -144,30 +161,31 @@ export function contarUso(uso = {}, { ops = [], etiquetas = [] } = {}) {
 
 /**
  * Menú de etiquetas: primero las más usadas (hasta 6), después las nueve
- * categorías con sus distinciones, después las propias. Sin las ya elegidas.
+ * categorías en orden alfabético, con sus distinciones (las propias en su
+ * lugar). Aparte, solo las propias que no tienen categoría. Sin las ya elegidas.
  */
-export function menuEtiquetas(propias = [], uso = {}, ya = [], ocultas = []) {
+export function menuEtiquetas(propias = [], uso = {}, ya = [], ocultas = [], cats = {}) {
   const fuera = new Set([...ya, ...ocultas]);
   const n = (e) => uso.etiquetas?.[e] || 0;
   const todas = [...ETIQUETAS, ...propias.filter((e) => !ETIQUETAS.includes(e))];
   const usadas = todas.filter((e) => n(e) > 0 && !fuera.has(e)).sort((a, b) => n(b) - n(a)).slice(0, 6);
   return {
     usadas,
-    grupos: CATEGORIAS.map((c) => ({ nombre: c.nombre, items: [c.nombre, ...c.subs].filter((e) => !fuera.has(e)) })),
-    propias: propias.filter((e) => !ETIQUETAS.includes(e) && !fuera.has(e)),
+    grupos: categoriasOrdenadas(propias, cats).map((g) => ({ ...g, items: g.items.filter((e) => !fuera.has(e)) })),
+    propias: sinCategoria(propias, cats).filter((e) => !fuera.has(e)),
   };
 }
 
 /**
  * Lista de uso (para decidir qué etiquetas quedan): cada categoría con sus
  * distinciones, cuántas veces se eligió cada una y si está en el menú. Las
- * propias van aparte. También los operadores.
+ * propias van en su categoría; aparte, solo las que no tienen. También los operadores.
  */
-export function tablaUso(propias = [], uso = {}, ocultas = []) {
-  const fila = (e) => ({ e, n: uso.etiquetas?.[e] || 0, visible: !ocultas.includes(e) });
+export function tablaUso(propias = [], uso = {}, ocultas = [], cats = {}) {
+  const fila = (e) => ({ e, n: uso.etiquetas?.[e] || 0, visible: !ocultas.includes(e), propia: !ETIQUETAS.includes(e) });
   return {
-    grupos: CATEGORIAS.map((c) => ({ nombre: c.nombre, items: [c.nombre, ...c.subs].map(fila) })),
-    propias: propias.filter((e) => !ETIQUETAS.includes(e)).map(fila),
+    grupos: categoriasOrdenadas(propias, cats).map((g) => ({ ...g, items: g.items.map(fila) })),
+    propias: sinCategoria(propias, cats).map(fila),
     ops: MENU_OPS.map((o) => ({ o, n: uso.ops?.[o] || 0 })),
   };
 }
@@ -175,7 +193,7 @@ export function tablaUso(propias = [], uso = {}, ocultas = []) {
 /** La lista de uso como texto, de lo más usado a lo menos (para copiar o guardar). */
 export function usoTexto(t, lang = 'es') {
   const todas = [...t.grupos.flatMap((g) => g.items.map((x) => ({ ...x, g: g.nombre }))), ...t.propias.map((x) => ({ ...x, g: 'propia' }))];
-  const lineas = todas.sort((a, b) => b.n - a.n).map((x) => `${x.n}\t${x.e}${x.e === x.g ? '' : ` (${x.g})`}${x.visible ? '' : ' [fuera del menú]'}`);
+  const lineas = todas.sort((a, b) => b.n - a.n || a.e.localeCompare(b.e, 'es')).map((x) => `${x.n}\t${x.e}${x.e === x.g ? '' : ` (${x.g})`}${x.visible ? '' : ' [fuera del menú]'}`);
   const ops = [...t.ops].sort((a, b) => b.n - a.n).map((x) => `${x.n}\t${OPERATORS[x.o].sym} ${OPERATORS[x.o][lang].toLowerCase()}`);
   return ['Fundamentos', ...lineas, '', 'Operadores', ...ops].join('\n');
 }

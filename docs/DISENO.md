@@ -477,3 +477,9 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
   - El botón de trayectoria no hace nada: el evento nunca se dispara.
   - Compartir, sin hoja de compartir, descarga un archivo «poema.pdf» con el texto «[object Promise]».
   - En el PDF de la trayectoria, las miniaturas de cada guardado salen chicas y desplazadas.
+
+### Secciones plegables y fundamentos en orden (17-12-2026)
+- Registro, Fundamentos y Trayectoria de la revisión, bajo el poema, se pliegan: cerradas de entrada, con un resumen al lado del título («5 entradas», «2 versos cambiados»). Cada una recuerda si quedó abierta (ajuste `abiertos`). En el Cuaderno, Fundamentos va siempre abierto.
+- Menú «+ Fundamento»: las nueve categorías en orden alfabético; en cada una, primero la categoría entera («ritmo (en general)») y después sus distinciones en orden alfabético.
+- Al agregar uno propio («Otro…»), se pide el nombre y después en qué categoría va. Queda en ese lugar, sin grupo «Propios» (ajuste `etiquetasCategoria`). Solo las propias de antes, sin categoría, van en «Sin categoría»; en la Lista de etiquetas, el «⋯» de cada propia permite cambiarla de categoría.
+- Zoom: además del doble toque, en Safari tampoco acerca el pellizco desde el tamaño normal (gesturestart/gesturechange y touchmove con dos dedos). Si la página quedó acercada, se puede alejar. El texto se agranda con A+.

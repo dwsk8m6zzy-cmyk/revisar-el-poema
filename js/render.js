@@ -442,8 +442,8 @@ export function homeLines(doc) {
 export function registro(doc, strokeRegister) {
   const r = strokeRegister(doc);
   if (!r.lines.length) return null;
-  return h('section', { class: 'registro', 'aria-label': t('registro') },
-    h('h3', { text: t('registro') }),
+  return h('details', { class: 'registro plegable', 'data-pliegue': 'registro', 'aria-label': t('registro') },
+    h('summary', {}, h('h3', { text: t('registro') }), h('span', { class: 'tsum', text: r.lines.length === 1 ? t('regResumen1') : t('regResumen', { n: r.lines.length }) })),
     r.themes ? h('p', { class: 'rtemas' }, h('span', { text: t('formaTematica') + ': ' }), h('b', { text: r.themes })) : null,
     h('ol', {}, r.lines.map((x) => h('li', { 'data-stroke-ref': x.id, class: x.aplicado ? 'aplicado' : null }, x.color ? h('span', { class: 'sw', style: `background:${COLORS.find((c) => c.id === x.color)?.hex}` }) : null, sups(x.text),
       x.aplicable ? [' ', h('button', { class: 'aplicar', 'data-aplicar': x.id, title: t('aplicarTachadoAyuda'), text: t('aplicar') })] : null))));
@@ -465,7 +465,7 @@ export function trayectoria(doc, { trajectory, summary, THEMES }) {
     h('span', { class: 'tses', text: t('sesionN', { n: x.s }) + ' (' + day(x.at) + ')' }), ' ',
     h('span', { class: 'tkind', text: t('tr_' + x.kind.replace(' ', '')) }),
     x.text ? [' ', h('span', { class: 'ttext' }, sups(x.text))] : null);
-  return h('details', { class: 'registro trayectoria' },
+  return h('details', { class: 'registro plegable trayectoria', 'data-pliegue': 'trayectoria' },
     h('summary', {}, h('h3', { text: t('trayectoria') }), h('span', { class: 'tsum', text: t('trayResumen', { s: sm.sessions, m: moved.length }) })),
     h('ol', {}, moved.map((m) => h('li', { 'data-stroke-ref': m.id === THEMES ? null : m.id },
       m.id === THEMES ? h('span', { class: 'tname', text: t('formaTematica') }) : null,

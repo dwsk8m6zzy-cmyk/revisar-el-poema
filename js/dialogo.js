@@ -49,3 +49,44 @@ function abrir(msg, { campo = null, si = t('aceptar') } = {}) {
 export const preguntar = (msg, o) => abrir(msg, o);
 /** Pide un texto. Devuelve el texto o null si se cancela. */
 export const pedir = (msg, valor = '') => abrir(msg, { campo: { valor } });
+
+/**
+ * Elegir una opción de una lista: cada una es un botón. Devuelve su valor o null si se cancela.
+ * opciones: [{ valor, texto }]; marcado: el valor que aparece elegido.
+ */
+export function elegir(msg, opciones, marcado = null) {
+  return new Promise((res) => {
+    const fondo = document.createElement('div');
+    fondo.className = 'dlg-fondo';
+    const caja = document.createElement('div');
+    caja.className = 'dlg elegir';
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-modal', 'true');
+    const p = document.createElement('p');
+    p.textContent = msg;
+    const lista = document.createElement('div');
+    lista.className = 'dlg-opciones';
+    const cerrar = (v) => { fondo.remove(); document.removeEventListener('keydown', tecla, true); res(v); };
+    const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); cerrar(null); } };
+    for (const o of opciones) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn' + (o.valor === marcado ? ' on' : '');
+      b.textContent = o.texto;
+      b.onclick = () => cerrar(o.valor);
+      lista.append(b);
+    }
+    const fila = document.createElement('div');
+    fila.className = 'row';
+    const no = document.createElement('button');
+    no.className = 'btn'; no.textContent = t('cancelar');
+    no.onclick = () => cerrar(null);
+    fila.append(no);
+    caja.append(p, lista, fila);
+    fondo.append(caja);
+    fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(null); });
+    document.addEventListener('keydown', tecla, true);
+    document.body.append(fondo);
+    (lista.querySelector('.on') || lista.firstChild || no).focus();
+  });
+}
