@@ -34,7 +34,7 @@ const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
 // cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -1172,12 +1172,90 @@ function panelCapas() {
 // ---------- Concepto ----------
 
 /** Menú de conceptos: primero los más usados, después el resto y los propios. */
-function opcionesConcepto() {
-  const uso = ui.usoConceptos;
-  const lang = getLangSafe();
-  const base = Object.keys(CC.CONCEPTOS);
-  const orden = (xs) => [...xs].sort((a, b) => (uso[b] || 0) - (uso[a] || 0));
-  return [...orden(base).map((c) => ({ v: c, n: CC.nombreConcepto(c, lang) })), ...orden(ui.conceptosPropios).map((c) => ({ v: c, n: c }))];
+/** El menú de conceptos como lo dejó la persona (orden, quitados, propios), con el uso. */
+function menuConceptos() {
+  return { orden: ui.conceptosOrden, quitados: ui.conceptosQuitados, propios: ui.conceptosPropios, uso: ui.usoConceptos };
+}
+
+function guardarMenuConceptos(m) {
+  ui.conceptosOrden = m.orden || [];
+  ui.conceptosQuitados = m.quitados || [];
+  ui.conceptosPropios = m.propios || [];
+  store.setSettings({ conceptosOrden: ui.conceptosOrden, conceptosQuitados: ui.conceptosQuitados, conceptosPropios: ui.conceptosPropios });
+}
+
+const nombreDe = (c) => (c ? CC.nombreConcepto(c, getLangSafe()) : t('sinConcepto'));
+
+/**
+ * Menú de conceptos: una lista que se acomoda a mano. Las tres barritas de la derecha se arrastran
+ * para subir o bajar un concepto; deslizar un renglón hacia la izquierda lo quita (con Deshacer);
+ * abajo se escribe uno nuevo. Tocar un nombre lo elige.
+ */
+function menuConceptosVista() {
+  const cc = ui.cc;
+  const lista = CC.listaConceptos(menuConceptos());
+  const elegir = (c) => { cc.concepto = c; cc.menu = false; draw(); };
+  const asa = () => h('span', { class: 'asa', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+  const ul = h('ul', { class: 'ccmenu-lista' },
+    cc.kind === 'nota' ? h('li', { class: 'fijo' + (!cc.concepto ? ' actual' : ''), 'data-c': '' }, h('span', { class: 'nombre', text: t('sinConcepto') })) : null,
+    lista.map((c) => h('li', { class: c === cc.concepto ? 'actual' : null, 'data-c': c }, h('span', { class: 'nombre', text: nombreDe(c) }), asa())));
+  // el orden como se ve ahora (después de mover, sin esperar otro dibujo)
+  const ordenVisto = () => [...ul.children].filter((x) => !x.classList.contains('fijo')).map((x) => x.dataset.c);
+  let g = null;
+  ul.addEventListener('pointerdown', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    g = { li, id: e.pointerId, x: e.clientX, y: e.clientY, modo: e.target.closest('.asa') && !li.classList.contains('fijo') ? 'mover' : null };
+    li.setPointerCapture(e.pointerId);
+    if (g.modo === 'mover') { li.classList.add('arrastrando'); e.preventDefault(); }
+  });
+  ul.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (g.modo === 'mover') {
+      // el renglón se pone donde está el dedo
+      const otro = [...ul.children].find((x) => x !== g.li && !x.classList.contains('fijo') && (() => { const r = x.getBoundingClientRect(); return e.clientY > r.top && e.clientY < r.bottom; })());
+      if (otro) { const r = otro.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) otro.before(g.li); else otro.after(g.li); }
+      return;
+    }
+    if (!g.modo && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) && dx < 0 && !g.li.classList.contains('fijo')) g.modo = 'quitar';
+    if (!g.modo && Math.abs(dy) > 10) g.modo = 'nada'; // se desplaza la lista
+    if (g.modo === 'quitar') { g.li.style.transform = `translateX(${Math.min(0, dx)}px)`; g.li.style.opacity = String(Math.max(0.25, 1 + dx / 220)); }
+  });
+  const fin = (e, cancelado) => {
+    if (!g || e.pointerId !== g.id) return;
+    const { li, modo } = g;
+    const dx = e.clientX - g.x;
+    g = null;
+    e.stopPropagation();
+    if (modo === 'mover') {
+      li.classList.remove('arrastrando');
+      guardarMenuConceptos({ ...menuConceptos(), orden: ordenVisto() });
+      return;
+    }
+    if (modo === 'quitar') {
+      if (cancelado || dx > -90) { li.style.transform = li.style.opacity = ''; return; }
+      const antes = menuConceptos(), id = li.dataset.c;
+      guardarMenuConceptos(CC.quitarConcepto({ ...antes, orden: ordenVisto() }, id));
+      if (cc.concepto === id) cc.concepto = CC.listaConceptos(menuConceptos())[0] || '';
+      draw();
+      toast(t('conceptoQuitado', { x: nombreDe(id) }), { label: t('deshacer'), run: () => { guardarMenuConceptos(antes); draw(); } });
+      return;
+    }
+    if (!modo && !cancelado) elegir(li.dataset.c);
+  };
+  ul.addEventListener('pointerup', (e) => fin(e, false));
+  ul.addEventListener('pointercancel', (e) => fin(e, true));
+  const nuevo = h('input', { class: 'ccnuevo', placeholder: t('escribirConcepto'), 'aria-label': t('escribirConcepto'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  nuevo.onkeydown = (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const { m, id } = CC.agregarAlMenu(menuConceptos(), nuevo.value, ordenVisto());
+    if (!id) return;
+    guardarMenuConceptos(m);
+    elegir(id);
+  };
+  return h('div', { class: 'ccmenu' }, ul, nuevo, h('p', { class: 'ccmenu-ayuda', text: t('menuConceptosAyuda') }));
 }
 
 /** Paleta de Concepto: qué se pone (titulillo, recuadro, conexión, nota) y con qué concepto. */
@@ -1187,27 +1265,16 @@ function conceptoPanel() {
   const set = (patch) => { Object.assign(cc, patch); draw(); };
   const pb = (label, pressed, fn) => { const b = h('button', { type: 'button', class: 'pb wide', title: label, 'aria-pressed': pressed == null ? null : String(!!pressed) }, label); b.onclick = fn; return b; };
   const row = (cls, ...kids) => h('div', { class: 'prow ' + cls }, ...kids);
-  const clases = row('tools', CC.CLASES.map((k) => pb(t('cc_' + k), cc.kind === k, () => set({ kind: k, a: null, concepto: k === 'nota' ? '' : cc.concepto || 'anafora' }))),
+  const clases = row('tools', CC.CLASES.map((k) => pb(t('cc_' + k), cc.kind === k, () => set({ kind: k, a: null, concepto: k === 'nota' ? '' : cc.concepto || CC.listaConceptos(menuConceptos())[0] || '' }))),
     h('span', { class: 'psp' }), pb(t('cerrarConcepto'), null, () => abrirConcepto(false)));
-  const sel = h('select', { 'aria-label': t('concepto') },
-    cc.kind === 'nota' ? h('option', { value: '', text: t('sinConcepto') }) : null,
-    opcionesConcepto().map((o) => h('option', { value: o.v, text: o.n })),
-    h('option', { value: '+', text: t('otroConcepto') }));
-  sel.value = cc.concepto;
-  if (sel.value !== cc.concepto) sel.value = cc.kind === 'nota' ? '' : 'anafora';
-  sel.onchange = async () => {
-    if (sel.value !== '+') { cc.concepto = sel.value; return; }
-    const v = (await pedir(t('nombreConcepto')))?.trim().replace(/\s+/g, ' ');
-    if (v) {
-      if (!ui.conceptosPropios.includes(v) && !CC.CONCEPTOS[v]) { ui.conceptosPropios = [...ui.conceptosPropios, v]; store.setSettings({ conceptosPropios: ui.conceptosPropios }); }
-      cc.concepto = v;
-    }
-    draw();
-  };
+  const actual = cc.kind === 'nota' && !cc.concepto ? '' : cc.concepto;
+  const boton = h('button', { type: 'button', class: 'ccelegir', 'aria-expanded': String(!!cc.menu), 'aria-label': t('concepto') }, h('span', { text: nombreDe(actual) }), h('span', { class: 'flecha', 'aria-hidden': 'true' }));
+  boton.onclick = () => set({ menu: !cc.menu });
   const ayuda = cc.kind === 'conexion' && cc.a ? t('ccAyuda_conexion2') : t('ccAyuda_' + cc.kind);
   const cancelar = cc.a ? pb(t('cancelar'), null, () => set({ a: null })) : null;
   return h('div', { class: 'penpanel mkpanel ccpanel', role: 'toolbar', 'aria-label': t('concepto') }, clases,
-    row('ley', h('span', { class: 'plabel', text: t('concepto') }), sel, cancelar),
+    row('ley', h('span', { class: 'plabel', text: t('concepto') }), boton, cancelar),
+    cc.menu ? menuConceptosVista() : null,
     h('p', { class: 'mkayuda', text: ayuda }));
 }
 
@@ -1227,7 +1294,7 @@ async function aplicarConcepto() {
   clearSel();
   if (!ws.length) { draw(); return; }
   const cc = ui.cc;
-  const concepto = cc.kind === 'nota' ? cc.concepto || '' : cc.concepto || 'anafora';
+  const concepto = cc.kind === 'nota' ? cc.concepto || '' : cc.concepto || CC.listaConceptos(menuConceptos())[0] || '';
   if (cc.kind === 'conexion' && !cc.a) { cc.a = ws; draw(); destello(ws); return; }
   let texto;
   if (cc.kind === 'nota') {
@@ -1607,6 +1674,8 @@ async function boot() {
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
+  if (Array.isArray(s.conceptosOrden)) ui.conceptosOrden = s.conceptosOrden;
+  if (Array.isArray(s.conceptosQuitados)) ui.conceptosQuitados = s.conceptosQuitados;
   if (Array.isArray(s.capasOcultas)) ui.capasOcultas = s.capasOcultas.filter((c) => CA.CAPAS.includes(c));
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));

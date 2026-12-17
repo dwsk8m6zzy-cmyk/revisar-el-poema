@@ -130,3 +130,58 @@ export function conceptosUsados(doc) {
   for (const x of doc.notes || []) if (x.concepto) n[x.concepto] = (n[x.concepto] || 0) + 1;
   return n;
 }
+
+// ---------- el menú de conceptos: orden propio, quitar y agregar ----------
+
+/** Busca un concepto del Kit por su nombre escrito (sin mayúsculas ni tildes). */
+export function conceptoPorNombre(nombre) {
+  const llano = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const n = llano(nombre);
+  return Object.keys(CONCEPTOS).find((c) => c === n || llano(CONCEPTOS[c].es) === n || llano(CONCEPTOS[c].en) === n) || null;
+}
+
+/**
+ * La lista del menú, en el orden de la persona: primero `orden` (lo que acomodó), después lo
+ * que no acomodó, lo más usado primero. Sin los del Kit que quitó (`quitados`).
+ * `m` = { orden, quitados, propios, uso }.
+ */
+export function listaConceptos(m = {}) {
+  const quitados = new Set(m.quitados || []);
+  const todos = [...Object.keys(CONCEPTOS).filter((c) => !quitados.has(c)), ...(m.propios || []).filter((c) => !CONCEPTOS[c])];
+  const hay = new Set(todos);
+  const primero = [...new Set((m.orden || []).filter((c) => hay.has(c)))];
+  const ya = new Set(primero);
+  const uso = m.uso || {};
+  const resto = todos.filter((c) => !ya.has(c)).sort((a, b) => (uso[b] || 0) - (uso[a] || 0));
+  return [...primero, ...resto];
+}
+
+/** Mueve un concepto al lugar `a` de la lista que se ve; devuelve el orden nuevo (toda la lista). */
+export function moverConcepto(lista, id, a) {
+  const l = lista.filter((c) => c !== id);
+  if (l.length === lista.length) return [...lista];
+  l.splice(Math.max(0, Math.min(a, l.length)), 0, id);
+  return l;
+}
+
+/** Quita un concepto del menú: los del Kit quedan ocultos (se recuperan escribiéndolos); los propios se borran. */
+export function quitarConcepto(m, id) {
+  const r = { orden: (m.orden || []).filter((c) => c !== id), quitados: [...(m.quitados || [])], propios: [...(m.propios || [])] };
+  if (CONCEPTOS[id]) { if (!r.quitados.includes(id)) r.quitados.push(id); } else r.propios = r.propios.filter((c) => c !== id);
+  return r;
+}
+
+/**
+ * Agrega un concepto escrito: si es uno del Kit (quitado o no), vuelve con su nombre de siempre;
+ * si no, queda como propio. Va primero en el menú. Devuelve { m, id } (id null si estaba vacío).
+ */
+export function agregarAlMenu(m, nombre, lista = listaConceptos(m)) {
+  const v = String(nombre || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+  if (!v) return { m, id: null };
+  const kit = conceptoPorNombre(v);
+  const id = kit || v;
+  const r = { ...m, quitados: (m.quitados || []).filter((c) => c !== id), propios: [...(m.propios || [])] };
+  if (!kit && !r.propios.includes(id)) r.propios.push(id);
+  r.orden = [id, ...lista.filter((c) => c !== id)];
+  return { m: r, id };
+}

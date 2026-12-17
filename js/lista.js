@@ -1,6 +1,6 @@
 // Lista para el alumno (docs/DISENO.md, «Cuaderno»). Módulo puro.
 // Cada tarea puede engancharse a palabras del poema (nunca a posiciones): así sabe
-// en qué versos está aunque se muevan, y puede proponer «¿ya está hecha?» cuando
+// en qué versos está aunque se muevan, y puede proponer «¿ya está completada?» cuando
 // esos versos cambiaron desde que se escribió la tarea.
 //
 // doc.lista = [{ id, at, texto, ws: [palabra], foto: texto de sus versos al crearla,
@@ -107,7 +107,7 @@ export function lugarTarea(doc, t) {
 export function listaTexto(doc) {
   return (doc.lista || []).map((t, i) => {
     const l = lugarTarea(doc, t);
-    return `${i + 1}. [${t.estado === 'hecha' ? 'hecha' : 'pendiente'}] ${t.texto}${l ? ` (${l})` : ''}${t.valoracion === 'acuerdo' ? ' · de acuerdo' : t.valoracion === 'conversar' ? ' · lo conversamos' : ''}`;
+    return `${i + 1}. [${t.estado === 'hecha' ? 'completada' : 'pendiente'}] ${t.texto}${l ? ` (${l})` : ''}${t.valoracion === 'acuerdo' ? ' · de acuerdo' : t.valoracion === 'conversar' ? ' · lo conversamos' : ''}`;
   }).join('\n');
 }
 

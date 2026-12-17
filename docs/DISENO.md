@@ -397,6 +397,9 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 
 - **Sin superposiciones en Concepto (17-12-2026).** En un verso que se parte en renglones, cada renglón lleva su propio recuadro. El recuadro abarca los signos del lápiz que están sobre sus palabras. Los nombres de titulillos y recuadros suben por encima de los signos del lápiz, de los bordes de los recuadros y de otros nombres, y el verso gana aire arriba para que no toquen el verso anterior. Una conexión que sale de una palabra seguida de más texto en su renglón baja y pasa por debajo hasta el final del renglón; varias conexiones bajo el mismo renglón van en carriles distintos. El aire de los subrayados apilados va en el renglón (`.ws`), así el lápiz no lo pisa al rehacer el suyo.
 
+- **Menú de conceptos (17-12-2026).** En Concepto, el botón con el concepto elegido abre una lista que se acomoda a mano: las tres barritas grises de la derecha se arrastran para subir o bajar un concepto; deslizar un renglón hacia la izquierda lo quita (aviso con Deshacer); abajo se escribe uno nuevo, que entra primero y queda elegido. Los del Kit que se quitan quedan ocultos y vuelven si se escriben (sin importar mayúsculas ni tildes); los propios se borran. Lo que no se acomodó va después, lo más usado primero. Se guarda en el dispositivo (`conceptosOrden`, `conceptosQuitados`, `conceptosPropios`). Lógica pura en `js/conceptos.js` (`listaConceptos`, `moverConcepto`, `quitarConcepto`, `agregarAlMenu`).
+- **Lista para el alumno:** los estados se llaman Pendiente y Completada (el dato interno sigue siendo `hecha`, para no tocar lo guardado).
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**

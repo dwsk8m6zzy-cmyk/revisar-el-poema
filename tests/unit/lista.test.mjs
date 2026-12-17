@@ -16,7 +16,7 @@ test('tarea enganchada a palabras: lugar, estado y valoración', () => {
   L.valorar(d, id); assert.equal(t.valoracion, 'conversar');
   L.valorar(d, id, 'sin'); assert.equal(t.valoracion, 'sin');
   L.alternarEstado(d, id); assert.equal(t.estado, 'hecha');
-  assert.match(L.listaTexto(d), /^1\. \[hecha\] Probá un verbo que no explique \(v\. 3\)$/);
+  assert.match(L.listaTexto(d), /^1\. \[completada\] Probá un verbo que no explique \(v\. 3\)$/);
 });
 
 test('«¿ya está hecha?» cuando el verso de una tarea cambió', () => {
