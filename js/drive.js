@@ -110,10 +110,11 @@ export class Drive {
    * @param {import('./store.js').Store} o.store
    * @param {(estado: string) => void} [o.onState]  'off' | 'subiendo' | 'ok' | 'pendiente'
    */
-  constructor({ store, onState = () => {}, fetch: f = (...a) => globalThis.fetch(...a), win = globalThis, devolucion = null }) {
+  constructor({ store, onState = () => {}, fetch: f = (...a) => globalThis.fetch(...a), win = globalThis, devolucion = null, avances = null }) {
     this.store = store;
     // (doc) => Promise<{ name, bytes }>: el PDF de la devolución (js/entregapdf.js); sin él, se entrega la versión .txt
     this.devolucion = devolucion;
+    this.avances = avances;
     this.onState = onState;
     this.fetch = f;
     this.win = win;
@@ -271,13 +272,14 @@ export class Drive {
     const files = { ...(c.files || {}) };
     const prev = files[doc.id];
     const al = alumnoDe(doc, c.alumnos);
-    const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}|${MAT.firma(doc.materiales)}`;
+    const saves = await this.store.saves(doc.id);
+    // cada guardado nuevo cuenta como cambio: el PDF de los avances tiene que sumarlo
+    const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}|${MAT.firma(doc.materiales)}|${saves.length}`;
     const entrega = entregar && al && al.activo !== false && prev?.entregado !== firma;
     if (prev && prev.firma === firma && !entrega) return 'igual';
     let parent = await this.destino(doc.tipo);
     if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
     const name = nombreArchivo(doc, al);
-    const saves = await this.store.saves(doc.id);
     const json = prev && prev.firma === firma ? { id: prev.id } : await this.archivo(prev, { name, parent, content: JSON.stringify(paquete(doc, saves)), mime: 'application/json' });
     let leg = prev?.leg || null, entregado = prev?.entregado || null;
     // la carpeta de la clase: en la carpeta compartida del alumno (o, sin ella, en la privada),
@@ -296,6 +298,13 @@ export class Drive {
         clase = { ...clase, archivos, firma: firmaMat };
       }
     }
+    // los avances, para leer: un PDF junto al respaldo, con cada guardado como se veía (colores,
+    // subrayados, lápiz, conceptos) y el último por capas; se rehace cuando hay un guardado nuevo
+    let av = prev?.av || null;
+    if (this.avances && saves.length && (av?.n !== saves.length || av?.parent !== parent || av?.base !== name)) {
+      const hecho = await this.avances(doc).catch((e) => { console.warn(e); return null; });
+      if (hecho) av = { ...(await this.archivo(av?.id ? av : null, { name: name.replace(/\.json$/, ' · Avances.pdf'), parent, content: hecho.bytes, mime: 'application/pdf' })), base: name, n: saves.length };
+    }
     let pdf = prev?.pdf || null;
     if (entrega) {
       // la devolución en PDF; si no se pudo producir, la versión que se lee en texto
@@ -307,7 +316,7 @@ export class Drive {
       }
       entregado = firma;
     }
-    files[doc.id] = { ...prev, ...json, leg, pdf, entregado, firma, clase, at: new Date().toISOString() };
+    files[doc.id] = { ...prev, ...json, leg, pdf, av, entregado, firma, clase, at: new Date().toISOString() };
     await this.setCfg({ files });
     return entrega ? 'entregado' : 'subido';
   }

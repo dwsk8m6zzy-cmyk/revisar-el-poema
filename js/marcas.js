@@ -102,13 +102,16 @@ export function fondo(res, { solo } = {}) {
 // Cada subrayado es un envoltorio de la palabra con un poco de relleno abajo; la línea
 // va en el borde de ese relleno, así cada uno queda más abajo que el anterior.
 // grosor de cada estilo, en em
-const GROSOR = { continuo: 0.075, punteado: 0.09, cortado: 0.08, gruesa: 0.14, doble: 0.055, ondulante: 0.22 };
+export const GROSOR = { continuo: 0.075, punteado: 0.09, cortado: 0.08, gruesa: 0.14, doble: 0.055, ondulante: 0.22 };
 // alto que ocupa cada estilo (la doble son dos líneas con aire entre ellas)
 const alto = (st) => (st === 'doble' ? GROSOR.doble * 3.6 : GROSOR[st]);
 // una línea fina en amarillo casi no se ve sobre el papel: el subrayado usa un amarillo más oscuro
 const LINEA = { amarillo: '#c9a21a' };
 
 const onda = (col) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' preserveAspectRatio='none'><path d='M0 3Q2 0.6 4 3T8 3' fill='none' stroke='${col}' stroke-width='1.1'/></svg>`)}")`;
+
+/** Color de la línea de un subrayado (el amarillo, más oscuro, para que se vea). */
+export const colorSub = (c) => LINEA[c] || HEX[c] || '#999999';
 
 /** Cuánto bajan, en em, los subrayados apilados de una palabra (lo que el verso tiene que dejar libre abajo). */
 export function hondura(sub) {

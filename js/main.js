@@ -20,13 +20,15 @@ import * as TR from './trayectoria.js';
 import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
-import { Drive, CARPETAS, alumnoDe } from './drive.js';
+import { Drive, CARPETAS, alumnoDe, fechaLarga } from './drive.js';
 import { PICKER_KEY } from './config.js';
 import { preguntar, pedir } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
-import { cargarPDF, nombrePDF } from './entregapdf.js';
+import { cargarPDF, nombrePDF, cargarLibreria } from './entregapdf.js';
+import { avancesPDF, avancesDistintos, huella, nombreAvances } from './avancespdf.js';
+import { capturar } from './escena.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -867,6 +869,7 @@ const cuaderno = createCuaderno({
   clearSel: () => clearSel(),
   registroLineas,
   latex,
+  avances: bajarAvances,
   fundamentos: (doc) => fundamentosPanel(doc),
   flash: destello,
   quitar: (id) => apply(t('quitar'), (d) => M.removeAnnotation(d, id)),
@@ -1102,19 +1105,77 @@ function pintarSel() {
 
 /** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
 function superpuestos(doc, lg = legendOf(doc)) {
-  doc = CA.vista(doc, ui.capasOcultas);
-  const p = curPoem();
+  superponer(curPoem(), CA.vista(doc, ui.capasOcultas), lg, pencil, { tenue: ui.mk.on && !!ui.mk.solo });
+}
+
+/** Lápiz, hilos y conceptos sobre un poema ya ubicado (el de la pantalla o el del PDF). */
+function superponer(p, doc, lg, lapiz, { tenue = false } = {}) {
   if (!p) return;
   // el aire que pidieron los nombres de Concepto se recalcula en cada dibujo
   for (const le of p.querySelectorAll('[data-rotaire]')) { le.style.paddingTop = ''; delete le.dataset.rotaire; }
   const margen = Object.values(lg?.colors || {}).filter((c) => c.kind === 'hilo').length;
   for (let k = 0; k < 2; k++) {
-    pencil.render(p, doc);
+    lapiz.render(p, doc);
     hilos(p, doc, lg);
-    const falta = conceptosVista(p, doc, { tenue: ui.mk.on && !!ui.mk.solo, margen });
+    const falta = conceptosVista(p, doc, { tenue, margen });
     if (!falta?.size || k) break;
     for (const [le, px] of falta) { le.style.paddingTop = parseFloat(getComputedStyle(le).paddingTop) + px + 'px'; le.dataset.rotaire = '1'; }
   }
+}
+
+// ---------- PDF de los avances ----------
+
+// un lápiz aparte, solo para dibujar fuera de la pantalla (no toca el de la pantalla ni sus gestos)
+let docPDF = null;
+const pencilPDF = createPencil({ doc: () => docPDF, apply: () => {}, toast: () => {}, redraw: () => {} });
+
+/** Dibuja un estado del poema fuera de la pantalla, con fondo claro, y toma su escena. */
+async function escenaDe(doc, ocultas = []) {
+  const vd = CA.vista(doc, ocultas);
+  const lg = legendOf(doc);
+  docPDF = vd;
+  const cont = h('div', { class: 'escena-pdf', 'aria-hidden': 'true' },
+    poem(vd, 'cur', { encabezado: true, capas: capas(vd), rotulos: rotulos(vd), sel: { lines: new Set(), words: new Set() } }),
+    leyendaVista(enUso(vd), lg, {}), notasVista(vd));
+  document.body.append(cont);
+  try {
+    await document.fonts?.ready;
+    superponer(cont.querySelector('.poem'), vd, lg, pencilPDF);
+    return capturar(cont);
+  } finally { cont.remove(); docPDF = null; }
+}
+
+const nombreCapa = (c) => t('capa_' + c).split(' (')[0];
+
+/**
+ * El PDF de los avances de un poema: cada guardado como se veía (sin repetir los que no cambian)
+ * y, si el último tiene más de una capa, una página por capa. Sin guardados, el estado de ahora.
+ */
+async function avancesDe(doc = rootDoc()) {
+  const saves = await store.saves(doc.id);
+  const lista = avancesDistintos(saves, (d) => huella(d));
+  const paginas = [];
+  const fecha = (iso) => fechaLarga(iso);
+  for (const sv of lista) paginas.push({ titulo: t('avanceN', { n: sv.n }), sub: fecha(sv.at), escena: await escenaDe(M.normalize(sv.doc)) });
+  const ult = lista.length ? M.normalize(lista.at(-1).doc) : M.normalize(M.clone(doc));
+  if (!lista.length) paginas.push({ titulo: t('sinGuardar'), sub: fecha(new Date().toISOString()), escena: await escenaDe(ult) });
+  const n = CA.cuantas(ult);
+  const hay = CA.CAPAS.filter((c) => n[c]);
+  if (hay.length > 1) {
+    for (const c of hay) paginas.push({ titulo: (lista.length ? t('avanceN', { n: lista.at(-1).n }) : t('sinGuardar')) + ' · ' + nombreCapa(c), sub: t('vistaPorCapas'), escena: await escenaDe(ult, CA.CAPAS.filter((x) => x !== c)) });
+  }
+  const bytes = await avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
+  return { name: nombreAvances(doc.title), bytes };
+}
+
+async function bajarAvances() {
+  if (!hist) return;
+  toast(t('avancesPreparando'));
+  try {
+    const { name, bytes } = await avancesDe();
+    bajarTexto(name, bytes, 'application/pdf');
+    toast(t('avancesListo'));
+  } catch (e) { report(e); }
 }
 
 // ---------- Capas: ver, ocultar, borrar ----------
@@ -1661,7 +1722,7 @@ async function setNight(on) {
 async function boot() {
   labels();
   store = new Store(await pickBackend());
-  drive = new Drive({ store, onState: driveState, devolucion: (doc) => pdfDevolucion(doc) });
+  drive = new Drive({ store, onState: driveState, devolucion: (doc) => pdfDevolucion(doc), avances: (doc) => avancesDe(doc) });
   await drive.iniciar();
   ui.alumnos = await drive.alumnos();
   const s = await store.settings();

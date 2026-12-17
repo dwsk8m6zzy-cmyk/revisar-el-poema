@@ -355,3 +355,28 @@ test('Drive: el selector de alumnos arranca en la carpeta de Alumnos y suma vari
   assert.ok(!pedidos[2].funciones.includes('multi'));
   assert.deepEqual(await drive.inicioAlumnos(), { id: 'OTRA', nombre: 'Mis alumnos' });
 });
+
+test('Drive: cada guardado nuevo rehace el PDF de los avances, junto al respaldo y en el mismo archivo', async () => {
+  const F = falso();
+  const store = new Store(memoryBackend());
+  let hechos = 0;
+  const drive = new Drive({ store, fetch: F.fetch, win: F.win, avances: async () => { hechos++; return { name: 'x.pdf', bytes: new Uint8Array([37, 80, 68, 70]) }; } });
+  const d = createDoc('uno', { title: 'Uno', author: 'Ana', tipo: 'mentor' });
+  await store.put(d);
+  await drive.conectar(d);
+  assert.equal(hechos, 0, 'sin guardados, no hay avances');
+  await store.save(d);
+  await drive.guardar(d, { toque: true });
+  assert.equal(hechos, 1);
+  const pdfs = () => [...F.files.values()].filter((f) => f.name.endsWith('· Avances.pdf'));
+  assert.equal(pdfs().length, 1);
+  assert.equal(pdfs()[0].name, 'Ana — Uno · Avances.pdf');
+  const json = [...F.files.values()].find((f) => f.name.endsWith('.json'));
+  assert.equal(pdfs()[0].parents[0], json.parents[0], 'en la misma carpeta privada');
+  await drive.guardar(d, { toque: true });
+  assert.equal(hechos, 1, 'sin guardado nuevo no se rehace');
+  await store.save(d);
+  await drive.guardar(d, { toque: true });
+  assert.equal(hechos, 2);
+  assert.equal(pdfs().length, 1, 'se actualiza el mismo archivo');
+});

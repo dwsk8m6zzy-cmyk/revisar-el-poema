@@ -27,11 +27,14 @@ export { h };
  * envoltorio con su línea un poco más abajo que el anterior. El texto de la
  * palabra no cambia (textContent), así el lápiz y los gestos la leen igual.
  */
+const hexDe = (c) => COLORS.find((x) => x.id === c)?.hex || '#999999';
+
 function palabra(doc, w, cls, opts) {
   const c = opts.capas?.get(w);
-  const e = h('span', { class: cls + (c ? ' marcada' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null });
+  const e = h('span', { class: cls + (c ? ' marcada' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null, 'data-res': c?.res.length ? c.res.map(hexDe).join(',') : null });
   let dentro = document.createTextNode(text(doc, w));
-  if (c?.sub.length) for (const st of subrayados(c.sub, opts).reverse()) dentro = h('span', { class: 'sub', style: st }, dentro);
+  // data-res y data-sub: lo mismo que se pinta, dicho para el PDF de los avances (js/escena.js)
+  if (c?.sub.length) { const sts = subrayados(c.sub, opts); for (let i = sts.length - 1; i >= 0; i--) dentro = h('span', { class: 'sub', style: sts[i], 'data-sub': `${c.sub[i].style}|${c.sub[i].color}` }, dentro); }
   e.append(dentro);
   return e;
 }
@@ -54,8 +57,9 @@ function espacio(a, b, opts) {
   const mismas = res.length && res.length === ca.res.length && res.length === cb.res.length && ca.res.every((c, i) => cb.res[i] === c);
   if (!mismas && !sub.length) return ' ';
   let dentro = document.createTextNode(' ');
-  for (const st of subrayados(sub, opts).reverse()) dentro = h('span', { class: 'sub', style: st }, dentro);
-  const e = h('span', { class: 'esp', style: mismas ? fondo(res, opts) : null });
+  const sts = subrayados(sub, opts);
+  for (let i = sts.length - 1; i >= 0; i--) dentro = h('span', { class: 'sub', style: sts[i], 'data-sub': `${sub[i].style}|${sub[i].color}` }, dentro);
+  const e = h('span', { class: 'esp', style: mismas ? fondo(res, opts) : null, 'data-res': mismas ? res.map(hexDe).join(',') : null });
   e.append(dentro);
   return e;
 }

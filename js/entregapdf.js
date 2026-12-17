@@ -668,8 +668,8 @@ function script(src) {
 }
 let fuentesCache = null;
 
-/** Carga pdf-lib, fontkit y las fuentes (una sola vez) y produce el PDF. Solo en el navegador. */
-export async function cargarPDF(E, { base = '' } = {}) {
+/** Carga pdf-lib, fontkit y las fuentes (una sola vez). Solo en el navegador. */
+export async function cargarLibreria({ base = '' } = {}) {
   await Promise.all([script(base + 'js/vendor/pdf-lib.min.js'), script(base + 'js/vendor/fontkit.umd.min.js')]);
   if (!fuentesCache) {
     fuentesCache = Promise.all(Object.entries(FUENTES).map(async ([k, f]) => {
@@ -678,5 +678,10 @@ export async function cargarPDF(E, { base = '' } = {}) {
       return [k, new Uint8Array(await r.arrayBuffer())];
     })).then(Object.fromEntries).catch((e) => { fuentesCache = null; throw e; });
   }
-  return entregaPDF(E, { PDFLib: globalThis.PDFLib, fontkit: globalThis.fontkit, fuentes: await fuentesCache });
+  return { PDFLib: globalThis.PDFLib, fontkit: globalThis.fontkit, fuentes: await fuentesCache };
+}
+
+/** Carga lo que hace falta y produce el PDF de la devolución. Solo en el navegador. */
+export async function cargarPDF(E, o = {}) {
+  return entregaPDF(E, await cargarLibreria(o));
 }
