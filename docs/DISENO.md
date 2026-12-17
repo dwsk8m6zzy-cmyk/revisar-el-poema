@@ -557,3 +557,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 ### Devolución en el celular (17-12-2026)
 - La cabecera pasa a dos renglones en pantallas angostas: título y Cerrar arriba, Foco con su menú abajo a todo el ancho. Ya no se pisan.
 - La hoja (21 cm) se achica entera hasta caber en el ancho de la ventana, así se ve completa sin desplazarse de costado.
+
+### Verso a verso y las herramientas (17-12-2026)
+- Verso a verso es una vista de atención, no una herramienta: se trabaja solo sobre el verso enfocado.
+- Apoyar el dedo o el lápiz sobre otro verso (o en el blanco a su altura) solo cambia el foco: no selecciona, no marca, no subraya, no traza ni abre nada.
+- Lo opacado nunca entra en una selección: un recorrido que sale del verso enfocado se queda con las palabras de ese verso. Al cambiar de verso, la selección anterior se suelta.

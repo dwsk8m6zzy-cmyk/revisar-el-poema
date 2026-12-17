@@ -1794,6 +1794,60 @@ function applyVeil() {
     ui.focus = Math.max(0, Math.min(ui.focus, lines.length - 1));
     lines.forEach((l, i) => l.classList.toggle('focus', i === ui.focus));
   });
+  if (ui.veil && soloEnFoco()) pintarSel();
+}
+
+/** El verso enfocado del poema actual, o null si Verso a verso está apagado. */
+function versoEnFoco() {
+  return ui.veil ? main.querySelector('.poem[data-which=cur] .line.focus') : null;
+}
+
+/**
+ * En Verso a verso solo se trabaja sobre el verso enfocado: lo opacado no se selecciona,
+ * ni se marca, ni se subraya. Quita de la selección lo que quedó afuera; dice si quitó algo.
+ */
+function soloEnFoco() {
+  const l = versoEnFoco();
+  if (!l) return false;
+  const propias = new Set([...l.querySelectorAll('.w')].map((el) => el.dataset.w));
+  const n = ui.sel.words.size + ui.sel.lines.size;
+  ui.sel.words = new Set([...ui.sel.words].filter((w) => propias.has(w)));
+  ui.sel.lines = new Set([...ui.sel.lines].filter((id) => id === l.dataset.id));
+  return ui.sel.words.size + ui.sel.lines.size !== n;
+}
+
+/**
+ * En Verso a verso, apoyar el dedo (o el lápiz) sobre otro verso solo cambia el foco:
+ * no empieza ningún gesto, ni selección, ni trazo. Se decide por la altura, así también
+ * cuenta el blanco entre versos y el que queda a los costados.
+ */
+function veloAlTocar(e) {
+  if (!ui.veil || e.button > 0) return;
+  if (e.target.closest?.('button, input, textarea, select, .penpanel, .mkpanel, .ccpanel, .rail, .top, .selbar, .tray, .cu-panel, .dlg-fondo')) return;
+  // fuera del poema solo cuenta con el lápiz, que puede empezar un trazo en el margen
+  const enMargen = pencil?.pen.on && main.contains(e.target) && !e.target.closest?.('[class*=panel], [class*=cu-], .card, .elab');
+  const poem = e.target.closest?.('.poem') || (enMargen ? main.querySelector('.poem[data-which=cur]') : null);
+  if (!poem) return;
+  const pr = poem.getBoundingClientRect();
+  if (e.clientY < pr.top - 20 || e.clientY > pr.bottom + 20 || e.clientX < pr.left - 160 || e.clientX > pr.right + 240) return;
+  const lines = [...poem.querySelectorAll('.line')];
+  if (!lines.length) return;
+  let mejor = 0, dist = Infinity;
+  lines.forEach((l, i) => {
+    const r = l.getBoundingClientRect();
+    const d = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+    if (d < dist) { dist = d; mejor = i; }
+  });
+  if (mejor === ui.focus) return; // sobre el verso enfocado se trabaja como siempre
+  e.preventDefault();
+  e.stopPropagation();
+  ui.focus = mejor;
+  ui.sel.words.clear(); ui.sel.lines.clear(); pintarSel();
+  applyVeil();
+  // el toque no sigue: ni el clic que viene después abre nada
+  const tragar = (c) => { c.stopPropagation(); c.preventDefault(); };
+  document.addEventListener('click', tragar, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener('click', tragar, true), 600);
 }
 
 function apply(label, fn) {
@@ -2097,15 +2151,8 @@ function wire() {
     m.n === 2 ? hist.undo() : hist.redo();
   });
 
-  // En verso a verso, tocar un verso lo enfoca.
-  main.addEventListener('click', (e) => {
-    if (!ui.veil) return;
-    const l = e.target.closest('.line');
-    if (!l) return;
-    const lines = [...l.parentElement.querySelectorAll('.line')];
-    ui.focus = lines.indexOf(l);
-    applyVeil();
-  });
+  // En verso a verso, tocar otro verso lo enfoca y nada más (antes que el lápiz y los gestos).
+  document.addEventListener('pointerdown', veloAlTocar, true);
 
   addEventListener('visibilitychange', () => {
     if (!document.hidden || !hist) return;
@@ -2136,11 +2183,11 @@ function wire() {
     setSel: (s) => {
       const igual = (a, b) => a.size === b.length && b.every((x) => a.has(x));
       if (igual(ui.sel.lines, s.lines) && igual(ui.sel.words, s.words)) return; // el dedo se movió sin cambiar nada
-      ui.sel.lines = new Set(s.lines); ui.sel.words = new Set(s.words); pintarSel();
+      ui.sel.lines = new Set(s.lines); ui.sel.words = new Set(s.words); soloEnFoco(); pintarSel();
     },
     clearSel: () => { clearSel(); pintarSel(); },
-    toggleLine: (id) => { ui.sel.words.clear(); ui.sel.lines.has(id) ? ui.sel.lines.delete(id) : ui.sel.lines.add(id); pintarSel(); },
-    select: (w) => { ui.sel.lines.clear(); ui.sel.words.has(w) ? ui.sel.words.delete(w) : ui.sel.words.add(w); pintarSel(); },
+    toggleLine: (id) => { ui.sel.words.clear(); ui.sel.lines.has(id) ? ui.sel.lines.delete(id) : ui.sel.lines.add(id); soloEnFoco(); pintarSel(); },
+    select: (w) => { ui.sel.lines.clear(); ui.sel.words.has(w) ? ui.sel.words.delete(w) : ui.sel.words.add(w); soloEnFoco(); pintarSel(); },
     confirm: ask,
     reintegrate,
     edit,
