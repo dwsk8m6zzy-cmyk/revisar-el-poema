@@ -129,6 +129,40 @@ export function escribir(doc, clave, texto) {
   return true;
 }
 
+/**
+ * El mismo porqué en otro verso: suma las etiquetas de «de» que «a» no tiene y, si «a»
+ * no tiene texto, copia el de «de». Devuelve si cambió algo.
+ */
+export function copiarPorque(doc, de, a) {
+  const F = doc.fundamentos || {};
+  const o = F[de];
+  if (!o || de === a) return false;
+  const f = entrada(doc, a);
+  const antes = JSON.stringify(f);
+  const ets = [...(f.etiquetas || []), ...(o.etiquetas || []).filter((e) => !(f.etiquetas || []).includes(e))];
+  if (ets.length) f.etiquetas = ets;
+  if (!f.texto && o.texto) f.texto = o.texto;
+  limpiar(doc, a);
+  return JSON.stringify(doc.fundamentos?.[a] || {}) !== antes;
+}
+
+/** Los cambios que todavía no dicen por qué (ni etiqueta ni texto). */
+export const sinPorque = (fs) => fs.filter((x) => !x.etiquetas.length && !x.texto);
+
+/**
+ * Lo que se tomó y lo que quedó, sin lo que no cambió: de «está la semilla» a «duerme la
+ * semilla» queda { quita: 'está', pone: 'duerme' }. Se comparan las palabras de punta a punta.
+ */
+export function tramo(antes, despues) {
+  const a = String(antes || '').split(/\s+/).filter(Boolean);
+  const b = String(despues || '').split(/\s+/).filter(Boolean);
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0;
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return { quita: a.slice(i, a.length - j).join(' '), pone: b.slice(i, b.length - j).join(' ') };
+}
+
 /** «ritmo, concreción. El verbo da reposo.» */
 export function fundamentoDe(fila) {
   // una distinción se dice con su categoría: «pausas (ritmo)»

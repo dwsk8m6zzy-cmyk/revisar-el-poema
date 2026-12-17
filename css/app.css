@@ -573,12 +573,62 @@ body.con-cuaderno .final-dividida .fcol, body.con-cuaderno .final-dividida .divi
 .fundamentos ol.glosas > li::before { content: ''; position: absolute; left: -15px; top: .55em; width: 9px; border-top: 1px solid var(--rule); }
 .fundamentos ol.glosas > li.corrida::before { border-top-style: dashed; }
 .fundamentos .frow.compacta { gap: 2px; }
-.fundamentos .fres { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; padding: 2px 0; border: 0; background: none; text-align: left; font: 13px/1.45 var(--sans); color: var(--ink); cursor: pointer; }
-.fundamentos .fres-ops { color: var(--mute); }
-.fundamentos .fres-ops.propuesto { font-style: italic; }
-.fundamentos .fres-et::before { content: '— '; color: var(--mute); }
-.fundamentos .fres-tx { flex-basis: 100%; font-style: italic; color: var(--mute); }
-.fundamentos .fres-falta { color: var(--mute); font-style: italic; opacity: .8; }
 .fundamentos .frow.abierta { background: var(--bg); z-index: 2; padding: 8px 0; box-shadow: 0 6px 18px #0001; }
 .fundamentos .frow .listo { justify-self: start; }
 .fcol.glosa .fundamentos > summary + .fcab { margin-bottom: 8px; }
+
+/* El cambio con lo justo: lo que se tomó → lo que quedó, en la letra del poema */
+.fundamentos .fcambio b { font: 500 12px var(--sans); color: var(--mute); }
+.ftramo { font: italic 1.02em/1.4 var(--serif); }
+.ftramo .fquita { color: var(--mute); text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--mute) 60%, transparent); }
+.ftramo s.fquita { text-decoration-line: line-through; }
+.ftramo .fflecha { margin: 0 .35em; font: 13px var(--sans); color: var(--mute); }
+.ftramo .fpone { color: var(--ink); }
+.ftramo .fmas { margin: 0 .3em; font: 12px var(--sans); color: var(--mute); }
+
+/* Glosa: titulillo gris (verso y operación), el tramo, el porqué */
+.fundamentos .fres { display: grid; gap: 1px; width: 100%; padding: 2px 0; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
+.fundamentos div.fres { cursor: default; }
+.fundamentos .fres-tit { font: 500 10.5px/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.fundamentos .fres-tit.propuesto { opacity: .7; font-style: italic; }
+.fundamentos .fres-n { margin-right: .6em; font-variant-numeric: tabular-nums; }
+.fundamentos .fres-tramo { font-size: calc(var(--poem-size) * .9); }
+.fundamentos .fres-porque { display: flex; flex-wrap: wrap; gap: 0 10px; font: 13px/1.45 var(--sans); }
+.fundamentos .fres-et { display: inline-flex; flex-wrap: wrap; gap: 0 10px; }
+.fundamentos .fet .fcat { margin-left: 4px; font-size: 11px; color: var(--mute); }
+.fundamentos .fres-tx { flex-basis: 100%; font-style: italic; color: var(--mute); }
+.fundamentos .fres-falta { color: var(--mute); font-style: italic; opacity: .75; }
+.fundamentos li.frow.enfoco { background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: -6px 0 0 color-mix(in srgb, var(--ink) 5%, transparent), 6px 0 0 color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 4px; }
+.fundamentos li.frow.destello { animation: destello 1.4s ease-out; }
+.fundamentos .fcab { flex-wrap: wrap; }
+.fundamentos .chip.pend { border-style: dashed; }
+
+/* Al margen del poema: el signo de la operación y la densidad de la revisión */
+.poem .line .opsig { position: absolute; left: 27px; top: 0; font: 11px/calc(2 * var(--poem-size)) var(--sans); color: var(--ink); opacity: .7; pointer-events: none; white-space: nowrap; letter-spacing: -.02em; }
+.poem .line .opsig.propuesto { opacity: .35; }
+.poem .dens { position: absolute; left: -12px; top: calc(var(--poem-size) * .45); width: 3px; height: calc(var(--poem-size) * 1.1); border-radius: 2px; background: var(--ink); opacity: 0; pointer-events: none; }
+.poem .dens[data-n="1"] { opacity: .1; } .poem .dens[data-n="2"] { opacity: .2; } .poem .dens[data-n="3"] { opacity: .32; } .poem .dens[data-n="4"] { opacity: .45; } .poem .dens[data-n="5"] { opacity: .6; }
+.poem .l0 .dens { top: .5em; height: 1em; }
+@media (max-width: 700px) { .poem .line .opsig { left: 20px; font-size: 10px; } .poem .dens { left: -8px; } }
+
+/* La leyenda en la columna se toca para ver un solo color */
+.leyendas [data-color][role=button] { cursor: pointer; }
+
+/* Lectura: sin herramientas */
+body.lectura .top, body.lectura .rail { display: none; }
+body.lectura .app { grid-template-columns: 1fr; }
+body.lectura #cuaderno { display: none; }
+body.lectura main { padding-top: 28px; }
+.salir-lectura { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 14px; z-index: 40; font-size: 13px; padding: 6px 12px; opacity: .65; }
+.salir-lectura:hover { opacity: 1; }
+
+/* Glosa: las glosas arriba, a la par de los versos; lo demás de la columna, después */
+.fcol.glosa > .glosas-capa > ol.glosas { list-style: none; margin: 0; padding: 0; }
+.fcol.glosa .fcol-pie { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.fcol.glosa > .glosas-capa > ol.glosas > li { position: absolute; left: 0; right: 0; }
+.fcol.glosa > .glosas-capa > ol.glosas > li::before { content: ''; position: absolute; left: -15px; top: .55em; width: 9px; border-top: 1px solid var(--rule); }
+.fcol.glosa > .glosas-capa > ol.glosas > li.corrida::before { border-top-style: dashed; }
+.fcol.glosa > .glosas-capa > ol.glosas { position: relative; }
+.fcol.glosa .modocol { position: relative; z-index: 3; }
+.fcol-pie > .leyendas:first-child > :first-child, .fcol-pie > :first-child.notas { border-top: 0; padding-top: 0; }
+body.lectura .poem .dens { display: none; }

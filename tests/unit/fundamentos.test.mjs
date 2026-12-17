@@ -117,3 +117,20 @@ test('las propias van en la categoría que se eligió, en su lugar alfabético',
   assert.deepEqual(tb.grupos.find((g) => g.id === 'lenguaje').items.find((x) => x.e === 'fuerza'), { e: 'fuerza', n: 1, visible: true, propia: true });
   assert.match(F.usoTexto(tb), /^Fundamentos\n1\tfuerza \(lenguaje\)/);
 });
+
+test('tramo: solo lo que se tomó y lo que quedó', () => {
+  assert.deepEqual(F.tramo('está la semilla.', 'duerme la semilla.'), { quita: 'está', pone: 'duerme' });
+  assert.deepEqual(F.tramo('que no tiene testigos.', 'que no tiene nombre.'), { quita: 'testigos.', pone: 'nombre.' });
+  assert.deepEqual(F.tramo('nadie la riega,', 'nadie la riega, despacio'), { quita: '', pone: 'despacio' });
+  assert.deepEqual(F.tramo('la luz del agua', ''), { quita: 'la luz del agua', pone: '' });
+  assert.deepEqual(F.tramo('a b c', 'c b a'), { quita: 'a b c', pone: 'c b a' });
+});
+
+test('el mismo porqué en otro verso, y los que faltan', () => {
+  const d = poema();
+  d.fundamentos = { x: { etiquetas: ['pausas'], texto: 'reposo' }, y: { etiquetas: ['tono'] } };
+  assert.equal(F.copiarPorque(d, 'x', 'y'), true);
+  assert.deepEqual(d.fundamentos.y, { etiquetas: ['tono', 'pausas'], texto: 'reposo' });
+  assert.equal(F.copiarPorque(d, 'x', 'y'), false);
+  assert.equal(F.sinPorque([{ etiquetas: [], texto: '' }, { etiquetas: ['a'], texto: '' }]).length, 1);
+});

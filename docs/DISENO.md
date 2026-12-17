@@ -493,3 +493,14 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Tocar «v3 … pasa a …» en Fundamentos trae ese verso a la vista y lo hace destellar un momento.
 - Inicio y «Los dos» no cambian; con poco ancho (iPad vertical, teléfono) todo vuelve a ir abajo.
 - **Glosa** (17-12-2026): arriba de la columna, «Lista | Glosa». En Glosa, cada fundamento va a la altura de su verso, como una nota al margen, y la columna se desplaza junto con el poema. Cada glosa se lee en una o dos líneas: operadores (en itálica si todavía son propuestos), etiquetas con su categoría y el texto; si falta el porqué, lo dice. Tocarla la abre para elegir y escribir; «Listo» la vuelve a cerrar. Si dos glosas se pisarían, la de abajo baja lo justo y su marca al margen se vuelve punteada. La elección queda guardada (`modoColumna`).
+
+### Lectura de un vistazo (17-12-2026)
+- **El cambio con lo justo**: en Fundamentos (Lista y Glosa), el cambio se dice con lo que se tomó, una flecha y lo que quedó, en la letra del poema: ~~está~~ → *duerme*. Sin «pasa a», que competía con el verso (la frase entera queda en la ayuda al pasar). Se suprime: tachado; se agrega: «+ palabra».
+- **Glosa**: tres renglones. Un titulillo gris en versalitas con el número de verso y la operación (atenuado si es propuesta); el tramo; el porqué (etiqueta y, en gris chico, su categoría; el texto en itálica; «¿por qué?» si falta). En Glosa, las glosas van primero, a la altura de sus versos; isotopías, notas y el encabezado de Fundamentos, después.
+- **Al margen del poema**: junto al número de verso, el signo de la operación (↦ ↔ 𝆒 …, gris si es propuesta); a la izquierda, una barrita tanto más oscura cuantas más capas tocan el verso (resaltado, subrayado, lápiz, conceptos, operación): la densidad de la revisión.
+- **Ida y vuelta**: tocar un cambio en la columna muestra su verso; seleccionar un verso (o palabras) enciende sus glosas, y en Lista la columna se desplaza sola hasta ellas.
+- **Isotopías desde la columna**: tocar la esfera, la cuenta o el color de la leyenda deja solo ese color en el poema; otra vez, todos.
+- **Pendientes**: «4 versos cambiados · 2 sin porqué»; «Siguiente sin porqué» lleva al próximo y lo deja abierto para escribir.
+- **Confirmar todos** los operadores propuestos de una vez.
+- **Mismo porqué que…**: en un cambio abierto, copia las etiquetas (y el texto, si no tiene) de otro verso.
+- **Lectura** (barra de la izquierda): sin herramientas ni barra de arriba; el poema con sus marcas y la columna en solo lectura, sin En espera, Elaborar, Registro ni Trayectoria. Los gestos no modifican el poema. Se sale con «Salir de la lectura» o Escape.

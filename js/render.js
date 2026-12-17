@@ -141,10 +141,10 @@ export function leyendaVista(usados, legend, { solo, nombrar } = {}) {
         nombre.onkeydown = (e) => { if (e.key === 'Enter') nombre.blur(); };
       } else nombre = h('span', { class: 'iso-nombre', style: `--c:${hex}`, text: label || colorLabel(null, color, lang) });
       return h('li', { class: solo && solo !== color ? 'tenue' : null },
-        h('span', { class: 'esfera', style: `--c:${hex}` }), nombre, h('span', { class: 'iso-n', text: t('palabrasN', { n }) }));
+        h('span', { class: 'esfera', style: `--c:${hex}`, 'data-color': color, role: 'button', title: t('soloEste') }), nombre, h('span', { class: 'iso-n', 'data-color': color, role: 'button', title: t('soloEste'), text: t('palabrasN', { n }) }));
     }))) : null;
   const otros = resto.length ? h('ul', { class: 'leyenda', 'aria-label': t('leyenda') }, resto.map(({ color }) =>
-    h('li', { class: solo && solo !== color ? 'tenue' : null },
+    h('li', { class: solo && solo !== color ? 'tenue' : null, 'data-color': color, role: 'button', title: t('soloEste') },
       h('span', { class: 'sw', style: `background:${hexDe(color)}` }), colorLabel(legend, color, lang)))) : null;
   return h('div', { class: 'leyendas' }, isotopias, otros);
 }

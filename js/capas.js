@@ -50,3 +50,27 @@ export function soloOriginal(doc) {
   doc.stamps = [];
   return doc;
 }
+
+/** Las palabras del poema que nombra una anotación, esté donde esté el dato (ws, raw.w, a, b…). */
+function palabrasDe(x, words, out = new Set()) {
+  if (typeof x === 'string') { if (words[x]) out.add(x); }
+  else if (Array.isArray(x)) x.forEach((y) => palabrasDe(y, words, out));
+  else if (x && typeof x === 'object') Object.values(x).forEach((y) => palabrasDe(y, words, out));
+  return out;
+}
+
+/**
+ * Densidad de la revisión: qué capas tocan cada verso del poema final (lineId → Set de capas).
+ * El título cuenta como un verso más. Sirve para ver de un vistazo dónde se concentró la revisión.
+ */
+export function densidad(doc) {
+  const words = doc.words || {};
+  const linea = new Map();
+  for (const l of [doc.tit, ...(doc.cur || [])]) if (l?.ws) l.ws.forEach((w) => linea.set(w, l.id));
+  const out = new Map();
+  const sumar = (capa, x) => { for (const w of palabrasDe(x, words)) { const id = linea.get(w); if (!id) continue; if (!out.has(id)) out.set(id, new Set()); out.get(id).add(capa); } };
+  for (const m of doc.marks || []) sumar(m.type === 'subrayado' ? 'subrayado' : 'resaltado', m.ws);
+  for (const s of doc.strokes || []) sumar('lapiz', s);
+  for (const n of doc.notes || []) sumar('conceptos', n);
+  return out;
+}

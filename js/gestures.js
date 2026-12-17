@@ -40,6 +40,7 @@ export function attachGestures(root, api) {
     if (!inCur && !unitEl && !cardEl) return;
     // el título (verso 0) se reescribe con su propio campo: sus palabras no se arrastran a los versos
     // salvo al marcar: resaltar y subrayar el título es como marcar cualquier verso
+    if (api.lectura?.()) return; // en Lectura el poema solo se lee
     const marcando = !!api.marcando?.();
     const l0 = e.target.closest('.l0');
     if (l0 && !marcando) return;

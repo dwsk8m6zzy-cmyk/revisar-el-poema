@@ -47,3 +47,16 @@ test('solo el original: texto del inicio y sin capas', () => {
   assert.deepEqual(cuantas(d), { resaltado: 0, subrayado: 0, lapiz: 0, conceptos: 0 });
   assert.deepEqual(d.fundamentos, { x: 1 });
 });
+
+test('densidad: qué capas tocan cada verso', async () => {
+  const M = await import('../../js/model.js');
+  const { densidad } = await import('../../js/capas.js');
+  const d = M.createDoc('Bajo la tierra\nestá la semilla\nsin más');
+  const [l1, l2] = d.cur;
+  d.marks = [{ id: 'm1', type: 'resaltado', color: 'amarillo', ws: [l1.ws[2]] }, { id: 'm2', type: 'subrayado', color: 'azul', ws: [l1.ws[0], l2.ws[0]] }];
+  d.strokes = [{ id: 's1', raw: { w: l2.ws[1], pts: [[0, 0]] } }];
+  const D = densidad(d);
+  assert.deepEqual([...D.get(l1.id)].sort(), ['resaltado', 'subrayado']);
+  assert.deepEqual([...D.get(l2.id)].sort(), ['lapiz', 'subrayado']);
+  assert.equal(D.has(d.cur[2].id), false);
+});
