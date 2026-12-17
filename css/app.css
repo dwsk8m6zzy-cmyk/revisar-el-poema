@@ -92,7 +92,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .cols.two { grid-template-columns: 1fr 1fr; max-width: 1200px; margin: 0 auto; }
 .col h2 { margin: 0 0 8px; font: 500 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
 .poem { font: var(--poem-size)/2 var(--serif); position: relative; }
-.line { position: relative; display: flex; align-items: baseline; min-height: 2em; padding-left: 2.6em; touch-action: pan-y pinch-zoom; }
+.line { position: relative; display: flex; align-items: baseline; min-height: 2em; padding-left: 2.6em; touch-action: manipulation; touch-action: pan-y pinch-zoom; } /* si el navegador no entiende la segunda, queda la primera, sin zoom por doble toque */
 .line .num {
   position: absolute; left: 0; top: 0; width: 2em; text-align: right; font: 12px/calc(2 * var(--poem-size)) var(--sans); color: var(--mute);
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; padding-right: .2em;
@@ -504,3 +504,5 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 .cats-lista input { width: 20px; height: 20px; }
 .cats-lista .cats-grupo { margin-top: 8px; font: 600 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 .cats-lista .cats-vacio { color: var(--mute); font-size: 14px; }
+.dlg.capas { max-width: 460px; }
+.cats-lista .cuenta { color: var(--mute); font: 13px var(--sans); }

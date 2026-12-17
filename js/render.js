@@ -5,7 +5,7 @@
 import { text, verseNumbers, unitWords } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
-import { fondo, subrayados } from './marcas.js';
+import { fondo, subrayados, hondura } from './marcas.js';
 import { COLORS, colorLabel } from './legend.js';
 import { nombreConcepto, numerarNotas } from './conceptos.js';
 
@@ -102,7 +102,10 @@ export function poem(doc, which, opts = {}) {
       prev = w;
     }
     const rot = opts.rotulos && l.ws.some((w) => opts.rotulos.has(w)) ? ' rotulada' : '';
-    const line = h('div', { class: 'line' + rot + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
+    // varios subrayados apilados bajan más que la letra: el verso de abajo se corre para que no lo tapen
+    const baja = Math.max(0, ...l.ws.map((w) => hondura(opts.capas?.get(w)?.sub)));
+    const estilo = [l.ind ? `margin-left:${l.ind * 1.6}em` : '', baja > 0.25 ? `padding-bottom:${(baja - 0.25).toFixed(2)}em` : ''].filter(Boolean).join(';');
+    const line = h('div', { class: 'line' + rot + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: estilo || null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
     root.append(line);
   }

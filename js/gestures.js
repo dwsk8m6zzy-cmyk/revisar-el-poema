@@ -5,7 +5,9 @@
 //            verso y, al pasar a otro verso, todo lo que queda entre medio (si se empieza sobre
 //            la selección, se extiende desde su ancla);
 //            quieto medio segundo y mover → se levanta (o toda la selección, si está seleccionada);
-//            quieto y soltar sin mover → reescribirla.
+//            quieto y soltar sin mover → reescribirla (varias palabras separadas por espacios entran todas;
+//            vacía, la palabra va a En espera).
+// Verso vacío: un toque → escribir en él.
 // Número:    un toque → seleccionar el verso; quieto y mover → se levanta el verso (o el bloque seleccionado);
 //            deslizar por la columna de números → seleccionar varios versos;
 //            doble toque → unir con el verso de arriba.
@@ -332,6 +334,11 @@ export function attachGestures(root, api) {
       return api.setSel({ lines: [], words: [g.w] });
     }
     if (!isDouble) {
+      // un toque en un verso vacío abre dónde escribirlo
+      if (!g.num && g.line && api.escribir) {
+        const el = root.querySelector(`.poem[data-which=cur] .line.empty[data-id="${g.line}"]`);
+        if (el) return api.escribir(g.line);
+      }
       // un toque en el número selecciona ese verso (o lo quita de la selección)
       if (g.num && g.line) api.toggleLine(g.line);
       return;

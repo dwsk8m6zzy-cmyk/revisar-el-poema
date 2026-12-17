@@ -110,6 +110,13 @@ const LINEA = { amarillo: '#c9a21a' };
 
 const onda = (col) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' preserveAspectRatio='none'><path d='M0 3Q2 0.6 4 3T8 3' fill='none' stroke='${col}' stroke-width='1.1'/></svg>`)}")`;
 
+/** Cuánto bajan, en em, los subrayados apilados de una palabra (lo que el verso tiene que dejar libre abajo). */
+export function hondura(sub) {
+  let y = 0;
+  (sub || []).forEach((s, i) => { y += alto(GROSOR[s.style] ? s.style : 'continuo') + (i ? 0.16 : 0.04); });
+  return y;
+}
+
 /** Estilo de cada subrayado (el primero, el más cercano a la letra). */
 export function subrayados(sub, { solo } = {}) {
   let y = 0;

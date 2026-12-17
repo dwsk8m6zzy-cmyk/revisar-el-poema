@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../../js/model.js';
+import { CAPAS, cuantas, vista, borrarCapa, soloOriginal } from '../../js/capas.js';
+
+function ejemplo() {
+  const d = M.normalize(M.createDoc('Bajo la tierra profunda\nestá la semilla', { title: 'S' }));
+  const [a, b] = d.cur[0].ws;
+  d.marks = [{ id: 'm1', type: 'resaltado', color: 'amarillo', ws: [a] }, { id: 'm2', type: 'subrayado', color: 'azul', style: 'doble', ws: [a, b] }, { id: 'm3', type: 'subrayado', color: 'rojo', ws: [b] }];
+  d.strokes = [{ id: 's1' }];
+  d.notes = [{ id: 'n1', kind: 'nota', texto: 'x', ws: [a] }];
+  return d;
+}
+
+test('cuenta cada capa', () => {
+  assert.deepEqual(cuantas(ejemplo()), { resaltado: 1, subrayado: 2, lapiz: 1, conceptos: 1 });
+  assert.deepEqual(CAPAS, ['resaltado', 'subrayado', 'lapiz', 'conceptos']);
+});
+
+test('ocultar no cambia el documento', () => {
+  const d = ejemplo();
+  assert.equal(vista(d, []), d);
+  const v = vista(d, ['subrayado', 'lapiz']);
+  assert.deepEqual(v.marks.map((m) => m.id), ['m1']);
+  assert.equal(v.strokes.length, 0);
+  assert.equal(v.notes.length, 1);
+  assert.equal(d.marks.length, 3);
+  assert.equal(d.strokes.length, 1);
+});
+
+test('borrar una capa deja las demás', () => {
+  const d = ejemplo();
+  assert.equal(borrarCapa(d, 'subrayado'), true);
+  assert.deepEqual(d.marks.map((m) => m.id), ['m1']);
+  assert.equal(borrarCapa(d, 'subrayado'), false);
+  assert.equal(borrarCapa(d, 'conceptos'), true);
+  assert.equal(d.notes.length, 0);
+  assert.equal(borrarCapa(d, 'otra'), false);
+});
+
+test('solo el original: texto del inicio y sin capas', () => {
+  const d = ejemplo();
+  M.editWord(d, d.cur[0].ws[0], 'Sobre');
+  d.fundamentos = { x: 1 };
+  soloOriginal(d);
+  assert.deepEqual(d.cur, d.orig);
+  assert.deepEqual(cuantas(d), { resaltado: 0, subrayado: 0, lapiz: 0, conceptos: 0 });
+  assert.deepEqual(d.fundamentos, { x: 1 });
+});

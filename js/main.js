@@ -7,6 +7,7 @@ import { t, getLang } from './i18n.js';
 const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
 import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h, rotulos, conceptosVista, notasVista } from './render.js';
 import * as CC from './conceptos.js';
+import * as CA from './capas.js';
 import { registroLatex, nombreTex } from './latex.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
 import * as FU from './fundamentos.js';
@@ -33,7 +34,7 @@ const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
 // cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], usoConceptos: {}, legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -94,7 +95,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', cuadernoRail: 'cuaderno', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -712,12 +713,14 @@ function draw() {
   $('#pen').setAttribute('aria-pressed', String(pencil.pen.on));
   $('#marcar').setAttribute('aria-pressed', String(ui.mk.on));
   $('#conceptoRail').setAttribute('aria-pressed', String(ui.cc.on));
+  $('#capasRail').setAttribute('aria-pressed', String(ui.capasOcultas.length > 0));
 
   const scroll = scrollY;
   const live = M.liveWords(doc);
   const home = homeLines(doc);
   const lg = legendOf(doc);
-  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(doc), solo: ui.mk.on ? ui.mk.solo : null, rotulos: rotulos(doc) };
+  const vd = CA.vista(doc, ui.capasOcultas); // las capas ocultas no se dibujan, pero siguen en el documento
+  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : null, rotulos: rotulos(vd) };
   // el Registro dice el lápiz y las marcas, en el orden del poema
   const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg), ...CC.conceptosRegister(d, getLangSafe())].sort((a, b) => a.v - b.v); return r; };
   let content;
@@ -725,12 +728,12 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), notasVista(doc), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, pOpts), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), notasVista(doc), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, pOpts), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
   main.replaceChildren(...[elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
@@ -809,6 +812,8 @@ function selBar() {
     h('span', { text: t('seleccion', { n }) }),
     b(t('aEspera'), () => { apply(t('op_espera'), (d) => M.selectionToTray(d, sel) !== false); done(); }),
     b(t('elaborar'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel) !== null); done(); }),
+    !ui.sel.lines.size && ui.sel.words.size === 1 ? b(t('reescribir'), () => { const w = [...ui.sel.words][0]; done(); const span = curPoem()?.querySelector(`.w[data-w="${w}"]`); if (span) edit(span); }) : null,
+    ui.sel.lines.size === 1 ? b(t('escribirEnVerso'), () => { const l = [...ui.sel.lines][0]; done(); escribirEnVerso(l); }) : null,
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
     b(t('quitarSeleccion'), done));
 }
@@ -1049,6 +1054,7 @@ function aplicarMarca(type = ui.mk.type) {
 
 function abrirMarcar(on = !ui.mk.on) {
   if (on && ui.view === 'orig') ui.view = 'cur';
+  if (on) mostrarCapas(['resaltado', 'subrayado']);
   ui.mk.on = on;
   if (on) Object.assign(ui.cc, { on: false, a: null });
   if (!on) Object.assign(ui.mk, { solo: null, nombres: false });
@@ -1077,11 +1083,64 @@ function pintarSel() {
 
 /** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
 function superpuestos(doc, lg = legendOf(doc)) {
+  doc = CA.vista(doc, ui.capasOcultas);
   const p = curPoem();
   pencil.render(p, doc);
   hilos(p, doc, lg);
   const margen = Object.values(lg?.colors || {}).filter((c) => c.kind === 'hilo').length;
   conceptosVista(p, doc, { tenue: ui.mk.on && !!ui.mk.solo, margen });
+}
+
+// ---------- Capas: ver, ocultar, borrar ----------
+
+function mostrarCapas(cs) {
+  if (!cs.some((c) => ui.capasOcultas.includes(c))) return;
+  ui.capasOcultas = ui.capasOcultas.filter((c) => !cs.includes(c));
+  store.setSettings({ capasOcultas: ui.capasOcultas });
+}
+
+/**
+ * Panel de capas: cada una (resaltado, subrayado, lápiz, conceptos) se puede ocultar para mirar
+ * otra cosa, sin perderla, o borrar entera (se deshace). Abajo, «Dejar solo el original».
+ */
+function panelCapas() {
+  if (!hist) return;
+  const fondo = h('div', { class: 'dlg-fondo' });
+  const caja = h('div', { class: 'dlg capas', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('capas') });
+  const lista = h('ul', { class: 'cats-lista' });
+  const guardar = () => { store.setSettings({ capasOcultas: ui.capasOcultas }); draw(); };
+  const pintar = () => {
+    const n = CA.cuantas(hist.doc);
+    lista.replaceChildren(...CA.CAPAS.map((c) => {
+      const ver = h('input', { type: 'checkbox', 'aria-label': t('capaVer', { x: t('capa_' + c) }) });
+      ver.checked = !ui.capasOcultas.includes(c);
+      ver.onchange = () => { ui.capasOcultas = ver.checked ? ui.capasOcultas.filter((x) => x !== c) : [...ui.capasOcultas, c]; guardar(); };
+      const borrar = h('button', { class: 'chip sutil', text: t('capaBorrar'), disabled: n[c] ? null : true });
+      borrar.onclick = async () => {
+        if (!(await preguntar(t('capaBorrarP', { x: t('capa_' + c), n: n[c] }), { si: t('capaBorrar') }))) return;
+        apply(t('op_borrarCapa', { x: t('capa_' + c) }), (d) => CA.borrarCapa(d, c));
+        pintar();
+      };
+      return h('li', {}, h('label', {}, ver, h('span', { text: t('capa_' + c) }), h('span', { class: 'cuenta', text: String(n[c]) })), borrar);
+    }));
+  };
+  pintar();
+  const original = h('button', { class: 'btn', text: t('soloOriginal') });
+  original.onclick = async () => {
+    if (!(await preguntar(t('soloOriginalP'), { si: t('soloOriginal') }))) return;
+    if (ui.stack.length) closeElab();
+    ui.capasOcultas = [];
+    store.setSettings({ capasOcultas: [] });
+    apply(t('op_soloOriginal'), (d) => { CA.soloOriginal(d); return true; });
+    cerrar();
+  };
+  const ok = h('button', { class: 'btn primary', text: t('aceptar') });
+  const cerrar = () => fondo.remove();
+  ok.onclick = cerrar;
+  fondo.addEventListener('pointerdown', (e) => { if (e.target === fondo) cerrar(); });
+  caja.append(h('p', { text: t('capasAyuda') }), lista, h('div', { class: 'row' }, original, ok));
+  fondo.append(caja);
+  document.body.append(fondo);
 }
 
 // ---------- Concepto ----------
@@ -1128,6 +1187,7 @@ function conceptoPanel() {
 
 function abrirConcepto(on = !ui.cc.on) {
   if (on && ui.view === 'orig') ui.view = 'cur';
+  if (on) mostrarCapas(['conceptos']);
   Object.assign(ui.cc, { on, a: null });
   if (on) Object.assign(ui.mk, { on: false, solo: null, nombres: false });
   if (on && pencil.pen.on) pencil.toggle(false);
@@ -1244,13 +1304,45 @@ function edit(span) {
   input.addEventListener('blur', () => finish(true));
 }
 
+/**
+ * Escribir palabras nuevas al final de un verso (o en un verso vacío). Varias palabras separadas
+ * por espacios entran como palabras distintas. Se deshace como cualquier cambio.
+ */
+function escribirEnVerso(lineId) {
+  const lineEl = curPoem()?.querySelector(`.line[data-id="${lineId}"]`);
+  if (!lineEl) return;
+  const ws = [...lineEl.querySelectorAll('.w')];
+  const ref = (ws.at(-1) || lineEl.querySelector('.ws') || lineEl).getBoundingClientRect();
+  const input = h('input', { class: 'editor', value: '', placeholder: t('escribirAca'), 'aria-label': t('escribirEnVerso'), autocapitalize: 'off', autocomplete: 'off', spellcheck: 'false' });
+  input.style.left = (ws.length ? ref.right + 8 : ref.left) + scrollX - 5 + 'px';
+  input.style.top = ref.top + scrollY - 3 + 'px';
+  input.style.width = '220px';
+  document.body.append(input);
+  input.focus();
+  let done = false;
+  const finish = (ok) => {
+    if (done) return;
+    done = true;
+    input.remove();
+    if (!ok || !input.value.trim()) return;
+    apply(t('op_escribir'), (d) => { const l = d.cur.find((x) => x.id === lineId); return !!l && M.insertWords(d, lineId, l.ws.length, input.value).length > 0; });
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') finish(false);
+  });
+  input.addEventListener('blur', () => finish(true));
+}
+
 // ---------- botones, teclado, toques con varios dedos ----------
 
 /**
  * Sin zoom accidental en el iPad. `touch-action: manipulation` (en el CSS) debería bastar, pero
  * Safari a veces igual agranda con dos toques rápidos. Acá, el segundo toque rápido fuera del
  * poema se toma como un toque común: se cancela el zoom y, si fue sobre un botón, se aprieta.
- * El poema, En espera y Elaborar tienen sus propios gestos de doble toque: ahí no se toca nada.
+ * El poema, En espera y Elaborar tienen sus propios gestos de doble toque (por pointer events, que ya
+ * ocurrieron cuando llega este touchend): ahí solo se cancela el zoom. Safari no entiende
+ * `touch-action: pan-y pinch-zoom` de los versos y por eso agrandaba al tocar rápido sobre el poema.
  * El pellizco con dos dedos sigue funcionando.
  */
 function sinZoomDobleToque() {
@@ -1261,8 +1353,10 @@ function sinZoomDobleToque() {
     ultimo = ahora;
     if (!rapido || e.touches.length || e.changedTouches.length !== 1) return;
     const el = e.target instanceof Element ? e.target : e.target.parentElement;
-    if (!el || el.closest('.poem, [data-unit], [data-ecard], input, textarea, select, .editor')) return;
+    if (!el || el.closest('input, textarea, select, .editor')) return;
     e.preventDefault();
+    // en el poema, En espera y Elaborar los gestos van por pointer events: ya ocurrieron, solo se cancela el zoom
+    if (el.closest('.poem, [data-unit], [data-ecard], .tray, .elab')) return;
     const control = el.closest('button, a[href], label, [role=button]');
     if (control && !control.disabled) control.click();
   }, { passive: false });
@@ -1345,7 +1439,8 @@ function wire() {
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
   $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };
-  $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; pencil.toggle(); };
+  $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; if (!pencil.pen.on) mostrarCapas(['lapiz']); pencil.toggle(); };
+  $('#capasRail').onclick = () => panelCapas();
   $('#marcar').onclick = () => abrirMarcar();
   $('#cuadernoRail').onclick = () => cuaderno.toggle();
   $('#conceptoRail').onclick = () => abrirConcepto();
@@ -1437,6 +1532,7 @@ function wire() {
     confirm: ask,
     reintegrate,
     edit,
+    escribir: escribirEnVerso,
     marcando: () => ui.mk.on || ui.cc.on,
   });
   // con Marcar abierto, lo que se selecciona (un toque, un recorrido, un verso) se marca al soltar
@@ -1485,6 +1581,7 @@ async function boot() {
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
+  if (Array.isArray(s.capasOcultas)) ui.capasOcultas = s.capasOcultas.filter((c) => CA.CAPAS.includes(c));
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();

@@ -389,6 +389,10 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 
 - **Devolución: categorías (17-12-2026).** Al Kit (1 a 10) se suman Expansión, Condensación, Sinceridad, Contemporaneidad y Fuerza (11 a 15), con su ejercicio y su toma de conciencia; el operador de expansión lleva a la 11 y el de condensación a la 12. En el menú Foco, «Agregar categoría…» pide un nombre y la capacidad que trabaja: queda guardada en el dispositivo (`bloquesPropios`) para todos los poemas, y la elegida viaja con el poema (`entrega.bloques`), así que se ve en la devolución y en el PDF aunque después se borre de la lista. «Elegir cuáles se ven…» permite ocultar categorías del Kit (`bloquesOcultos`) y borrar las propias, con confirmación.
 
+- **Capas (17-12-2026).** Botón Capas en el costado: resaltados, subrayados, lápiz (corchetes, llaves, flechas, glosas) y conceptos, cada uno con su cantidad, una casilla para verlo u ocultarlo (ocultar no lo borra; queda guardado en el dispositivo y al abrir la herramienta de esa capa vuelve a verse) y Borrar (la capa entera; se deshace). «Dejar solo el original» vuelve al texto del inicio y borra todas las capas; el Cuaderno y la devolución quedan. Lógica pura en `js/capas.js`.
+- **Escribir en el texto (17-12-2026).** Reescribir una palabra: quieta medio segundo y soltar, o seleccionarla y «Reescribir»; varias palabras separadas por espacios entran todas; vacía, va a En espera. Agregar palabras: seleccionar el verso (su número) y «Escribir en el verso», que las suma al final; un verso vacío (doble toque a la derecha de un verso lo crea) se escribe con un toque.
+- **Subrayados apilados (17-12-2026):** el verso se hace más alto para que no tapen el de abajo.
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**
