@@ -395,7 +395,182 @@ Con resumen diario opcional y horario de silencio.
 
 ---
 
-## 11. Preguntas abiertas
+## 11. El ecosistema: lo que sale de cruzar la Poética del Laboratorio con la interacción social
+
+Cada función de esta sección nace de un principio que ya está escrito en laboratoriodelpoeta.com, y responde a un problema que quien escribe tiene pero todavía no se planteó. Están ordenadas por las cuatro dimensiones de la *Poética de la Excelencia*.
+
+Para cada una: **principio** (la fuente en el sitio), **problema no planteado**, **función** y **dinámica entre pares**.
+
+### 11.1 Perspectiva y mentalidad — «¿Cómo pienso?»
+
+#### A. La sala respeta los tres tiempos
+
+- **Principio.** «Hay tres tiempos, y se pisan mal. […] Es no hacer las tres tareas con la misma mano.» (*Improvisar, componer, revisar*)
+- **Problema no planteado.** Todas las plataformas permiten cualquier comentario en cualquier momento. Un «esto no funciona» sobre un borrador que todavía está naciendo apaga lo que estaba saliendo. El daño lo hace el momento en que llega el comentario, no su contenido.
+- **Función.** Cada poema declara en qué tiempo está, y **los botones disponibles cambian con el tiempo**:
+
+$$
+T(\theta) \subseteq T, \qquad \theta \in \{\textsf{improvisar},\ \textsf{componer},\ \textsf{revisar}\}
+$$
+
+| Tiempo $\theta$ | Lo que se puede hacer | Lo que no está disponible |
+|---|---|---|
+| improvisar | «Seguí», «¿Qué más hay acá?», «Lo que veo», consignas para expandir | «No funciona», enmiendas |
+| componer | jerarquía, orden, trayectoria; marcar las cinco tensiones (arco, puente, trampolín, resorte, gancho); $\leftrightarrow$, $/$, $\frown$ | sustituciones finas de palabra |
+| revisar | los siete operadores, sonido, puntuación, «Funciona / No funciona» | — |
+
+- **Dinámica.** El compañero aprende, sin que nadie se lo explique, que hay un momento para cada cosa. El método se enseña a través de la interfaz.
+
+#### B. El espejo cruzado
+
+- **Principio.** «El poeta no dice lo que sabe. Sabe lo que dice solo cuando lo dice.» (*El espejo del poema*)
+- **Problema no planteado.** Quien escribe no sabe qué le dice su poema a otro, y tampoco sabe con claridad qué descubrió al escribirlo.
+- **Función.** Al presentar el poema, el autor escribe en una línea **qué apareció**: la idea fuerza que encontró al escribir. Esa línea queda oculta. Cada lector escribe, sin verla, su propia paráfrasis: qué le dice el poema. Al revelarse, el autor ve la distancia:
+
+$$
+d\big(\iota_{\text{autor}},\ \iota_{\text{lector}_r}\big), \qquad r = 1,\dots,R
+$$
+
+Si las lecturas coinciden entre sí y no con el autor, el poema dice algo que el autor todavía no vio: es el espejo funcionando. Si las lecturas se dispersan, la idea fuerza todavía no tiene contorno.
+- **Dinámica.** No es un juicio, es una devolución de lo que se ve. El autor descubre su poema en los otros.
+
+#### C. El marco y el paisaje
+
+- **Principio.** «La premisa verbal es un punto de partida, no el destino. […] El texto no le debe lealtad a su primera oración.» (*La premisa es el marco*)
+- **Problema no planteado.** El autor no se da cuenta de que sigue atado a la frase que lo hizo empezar.
+- **Función.** La primera línea que generó el poema queda guardada como **marco**. En el Registro se ve si el marco sigue en el poema, se transformó o se suprimió. Los compañeros pueden proponer «quitar el marco» como enmienda especial: leer el poema sin esa línea.
+- **Dinámica.** «Probá sin el marco» se vuelve un gesto común entre pares.
+
+### 11.2 Valores y hábitos — «¿Qué priorizo y cómo actúo regularmente?»
+
+#### D. El Trébol del día
+
+- **Principio.** El Trébol, la forma de exactamente tres palabras; y «Escribí lo que hiciste hoy».
+- **Problema no planteado.** Entre encuentro y encuentro la práctica se corta, y la comunidad se enfría. Publicar un poema entero cada día es demasiado; no escribir nada es perder el hábito.
+- **Función.** Cada día, cada miembro de la microcomunidad deja un Trébol sobre su día. Se responde solo con otro Trébol. La herramienta comprueba la forma (tres palabras).
+- **Dinámica.** Es el hábito diario más pequeño posible, y es también un juego de grupo. Una semana de Tréboles es un banco de imágenes para la improvisación del Encuentro. Y la forma del Laboratorio circula todos los días.
+
+#### E. El pacto
+
+- **Principio.** La carta de *Declaración de compromiso y propósito creativo* del Campus.
+- **Problema no planteado.** Los propósitos creativos se declaran una vez y no los acompaña nadie.
+- **Función.** La carta se publica dentro de la microcomunidad, con una meta y una fecha («terminar seis poemas sobre la casa antes de marzo»). Cada semana el sistema pregunta en qué punto está, y dos compañeros asignados la acompañan.
+- **Dinámica.** Responsabilidad compartida sin vigilancia: se acompaña, no se controla.
+
+#### F. El espejo del lector: lo que señalás en otros
+
+- **Principio.** «Expresar para saber»; aprender a mirar es aprender a escribir.
+- **Problema no planteado.** Lo que uno señala en los poemas ajenos dice mucho de lo que todavía le falta, o de lo que ya domina, en los propios. Nadie lo mide.
+- **Función.** Se comparan dos vectores sobre el repertorio de recursos $M$:
+
+$$
+\vec{s}(u) = \big(\#\,\text{marcas de } m \text{ que } u \text{ hizo en poemas ajenos}\big)_{m\in M},
+\qquad
+\vec{p}(u) = \big(\#\,\text{usos de } m \text{ en los Registros de } u\big)_{m\in M}
+$$
+
+Donde $s_m$ es alto y $p_m$ es bajo, **ves el recurso en otros pero no lo usás**: es el próximo paso natural del entrenamiento. Donde $p_m$ es alto y $s_m$ es bajo, lo usás sin reconocerlo todavía.
+- **Dinámica.** Revisar a otros se vuelve el diagnóstico más preciso del propio proceso.
+
+### 11.3 Técnicas y capacidades — «¿Qué facultades tengo y cómo las desarrollo?»
+
+#### G. Lectura progresiva: medir el suspenso con lectores reales
+
+- **Principio.** «Suspenso es querer saber. […] Los indicios alimentan el saber. Los huecos alimentan el deseo.» Y las cinco tensiones: arco, puente, trampolín, resorte, gancho.
+- **Problema no planteado.** Nadie sabe qué le pasa a un lector **en el tiempo** mientras lee su poema: dónde se engancha, dónde anticipa y dónde lo sorprende. Los comentarios llegan siempre después de leerlo entero.
+- **Función.** El poema se le muestra al lector **un verso por vez**. Antes de pasar al siguiente, el lector marca dos cosas:
+  - cuánto quiere seguir (de 1 a 5);
+  - qué espera que venga (una palabra o una línea).
+
+  Con eso se obtienen dos curvas por verso $i$:
+
+$$
+q_i = \text{deseo de seguir}, \qquad
+\sigma_i = d\big(\text{lo esperado}_i,\ v_{i+1}\big) \ \ \text{(sorpresa)}
+$$
+
+  - Un pico de $q$ al principio es el **gancho**.
+  - Un valle de $q$ seguido de una subida es un **puente** que funcionó.
+  - Una $\sigma$ alta con $q$ alto es la sorpresa que sostiene.
+  - Una $\sigma$ alta con $q$ que cae es la sorpresa que desarma.
+  - Una zona de $\sigma$ baja después de varias altas es el **alivio comprensivo**: la norma vuelve para que el desvío se note.
+
+- **Dinámica.** Leer así es también un ejercicio para el lector: entrena la anticipación, que es la misma facultad con la que se compone. Ninguna plataforma de escritura mide la experiencia temporal de la lectura.
+
+#### H. ¿Se puede filmar?
+
+- **Principio.** «No le des al lector un subtítulo. […] La carne del texto es lo que se podría filmar.» (*Narrar, no evaluar*)
+- **Problema no planteado.** El autor no ve sus propias evaluaciones («hermoso», «inolvidable», «mística»): para él están cargadas de imagen.
+- **Función.** Un botón de lectura: los lectores marcan cada palabra que no se puede filmar. Se superponen las marcas de todos y queda un mapa de calor de evaluaciones. Después, el juego **Filmalo**: un compañero reescribe una evaluación como escena, y el autor elige, descarta o se inspira.
+- **Dinámica.** El concepto se aprende marcando, no leyendo una regla.
+
+#### I. El músculo dominante
+
+- **Principio.** «No entrenes un solo músculo. […] La maestría no es la saturación. Es el contrapeso.» (*Alivio comprensivo*)
+- **Problema no planteado.** Al aprender un recurso nuevo, se lo usa en todos lados, y uno no se da cuenta.
+- **Función.** Con los Registros, el perfil muestra la distribución de operadores y recursos de los últimos poemas. Si uno solo concentra la mayor parte, el sistema lo señala y propone un contrapeso, por ejemplo una consigna que prohíbe ese recurso por una semana.
+
+$$
+\text{dominancia}(u) = \max_{m\in M} \frac{p_m(u)}{\sum_{m'} p_{m'}(u)}
+$$
+
+- **Dinámica.** Se puede abrir la propia distribución a la microcomunidad y pedir: «Revisame sin dejarme usar corte de verso».
+
+### 11.4 Ejecución textual y herramientas — «¿Qué hago sobre el texto y con qué recursos?»
+
+#### J. El abanico
+
+- **Principio.** «Una decisión por vez.» y la aplicación *Un poema, tres veces*.
+- **Función.** El autor elige un verso y pide un abanico. Cada compañero propone una sola variante con un solo operador. El autor ve todas juntas, alineadas debajo del verso, y elige o no elige nada. No hay votación: decide el autor y escribe por qué.
+- **Dinámica.** Se aprende viendo cuántos poemas distintos caben en un mismo verso.
+
+#### K. Cadena a varias manos
+
+- **Principio.** Las aplicaciones *Cadena* y *Constitución de hilos*.
+- **Función.** Un poema colectivo con restricción: cada miembro agrega un verso y solo ve el anterior; al final se lee completo. Después cada uno revisa el poema colectivo con un operador. Es la composición vista desde adentro: nadie controla la trayectoria, y hay que leerla.
+
+#### L. Genealogía del verso
+
+- **Principio.** El Ejemplario y *Una constelación de poemas*.
+- **Función.** Un verso puede declarar de qué aprendió: «este corte lo aprendí de Pizarnik», «esta imagen viene de un Trébol de Luis». Se forma un grafo de influencias dentro de la comunidad y hacia los maestros.
+- **Dinámica.** Da crédito entre pares y muestra que el oficio se transmite.
+
+### 11.5 Microcomunidades
+
+| Forma | Quiénes | Para qué |
+|---|---|---|
+| **Pareja** | dos alumnos | Encuentro (§9.2), pacto, Trébol diario |
+| **Tríada** | autor, lector, observador, con roles que rotan | el observador comenta **la calidad de la devolución**: ¿respetó el tiempo del poema?, ¿narró o evaluó?, ¿usó operador? Así se entrena a mentores |
+| **Constelación** | quienes trabajan el mismo problema (el último verso, el gancho, la imagen) | el sistema propone la constelación a partir del mapa de oficio y del espejo del lector (§11.2 F); no se agrupa por nivel sino por problema |
+| **Mesa de mentores** | mentores entre sí | supervisión: comparten (con consentimiento) devoluciones que dieron y otros mentores las comentan; intercambian consignas; también presentan poemas propios en la Bolsa, anónimos, y los alumnos los leen |
+| **Grupo de taller** | el grupo de los jueves, la mentoría en grupo | lo que hoy es el Campus, con La Sala como espacio entre clases |
+
+La lectura anónima (como en la Mesa del sitio: «Sin nombre») vale para todos: un poema de mentor leído sin nombre por alumnos invierte la jerarquía por un rato, y es una de las experiencias más edificantes para ambos lados.
+
+### 11.6 Conexión con el sitio
+
+Cada parte del sitio tiene una puerta a La Sala y vuelve con algo:
+
+| En el sitio | Puerta | Vuelve al sitio |
+|---|---|---|
+| cada entrada del blog («Esto se practica en…») | «Practicarlo en La Sala»: abre la consigna en la Pizarra | los mejores resultados, con permiso, como ejemplo en la entrada |
+| *Recursos* y *Tarjetas* | las tarjetas son botones de marca | — |
+| la Mesa pública (ejercicio, antes y después, poema terminado) | el ejercicio semanal es la Pizarra | los poemas cerrados con su Registro alimentan el antes y el después |
+| la carta (newsletter) | — | «Esta semana en La Sala»: un Registro, un Trébol, un abanico |
+| *Diagnóstico de trayectoria* y *Clínica de obra* | — | el Registro y el espejo del lector se ofrecen como preinforme para el mentor: el alumno llega a la sesión paga con datos |
+| el Trébol | el Trébol del día | una antología anual de Tréboles de la comunidad |
+
+### 11.7 Por dónde empezar
+
+Si hay que elegir tres funciones nuevas para la primera versión, propongo estas, porque son las que nadie más tiene y las que mejor expresan el método:
+
+1. **A. La sala respeta los tres tiempos**: cambia la conducta de todos sin necesidad de reglas escritas.
+2. **G. Lectura progresiva**: la más sorprendente; nadie mide hoy el suspenso con lectores.
+3. **D. El Trébol del día**: el hábito diario que mantiene viva la comunidad entre encuentro y encuentro.
+
+---
+
+## 12. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
