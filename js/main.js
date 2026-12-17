@@ -83,6 +83,29 @@ function setBack(x) {
   b.setAttribute('aria-label', x);
 }
 
+/** «Más» (solo en el teléfono): Verso a verso, letra, Noche y Restaurar, con su nombre a la vista. */
+function menuMas() {
+  const previo = document.querySelector('.rail-mas');
+  const b = $('#masRail');
+  if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const items = [['veil', t('versoAVerso'), true], ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['restore', t('restaurar'), true]];
+  const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
+    const orig = $('#' + id);
+    const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));
+    x.onclick = () => {
+      if (cierra) cerrar();
+      orig.click();
+      if (!cierra) x.closest('.rail-mas')?.querySelectorAll('button').forEach((y, i) => y.setAttribute('aria-pressed', $('#' + items[i][0]).getAttribute('aria-pressed')));
+    };
+    return x;
+  }));
+  const cerrar = () => { caja.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fuera, true); };
+  const fuera = (e) => { if (!e.target.closest('.rail-mas, #masRail')) cerrar(); };
+  document.addEventListener('pointerdown', fuera, true);
+  document.body.append(caja);
+  b.setAttribute('aria-expanded', 'true');
+}
+
 function labels() {
   setBack(t('biblioteca'));
   $('#prev').setAttribute('aria-label', t('poemaAnterior')); $('#prev').title = t('poemaAnterior');
@@ -97,7 +120,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -2002,6 +2025,8 @@ function wire() {
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);
+  // en el teléfono no entran trece botones: los de uso ocasional van en «Más», que se abre sobre la barra
+  $('#masRail').onclick = () => menuMas();
   $('#restore').onclick = async () => { if (await preguntar(t('confirmarRestaurar'))) apply(t('op_restaurar'), (d) => M.restore(d)); };
 
   addEventListener('keydown', (e) => {

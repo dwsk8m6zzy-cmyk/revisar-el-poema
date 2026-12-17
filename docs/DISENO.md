@@ -537,3 +537,9 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Cada rama sigue siendo una caja (para anclarla a sus versos y colgarle subramas), pero se escribe como en una sola: la coma corta lo escrito y abre la rama siguiente debajo, con el cursor ya en ella (`repartirComa`); pegar «a, b, c» produce tres. En el nombre del esquema (la raíz), la coma abre las ramas de primer nivel (`ramasDesdeNombre`), aprovechando la rama vacía con la que nace.
 - El dibujo sigue lo que se escribe, letra por letra, sin tocar la historia; en pantallas angostas va arriba de las cajas.
 - En el teléfono no hay Tab: cada rama tiene «‹» (subirla un nivel) y «›» (colgarla de la de arriba). Esos botones y «Anclar» actúan al soltar el dedo, después de guardar la caja que se estaba escribiendo (si no, el redibujo por el cambio de foco se comía el toque).
+
+## Teléfono: nada cortado (17-12-2026)
+
+- Barra de arriba en una sola fila, sin deslizarse: Biblioteca y Devolución solo con su ícono (el nombre queda al dejar el dedo); «Guardar» y Drive siempre a la vista.
+- Barra de abajo: nueve botones (Lápiz, Marcar, Concepto, Capas, Lectura, Cuaderno, Más, Deshacer, Rehacer). «Más» abre, sobre la barra, Verso a verso, Letra más chica, Letra más grande, Noche y Restaurar con su nombre; la letra se puede tocar varias veces sin que se cierre.
+- La página no se corre de costado (`overflow-x: clip`), y la curva de una conexión entre versos no sale del poema: en una pantalla angosta queda dentro, con lugar para su nombre.

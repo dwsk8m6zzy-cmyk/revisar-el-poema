@@ -28,6 +28,9 @@ html { touch-action: manipulation; }
 body { background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+#masRail { display: none; }
+/* nada se sale por la derecha: la página no se corre de costado */
+html, body { overflow-x: clip; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- cabecera: una sola fila, nunca más ---------- */
@@ -182,7 +185,22 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   .top .wide { display: none; }
   .top .nav .pos, .top .nav .quien { display: none; }
   .top .nav .ib { min-width: 30px; padding: 0 2px; }
-  .top { gap: 4px; padding: 0 6px; overflow-x: auto; scrollbar-width: none; }
+  .top { gap: 4px; padding: 0 6px; overflow: hidden; }
+  /* todo entra en una fila: Biblioteca y Devolución solo con su ícono (el nombre queda en title) */
+  #toList .lbl, #devolucion > span { display: none; }
+  #devolucion { min-width: 36px; padding: 0 6px; }
+  .top .primary { padding: 0 10px; }
+  /* la barra de abajo: lo de uso ocasional va en «Más» */
+  .rail #veil, .rail #smaller, .rail #bigger, .rail #night, .rail #restore { display: none; }
+  .rail { justify-content: space-between; overflow: hidden; }
+  .rail button { width: 38px; }
+  #masRail { display: grid; }
+  .rail-mas { position: fixed; z-index: 40; right: 8px; bottom: calc(56px + env(safe-area-inset-bottom)); display: grid; gap: 2px; min-width: 200px; padding: 6px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 8px 24px #0002; }
+  .rail-mas button { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 15px var(--sans); text-align: left; }
+  .rail-mas button[aria-pressed=true] { background: var(--rule); }
+  .rail-mas svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  body.enfoque .rail-mas { display: none; }
   .top > * { flex-shrink: 0; }
   .top:has(#nav:not([hidden])) h1, .top:has(#nav:not([hidden])) .logo { display: none; }
   .top .drive { min-width: 34px; padding: 0 4px; }

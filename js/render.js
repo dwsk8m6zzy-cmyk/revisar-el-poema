@@ -286,7 +286,9 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
         rotulo(n, (p0[0] + p1[0]) / 2, (p0[1] + c[1]) / 2 + 6, 'con', nombre);
       } else {
         // entre versos: sale por la derecha de cada parte y se curva en el margen, sin cruzar el texto
-        const cima = derecha + 26 + margen * 12 + nCon++ * 16;
+        // en una pantalla angosta la curva no sale del poema (con lugar para su nombre): si no, la página se corre de costado
+        const cima = Math.min(derecha + 26 + margen * 12 + nCon * 16, poemEl.clientWidth - 64 + nCon * 4);
+        nCon++;
         // una curva con los dos puntos de control en x llega a 3/4 del camino: se corrige para que la cima quede en el margen
         // si después de la palabra sigue texto en su renglón, la línea baja y pasa por debajo hasta el final
         const salida = (g0) => {
