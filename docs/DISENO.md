@@ -553,3 +553,7 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 
 - Una conexión entre versos ya no va al margen del verso más largo del poema: sale derecho, baja (o sube) un poco más allá de lo escrito entre sus dos puntas, tal como se ve en pantalla (si un verso largo baja de renglón, cuenta cada renglón), y vuelve derecho; esquinas redondeadas, nunca cruza el texto. Si otra conexión ocupa esa altura, va un paso más afuera. Su nombre queda junto a ella, no alineado con los demás.
 - La vista con todos los comentarios alineados en una columna es otra vista: la columna de la derecha en Final (Lista o Glosa), que hoy lleva los fundamentos.
+
+### Devolución en el celular (17-12-2026)
+- La cabecera pasa a dos renglones en pantallas angostas: título y Cerrar arriba, Foco con su menú abajo a todo el ancho. Ya no se pisan.
+- La hoja (21 cm) se achica entera hasta caber en el ancho de la ventana, así se ve completa sin desplazarse de costado.

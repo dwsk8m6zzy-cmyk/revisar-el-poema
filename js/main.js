@@ -503,12 +503,21 @@ async function verDevolucion({ entregar = false } = {}) {
     foco.value = String(actual || '');
   };
   let E = null;
+  // La hoja mide 21 cm: en pantallas angostas se achica entera para que se vea completa.
+  const ajustarHoja = () => {
+    const d = marco.contentDocument;
+    if (!d?.documentElement) return;
+    const z = Math.min(1, (marco.clientWidth - 8) / (21 / 2.54 * 96 + 24));
+    d.documentElement.style.zoom = z < 1 ? String(z) : '';
+  };
+  window.addEventListener('resize', ajustarHoja);
   const pintar = async () => {
     E = await datosDevolucion();
     await menuFoco();
     const y = marco.contentWindow?.scrollY || 0;
     marco.onload = () => {
       const d = marco.contentDocument;
+      ajustarHoja();
       marco.contentWindow.scrollTo(0, y);
       d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest?.('[data-campo]')) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') cerrar(); });
       d.addEventListener('focusout', (e) => {
@@ -551,7 +560,7 @@ async function verDevolucion({ entregar = false } = {}) {
   };
   const actual = async () => E || (E = await datosDevolucion());
   const b = (k, fn, cls = 'btn') => { const x = h('button', { class: cls, text: t(k) }); x.onclick = fn; return x; };
-  const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); };
+  const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', ajustarHoja); };
   const tecla = (e) => { if (e.key === 'Escape' && !e.target.closest?.('input, select')) { e.preventDefault(); cerrar(); } };
   const texto = async () => DV.devolucionTexto(await actual());
   const copiar = async () => { try { await navigator.clipboard.writeText(await texto()); toast(t('dv_copiado')); } catch { toast(t('dv_sinCopiar')); } };
