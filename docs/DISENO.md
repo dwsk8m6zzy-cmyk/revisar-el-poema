@@ -543,3 +543,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Barra de arriba en una sola fila, sin deslizarse: Biblioteca y Devolución solo con su ícono (el nombre queda al dejar el dedo); «Guardar» y Drive siempre a la vista.
 - Barra de abajo: nueve botones (Lápiz, Marcar, Concepto, Capas, Lectura, Cuaderno, Más, Deshacer, Rehacer). «Más» abre, sobre la barra, Verso a verso, Letra más chica, Letra más grande, Noche y Restaurar con su nombre; la letra se puede tocar varias veces sin que se cierre.
 - La página no se corre de costado (`overflow-x: clip`), y la curva de una conexión entre versos no sale del poema: en una pantalla angosta queda dentro, con lugar para su nombre.
+
+## Zoom atascado y verso levantado a la vista (17-12-2026)
+
+- Si Safari acerca la página igual (lo hace aunque se le pida que no), las palabras dejan de bloquear el pellizco y el desplazamiento (`body.ampliado`) y arriba aparece «Tamaño normal», que la devuelve de un toque (se cambia un instante el viewport). Ya acercada, el pellizco va libre en los dos sentidos; desde el tamaño normal sigue sin acercar.
+- Un verso o varios levantados se ven en relieve a la izquierda del dedo (a la derecha no se veían en un teléfono vertical); si no hay lugar, arriba del dedo. Una palabra, arriba del dedo como antes. El destino entre versos es una línea azul más visible, con un punto al comienzo. Mientras se arrastra, la barra de selección se esconde.

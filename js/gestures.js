@@ -104,8 +104,7 @@ export function attachGestures(root, api) {
     p.moved = true;
     e.preventDefault();
     p.cx = e.clientX; p.cy = e.clientY;
-    p.ghost.style.left = e.clientX + 'px';
-    p.ghost.style.top = e.clientY + 'px';
+    ponerFantasma(p.ghost, e.clientX, e.clientY);
     p.target = target(e.clientX, e.clientY);
     desplazar();
   });
@@ -317,9 +316,9 @@ export function attachGestures(root, api) {
     }
     els.forEach((x) => x?.classList.add('lifted'));
     p.els = els;
-    ghost.style.left = p.x + 'px';
-    ghost.style.top = p.y + 'px';
     document.body.append(ghost);
+    document.body.classList.add('arrastrando'); // la barra de selección no tapa los destinos
+    ponerFantasma(ghost, p.x, p.y);
     p.ghost = ghost;
     navigator.vibrate?.(8);
   }
@@ -333,8 +332,24 @@ export function attachGestures(root, api) {
     if (filas.length > 1) ghost.title = t('seleccion', { n: filas.length });
   }
 
+  /**
+   * Dónde va el fantasma: una palabra, arriba del dedo; uno o varios versos, a la izquierda del dedo
+   * (a la derecha no se ve en un teléfono vertical), sin salirse de la pantalla: si no hay lugar, arriba.
+   */
+  function ponerFantasma(ghost, x, y) {
+    if (!ghost.classList.contains('line-ghost') && !ghost.classList.contains('varios')) {
+      ghost.style.left = x + 'px'; ghost.style.top = y + 'px';
+      return;
+    }
+    const w = ghost.offsetWidth, hh = ghost.offsetHeight;
+    let left = x - w - 18, top = y;
+    if (left < 6) { left = Math.max(6, Math.min(x - w / 2, innerWidth - w - 6)); top = y - hh / 2 - 28; }
+    ghost.style.left = left + 'px'; ghost.style.top = top + 'px';
+  }
+
   function cleanup(g) {
     g.ghost?.remove();
+    document.body.classList.remove('arrastrando');
     g.els?.forEach((x) => x?.classList.remove('lifted'));
     root.querySelectorAll('.caret, .linedrop').forEach((x) => x.remove());
     root.querySelectorAll('.over').forEach((x) => x.classList.remove('over'));

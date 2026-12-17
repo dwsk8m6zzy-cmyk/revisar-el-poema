@@ -1908,10 +1908,36 @@ function sinZoomDobleToque() {
   // Safari no hace caso de maximum-scale: un segundo dedo o la palma apoyada acercan la página.
   // Sin acercar desde el tamaño normal; si ya quedó acercada, se puede volver a alejar.
   const normal = () => !window.visualViewport || window.visualViewport.scale <= 1.01;
+  // desde el tamaño normal no se acerca; ya acercada, el pellizco va libre en los dos sentidos
   for (const tipo of ['gesturestart', 'gesturechange']) {
-    document.addEventListener(tipo, (e) => { if (normal() || e.scale > 1) e.preventDefault(); }, { passive: false });
+    document.addEventListener(tipo, (e) => { if (normal()) e.preventDefault(); }, { passive: false });
   }
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && normal() && !e.target.closest?.('.poem.pen-finger')) e.preventDefault(); }, { passive: false });
+  // si igual quedó acercada: las palabras dejan pellizcar y desplazar (sus gestos se apagan mientras tanto)
+  // y aparece «Tamaño normal», que la devuelve de un toque
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const volver = h('button', { type: 'button', class: 'zoom-volver' });
+  volver.onclick = () => desacercar();
+  const seguir = () => {
+    const acercada = vv.scale > 1.01;
+    document.body.classList.toggle('ampliado', acercada);
+    if (!acercada) { volver.remove(); return; }
+    if (!volver.isConnected) { volver.textContent = t('tamanoNormal'); document.body.append(volver); }
+    // el botón se dibuja a tamaño real, arriba y al centro de lo que se ve
+    volver.style.transform = `translate(${vv.pageLeft + vv.width / 2}px, ${vv.pageTop + 10 / vv.scale}px) translateX(-50%) scale(${1 / vv.scale})`;
+  };
+  vv.addEventListener('resize', seguir);
+  vv.addEventListener('scroll', seguir);
+}
+
+/** Safari vuelve al tamaño normal si la página cambia su viewport: se cambia un instante y se restituye. */
+function desacercar() {
+  const m = document.querySelector('meta[name=viewport]');
+  if (!m) return;
+  const orig = m.getAttribute('content');
+  m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  setTimeout(() => m.setAttribute('content', orig), 400);
 }
 
 function wire() {
