@@ -110,6 +110,7 @@ function labels() {
 
 async function showStart(tipo = ui.tipo) {
   hist = null;
+  ui.lectura = false; document.body.classList.remove('lectura');
   ui.tipo = B.tipoValido(tipo) || B.TIPO_INICIAL;
   store.setSettings({ tipo: ui.tipo });
   tabs?.open(null);
@@ -142,7 +143,11 @@ async function showStart(tipo = ui.tipo) {
   for (const d of B.deTipo(index, ui.tipo)) {
     const b = h('button', { class: 'open' }, d.title || '—', ' ', h('small', { text: (d.author ? d.author + ' · ' : '') + new Date(d.updated).toLocaleString() }));
     b.onclick = async () => open(await store.load(d.id));
-    list.append(h('li', {}, b));
+    // abrirlo directo en Lectura, para la clase o para mostrárselo al alumno
+    const leer = h('button', { type: 'button', class: 'leer', title: t('abrirEnLectura'), 'aria-label': t('abrirEnLectura') + ': ' + (d.title || '—') });
+    leer.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 6.5c-2-1.6-4.7-2-8-1.5v13c3.3-.5 6 0 8 1.5 2-1.5 4.7-2 8-1.5V5c-3.3-.5-6-.1-8 1.5z"/><path d="M12 6.5V19.5" opacity=".5"/></svg>';
+    leer.onclick = async () => { ui.lectura = true; ui.view = 'cur'; open(await store.load(d.id)); };
+    list.append(h('li', {}, b, leer));
   }
 
   const ta = h('textarea', { 'aria-label': t('pegaPoema'), placeholder: t('pegaPoema') });
@@ -719,7 +724,7 @@ function divisor() {
     ui.anchoCol = Math.round(Math.min(max, Math.max(240, px)));
     hoja.style.setProperty('--ancho-col', ui.anchoCol + 'px');
   };
-  const soltar = () => { store.setSettings({ anchoColumna: ui.anchoCol }); if (hist) { superpuestos(hist.doc); glosar(); } };
+  const soltar = () => { store.setSettings({ anchoColumna: ui.anchoCol }); if (hist) { superpuestos(hist.doc); glosar(); ubicarSelbar(); } };
   d.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     d.setPointerCapture(e.pointerId);
@@ -777,6 +782,17 @@ function margenDelPoema(doc) {
   }
 }
 
+/** Con dos columnas, la barra de lo seleccionado va sobre el poema: no tapa la columna de la derecha. */
+function ubicarSelbar() {
+  const bar = main.querySelector(':scope > .selbar');
+  if (!bar) return;
+  const fp = main.querySelector('.final-dividida .fpoema');
+  if (!fp) { bar.style.left = bar.style.maxWidth = ''; return; }
+  const r = fp.getBoundingClientRect();
+  bar.style.left = r.left + r.width / 2 + 'px';
+  bar.style.maxWidth = r.width + 'px';
+}
+
 /** Lo seleccionado en el poema (un verso, palabras) enciende sus glosas: lo que se dijo de ese verso. */
 function enfocarGlosas() {
   const col = main.querySelector('.fundamentos');
@@ -819,15 +835,19 @@ function alternarLectura(on = !ui.lectura) {
   draw();
 }
 
-/** El cambio dicho con lo justo: lo que se tomó, una flecha, lo que quedó (en la letra del poema). */
+/**
+ * El cambio dicho con lo justo, como un manuscrito corregido: lo que se tomó, tachado en gris, y
+ * al lado lo que quedó. Un agregado, junto a su palabra vecina (en gris, sin tachar).
+ * Sin flecha: → ya es el vértice de «crear» en el Registro (skill notacion).
+ */
 function tramoVista(x) {
-  const { quita, pone } = FU.tramo(FU.sinPunto(x.antes), FU.sinPunto(x.despues || ''));
-  if (!x.despues) return h('span', { class: 'ftramo' }, h('s', { class: 'fquita', text: FU.sinPunto(x.antes) }));
-  if (!quita && !pone) return h('span', { class: 'ftramo' }, h('span', { class: 'fpone', text: FU.sinPunto(x.despues) }));
-  return h('span', { class: 'ftramo' },
-    quita ? h('span', { class: 'fquita', text: quita }) : h('span', { class: 'fmas', text: '+' }),
-    quita && pone ? h('span', { class: 'fflecha', 'aria-label': t('pasaAcorto'), text: '→' }) : null,
-    pone ? h('span', { class: 'fpone', text: pone }) : h('span', { class: 'fmas', text: t('seSuprimeCorto') }));
+  const T = (cls, text, tag = 'span') => h(tag, { class: cls, text });
+  if (!x.despues) return h('span', { class: 'ftramo' }, T('fquita', FU.sinPunto(x.antes), 's'));
+  const t = FU.tramo(FU.sinPunto(x.antes), FU.sinPunto(x.despues));
+  if (!t.quita && !t.pone) return h('span', { class: 'ftramo' }, T('fpone', FU.sinPunto(x.despues)));
+  if (!t.pone) return h('span', { class: 'ftramo' }, T('fquita', t.quita, 's'));
+  if (!t.quita) return h('span', { class: 'ftramo' }, ...(t.lado === 'antes' ? [T('fctx', t.ctx), ' ', T('fpone', t.pone)] : [T('fpone', t.pone), ' ', T('fctx', t.ctx)]));
+  return h('span', { class: 'ftramo' }, T('fquita', t.quita, 's'), ' ', T('fpone', t.pone));
 }
 
 function draw() {
@@ -890,6 +910,7 @@ function draw() {
   document.body.classList.toggle('lectura', ui.lectura);
   $('#lecturaRail').setAttribute('aria-pressed', String(ui.lectura));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
+  ubicarSelbar();
   plegables(main);
   superpuestos(doc, lg);
   margenDelPoema(doc);
@@ -1137,27 +1158,50 @@ function fundamentosPanel(doc, { glosa = false, lectura = false } = {}) {
  * Glosa: cada fundamento a la altura de su verso, como una nota al margen. Si dos se
  * pisarían, el de abajo baja lo justo; uno de un verso que ya no está va después del anterior.
  */
-function glosar() {
+const altosGlosa = new Map();
+function glosar(rehacer = true) {
+  // el aire que se abrió antes en el poema se mide de nuevo cada vez
+  const poema = curPoem();
+  poema?.querySelectorAll('[data-aire-glosa]').forEach((l) => { l.style.marginTop = ''; l.style.removeProperty('--aire'); delete l.dataset.aireGlosa; });
   const ol = main.querySelector('.fcol.glosa ol.glosas');
   if (!ol) return;
-  const base = ol.getBoundingClientRect().top;
-  let piso = 0;
+  const base = () => ol.getBoundingClientRect().top;
+  let piso = 0, abrio = false;
   for (const li of ol.children) {
     const fila = filaDelVerso(li.dataset.clave);
-    // la primera línea de la glosa, centrada con la letra del verso (no con el renglón, que tiene aire arriba)
-    const w = fila?.querySelector('.w')?.getBoundingClientRect();
-    const c = li.firstElementChild.getBoundingClientRect();
-    const y = w ? w.top + w.height / 2 - base - (c.top - li.getBoundingClientRect().top) - Math.min(c.height, 22) / 2 : piso;
+    // el renglón del tramo (lo tomado y lo que quedó) va a la altura de la letra del verso; el titulillo, encima
+    const ancla = li.querySelector('.fres-tramo, .fcambio') || li.firstElementChild;
+    const medir = () => {
+      const w = fila?.querySelector('.w')?.getBoundingClientRect();
+      if (!w) return piso;
+      const a = ancla.getBoundingClientRect(), r = li.getBoundingClientRect();
+      return w.top + w.height / 2 - base() - (a.top - r.top) - Math.min(a.height, 26) / 2;
+    };
+    let y = medir();
+    // Si la glosa no entra a la par de su verso, el poema abre aire antes del verso (como un códice glosado).
+    if (fila && y < piso - 2) {
+      const d = Math.ceil(piso - y);
+      fila.style.marginTop = d + 'px';
+      fila.style.setProperty('--aire', d + 'px');
+      fila.dataset.aireGlosa = '1';
+      abrio = true;
+      y = medir();
+    }
     const top = Math.max(y, piso);
     li.style.top = top + 'px';
     li.classList.toggle('corrida', top - y > 12);
-    piso = top + li.offsetHeight + 10;
+    // la glosa abierta se superpone a las de abajo: cuenta con el alto que tenía cerrada, así el poema no salta
+    const abierta = li.classList.contains('abierta');
+    if (!abierta) altosGlosa.set(li.dataset.clave, li.offsetHeight);
+    piso = top + (abierta ? altosGlosa.get(li.dataset.clave) ?? 64 : li.offsetHeight) + 10;
   }
-  ol.style.height = piso + 'px';
+  ol.style.height = Math.max(piso, ...[...ol.children].map((li) => li.offsetTop + li.offsetHeight)) + 'px';
+  // el lápiz y los conceptos siguen a las palabras: si el poema abrió aire, se vuelven a ubicar
+  if (abrio && rehacer && hist) { superpuestos(hist.doc); glosar(false); }
   // si una glosa cambia de alto (se escribe en ella), las de abajo se acomodan
   if (!ol._obs && window.ResizeObserver) {
     let pend = 0;
-    ol._obs = new ResizeObserver(() => { cancelAnimationFrame(pend); pend = requestAnimationFrame(glosar); });
+    ol._obs = new ResizeObserver(() => { cancelAnimationFrame(pend); pend = requestAnimationFrame(() => glosar()); });
     for (const li of ol.children) ol._obs.observe(li);
   }
 }
@@ -1401,6 +1445,7 @@ function pintarSel() {
     const eb = main.querySelector(':scope > .elabbar');
     if (eb) eb.after(nueva); else main.prepend(nueva);
   }
+  ubicarSelbar();
 }
 
 /** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
@@ -1938,7 +1983,7 @@ function wire() {
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
   // si al girar el iPad cambia si hay lugar para la columna de la derecha, se vuelve a dibujar la vista
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else { superpuestos(hist.doc); glosar(); } }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else { superpuestos(hist.doc); glosar(); ubicarSelbar(); } }, 120); });
   document.fonts?.ready.then(() => { if (hist) superpuestos(hist.doc); });
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);

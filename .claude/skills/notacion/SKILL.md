@@ -68,6 +68,7 @@ El orden de dibujo y de escritura sigue esta tabla. Los signos están en `js/hea
 
 - Anidación: superíndice para el nivel, subíndice para el tema, como en un corchete rotulado: `[_{A} ↑ v1 … v4 ↓]^0` se ve como $[_{A}\ \uparrow\ v_1 \ldots v_4\ \downarrow]^{0}$. El tema sale del inicio; si no tiene, del final o del medio. Con tema al inicio y al final, el del final queda en su punta: transición $A \to B$. Ver `formal` en `js/nest.js`; el render de `^n` y `_{…}` está en `js/render.js` (`sups`).
 - Palabras del poema entre « », siempre: son cita textual.
+- Un cambio de texto se escribe como en el aparato crítico de la ecdótica, lema ] variante (17-12-2026): «está» ] «duerme»; lo suprimido, «testigos» ] om.; lo agregado, con su palabra vecina, «riega» ] «riega despacio». Solo lo que cambió, no el verso entero. En pantalla, lo tomado va tachado en gris y lo que quedó a su lado, como en un manuscrito corregido. Nunca → para «pasa a»: → es el vértice final de crear y la transición. Para el alumno (devolución), en palabras: «está» pasa a «duerme».
 - Corte entre versos: continuo = seguro, cortado = podría no estar, punteado = a evaluar.
 - Retórica: las operaciones son adición, supresión, sustitución y permutación (cuadripartita ratio), por nivel del Grupo μ (metaplasmo, metataxis, metasemema, metalogismo). Negación, corte y unión son operadores propios, declarados.
 - Semiótica y narratología, con su notación de origen: cuadrado semiótico S1, S2, S̄1, S̄2; programa narrativo PN = F [S1 → (S2 ∩ Ov)]; frecuencia de Genette 1R/1H, nR/1H, 1R/nH.

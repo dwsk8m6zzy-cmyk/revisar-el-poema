@@ -34,7 +34,7 @@ test('fundamento: etiquetas del menú y texto libre; Registro de fundamentos', (
   F.alternarEtiqueta(d, f.clave, 'concreción');
   F.escribir(d, f.clave, 'el verbo da reposo sin nombrarlo');
   const [r] = F.registroFundamentos(d);
-  assert.equal(r.text, 'v3 ↦ sustitución (propuesto): «está la semilla» pasa a «duerme la semilla». Fundamento: ritmo, concreción (imaginario). El verbo da reposo sin nombrarlo.');
+  assert.equal(r.text, 'v3 ↦ sustitución (propuesto): «está» ] «duerme». Fundamento: ritmo, concreción (imaginario). El verbo da reposo sin nombrarlo.');
   F.alternarEtiqueta(d, f.clave, 'ritmo');
   F.alternarEtiqueta(d, f.clave, 'concreción');
   F.escribir(d, f.clave, '');
@@ -73,7 +73,7 @@ test('la devolución toma los operadores elegidos y el fundamento', () => {
   F.alternarEtiqueta(d, f.clave, 'ritmo');
   const [n] = notasCalculadas(d);
   assert.equal(n.recurso, 'Sustitución y Permutación');
-  assert.match(n.texto, /pasa a «duerme la semilla»\. Fundamento: ritmo\.$/);
+  assert.match(n.texto, /^«está» pasa a «duerme»\. Fundamento: ritmo\.$/);
 });
 
 test('operadores propios: expansión, condensación e integración, solo desde el menú', () => {
@@ -121,7 +121,7 @@ test('las propias van en la categoría que se eligió, en su lugar alfabético',
 test('tramo: solo lo que se tomó y lo que quedó', () => {
   assert.deepEqual(F.tramo('está la semilla.', 'duerme la semilla.'), { quita: 'está', pone: 'duerme' });
   assert.deepEqual(F.tramo('que no tiene testigos.', 'que no tiene nombre.'), { quita: 'testigos.', pone: 'nombre.' });
-  assert.deepEqual(F.tramo('nadie la riega,', 'nadie la riega, despacio'), { quita: '', pone: 'despacio' });
+  assert.deepEqual(F.tramo('nadie la riega,', 'nadie la riega, despacio'), { quita: '', pone: 'despacio', ctx: 'riega,', lado: 'antes' });
   assert.deepEqual(F.tramo('la luz del agua', ''), { quita: 'la luz del agua', pone: '' });
   assert.deepEqual(F.tramo('a b c', 'c b a'), { quita: 'a b c', pone: 'c b a' });
 });
@@ -133,4 +133,12 @@ test('el mismo porqué en otro verso, y los que faltan', () => {
   assert.deepEqual(d.fundamentos.y, { etiquetas: ['tono', 'pausas'], texto: 'reposo' });
   assert.equal(F.copiarPorque(d, 'x', 'y'), false);
   assert.equal(F.sinPorque([{ etiquetas: [], texto: '' }, { etiquetas: ['a'], texto: '' }]).length, 1);
+});
+
+test('lema y variante, como en un aparato crítico', () => {
+  assert.equal(F.lemaVariante('está la semilla.', 'duerme la semilla.'), '«está» ] «duerme»');
+  assert.equal(F.lemaVariante('que no tiene testigos.', ''), '«que no tiene testigos» ] om.');
+  assert.equal(F.lemaVariante('la luz del agua', 'la luz agua'), '«del» ] om.');
+  assert.equal(F.lemaVariante('nadie la riega', 'nadie la riega despacio'), '«riega» ] «riega despacio»');
+  assert.equal(F.lemaVariante('la noche', 'toda la noche'), '«la» ] «toda la»');
 });

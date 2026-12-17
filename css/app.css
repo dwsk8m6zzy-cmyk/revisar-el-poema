@@ -582,7 +582,8 @@ body.con-cuaderno .final-dividida .fcol, body.con-cuaderno .final-dividida .divi
 .ftramo { font: italic 1.02em/1.4 var(--serif); }
 .ftramo .fquita { color: var(--mute); text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--mute) 60%, transparent); }
 .ftramo s.fquita { text-decoration-line: line-through; }
-.ftramo .fflecha { margin: 0 .35em; font: 13px var(--sans); color: var(--mute); }
+.ftramo .fctx { color: var(--mute); }
+.ftramo .fquita + .fpone, .ftramo .fquita { margin-right: .15em; }
 .ftramo .fpone { color: var(--ink); }
 .ftramo .fmas { margin: 0 .3em; font: 12px var(--sans); color: var(--mute); }
 
@@ -632,3 +633,12 @@ body.lectura main { padding-top: 28px; }
 .fcol.glosa .modocol { position: relative; z-index: 3; }
 .fcol-pie > .leyendas:first-child > :first-child, .fcol-pie > :first-child.notas { border-top: 0; padding-top: 0; }
 body.lectura .poem .dens { display: none; }
+
+/* Aire que abre el poema para que cada verso quede a la par de su glosa: una línea de puntos lo
+   distingue de un blanco entre estrofas */
+.poem [data-aire-glosa]::after { content: ''; position: absolute; left: 1.05em; bottom: 100%; height: var(--aire); border-left: 1px dotted var(--rule); pointer-events: none; }
+.fcol-pie > :first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+
+.list li button.leer { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--mute); cursor: pointer; }
+.list li button.leer:hover { border-color: var(--rule); color: var(--ink); }
+.list li button.leer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }

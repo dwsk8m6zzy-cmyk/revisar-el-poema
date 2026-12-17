@@ -14,7 +14,7 @@
 //
 // Lo escrito por el mentor siempre gana sobre lo calculado.
 
-import { filas, fundamentoDe } from './fundamentos.js';
+import { filas, fundamentoDe, tramo } from './fundamentos.js';
 import { text, verseNumbers, isVerse } from './model.js';
 import { compare, OPERATORS } from './diff.js';
 import { normEnd } from './heads.js';
@@ -58,6 +58,19 @@ export function lugarDe(nums) {
 
 const sin = (x) => x.trim().replace(/\.$/, '');
 
+/**
+ * El cambio en palabras, para el alumno, con lo justo (lo que se tomó y lo que quedó, no el verso
+ * entero, que ya está en el poema): «está» pasa a «duerme». RAE: el punto va fuera de las comillas.
+ */
+function dichoCorto(antes, despues) {
+  if (!despues) return `se suprime «${sin(antes)}».`;
+  const t = tramo(sin(antes), sin(despues));
+  if (!t.quita && !t.pone) return `«${sin(antes)}» pasa a «${sin(despues)}».`;
+  if (!t.pone) return `se suprime «${t.quita}».`;
+  if (!t.quita) return `se agrega «${t.pone}»${t.ctx ? (t.lado === 'antes' ? ` después de «${t.ctx}»` : ` antes de «${t.ctx}»`) : ''}.`;
+  return `«${t.quita}» pasa a «${t.pone}».`;
+}
+
 /** Una nota por verso del inicio que cambió, con los operadores que actuaron. */
 export function notasCalculadas(doc) {
   // lo que el mentor eligió y fundamentó en el Registro de fundamentos manda sobre lo propuesto
@@ -82,7 +95,7 @@ export function notasCalculadas(doc) {
       lugar,
       bloque: BLOQUE_DE_OPERADOR[ops[0]] || null,
       // RAE: el punto de cierre va fuera de las comillas, sin duplicarse
-      texto: (despues ? `«${sin(antes)}» pasa a «${sin(despues)}».` : `se suprime «${sin(antes)}».`) + (porque ? ` Fundamento: ${porque}` : ''),
+      texto: dichoCorto(antes, despues) + (porque ? ` Fundamento: ${porque}` : ''),
     });
   }
   return out;

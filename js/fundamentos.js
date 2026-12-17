@@ -160,7 +160,24 @@ export function tramo(antes, despues) {
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   let j = 0;
   while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-  return { quita: a.slice(i, a.length - j).join(' '), pone: b.slice(i, b.length - j).join(' ') };
+  const quita = a.slice(i, a.length - j).join(' '), pone = b.slice(i, b.length - j).join(' ');
+  // un agregado se ancla en la palabra vecina, que no cambió (antes, si la hay; si no, después)
+  if (!quita && pone) return i > 0 ? { quita, pone, ctx: a[i - 1], lado: 'antes' } : { quita, pone, ctx: a[i] || '', lado: 'despues' };
+  return { quita, pone };
+}
+
+/**
+ * El cambio como en un aparato crítico (ecdótica): lema ] variante. «está» ] «duerme»;
+ * lo suprimido, «testigos» ] om.; lo agregado, con su palabra vecina: «riega» ] «riega despacio».
+ */
+export function lemaVariante(antes, despues) {
+  const q = (x) => `«${sin(x)}»`;
+  if (!despues) return `${q(antes)} ] om.`;
+  const t = tramo(sin(antes), sin(despues));
+  if (!t.quita && !t.pone) return `${q(antes)} ] ${q(despues)}`;
+  if (!t.pone) return `${q(t.quita)} ] om.`;
+  if (!t.quita) return t.ctx ? (t.lado === 'antes' ? `${q(t.ctx)} ] ${q(t.ctx + ' ' + t.pone)}` : `${q(t.ctx)} ] ${q(t.pone + ' ' + t.ctx)}`) : `] add. ${q(t.pone)}`;
+  return `${q(t.quita)} ] ${q(t.pone)}`;
 }
 
 /** «ritmo, concreción. El verbo da reposo.» */
@@ -179,7 +196,7 @@ export function fundamentoDe(fila) {
 export function registroFundamentos(doc, lang = 'es') {
   return filas(doc).map((x) => {
     const ops = x.ops.map((o) => `${OPERATORS[o].sym} ${OPERATORS[o][lang].toLowerCase()}`).join(', ') || (lang === 'es' ? 'sin operador' : 'no operator');
-    const cambio = x.despues ? `«${sin(x.antes)}» pasa a «${sin(x.despues)}»` : `se suprime «${sin(x.antes)}»`;
+    const cambio = lemaVariante(x.antes, x.despues);
     const f = fundamentoDe(x);
     return { v: x.n, id: 'f-' + x.clave, text: `v${x.n} ${ops}${x.confirmado ? '' : ' (propuesto)'}: ${cambio}.${f ? ' Fundamento: ' + f : ''}` };
   });

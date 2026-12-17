@@ -504,3 +504,7 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - **Confirmar todos** los operadores propuestos de una vez.
 - **Mismo porqué que…**: en un cambio abierto, copia las etiquetas (y el texto, si no tiene) de otro verso.
 - **Lectura** (barra de la izquierda): sin herramientas ni barra de arriba; el poema con sus marcas y la columna en solo lectura, sin En espera, Elaborar, Registro ni Trayectoria. Los gestos no modifican el poema. Se sale con «Salir de la lectura» o Escape.
+- **Lema y variante** (17-12-2026): sin flecha para «pasa a» (→ ya es el vértice de crear y la transición). En pantalla, lo tomado tachado en gris y al lado lo que quedó, como un manuscrito corregido; un agregado, junto a su palabra vecina en gris. En el Registro (y su LaTeX), como en el aparato crítico de la ecdótica: «está» ] «duerme»; «testigos» ] om.; «riega» ] «riega despacio». En la devolución, para el alumno, en palabras y con lo justo: «está» pasa a «duerme». Anotado en la skill `notacion`.
+- **El poema abre aire para sus glosas**: en Glosa, si una glosa no entra a la par de su verso, el poema deja aire antes del verso, como un códice glosado, y una línea de puntos en el margen lo distingue de un blanco entre estrofas. Al abrir una glosa para escribir, el poema no salta (cuenta con el alto que tenía cerrada).
+- Con dos columnas, la barra de lo seleccionado va centrada sobre el poema y no tapa la columna.
+- En la Biblioteca, cada poema tiene un botón para abrirlo directo en Lectura.

@@ -21,7 +21,7 @@ test('antes y después: lo que cambió va entre [[ ]], y el blanco separa estrof
 test('una nota por verso que cambió, con su operador, su lugar y su bloque', () => {
   const n = DV.notasCalculadas(poema());
   assert.deepEqual(n.map((x) => [x.clave, x.operador, x.lugar, x.bloque]), [['v1', 'supresion', 'v. 1', 9], ['v2', 'sustitucion', 'v. 2', 1]]);
-  assert.match(n[1].texto, /^«está la semilla» pasa a «duerme la semilla»\.$/);
+  assert.match(n[1].texto, /^«está» pasa a «duerme»\.$/);
   assert.equal(DV.lugarDe([5, 3, 4, 9]), 'vv. 3–5, 9');
 });
 
