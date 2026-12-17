@@ -7,7 +7,7 @@ import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
 import { fondo, subrayados, hondura } from './marcas.js';
 import { COLORS, colorLabel } from './legend.js';
-import { nombreConcepto, numerarNotas } from './conceptos.js';
+import { nombreConcepto, numerarNotas, contornoEscalera } from './conceptos.js';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -256,7 +256,20 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
     const nombre = nombreConcepto(n.concepto, lang);
     if (n.kind === 'titulillo') g.forEach((b) => rotulo(n, (b.l + b.r) / 2, b.t, 'tit', nombre));
     else if (n.kind === 'recuadro') {
-      g.forEach((b) => { const top = techoCaja(b); el('rect', { class: 'crec', x: b.l - 4, y: top, width: b.r - b.l + 8, height: b.b - top + 1, rx: 3 }); });
+      // una sola figura a través de los versos (en escalera si hace falta), sin cruzar las palabras que quedan afuera;
+      // si en un renglón quedan palabras sueltas sin las del medio, cada tramo lleva su recuadro
+      const seguidas = g.every((b) => {
+        const fila = [...b.els[0].closest('.line, .l0').querySelectorAll('.w')].filter((x) => Math.abs(x.getBoundingClientRect().top - b.els[0].getBoundingClientRect().top) < 4);
+        const i = fila.indexOf(b.els[0]), j = fila.indexOf(b.els[b.els.length - 1]);
+        return j - i + 1 === b.els.length;
+      });
+      if (seguidas) {
+        const alto = Math.max(...g.map((b) => b.b - b.t));
+        const filas = g.map((b) => ({ l: b.l - 4, r: b.r + 4, t: techoCaja(b), b: b.b + 1 }));
+        for (const f of contornoEscalera(filas, { salto: alto * 1.6 })) el('path', { class: 'crec', d: f.d });
+      } else {
+        g.forEach((b) => { const top = techoCaja(b); el('rect', { class: 'crec', x: b.l - 4, y: top, width: b.r - b.l + 8, height: b.b - top + 1, rx: 3 }); });
+      }
       rotulo(n, g[0].l - 4, techoCaja(g[0]), 'rec', nombre);
     } else if (n.kind === 'conexion') {
       const g2 = grupos(n.ws2 || []);

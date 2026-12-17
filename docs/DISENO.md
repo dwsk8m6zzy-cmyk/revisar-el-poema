@@ -521,3 +521,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Lo levantado flota en relieve con sombra; varios versos se ven como versos (hasta cinco). Se puede soltar entre versos o, sobre el centro de otro verso, entre sus palabras: entonces sus palabras entran en ese verso (con confirmación) y los versos de origen desaparecen (`linesIntoLine`).
 - Mientras algo está levantado, cerca del borde de arriba o de abajo (junto a las barras) la página se desplaza sola, despacio y más rápido cuanto más cerca del borde.
 - Doble toque: ventana de 0,4 s y 32 px; vale el lugar del primer toque. Cerca del hueco entre dos palabras (hasta 12 px, menos en palabras cortas) corta el verso ahí; sobre la primera letra del verso lo une con el de arriba; en el centro de una palabra sigue seleccionando el verso.
+
+## Recuadro por contacto y en una sola figura (17-12-2026)
+
+- Con Concepto › Recuadro, el dedo dibuja: entran solo las palabras por las que pasa (o por el blanco que la separa de la vecina, hasta la mitad), no todo lo que queda entre medio como al resaltar. Se iluminan mientras pasa; al levantar el dedo se produce el recuadro.
+- El recuadro es una sola figura a través de los versos (`contornoEscalera`, en js/conceptos.js): un rectángulo por renglón y, entre dos renglones, cada borde cambia de ancho en el blanco que hay entre ellos (hacia afuera apenas termina el renglón de arriba, hacia adentro justo antes del de abajo). Una diagonal queda como escalera, sin divisiones internas y sin cruzar las palabras de afuera. Renglones lejanos (otra estrofa) van en figuras aparte; si en un renglón quedan palabras sueltas con otras en el medio, ese recuadro vuelve a ir por tramos.

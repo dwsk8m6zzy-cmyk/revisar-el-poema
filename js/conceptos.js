@@ -185,3 +185,79 @@ export function agregarAlMenu(m, nombre, lista = listaConceptos(m)) {
   r.orden = [id, ...lista.filter((c) => c !== id)];
   return { m: r, id };
 }
+
+// ---------- geometría del recuadro ----------
+
+/**
+ * Un recuadro que abarca palabras de varios renglones como una sola figura, sin divisiones
+ * adentro y sin cruzar las palabras que quedan afuera. Recibe un rectángulo por renglón
+ * { l, r, t, b } (ya con su margen), de arriba hacia abajo, y devuelve una o más figuras:
+ * los renglones seguidos (separados por menos de `salto`) van juntos; entre dos renglones,
+ * cada borde cambia de ancho en el blanco que hay entre ellos: hacia afuera apenas termina
+ * el renglón de arriba, hacia adentro justo antes del de abajo. Así una diagonal queda como
+ * una escalera con un paso abierto entre los versos.
+ * Devuelve [{ d, l, t, puntos }], con `d` el camino SVG (esquinas apenas redondeadas).
+ */
+export function contornoEscalera(filas, { salto = Infinity, radio = 3 } = {}) {
+  const fs = [...filas].sort((a, b) => a.t - b.t);
+  const cadenas = [];
+  for (const f of fs) {
+    const c = cadenas.at(-1);
+    if (c && f.t - c.at(-1).b < salto) c.push(f); else cadenas.push([f]);
+  }
+  return cadenas.map((c) => {
+    const pts = [[c[0].l, c[0].t], [c[0].r, c[0].t]];
+    const pasos = (i) => {
+      const a = c[i], b = c[i + 1];
+      let ya = a.b, yb = b.t;
+      if (yb - ya < 2) ya = yb = (a.b + b.t) / 2; // renglones que se tocan: un solo cambio
+      return { ya, yb };
+    };
+    for (let i = 0; i < c.length - 1; i++) {
+      const { ya, yb } = pasos(i);
+      const y = c[i + 1].r >= c[i].r ? ya : yb;
+      pts.push([c[i].r, y], [c[i + 1].r, y]);
+    }
+    const u = c.at(-1);
+    pts.push([u.r, u.b], [u.l, u.b]);
+    for (let i = c.length - 2; i >= 0; i--) {
+      const { ya, yb } = pasos(i);
+      const y = c[i + 1].l <= c[i].l ? ya : yb;
+      pts.push([c[i + 1].l, y], [c[i].l, y]);
+    }
+    const puntos = limpiarPuntos(pts);
+    return { d: caminoRedondeado(puntos, radio), l: c[0].l, t: c[0].t, puntos };
+  });
+}
+
+/** Sin puntos repetidos ni intermedios en una misma recta. */
+function limpiarPuntos(pts) {
+  const igual = (p, q) => Math.abs(p[0] - q[0]) < 0.01 && Math.abs(p[1] - q[1]) < 0.01;
+  let ps = pts.filter((p, i) => !igual(p, pts[(i + 1) % pts.length]));
+  let cambio = true;
+  while (cambio && ps.length > 3) {
+    cambio = false;
+    for (let i = 0; i < ps.length; i++) {
+      const a = ps[(i + ps.length - 1) % ps.length], b = ps[i], c = ps[(i + 1) % ps.length];
+      const recta = (Math.abs(a[0] - b[0]) < 0.01 && Math.abs(b[0] - c[0]) < 0.01) || (Math.abs(a[1] - b[1]) < 0.01 && Math.abs(b[1] - c[1]) < 0.01);
+      if (recta || igual(a, b)) { ps.splice(i, 1); cambio = true; break; }
+    }
+  }
+  return ps;
+}
+
+const r1 = (n) => Math.round(n * 10) / 10;
+
+function caminoRedondeado(ps, radio) {
+  const n = ps.length;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = ps[(i + n - 1) % n], b = ps[i], c = ps[(i + 1) % n];
+    const la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const k = Math.min(radio, la / 2, lc / 2);
+    const p = [b[0] + ((a[0] - b[0]) * k) / (la || 1), b[1] + ((a[1] - b[1]) * k) / (la || 1)];
+    const q = [b[0] + ((c[0] - b[0]) * k) / (lc || 1), b[1] + ((c[1] - b[1]) * k) / (lc || 1)];
+    d += `${i ? 'L' : 'M'}${r1(p[0])} ${r1(p[1])}Q${r1(b[0])} ${r1(b[1])} ${r1(q[0])} ${r1(q[1])}`;
+  }
+  return d + 'Z';
+}

@@ -17,6 +17,8 @@
 //            quieto → se levanta el verso (o los versos seleccionados) y se puede llevar entre versos
 //            o dentro de un verso, entre palabras; soltar sin mover → queda seleccionado.
 // Mientras algo está levantado, cerca del borde de arriba o de abajo la página se desplaza sola.
+// Recuadro (Concepto): el dedo dibuja: entran solo las palabras que va tocando (las más cercanas
+//            a su paso, también entre renglones), no todo lo que queda entre medio como en un texto.
 // En espera: quieto y mover una unidad → devolverla al poema o llevarla a Elaborar.
 // Elaborar:  quieto y mover una tarjeta → reintegrar en ese lugar.
 // Destinos:  En espera, Elaborar, entre versos, entre palabras.
@@ -62,7 +64,8 @@ export function attachGestures(root, api) {
       w: w?.dataset.w, wEl: w, num: !!num, line: line?.dataset.id,
       unit: unitEl?.dataset.unit, unitEl, card: cardEl?.dataset.ecard, cardEl,
     };
-    if (w) p.anchor = selected(p.w) ? farEnd(p.w) : p.w; // sobre la selección, se extiende: queda fijo el extremo lejano
+    if (w) p.anchor = selected(p.w) ? farEnd(p.w) : p.w;
+    if (w && marcando && api.contacto?.()) p.tocadas = [p.w]; // sobre la selección, se extiende: queda fijo el extremo lejano
     if (num) p.rangeFrom = p.line;
     // el blanco de un verso: quieto, se levanta el verso entero
     p.blank = !!(line && !w && !num && !l0);
@@ -82,12 +85,19 @@ export function attachGestures(root, api) {
       else if (e.clientY < 48) scrollBy(0, -14);
       return flowSelect(e.clientX, e.clientY);
     }
+    if (p.mode === 'contacto') {
+      e.preventDefault();
+      if (e.clientY > innerHeight - 48) scrollBy(0, 14);
+      else if (e.clientY < 48) scrollBy(0, -14);
+      return tocar(e.clientX, e.clientY);
+    }
     if (p.mode === 'range') return selectRange(e.clientY);
     if (!p.lifted) {
       if (d <= SLOP) return;
       clearTimeout(p.timer);
       p.moved = true;
       if (p.rangeFrom) { p.mode = 'range'; selectRange(e.clientY); }
+      else if (p.tocadas) { p.mode = 'contacto'; p.ultimo = [p.x, p.y]; tocar(e.clientX, e.clientY); }
       else if (p.anchor) { p.mode = 'flow'; flowSelect(e.clientX, e.clientY); }
       return;
     }
@@ -139,7 +149,7 @@ export function attachGestures(root, api) {
     p = null;
     if (g.rueda) cancelAnimationFrame(g.rueda);
     cleanup(g);
-    if (g.mode === 'range' || g.mode === 'flow') return;
+    if (g.mode === 'range' || g.mode === 'flow' || g.mode === 'contacto') return;
     if (g.lifted) {
       if (cancelled) return;
       if (!g.moved) {
@@ -227,6 +237,32 @@ export function attachGestures(root, api) {
     const whole = touched.every((n) => !lines[n].classList.contains('l0') && flat.filter((f) => f.li === n).every((f) => ws.includes(f)));
     if (whole) api.setSel({ lines: touched.map((n) => lines[n].dataset.id), words: [] });
     else api.setSel({ lines: [], words: ws.map((f) => f.w) });
+  }
+
+  /**
+   * Selección por contacto: el tramo que recorrió el dedo desde la última vez, cada pocos píxeles;
+   * una palabra entra si el dedo pasa por ella (o por el blanco que la separa de la vecina, hasta la mitad).
+   * Las palabras tocadas quedan aunque el dedo vuelva.
+   */
+  function tocar(x, y) {
+    const [x0, y0] = p.ultimo;
+    p.ultimo = [x, y];
+    // la palabra misma, con lo justo para que el blanco entre palabras cuente para la más cercana
+    const cajas = [...renglones()].flatMap((l) => [...l.querySelectorAll('.w')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: el.dataset.w, l: r.left - 3, r: r.right + 3, t: r.top - 2, b: r.bottom + 2 };
+    }));
+    const n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 4));
+    let nuevas = false;
+    for (let i = 1; i <= n; i++) {
+      const px = x0 + ((x - x0) * i) / n, py = y0 + ((y - y0) * i) / n;
+      for (const c of cajas) {
+        if (px < c.l || px > c.r || py < c.t || py > c.b || p.tocadas.includes(c.w)) continue;
+        p.tocadas.push(c.w);
+        nuevas = true;
+      }
+    }
+    if (nuevas) api.setSel({ lines: [], words: p.tocadas });
   }
 
   // ---------- levantar ----------

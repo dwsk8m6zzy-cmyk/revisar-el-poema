@@ -61,3 +61,29 @@ test('se quita como cualquier anotación y normalize limpia lo que no se puede d
   M.removeAnnotation(n, a.id);
   assert.equal(n.notes.some((x) => x.id === a.id), false);
 });
+
+test('contornoEscalera: una diagonal es una sola figura en escalera, sin cruzar los renglones', () => {
+  // tres renglones de 20 de alto con 20 de blanco entre ellos; cada palabra corrida a la derecha
+  const filas = [{ l: 0, r: 30, t: 0, b: 20 }, { l: 40, r: 70, t: 40, b: 60 }, { l: 80, r: 110, t: 80, b: 100 }];
+  const [f, otra] = C.contornoEscalera(filas, { salto: 30 });
+  assert.equal(otra, undefined);
+  assert.equal(f.puntos.length, 12);
+  // el borde derecho sale apenas termina el renglón de arriba; el izquierdo, justo antes del de abajo
+  assert.deepEqual(f.puntos.slice(0, 4), [[0, 0], [30, 0], [30, 20], [70, 20]]);
+  assert.ok(f.puntos.some(([x, y]) => x === 0 && y === 40) && f.puntos.some(([x, y]) => x === 40 && y === 40));
+  // nada de la figura entra en un renglón fuera de su palabra: el punto medio de cada lado horizontal cae en un blanco
+  for (let i = 0; i < f.puntos.length; i++) {
+    const [a, b] = [f.puntos[i], f.puntos[(i + 1) % f.puntos.length]];
+    if (a[1] !== b[1]) continue;
+    const y = a[1];
+    const dentro = filas.find((r) => y > r.t && y < r.b);
+    assert.equal(dentro, undefined);
+  }
+  assert.match(f.d, /^M.*Z$/);
+});
+
+test('contornoEscalera: renglones iguales quedan en un rectángulo; los lejanos, aparte', () => {
+  const [f] = C.contornoEscalera([{ l: 0, r: 50, t: 0, b: 20 }, { l: 0, r: 50, t: 40, b: 60 }], { salto: 30 });
+  assert.deepEqual(f.puntos, [[0, 0], [50, 0], [50, 60], [0, 60]]);
+  assert.equal(C.contornoEscalera([{ l: 0, r: 50, t: 0, b: 20 }, { l: 0, r: 50, t: 140, b: 160 }], { salto: 30 }).length, 2);
+});

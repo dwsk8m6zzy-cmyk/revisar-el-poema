@@ -2086,6 +2086,7 @@ function wire() {
     edit,
     escribir: escribirEnVerso,
     marcando: () => ui.mk.on || ui.cc.on,
+    contacto: () => ui.cc.on && ui.cc.kind === 'recuadro',
     lectura: () => ui.lectura,
   });
   // con Marcar abierto, lo que se selecciona (un toque, un recorrido, un verso) se marca al soltar
