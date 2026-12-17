@@ -247,7 +247,11 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
   // el recuadro abarca los signos del lápiz que están sobre sus palabras (no los corta con su borde)
   const techoCaja = (b) => Math.min(b.t - 1, ...obst.filter((o) => o.l < b.r && o.r > b.l && o.b > b.t - 30 && o.t < b.t + 4).map((o) => o.t - 2));
   // el margen derecho: después de la palabra más lejana (y de los hilos, si hay)
-  const derecha = Math.max(0, ...[...poemEl.querySelectorAll('.w')].map((e) => e.getBoundingClientRect().right - pr.left));
+  const cajasW = [...poemEl.querySelectorAll('.w')].map((e) => { const r = e.getBoundingClientRect(); return { r: r.right - pr.left, t: r.top - pr.top, b: r.bottom - pr.top }; });
+  const derecha = Math.max(0, ...cajasW.map((c) => c.r));
+  // el final de lo escrito entre dos alturas, tal como se ve (un verso largo que baja de renglón cuenta por renglón)
+  const finEntre = (y0, y1) => Math.max(0, ...cajasW.filter((c) => c.b > y0 - 2 && c.t < y1 + 2).map((c) => c.r));
+  const curvas = []; // conexiones ya puestas: { t, b, cima }, para que dos que se cruzan en altura no se pisen
   let nCon = 0;
   const carriles = new Map();
   for (const n of doc.notes) {
@@ -286,10 +290,7 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
         rotulo(n, (p0[0] + p1[0]) / 2, (p0[1] + c[1]) / 2 + 6, 'con', nombre);
       } else {
         // entre versos: sale por la derecha de cada parte y se curva en el margen, sin cruzar el texto
-        // en una pantalla angosta la curva no sale del poema (con lugar para su nombre): si no, la página se corre de costado
-        const cima = Math.min(derecha + 26 + margen * 12 + nCon * 16, poemEl.clientWidth - 64 + nCon * 4);
-        nCon++;
-        // una curva con los dos puntos de control en x llega a 3/4 del camino: se corrige para que la cima quede en el margen
+
         // si después de la palabra sigue texto en su renglón, la línea baja y pasa por debajo hasta el final
         const salida = (g0) => {
           const fila = renglon(g0.els[g0.els.length - 1]);
@@ -303,10 +304,21 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
           return { x: fila.r + 5, y: carril, d: `M${cx} ${g0.b - 1}V${carril - 3}Q${cx} ${carril} ${cx + 3} ${carril}H${fila.r + 5}`, pto: [cx, g0.b - 1] };
         };
         const sa = salida(a), sb = salida(b);
-        const xx = (cima - 0.125 * (sa.x + sb.x)) / 0.75;
+        // la curva se aparta lo justo: un poco más allá de lo escrito entre sus dos puntas (no del verso más largo del poema);
+        // si otra conexión ocupa esa altura, un paso más afuera; cerca del margen, también después de los hilos
+        const yArr = Math.min(sa.y, sb.y), yAbj = Math.max(sa.y, sb.y);
+        let cima = Math.max(sa.x, sb.x, finEntre(yArr, yAbj)) + 14;
+        for (const c of curvas) if (c.t < yAbj + 6 && c.b > yArr - 6) cima = Math.max(cima, c.cima + 12);
+        if (margen && cima > derecha - 10) cima = Math.max(cima, derecha + 26 + margen * 12);
+        // en una pantalla angosta la curva no sale del poema (con lugar para su nombre): si no, la página se corre de costado
+        cima = Math.min(cima, poemEl.clientWidth - 64 + nCon++ * 4);
+        curvas.push({ t: yArr, b: yAbj, cima });
         if (sa.d) el('path', { class: 'ccon', d: sa.d });
         if (sb.d) el('path', { class: 'ccon', d: sb.d });
-        el('path', { class: 'ccon', d: `M${sa.x} ${sa.y}C${xx} ${sa.y} ${xx} ${sb.y} ${sb.x} ${sb.y}` });
+        // sale derecho, baja (o sube) por fuera de lo escrito y vuelve derecho: esquinas redondeadas, nunca cruza el texto
+        const rr = Math.max(0, Math.min(10, Math.abs(sb.y - sa.y) / 2, cima - sa.x, cima - sb.x));
+        const dy = sb.y > sa.y ? 1 : -1;
+        el('path', { class: 'ccon', d: `M${sa.x} ${sa.y}H${cima - rr}Q${cima} ${sa.y} ${cima} ${sa.y + dy * rr}V${sb.y - dy * rr}Q${cima} ${sb.y} ${cima - rr} ${sb.y}H${sb.x}` });
         el('circle', { class: 'cpto', cx: sa.pto[0], cy: sa.pto[1], r: 2.4 });
         el('circle', { class: 'cpto', cx: sb.pto[0], cy: sb.pto[1], r: 2.4 });
         const ya = sa.y, yb = sb.y;

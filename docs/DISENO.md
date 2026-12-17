@@ -548,3 +548,8 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 
 - Si Safari acerca la página igual (lo hace aunque se le pida que no), las palabras dejan de bloquear el pellizco y el desplazamiento (`body.ampliado`) y arriba aparece «Tamaño normal», que la devuelve de un toque (se cambia un instante el viewport). Ya acercada, el pellizco va libre en los dos sentidos; desde el tamaño normal sigue sin acercar.
 - Un verso o varios levantados se ven en relieve a la izquierda del dedo (a la derecha no se veían en un teléfono vertical); si no hay lugar, arriba del dedo. Una palabra, arriba del dedo como antes. El destino entre versos es una línea azul más visible, con un punto al comienzo. Mientras se arrastra, la barra de selección se esconde.
+
+## Conexiones que se apartan lo justo (17-12-2026)
+
+- Una conexión entre versos ya no va al margen del verso más largo del poema: sale derecho, baja (o sube) un poco más allá de lo escrito entre sus dos puntas, tal como se ve en pantalla (si un verso largo baja de renglón, cuenta cada renglón), y vuelve derecho; esquinas redondeadas, nunca cruza el texto. Si otra conexión ocupa esa altura, va un paso más afuera. Su nombre queda junto a ella, no alineado con los demás.
+- La vista con todos los comentarios alineados en una columna es otra vista: la columna de la derecha en Final (Lista o Glosa), que hoy lleva los fundamentos.
