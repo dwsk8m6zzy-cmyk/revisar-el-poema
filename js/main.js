@@ -36,7 +36,7 @@ const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
 // cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], etiquetasCategoria: {}, ocultas: [], listaUso: false, abiertos: {},
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], etiquetasCategoria: {}, anchoCol: null, ocultas: [], listaUso: false, abiertos: {},
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -703,6 +703,56 @@ async function reintegrate(id, at) {
 
 const ask = (msg) => preguntar(msg);
 
+/** La vista Final se divide en dos columnas cuando hay lugar (el iPad apaisado, la computadora). */
+const ANCHO_DIVIDIDA = 900;
+function dividida() {
+  return ui.view === 'cur' && main.clientWidth - 40 >= ANCHO_DIVIDIDA;
+}
+
+/** La barra entre el poema y la columna: se arrastra a izquierda o derecha; el ancho queda guardado. */
+function divisor() {
+  const d = h('div', { class: 'divisor', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('moverDivisor'), tabindex: '0' }, h('span'));
+  const fijar = (px) => {
+    const hoja = d.parentElement;
+    if (!hoja) return;
+    const max = Math.max(260, hoja.clientWidth - 420);
+    ui.anchoCol = Math.round(Math.min(max, Math.max(240, px)));
+    hoja.style.setProperty('--ancho-col', ui.anchoCol + 'px');
+  };
+  const soltar = () => { store.setSettings({ anchoColumna: ui.anchoCol }); if (hist) superpuestos(hist.doc); };
+  d.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    d.setPointerCapture(e.pointerId);
+    d.classList.add('activo');
+    const derecha = d.parentElement.getBoundingClientRect().right;
+    const mover = (ev) => fijar(derecha - ev.clientX - 6);
+    const fin = () => { d.classList.remove('activo'); d.removeEventListener('pointermove', mover); d.removeEventListener('pointerup', fin); d.removeEventListener('pointercancel', fin); soltar(); };
+    d.addEventListener('pointermove', mover);
+    d.addEventListener('pointerup', fin);
+    d.addEventListener('pointercancel', fin);
+  });
+  d.addEventListener('keydown', (e) => {
+    const paso = e.key === 'ArrowLeft' ? 24 : e.key === 'ArrowRight' ? -24 : 0;
+    if (!paso) return;
+    e.preventDefault(); fijar((ui.anchoCol || d.nextElementSibling.getBoundingClientRect().width) + paso); soltar();
+  });
+  return d;
+}
+
+/** Tocar un cambio en Fundamentos muestra su verso en el poema (lo trae a la vista y lo marca un momento). */
+function mostrarVerso(clave) {
+  const doc = hist?.doc;
+  const l = doc?.orig.find((x) => x.id === clave);
+  const poema = curPoem();
+  if (!l || !poema) return;
+  const w = l.ws.map((id) => poema.querySelector(`.w[data-w="${id}"]`)).find(Boolean);
+  const fila = w?.closest('.line, .l0') || poema.querySelector(`.line[data-id="${clave}"]`);
+  if (!fila) return;
+  const r = fila.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > innerHeight - 20) scrollBy({ top: r.top - innerHeight / 3, behavior: 'smooth' });
+  fila.classList.remove('destello'); void fila.offsetWidth; fila.classList.add('destello');
+}
+
 function draw() {
   if (!hist) return;
   const doc = hist.doc;
@@ -733,12 +783,21 @@ function draw() {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
+  } else if (dividida()) {
+    // Final con lugar a la derecha: el poema a la izquierda; a la derecha, quieta mientras se lee,
+    // la columna de lo que se lee junto con el poema (marcas, notas, operadores y fundamentos).
+    // Registro y Trayectoria, que no se leen a la par del poema, van abajo, uno junto al otro.
+    const col = [leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc)].filter(Boolean);
+    content = h('div', { class: 'sheet final-dividida', style: ui.anchoCol ? `--ancho-col:${ui.anchoCol}px` : null },
+      h('div', { class: 'fpoema' }, poem(doc, 'cur', pOpts), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR)),
+      divisor(),
+      h('aside', { class: 'fcol', 'aria-label': t('columnaLectura') }, col.length ? col : h('p', { class: 'fcol-vacia', text: t('columnaVacia') })));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR));
   }
   main.replaceChildren(...[elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content].filter(Boolean));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
@@ -942,9 +1001,9 @@ function fundamentosPanel(doc) {
     const tx = h('textarea', { class: 'ftexto', rows: 1, placeholder: t('escribirFundamento'), 'aria-label': t('fundamento') });
     tx.value = x.texto;
     tx.onchange = () => apply(t('op_fundamento'), (d) => FU.escribir(d, x.clave, tx.value));
-    return h('li', { class: 'frow' },
-      h('div', { class: 'fcambio' }, h('b', { text: 'v' + x.n }), ' ', x.despues ? t('pasaA', { a: FU.sinPunto(x.antes), b: FU.sinPunto(x.despues) }) : t('seSuprime', { a: FU.sinPunto(x.antes) })),
-      ops, etiquetas, tx);
+    const cambio = h('div', { class: 'fcambio', title: t('verEnPoema') }, h('b', { text: 'v' + x.n }), ' ', x.despues ? t('pasaA', { a: FU.sinPunto(x.antes), b: FU.sinPunto(x.despues) }) : t('seSuprime', { a: FU.sinPunto(x.antes) }));
+    cambio.onclick = () => mostrarVerso(x.clave);
+    return h('li', { class: 'frow', 'data-clave': x.clave }, cambio, ops, etiquetas, tx);
   });
   const lista = chip(t('listaEtiquetas'), t('listaEtiquetasAyuda'), () => { ui.listaUso = !ui.listaUso; draw(); }, 'sutil');
   return h('details', { class: 'registro plegable fundamentos', 'data-pliegue': 'fundamentos', 'aria-label': t('fundamentos') },
@@ -966,10 +1025,11 @@ function elegirCategoria(e) {
  */
 function plegables(raiz) {
   for (const d of raiz.querySelectorAll('details[data-pliegue]')) {
-    const k = d.dataset.pliegue;
-    d.open = !!ui.abiertos[k];
+    // en la columna de la derecha, Fundamentos está para leerse a la par del poema: abierto de entrada
+    const k = d.dataset.pliegue + (d.closest('.fcol') ? '@col' : '');
+    d.open = ui.abiertos[k] ?? !!d.closest('.fcol');
     d.addEventListener('toggle', () => {
-      if (!!ui.abiertos[k] === d.open) return;
+      if ((ui.abiertos[k] ?? !!d.closest('.fcol')) === d.open) return;
       ui.abiertos = { ...ui.abiertos, [k]: d.open };
       store.setSettings({ abiertos: ui.abiertos });
     });
@@ -1673,7 +1733,8 @@ function wire() {
   $('#conceptoRail').onclick = () => abrirConcepto();
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hist) superpuestos(hist.doc); }, 120); });
+  // si al girar el iPad cambia si hay lugar para la columna de la derecha, se vuelve a dibujar la vista
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else superpuestos(hist.doc); }, 120); });
   document.fonts?.ready.then(() => { if (hist) superpuestos(hist.doc); });
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
@@ -1809,6 +1870,7 @@ async function boot() {
   if (s.etiquetasCategoria) ui.etiquetasCategoria = s.etiquetasCategoria;
   if (s.abiertos) ui.abiertos = s.abiertos;
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
+  if (s.anchoColumna) ui.anchoCol = s.anchoColumna;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
   if (Array.isArray(s.conceptosOrden)) ui.conceptosOrden = s.conceptosOrden;

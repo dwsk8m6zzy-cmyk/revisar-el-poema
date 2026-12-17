@@ -484,3 +484,11 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Al agregar uno propio («Otro…»), se pide el nombre y después en qué categoría va. Queda en ese lugar, sin grupo «Propios» (ajuste `etiquetasCategoria`). Solo las propias de antes, sin categoría, van en «Sin categoría»; en la Lista de etiquetas, el «⋯» de cada propia permite cambiarla de categoría.
 - Zoom: además del doble toque, en Safari tampoco acerca el pellizco desde el tamaño normal (gesturestart/gesturechange y touchmove con dos dedos). Si la página quedó acercada, se puede alejar. El texto se agranda con A+.
 - Marcar el título (verso 0): con Marcar abierto, un toque cerca de una palabra del título (sobre el blanco o el borde de la itálica) cuenta como esa palabra; el recorrido puede empezar en el título y seguir por los versos; el doble toque marca todo el título. Mientras Marcar o Concepto están abiertos, tocar el título no lo abre para reescribirlo.
+
+### Vista Final en dos columnas y un solo verbo para borrar (17-12-2026)
+- Verbos: **Borrar** para lo que se saca del poema (marcas, trazos, conceptos, esquemas, una línea del Registro); **Sacar/Quitar** solo para lo que se saca de un menú o de una lista (el texto sigue existiendo). En Marcar, el botón pasa de «Quitar» a «Borrar», como en el Lápiz y en Capas.
+- Solo en la vista Final y cuando hay lugar (iPad apaisado, computadora; desde 900 px de ancho útil): el poema a la izquierda y, a la derecha, una columna que queda quieta mientras el poema se desplaza (tiene su propio desplazamiento). En ella va lo que se lee a la par del poema: isotopías y marcas con nombre, notas de Concepto, operadores y fundamentos (abiertos de entrada).
+- Debajo del poema: En espera, Elaborar y, al final, Registro y Trayectoria de la revisión juntos (plegados), porque no se leen en simultáneo con el poema. Mismo orden en la vista de una columna y en «Los dos».
+- La barra entre las dos columnas se arrastra a izquierda o derecha (también con las flechas del teclado); el ancho queda guardado (`anchoColumna`). De entrada, la columna ocupa el 40 %.
+- Tocar «v3 … pasa a …» en Fundamentos trae ese verso a la vista y lo hace destellar un momento.
+- Inicio y «Los dos» no cambian; con poco ancho (iPad vertical, teléfono) todo vuelve a ir abajo.

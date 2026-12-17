@@ -543,3 +543,23 @@ input, select, textarea { font-size: max(16px, 1em) !important; }
 .dlg-opciones .btn.on { border-color: var(--ink); font-weight: 600; }
 .luso.propia { font-style: italic; }
 .luso .cat { margin-left: 4px; border: none; background: none; color: var(--mute); font: inherit; font-size: 11px; cursor: pointer; padding: 0 2px; }
+
+/* Vista Final dividida: el poema a la izquierda; a la derecha, quieta mientras se lee, la columna
+   de lo que se lee junto con el poema. La barra del medio se arrastra. */
+.sheet.final-dividida { max-width: 1400px; display: grid; grid-template-columns: minmax(0, 1fr) 14px minmax(240px, var(--ancho-col, 40%)); gap: 0 14px; align-items: start; }
+.final-dividida .fpoema { min-width: 0; }
+.final-dividida .divisor { position: sticky; top: 64px; height: calc(100vh - 90px); display: grid; place-items: center; cursor: col-resize; touch-action: none; }
+.final-dividida .divisor span { width: 4px; height: 44px; border-radius: 2px; background: var(--rule); transition: background .15s, height .15s; }
+.final-dividida .divisor:hover span, .final-dividida .divisor.activo span, .final-dividida .divisor:focus-visible span { background: var(--mute); height: 72px; }
+.final-dividida .divisor::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--rule); opacity: .6; }
+.final-dividida .fcol { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 4px 24px 2px; }
+.final-dividida .fcol > :first-child { margin-top: 0; }
+.final-dividida .fcol .registro { margin-top: 0; padding: 10px 0; }
+.final-dividida .fcol .leyendas, .final-dividida .fcol .notas { margin-top: 0; }
+.final-dividida .fcol-vacia { margin: 8px 0; font: 13px/1.5 var(--sans); color: var(--mute); }
+body.con-cuaderno .final-dividida .fcol, body.con-cuaderno .final-dividida .divisor { max-height: calc(100vh - var(--cuaderno) - 90px); height: auto; }
+.fundamentos .fcambio { cursor: pointer; }
+.poem .destello { animation: destello 1.4s ease-out; border-radius: 4px; }
+@keyframes destello { 0%, 30% { background: color-mix(in srgb, var(--ink) 9%, transparent); } 100% { background: transparent; } }
+.final-dividida .fcol .leyenda, .final-dividida .fcol .isotopias, .final-dividida .fcol .notas { padding-left: 0; }
+.final-dividida .fcol > .leyendas:first-child > :first-child, .final-dividida .fcol > :first-child.notas, .final-dividida .fcol > :first-child.registro { border-top: 0; padding-top: 0; }
