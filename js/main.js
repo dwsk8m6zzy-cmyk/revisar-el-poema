@@ -1104,10 +1104,17 @@ function pintarSel() {
 function superpuestos(doc, lg = legendOf(doc)) {
   doc = CA.vista(doc, ui.capasOcultas);
   const p = curPoem();
-  pencil.render(p, doc);
-  hilos(p, doc, lg);
+  if (!p) return;
+  // el aire que pidieron los nombres de Concepto se recalcula en cada dibujo
+  for (const le of p.querySelectorAll('[data-rotaire]')) { le.style.paddingTop = ''; delete le.dataset.rotaire; }
   const margen = Object.values(lg?.colors || {}).filter((c) => c.kind === 'hilo').length;
-  conceptosVista(p, doc, { tenue: ui.mk.on && !!ui.mk.solo, margen });
+  for (let k = 0; k < 2; k++) {
+    pencil.render(p, doc);
+    hilos(p, doc, lg);
+    const falta = conceptosVista(p, doc, { tenue: ui.mk.on && !!ui.mk.solo, margen });
+    if (!falta?.size || k) break;
+    for (const [le, px] of falta) { le.style.paddingTop = parseFloat(getComputedStyle(le).paddingTop) + px + 'px'; le.dataset.rotaire = '1'; }
+  }
 }
 
 // ---------- Capas: ver, ocultar, borrar ----------

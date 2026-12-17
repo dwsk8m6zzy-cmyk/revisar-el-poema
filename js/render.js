@@ -104,7 +104,8 @@ export function poem(doc, which, opts = {}) {
     const rot = opts.rotulos && l.ws.some((w) => opts.rotulos.has(w)) ? ' rotulada' : '';
     // varios subrayados apilados bajan más que la letra: el verso de abajo se corre para que no lo tapen
     const baja = Math.max(0, ...l.ws.map((w) => hondura(opts.capas?.get(w)?.sub)));
-    const estilo = [l.ind ? `margin-left:${l.ind * 1.6}em` : '', baja > 0.25 ? `padding-bottom:${(baja - 0.25).toFixed(2)}em` : ''].filter(Boolean).join(';');
+    if (baja > 0.25) ws.style.paddingBottom = (baja - 0.25).toFixed(2) + 'em'; // en .ws: el lápiz rehace el padding del verso
+    const estilo = l.ind ? `margin-left:${l.ind * 1.6}em` : '';
     const line = h('div', { class: 'line' + rot + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: estilo || null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
     root.append(line);
@@ -209,7 +210,26 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
       if (!m.has(l)) m.set(l, []);
       m.get(l).push(e);
     }
-    return [...m.values()].map(caja).sort((a, b) => a.t - b.t || a.l - b.l);
+    // un verso largo se parte en renglones: cada renglón, su propia caja
+    const out = [];
+    for (const els of m.values()) {
+      const filas = [];
+      for (const e of els) {
+        const top = e.getBoundingClientRect().top;
+        const f = filas.find((x) => Math.abs(x.top - top) < 4);
+        if (f) f.els.push(e); else filas.push({ top, els: [e] });
+      }
+      for (const f of filas) out.push({ ...caja(f.els), els: f.els });
+    }
+    return out.sort((a, b) => a.t - b.t || a.l - b.l);
+  };
+  // el renglón entero de una palabra (con sus subrayados): por dónde pasar sin cruzar el texto
+  const renglon = (e) => {
+    const top = e.getBoundingClientRect().top;
+    const linea = e.closest('.line, .l0');
+    const ws = [...linea.querySelectorAll('.w')].filter((x) => Math.abs(x.getBoundingClientRect().top - top) < 4);
+    const c = caja([...ws, ...ws.flatMap((x) => [...x.querySelectorAll('.sub')])]);
+    return c;
   };
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -219,17 +239,21 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
   const capa = h('div', { class: 'conceptos' + (tenue ? ' tenue' : ''), 'aria-hidden': 'true' });
   const rotulo = (n, x, y, cls, txt) => capa.append(h('span', { class: 'crot ' + cls, 'data-concepto': n.id, title: txt, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`, text: txt }));
   const num = new Map(numerarNotas(doc).map((x) => [x.id, x]));
+  const obst = signosDelLapiz(poemEl).map((r) => ({ l: r.left - pr.left, r: r.right - pr.left, t: r.top - pr.top, b: r.bottom - pr.top }));
+  // el recuadro abarca los signos del lápiz que están sobre sus palabras (no los corta con su borde)
+  const techoCaja = (b) => Math.min(b.t - 1, ...obst.filter((o) => o.l < b.r && o.r > b.l && o.b > b.t - 30 && o.t < b.t + 4).map((o) => o.t - 2));
   // el margen derecho: después de la palabra más lejana (y de los hilos, si hay)
   const derecha = Math.max(0, ...[...poemEl.querySelectorAll('.w')].map((e) => e.getBoundingClientRect().right - pr.left));
   let nCon = 0;
+  const carriles = new Map();
   for (const n of doc.notes) {
     const g = grupos(n.ws);
     if (!g.length) continue;
     const nombre = nombreConcepto(n.concepto, lang);
     if (n.kind === 'titulillo') g.forEach((b) => rotulo(n, (b.l + b.r) / 2, b.t, 'tit', nombre));
     else if (n.kind === 'recuadro') {
-      g.forEach((b) => el('rect', { class: 'crec', x: b.l - 4, y: b.t - 1, width: b.r - b.l + 8, height: b.b - b.t + 2, rx: 3 }));
-      rotulo(n, g[0].l - 4, g[0].t - 1, 'rec', nombre);
+      g.forEach((b) => { const top = techoCaja(b); el('rect', { class: 'crec', x: b.l - 4, y: top, width: b.r - b.l + 8, height: b.b - top + 1, rx: 3 }); });
+      rotulo(n, g[0].l - 4, techoCaja(g[0]), 'rec', nombre);
     } else if (n.kind === 'conexion') {
       const g2 = grupos(n.ws2 || []);
       if (!g2.length) continue;
@@ -247,11 +271,26 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
         // entre versos: sale por la derecha de cada parte y se curva en el margen, sin cruzar el texto
         const cima = derecha + 26 + margen * 12 + nCon++ * 16;
         // una curva con los dos puntos de control en x llega a 3/4 del camino: se corrige para que la cima quede en el margen
-        const x = (cima - 0.125 * (a.r + b.r + 10)) / 0.75;
-        const ya = (a.t + a.b) / 2, yb = (b.t + b.b) / 2;
-        el('path', { class: 'ccon', d: `M${a.r + 5} ${ya}C${x} ${ya} ${x} ${yb} ${b.r + 5} ${yb}` });
-        el('circle', { class: 'cpto', cx: a.r + 5, cy: ya, r: 2.4 });
-        el('circle', { class: 'cpto', cx: b.r + 5, cy: yb, r: 2.4 });
+        // si después de la palabra sigue texto en su renglón, la línea baja y pasa por debajo hasta el final
+        const salida = (g0) => {
+          const fila = renglon(g0.els[g0.els.length - 1]);
+          const y = (g0.t + g0.b) / 2;
+          if (fila.r - g0.r < 6) return { x: g0.r + 5, y, d: '', pto: [g0.r + 5, y] };
+          // varias conexiones bajo el mismo renglón van en carriles distintos
+          const clave = Math.round(fila.b);
+          const k = carriles.get(clave) || 0;
+          carriles.set(clave, k + 1);
+          const cx = g0.r - 4, carril = fila.b + 3 + k * 4;
+          return { x: fila.r + 5, y: carril, d: `M${cx} ${g0.b - 1}V${carril - 3}Q${cx} ${carril} ${cx + 3} ${carril}H${fila.r + 5}`, pto: [cx, g0.b - 1] };
+        };
+        const sa = salida(a), sb = salida(b);
+        const xx = (cima - 0.125 * (sa.x + sb.x)) / 0.75;
+        if (sa.d) el('path', { class: 'ccon', d: sa.d });
+        if (sb.d) el('path', { class: 'ccon', d: sb.d });
+        el('path', { class: 'ccon', d: `M${sa.x} ${sa.y}C${xx} ${sa.y} ${xx} ${sb.y} ${sb.x} ${sb.y}` });
+        el('circle', { class: 'cpto', cx: sa.pto[0], cy: sa.pto[1], r: 2.4 });
+        el('circle', { class: 'cpto', cx: sb.pto[0], cy: sb.pto[1], r: 2.4 });
+        const ya = sa.y, yb = sb.y;
         rotulo(n, cima + 4, (ya + yb) / 2, 'con lado', nombre);
       }
     } else if (n.kind === 'nota') {
@@ -264,6 +303,54 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
   }
   if (svg.childNodes.length) capa.prepend(svg);
   poemEl.append(capa);
+  return despejar(poemEl, capa);
+}
+
+/**
+ * Los nombres de titulillos y recuadros no se pisan con los signos del lápiz que están arriba de
+ * las palabras: se suben por encima. Devuelve, por verso, cuánto aire le falta arriba para que el
+ * nombre subido no toque el verso anterior (main.js lo agrega y vuelve a dibujar).
+ */
+function signosDelLapiz(poemEl) {
+  const ink = poemEl.querySelector('svg.ink');
+  return ink ? [...ink.querySelectorAll('circle, ellipse, polygon, rect, text, path, use, line')].map((e) => e.getBoundingClientRect())
+    .filter((r) => r.width && r.height && r.width < 80 && r.height < 34) : [];
+}
+
+function despejar(poemEl, capa) {
+  const falta = new Map();
+  const obst = signosDelLapiz(poemEl);
+  // el borde de arriba de cada recuadro también es un obstáculo para los nombres de encima
+  const bordes = [...capa.querySelectorAll('rect.crec')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top - 2, bottom: r.top + 2 }; });
+  const puestos = [];
+  const pr = poemEl.getBoundingClientRect();
+  const lineas = [...poemEl.querySelectorAll('.line, .l0')];
+  // primero los nombres de los recuadros (van sobre su borde), después los titulillos
+  for (const lab of [...capa.querySelectorAll('.crot.rec'), ...capa.querySelectorAll('.crot.tit')]) {
+    let r = lab.getBoundingClientRect();
+    let sube = 0;
+    const tit = lab.classList.contains('tit');
+    for (let k = 0; k < 8; k++) {
+      const choca = [...obst, ...puestos, ...(tit ? bordes : [])].filter((o) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1);
+      if (!choca.length) break;
+      const d = r.bottom - Math.min(...choca.map((o) => o.top)) + 1;
+      sube += d;
+      r = { left: r.left, right: r.right, top: r.top - d, bottom: r.bottom - d };
+    }
+    if (sube) lab.style.top = (parseFloat(lab.style.top) - sube).toFixed(1) + 'px';
+    puestos.push(r);
+    // lo que necesita arriba: que el nombre no quede encima del renglón anterior
+    const base = r.bottom + sube; // la palabra está debajo del lugar original
+    const le = lineas.find((l) => { const b = l.getBoundingClientRect(); return base >= b.top - 2 && base <= b.bottom + 2; });
+    if (!le || !sube) continue;
+    const i = lineas.indexOf(le);
+    const prev = lineas.slice(0, i).reverse().find((l) => l.querySelector('.w'));
+    // el verso anterior termina donde terminan sus palabras y sus subrayados; debajo puede pasar una conexión
+    const techo = prev ? Math.max(...[...prev.querySelectorAll('.w, .sub')].map((w) => w.getBoundingClientRect().bottom)) + 7 : pr.top;
+    const f = Math.ceil(techo + 2 - r.top);
+    if (f > 0) falta.set(le, Math.max(falta.get(le) || 0, f));
+  }
+  return falta;
 }
 
 /** Las notas de Concepto, debajo del poema, con su número. */

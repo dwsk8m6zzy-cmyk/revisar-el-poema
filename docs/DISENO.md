@@ -395,6 +395,8 @@ Pedido de la persona: que los poemas lleguen sin copiar ni pegar, ordenados por 
 
 - **Isotopías con nombre (17-12-2026).** En Marcar, con Resaltar, el botón «Isotopía» hace del color elegido una isotopía (en este poema). Todo lo resaltado con ese color, en cualquier verso, salteado o de corrido, forma una sola isotopía. Debajo del poema, un solo titulillo «Isotopías» y, por cada una, una esfera del color y, a la derecha, su nombre en ese color, que se escribe ahí mismo (casa, astronomía, botánica); se puede deshacer. Los nombres son de cada poema: no pasan a los demás. El Registro dice el nombre: `v1 resaltado rosa (astronomía): «tierra»` y `cadena isotópica (astronomía): «tierra» v1, «raíces.» v5`. Los colores que no son isotopía siguen en la leyenda de siempre, debajo.
 
+- **Sin superposiciones en Concepto (17-12-2026).** En un verso que se parte en renglones, cada renglón lleva su propio recuadro. El recuadro abarca los signos del lápiz que están sobre sus palabras. Los nombres de titulillos y recuadros suben por encima de los signos del lápiz, de los bordes de los recuadros y de otros nombres, y el verso gana aire arriba para que no toquen el verso anterior. Una conexión que sale de una palabra seguida de más texto en su renglón baja y pasa por debajo hasta el final del renglón; varias conexiones bajo el mismo renglón van en carriles distintos. El aire de los subrayados apilados va en el renglón (`.ws`), así el lápiz no lo pisa al rehacer el suyo.
+
 **Orden de trabajo acordado (16-12-2026):** Guardar en Drive (espera el ID de cliente de Google), resaltado y subrayado con leyendas, PDF, operadores, Cuaderno, Concepto, Registro en LaTeX y Ejemplario, y por último traer guardados de Grok, Compartir y recorrido de gestos.
 
 **Etapa 2:**
