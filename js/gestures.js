@@ -41,8 +41,11 @@ export function attachGestures(root, api) {
     // el título (verso 0) se reescribe con su propio campo: sus palabras no se arrastran a los versos
     // salvo al marcar: resaltar y subrayar el título es como marcar cualquier verso
     const marcando = !!api.marcando?.();
-    if (e.target.closest('.l0') && !(marcando && e.target.closest('.w'))) return;
-    const w = inCur ? e.target.closest('.w') : null;
+    const l0 = e.target.closest('.l0');
+    if (l0 && !marcando) return;
+    // al marcar, un toque en el título cerca de una palabra (sobre el blanco, la itálica) cuenta como esa palabra
+    const w = inCur ? e.target.closest('.w') || (l0 ? cercana(l0, e.clientX) : null) : null;
+    if (l0 && !w) return;
     const num = inCur ? e.target.closest('.num') : null;
     const line = inCur ? e.target.closest('.line') : null;
     p = {
@@ -106,9 +109,23 @@ export function attachGestures(root, api) {
 
   // ---------- selección ----------
 
+  /** La palabra del título más cercana a esa x (el título es más chico y en itálica: cuesta acertarle). */
+  function cercana(l0, x) {
+    let best = null, bd = Infinity;
+    for (const el of l0.querySelectorAll('.w')) {
+      const r = el.getBoundingClientRect();
+      const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+      if (d < bd) { bd = d; best = el; }
+    }
+    return best;
+  }
+
+  // al marcar, el título (verso 0) es un renglón más para recorrer
+  const renglones = () => poemEl().querySelectorAll(api.marcando?.() ? '.l0, .line' : '.line');
+
   function lineAtY(y) {
     let best = null, bd = Infinity;
-    for (const l of poemEl().querySelectorAll('.line')) {
+    for (const l of renglones()) {
       const r = l.getBoundingClientRect();
       const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
       if (d < bd) { bd = d; best = l; }
@@ -137,7 +154,7 @@ export function attachGestures(root, api) {
 
   /** Selección como en un texto: del ancla hasta donde está el dedo o el lápiz. */
   function flowSelect(x, y) {
-    const lines = [...poemEl().querySelectorAll('.line')].filter((l) => l.querySelector('.w'));
+    const lines = [...renglones()].filter((l) => l.querySelector('.w'));
     const flat = [];
     lines.forEach((l, li) => l.querySelectorAll('.w').forEach((el) => flat.push({ w: el.dataset.w, el, li })));
     const A = flat.findIndex((f) => f.w === p.anchor);
@@ -154,7 +171,7 @@ export function attachGestures(root, api) {
     const ws = flat.slice(i, j + 1);
     // si quedan versos enteros, se seleccionan como versos
     const touched = [...new Set(ws.map((f) => f.li))];
-    const whole = touched.every((n) => flat.filter((f) => f.li === n).every((f) => ws.includes(f)));
+    const whole = touched.every((n) => !lines[n].classList.contains('l0') && flat.filter((f) => f.li === n).every((f) => ws.includes(f)));
     if (whole) api.setSel({ lines: touched.map((n) => lines[n].dataset.id), words: [] });
     else api.setSel({ lines: [], words: ws.map((f) => f.w) });
   }
@@ -345,6 +362,7 @@ export function attachGestures(root, api) {
     }
     if (g.num) api.clearSel();
     if (g.unit || g.card) return;
+    if (g.w && !g.line) return api.setSel({ lines: [], words: [...g.wEl.closest('.l0').querySelectorAll('.w')].map((el) => el.dataset.w) }); // doble toque en el título: todo el título
     if (g.w) return api.setSel({ lines: [g.line], words: [] }); // doble toque: todo el verso
     if (!g.line) return;
     if (g.num) return api.apply(t('op_unir'), (d) => M.joinLine(d, g.line));

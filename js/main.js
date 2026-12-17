@@ -1732,7 +1732,8 @@ function wire() {
 
   main.addEventListener('click', (e) => {
     const c = e.target.closest('[data-campo]');
-    if (c && hist && !((ui.mk.on || ui.cc.on) && e.target.closest('.w'))) editCampo(c);
+    // al marcar, el título se marca como un verso: no se abre para reescribirlo
+    if (c && hist && !(ui.mk.on || ui.cc.on)) editCampo(c);
   });
 
   // Botones de las tarjetas de Elaborar
