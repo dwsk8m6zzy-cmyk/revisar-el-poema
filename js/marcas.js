@@ -98,7 +98,9 @@ export function fondo(res, { solo } = {}) {
 }
 
 // estilo del lápiz → estilo de la línea de texto (CSS text-decoration)
-const DECO = { continuo: ['solid', 0.07], punteado: ['dotted', 0.09], cortado: ['dashed', 0.08], gruesa: ['solid', 0.14], doble: ['double', 0.06], ondulante: ['wavy', 0.06] };
+const DECO = { continuo: ['solid', 0.09], punteado: ['dotted', 0.11], cortado: ['dashed', 0.1], gruesa: ['solid', 0.16], doble: ['double', 0.07], ondulante: ['wavy', 0.07] };
+// una línea fina en amarillo casi no se ve sobre el papel: el subrayado usa un amarillo más oscuro
+const LINEA = { amarillo: '#c9a21a' };
 
 /** Subrayados: cada uno es un envoltorio de la palabra, más abajo que el anterior. */
 // cuánto alto ocupa cada estilo: la ondulada y la doble piden más aire para no tocar la siguiente
@@ -108,7 +110,16 @@ export function subrayados(sub, { solo } = {}) {
   return (sub || []).map((s) => {
     const [st, grosor] = DECO[s.style] || DECO.continuo;
     const a = !solo ? 0.95 : s.color === solo ? 0.85 : 0.12;
-    const css = `text-decoration:underline ${st} ${alfa(HEX[s.color] || '#999999', a)};text-decoration-thickness:${grosor}em;text-underline-offset:${y.toFixed(2)}em;text-decoration-skip-ink:none`;
+    const col = alfa(LINEA[s.color] || HEX[s.color] || '#999999', a);
+    // propiedades una por una, y con el prefijo de Safari: Safari no dibuja la forma abreviada
+    // «text-decoration: underline wavy color» sin prefijo, y el subrayado no aparecía en el iPad
+    const css = [
+      'text-decoration-line:underline', '-webkit-text-decoration-line:underline',
+      `text-decoration-style:${st}`, `-webkit-text-decoration-style:${st}`,
+      `text-decoration-color:${col}`, `-webkit-text-decoration-color:${col}`,
+      `text-decoration-thickness:${grosor}em`, `text-underline-offset:${y.toFixed(2)}em`,
+      'text-decoration-skip-ink:none', '-webkit-text-decoration-skip:none',
+    ].join(';');
     y += ALTO[s.style] || 0.22;
     return css;
   });

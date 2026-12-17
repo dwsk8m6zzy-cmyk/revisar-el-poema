@@ -49,8 +49,9 @@ test('aspecto: franjas que se reparten la altura y subrayados cada vez más abaj
   const solo = fondo(['amarillo', 'azul'], { solo: 'azul' });
   assert.match(solo, /#e9c93c0d/); // lo demás casi transparente
   const [a, b] = subrayados([{ color: 'rojo', style: 'ondulante' }, { color: 'azul', style: 'doble' }]);
-  assert.match(a, /underline wavy/);
-  assert.match(b, /underline double/);
+  assert.match(a, /text-decoration-line:underline;.*text-decoration-style:wavy/);
+  assert.match(a, /-webkit-text-decoration-style:wavy/); // Safari
+  assert.match(b, /text-decoration-style:double/);
   assert.ok(parseFloat(b.match(/offset:([\d.]+)/)[1]) > parseFloat(a.match(/offset:([\d.]+)/)[1]));
 });
 
