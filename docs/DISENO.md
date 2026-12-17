@@ -562,3 +562,9 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Verso a verso es una vista de atención, no una herramienta: se trabaja solo sobre el verso enfocado.
 - Apoyar el dedo o el lápiz sobre otro verso (o en el blanco a su altura) solo cambia el foco: no selecciona, no marca, no subraya, no traza ni abre nada.
 - Lo opacado nunca entra en una selección: un recorrido que sale del verso enfocado se queda con las palabras de ese verso. Al cambiar de verso, la selección anterior se suelta.
+
+### Barra: las herramientas y la vista, separadas (17-12-2026)
+- Primero las herramientas que escriben sobre el poema: Lápiz, Marcar, Concepto, Cuaderno.
+- Una raya fina y después lo que solo cambia la vista, en el orden en que se usa: Verso a verso (para trabajar), Capas (para mirar por partes), Lectura (para ver cómo va quedando).
+- Otra raya y los ajustes de pantalla (letra, noche, restaurar); en el teléfono siguen en «Más». Verso a verso sale de «Más» y queda en la barra del teléfono.
+- Pendiente de charlar: barra a gusto de cada persona (ordenar, favoritos).

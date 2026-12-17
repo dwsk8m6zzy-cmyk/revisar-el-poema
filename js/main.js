@@ -88,7 +88,7 @@ function menuMas() {
   const previo = document.querySelector('.rail-mas');
   const b = $('#masRail');
   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const items = [['veil', t('versoAVerso'), true], ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['restore', t('restaurar'), true]];
+  const items = [['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['restore', t('restaurar'), true]];
   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
     const orig = $('#' + id);
     const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));

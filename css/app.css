@@ -92,6 +92,8 @@ html, body { overflow-x: clip; }
 .rail button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; }
 .rail button[aria-pressed=true] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px #0002; }
 .rail .sp { flex: 1; }
+/* separa las herramientas de lo que cambia la vista: Verso a verso, Capas, Lectura */
+.rail .sep { flex: none; width: 28px; height: 1px; margin: 4px auto; background: var(--rule); }
 main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 
 /* ---------- poema ---------- */
@@ -197,9 +199,11 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   #devolucion { min-width: 36px; padding: 0 6px; }
   .top .primary { padding: 0 10px; }
   /* la barra de abajo: lo de uso ocasional va en «Más» */
-  .rail #veil, .rail #smaller, .rail #bigger, .rail #night, .rail #restore { display: none; }
+  .rail #smaller, .rail #bigger, .rail #night, .rail #restore { display: none; }
   .rail { justify-content: space-between; overflow: hidden; }
-  .rail button { width: 38px; }
+  .rail button { flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; }
+  .rail .sep { width: 1px; height: 24px; margin: 0 1px; align-self: center; }
+  .rail .sep.ajustes { display: none; }
   #masRail { display: grid; }
   .rail-mas { position: fixed; z-index: 40; right: 8px; bottom: calc(56px + env(safe-area-inset-bottom)); display: grid; gap: 2px; min-width: 200px; padding: 6px;
     background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 8px 24px #0002; }
