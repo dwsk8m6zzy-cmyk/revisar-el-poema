@@ -36,7 +36,7 @@ const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
 // cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], etiquetasCategoria: {}, anchoCol: null, ocultas: [], listaUso: false, abiertos: {},
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], conceptosOrden: [], conceptosQuitados: [], usoConceptos: {}, capasOcultas: [], legend: null, uso: {}, propias: [], etiquetasCategoria: {}, anchoCol: null, modoCol: 'lista', glosaAbierta: null, ocultas: [], listaUso: false, abiertos: {},
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -719,7 +719,7 @@ function divisor() {
     ui.anchoCol = Math.round(Math.min(max, Math.max(240, px)));
     hoja.style.setProperty('--ancho-col', ui.anchoCol + 'px');
   };
-  const soltar = () => { store.setSettings({ anchoColumna: ui.anchoCol }); if (hist) superpuestos(hist.doc); };
+  const soltar = () => { store.setSettings({ anchoColumna: ui.anchoCol }); if (hist) { superpuestos(hist.doc); glosar(); } };
   d.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     d.setPointerCapture(e.pointerId);
@@ -741,12 +741,7 @@ function divisor() {
 
 /** Tocar un cambio en Fundamentos muestra su verso en el poema (lo trae a la vista y lo marca un momento). */
 function mostrarVerso(clave) {
-  const doc = hist?.doc;
-  const l = doc?.orig.find((x) => x.id === clave);
-  const poema = curPoem();
-  if (!l || !poema) return;
-  const w = l.ws.map((id) => poema.querySelector(`.w[data-w="${id}"]`)).find(Boolean);
-  const fila = w?.closest('.line, .l0') || poema.querySelector(`.line[data-id="${clave}"]`);
+  const fila = filaDelVerso(clave);
   if (!fila) return;
   const r = fila.getBoundingClientRect();
   if (r.top < 70 || r.bottom > innerHeight - 20) scrollBy({ top: r.top - innerHeight / 3, behavior: 'smooth' });
@@ -791,11 +786,12 @@ function draw() {
     // Final con lugar a la derecha: el poema a la izquierda; a la derecha, quieta mientras se lee,
     // la columna de lo que se lee junto con el poema (marcas, notas, operadores y fundamentos).
     // Registro y Trayectoria, que no se leen a la par del poema, van abajo, uno junto al otro.
-    const col = [leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc)].filter(Boolean);
+    const glosa = ui.modoCol === 'glosa';
+    const col = [leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc, { glosa })].filter(Boolean);
     content = h('div', { class: 'sheet final-dividida', style: ui.anchoCol ? `--ancho-col:${ui.anchoCol}px` : null },
       h('div', { class: 'fpoema' }, poem(doc, 'cur', pOpts), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR)),
       divisor(),
-      h('aside', { class: 'fcol', 'aria-label': t('columnaLectura') }, col.length ? col : h('p', { class: 'fcol-vacia', text: t('columnaVacia') })));
+      h('aside', { class: 'fcol' + (glosa ? ' glosa' : ''), 'aria-label': t('columnaLectura') }, modoColumna(), col.length ? col : h('p', { class: 'fcol-vacia', text: t('columnaVacia') })));
   } else {
     content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR));
   }
@@ -803,6 +799,7 @@ function draw() {
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
   plegables(main);
   superpuestos(doc, lg);
+  glosar();
   cuaderno.panel(inElab ? null : doc);
   $('#cuadernoRail').setAttribute('aria-pressed', String(cuaderno.ui.on));
   applyVeil();
@@ -951,7 +948,7 @@ function usar(sel) {
  * Registro de fundamentos: por cada verso que cambió, los operadores (propuestos o
  * confirmados, con menú) y por qué (etiquetas de un menú y texto libre).
  */
-function fundamentosPanel(doc) {
+function fundamentosPanel(doc, { glosa = false } = {}) {
   const fs = FU.filas(doc);
   if (!fs.length) return null;
   const lang = getLangSafe();
@@ -1003,14 +1000,74 @@ function fundamentosPanel(doc) {
     tx.onchange = () => apply(t('op_fundamento'), (d) => FU.escribir(d, x.clave, tx.value));
     const cambio = h('div', { class: 'fcambio', title: t('verEnPoema') }, h('b', { text: 'v' + x.n }), ' ', x.despues ? t('pasaA', { a: FU.sinPunto(x.antes), b: FU.sinPunto(x.despues) }) : t('seSuprime', { a: FU.sinPunto(x.antes) }));
     cambio.onclick = () => mostrarVerso(x.clave);
-    return h('li', { class: 'frow', 'data-clave': x.clave }, cambio, ops, etiquetas, tx);
+    if (glosa && ui.glosaAbierta !== x.clave) {
+      // en glosa, cada cambio se lee en una o dos líneas; tocarlo lo abre para elegir y escribir
+      const et = x.etiquetas.map((e) => { const c = FU.categoriaDe(e, ui.etiquetasCategoria); return c && c.nombre !== e ? `${e} (${c.nombre})` : e; }).join(', ');
+      const res = h('button', { type: 'button', class: 'fres', title: t('glosaEditar') },
+        h('span', { class: 'fres-ops' + (x.confirmado ? '' : ' propuesto') }, x.ops.map((o) => `${OPERATORS[o].sym} ${OPERATORS[o][lang].toLowerCase()}`).join(' · ') || '—'),
+        et ? h('span', { class: 'fres-et', text: et }) : null,
+        x.texto ? h('span', { class: 'fres-tx', text: x.texto }) : null,
+        !et && !x.texto ? h('span', { class: 'fres-falta', text: t('glosaFalta') }) : null);
+      res.onclick = () => { ui.glosaAbierta = x.clave; draw(); };
+      return h('li', { class: 'frow compacta', 'data-clave': x.clave }, cambio, res);
+    }
+    const listo = glosa ? chip(t('glosaListo'), t('glosaListo'), () => { ui.glosaAbierta = null; draw(); }, 'sutil listo') : null;
+    return h('li', { class: 'frow' + (glosa ? ' abierta' : ''), 'data-clave': x.clave }, cambio, ops, etiquetas, tx, listo);
   });
   const lista = chip(t('listaEtiquetas'), t('listaEtiquetasAyuda'), () => { ui.listaUso = !ui.listaUso; draw(); }, 'sutil');
   return h('details', { class: 'registro plegable fundamentos', 'data-pliegue': 'fundamentos', 'aria-label': t('fundamentos') },
     h('summary', {}, h('h3', { text: t('fundamentos') }), h('span', { class: 'tsum', text: fs.length === 1 ? t('fundResumen1') : t('fundResumen', { n: fs.length }) })),
     h('div', { class: 'fcab' }, lista),
     ui.listaUso ? listaUso() : null,
-    h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', {}, rows));
+    glosa ? null : h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', { class: glosa ? 'glosas' : null }, rows));
+}
+
+/**
+ * Glosa: cada fundamento a la altura de su verso, como una nota al margen. Si dos se
+ * pisarían, el de abajo baja lo justo; uno de un verso que ya no está va después del anterior.
+ */
+function glosar() {
+  const ol = main.querySelector('.fcol.glosa ol.glosas');
+  if (!ol) return;
+  const base = ol.getBoundingClientRect().top;
+  let piso = 0;
+  for (const li of ol.children) {
+    const fila = filaDelVerso(li.dataset.clave);
+    // la primera línea de la glosa, centrada con la letra del verso (no con el renglón, que tiene aire arriba)
+    const w = fila?.querySelector('.w')?.getBoundingClientRect();
+    const c = li.firstElementChild.getBoundingClientRect();
+    const y = w ? w.top + w.height / 2 - base - (c.top - li.getBoundingClientRect().top) - Math.min(c.height, 22) / 2 : piso;
+    const top = Math.max(y, piso);
+    li.style.top = top + 'px';
+    li.classList.toggle('corrida', top - y > 12);
+    piso = top + li.offsetHeight + 10;
+  }
+  ol.style.height = piso + 'px';
+  // si una glosa cambia de alto (se escribe en ella), las de abajo se acomodan
+  if (!ol._obs && window.ResizeObserver) {
+    let pend = 0;
+    ol._obs = new ResizeObserver(() => { cancelAnimationFrame(pend); pend = requestAnimationFrame(glosar); });
+    for (const li of ol.children) ol._obs.observe(li);
+  }
+}
+
+/** El renglón del poema final donde quedó un verso del inicio (por sus palabras). */
+function filaDelVerso(clave) {
+  const l = hist?.doc?.orig.find((x) => x.id === clave);
+  const poema = curPoem();
+  if (!l || !poema) return null;
+  const w = l.ws.map((id) => poema.querySelector(`.w[data-w="${id}"]`)).find(Boolean);
+  return w?.closest('.line, .l0') || poema.querySelector(`.line[data-id="${clave}"]`);
+}
+
+/** Lista o Glosa: cómo se ve la columna de la derecha. */
+function modoColumna() {
+  const b = (modo) => {
+    const x = h('button', { type: 'button', 'aria-pressed': String(ui.modoCol === modo), text: t('col_' + modo), title: t('col_' + modo + 'Ayuda') });
+    x.onclick = () => { ui.modoCol = modo; ui.glosaAbierta = null; store.setSettings({ modoColumna: modo }); draw(); };
+    return x;
+  };
+  return h('div', { class: 'seg modocol', role: 'group', 'aria-label': t('col_modo') }, b('lista'), b('glosa'));
 }
 
 /** Elegir la categoría de una etiqueta propia: las nueve en orden alfabético y «Sin categoría» (''). Null si se cancela. */
@@ -1734,7 +1791,7 @@ function wire() {
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
   // si al girar el iPad cambia si hay lugar para la columna de la derecha, se vuelve a dibujar la vista
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else superpuestos(hist.doc); }, 120); });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else { superpuestos(hist.doc); glosar(); } }, 120); });
   document.fonts?.ready.then(() => { if (hist) superpuestos(hist.doc); });
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
@@ -1871,6 +1928,7 @@ async function boot() {
   if (s.abiertos) ui.abiertos = s.abiertos;
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
   if (s.anchoColumna) ui.anchoCol = s.anchoColumna;
+  if (s.modoColumna) ui.modoCol = s.modoColumna;
   if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
   if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
   if (Array.isArray(s.conceptosOrden)) ui.conceptosOrden = s.conceptosOrden;
