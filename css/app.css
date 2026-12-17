@@ -485,3 +485,12 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 .notas .nc { color: var(--concepto); font-variant: small-caps; }
 @media (max-width: 700px) { .notas { padding-left: calc(2 * var(--poem-size)); } }
 .ccpanel select { height: 32px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+
+/* ---------- sin zoom automático en el iPad ----------
+   Safari agranda la página al tocar un campo o un menú con letra de menos de 16 px, y una
+   presión larga en el blanco del poema empieza a seleccionar texto con la lupa. Ninguna de
+   las dos cosas sirve acá: los campos van a 16 px como mínimo y el poema no se selecciona
+   como texto (las palabras ya tienen sus propios gestos). Pellizcar para ampliar sigue andando. */
+input, select, textarea { font-size: max(16px, 1em) !important; }
+.poem, .poem .line, .poem .l0, .poem .num { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.poem input { -webkit-user-select: text; user-select: text; }
