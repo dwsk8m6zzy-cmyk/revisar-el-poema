@@ -4,13 +4,15 @@
 @font-face { font-family: "Latin Modern Roman"; src: url(../fonts/lmroman12-italic.ttf) format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Outfit"; src: url(../fonts/outfit-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Outfit"; src: url(../fonts/outfit-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+/* horquillas de expansión y condensación (U+1D192, U+1D193): pocos sistemas las traen */
+@font-face { font-family: "Horquillas"; src: url(../fonts/horquillas-noto-music.ttf) format("truetype"); unicode-range: U+1D192-1D193; font-display: swap; }
 
 :root {
   --bg: #fbfaf7; --paper: #ffffff; --ink: #1d1d1f; --mute: #6e6e73; --rule: #e6e2da;
   --acc: #1d1d1f; --seal: #f6da4a; --drop: #4a7fc1; --del: #c8443a; --ins: #3c8c5a;
   --poem-size: 19px; --rail: 64px; /* criterio de diseño: poema en revisión, 17 a 20 px */
-  --sans: Outfit, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Latin Modern Roman", "Latin Modern", Georgia, serif;
+  --sans: Outfit, Horquillas, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Latin Modern Roman", "Latin Modern", Horquillas, Georgia, serif;
   color-scheme: light;
 }
 :root[data-theme=dark] {
@@ -385,3 +387,14 @@ svg.hilos { position: absolute; left: 0; top: 0; overflow: visible; pointer-even
 .fprop { font-size: 12px; color: var(--mute); font-style: italic; }
 .fmenu { height: 30px; padding: 0 8px; border: 1px dashed var(--rule); border-radius: 15px; background: none; color: var(--mute); font: 13px var(--sans); }
 .ftexto { width: 100%; min-height: 34px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); font: 16px/1.4 var(--sans); resize: vertical; box-sizing: border-box; }
+.fundamentos .fcab { display: flex; align-items: baseline; gap: 10px; }
+.listauso { display: grid; gap: 6px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+.listauso .lgrupo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.listauso .lnombre { width: 9.5em; color: var(--mute); font-size: 12px; text-transform: capitalize; }
+.luso { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 13px; background: none; color: var(--ink); font: 13px var(--sans); cursor: pointer; }
+.luso.fuera { color: var(--mute); opacity: .6; border-style: dashed; }
+.luso .cuadro { width: 11px; height: 11px; border: 1px solid var(--mute); border-radius: 3px; }
+.luso[aria-pressed=true] .cuadro { background: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--paper); }
+.luso .n { min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 10px; text-align: center; }
+.luso.op { cursor: default; }
+@media (max-width: 700px) { .listauso .lnombre { width: 100%; } }

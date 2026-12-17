@@ -67,6 +67,7 @@ export const MOMENTOS = ['Antes de escribir', 'Mientras escribís', 'Al revisar'
 export const BLOQUE_DE_OPERADOR = {
   supresion: 9, adicion: 1, sustitucion: 1, permutacion: 6, negacion: 2,
   corte: 4, union: 4, traslado: 6, puntuacion: 4,
+  expansion: 1, condensacion: 9, integracion: 2,
 };
 
 /**
@@ -229,13 +230,14 @@ function pagina(E, fuentes) {
 @font-face{font-family:'LM Roman 12';font-style:italic;src:url(${fuentes}lmroman12-italic.ttf) format('truetype')}
 @font-face{font-family:'Outfit';font-weight:400;src:url(${fuentes}outfit-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Outfit';font-weight:500;src:url(${fuentes}outfit-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Horquillas';unicode-range:U+1D192-1D193;src:url(${fuentes}horquillas-noto-music.ttf) format('truetype')}
 /* Parte I: plantilla «Revisión comparada», 1rem = 12 pt */
 :root{--texto:#000;--gris-num:#666;--subr-antes:#999;--subr-despues:#f5d60d;
   --k-fondo:#fbfaf7;--k-tinta:#1d1d1f;--k-gris:#6e6e73;--k-linea:#dfdbd3;--k-amarillo:#f6da4a}
 @page{size:A4;margin:1.75cm 2.5cm 1.75cm}
 @page apoyo{margin:1.4cm 1.8cm 1.75cm;background:var(--k-fondo)}
 html{font-size:12pt}
-body{margin:0;color:var(--texto);font-family:'LM Roman 17',Georgia,serif;font-size:1rem;line-height:1.25;font-kerning:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:var(--texto);font-family:'LM Roman 17',Horquillas,Georgia,serif;font-size:1rem;line-height:1.25;font-kerning:normal;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 em{font-family:'LM Roman 12',Georgia,serif;font-style:italic}
 .hoja{break-after:page}
 h1{font-weight:400;font-size:17pt;line-height:1.2353;text-align:center;margin:0}

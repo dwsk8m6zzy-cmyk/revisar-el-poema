@@ -22,7 +22,7 @@ import { citaMLA, fechaLarga } from './cita.js';
 import { BLOQUE_DE_OPERADOR, DIRECCION, BLOQUES, plan } from './entrega.js';
 
 /** Operadores que se explican en las notas (elaboración y espera son estados, no cambios). */
-const EXPLICADOS = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado'];
+const EXPLICADOS = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado', 'expansion', 'condensacion', 'integracion'];
 /** Juicios del lápiz que van a «Lo que se puso de relieve». */
 const JUICIOS = Object.keys(DIRECCION);
 

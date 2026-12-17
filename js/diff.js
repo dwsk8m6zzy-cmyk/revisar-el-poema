@@ -13,6 +13,11 @@ export const OPERATORS = {
   corte: { sym: '/', es: 'Corte de verso', en: 'Line break' },
   union: { sym: '⌒', es: 'Unión de versos', en: 'Line join' },
   traslado: { sym: '⇅', es: 'Traslado de verso', en: 'Line moved' },
+  // propios del Laboratorio (17-12-2026), solo se eligen del menú de fundamentos: las horquillas
+  // de la notación musical (crecer, decrecer) y la reunión del álgebra relacional
+  expansion: { sym: '\u{1D192}', es: 'Expansión', en: 'Expansion' },
+  condensacion: { sym: '\u{1D193}', es: 'Condensación', en: 'Condensation' },
+  integracion: { sym: '⋈', es: 'Integración', en: 'Integration' },
   elaboracion: { sym: '◇', es: 'En elaboración', en: 'Being reworked' },
   espera: { sym: '‖', es: 'En espera', en: 'On hold' },
 };

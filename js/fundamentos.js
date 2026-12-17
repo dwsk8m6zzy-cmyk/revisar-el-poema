@@ -146,8 +146,8 @@ export function contarUso(uso = {}, { ops = [], etiquetas = [] } = {}) {
  * Menú de etiquetas: primero las más usadas (hasta 6), después las nueve
  * categorías con sus distinciones, después las propias. Sin las ya elegidas.
  */
-export function menuEtiquetas(propias = [], uso = {}, ya = []) {
-  const fuera = new Set(ya);
+export function menuEtiquetas(propias = [], uso = {}, ya = [], ocultas = []) {
+  const fuera = new Set([...ya, ...ocultas]);
   const n = (e) => uso.etiquetas?.[e] || 0;
   const todas = [...ETIQUETAS, ...propias.filter((e) => !ETIQUETAS.includes(e))];
   const usadas = todas.filter((e) => n(e) > 0 && !fuera.has(e)).sort((a, b) => n(b) - n(a)).slice(0, 6);
@@ -156,6 +156,28 @@ export function menuEtiquetas(propias = [], uso = {}, ya = []) {
     grupos: CATEGORIAS.map((c) => ({ nombre: c.nombre, items: [c.nombre, ...c.subs].filter((e) => !fuera.has(e)) })),
     propias: propias.filter((e) => !ETIQUETAS.includes(e) && !fuera.has(e)),
   };
+}
+
+/**
+ * Lista de uso (para decidir qué etiquetas quedan): cada categoría con sus
+ * distinciones, cuántas veces se eligió cada una y si está en el menú. Las
+ * propias van aparte. También los operadores.
+ */
+export function tablaUso(propias = [], uso = {}, ocultas = []) {
+  const fila = (e) => ({ e, n: uso.etiquetas?.[e] || 0, visible: !ocultas.includes(e) });
+  return {
+    grupos: CATEGORIAS.map((c) => ({ nombre: c.nombre, items: [c.nombre, ...c.subs].map(fila) })),
+    propias: propias.filter((e) => !ETIQUETAS.includes(e)).map(fila),
+    ops: MENU_OPS.map((o) => ({ o, n: uso.ops?.[o] || 0 })),
+  };
+}
+
+/** La lista de uso como texto, de lo más usado a lo menos (para copiar o guardar). */
+export function usoTexto(t, lang = 'es') {
+  const todas = [...t.grupos.flatMap((g) => g.items.map((x) => ({ ...x, g: g.nombre }))), ...t.propias.map((x) => ({ ...x, g: 'propia' }))];
+  const lineas = todas.sort((a, b) => b.n - a.n).map((x) => `${x.n}\t${x.e}${x.e === x.g ? '' : ` (${x.g})`}${x.visible ? '' : ' [fuera del menú]'}`);
+  const ops = [...t.ops].sort((a, b) => b.n - a.n).map((x) => `${x.n}\t${OPERATORS[x.o].sym} ${OPERATORS[x.o][lang].toLowerCase()}`);
+  return ['Fundamentos', ...lineas, '', 'Operadores', ...ops].join('\n');
 }
 
 export { limpiarFundamentos } from './model.js';

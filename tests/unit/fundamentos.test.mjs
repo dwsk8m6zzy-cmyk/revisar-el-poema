@@ -75,3 +75,25 @@ test('la devolución toma los operadores elegidos y el fundamento', () => {
   assert.equal(n.recurso, 'Sustitución y Permutación');
   assert.match(n.texto, /pasa a «duerme la semilla»\. Fundamento: ritmo\.$/);
 });
+
+test('operadores propios: expansión, condensación e integración, solo desde el menú', () => {
+  const d = poema();
+  const [f] = F.filas(d);
+  F.alternarOp(d, f.clave, 'condensacion');
+  const [r] = F.registroFundamentos(d);
+  assert.match(r.text, /^v3 ↦ sustitución, \u{1D193} condensación:/u);
+  assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(d))).fundamentos[f.clave].ops, ['sustitucion', 'condensacion']);
+});
+
+test('lista de uso: cuántas veces, qué queda fuera del menú, exportable', () => {
+  const u = F.contarUso({}, { ops: ['condensacion'], etiquetas: ['pausas', 'pausas', 'mía'] });
+  const tb = F.tablaUso(['mía'], u, ['tono']);
+  const ritmo = tb.grupos.find((g) => g.nombre === 'ritmo').items.find((x) => x.e === 'pausas');
+  assert.deepEqual(ritmo, { e: 'pausas', n: 2, visible: true });
+  assert.equal(tb.grupos.find((g) => g.nombre === 'enunciación').items.find((x) => x.e === 'tono').visible, false);
+  assert.ok(!F.menuEtiquetas([], u, [], ['tono']).grupos.find((g) => g.nombre === 'enunciación').items.includes('tono'));
+  const txt = F.usoTexto(tb);
+  assert.match(txt, /^Fundamentos\n2\tpausas \(ritmo\)\n1\tmía \(propia\)/);
+  assert.match(txt, /tono \(enunciación\) \[fuera del menú\]/);
+  assert.match(txt, /Operadores\n1\t\u{1D193} condensación/u);
+});

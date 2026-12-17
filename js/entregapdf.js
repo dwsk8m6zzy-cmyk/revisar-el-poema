@@ -20,7 +20,7 @@ const PIE = { s: 9, base: 1 * CM };
 const COLOR = { texto: '#000000', num: '#666666', antes: '#999999', despues: '#f5d60d', tinta: '#1d1d1f', gris: '#6e6e73', linea: '#dfdbd3', amarillo: '#f6da4a', blanco: '#ffffff', pidio: '#333333', signo: '#444444' };
 
 /** Archivos de las fuentes, en fonts/. */
-export const FUENTES = { lm: 'lmroman17-regular.ttf', lmi: 'lmroman12-italic.ttf', o4: 'outfit-latin-400-normal.ttf', o5: 'outfit-latin-500-normal.ttf', sg: 'signos-dejavu.ttf' };
+export const FUENTES = { lm: 'lmroman17-regular.ttf', lmi: 'lmroman12-italic.ttf', o4: 'outfit-latin-400-normal.ttf', o5: 'outfit-latin-500-normal.ttf', sg: 'signos-dejavu.ttf', hq: 'horquillas-noto-music.ttf' };
 
 // ---------- piezas de texto ----------
 // Una pieza: { t, f: 'lm'|'lmi'|'o4'|'o5', s: tamaño, c: color, u: color del subrayado, sub, ls: espaciado }
@@ -98,7 +98,7 @@ class Lienzo {
     const out = [];
     for (const ch of x.t) {
       const cp = ch.codePointAt(0);
-      const f = ch === '⌕' ? 'lupa' : cara.hasGlyphForCodePoint(cp) || cp === 32 || !this.caras.sg.hasGlyphForCodePoint(cp) ? x.f : 'sg';
+      const f = ch === '⌕' ? 'lupa' : cara.hasGlyphForCodePoint(cp) || cp === 32 ? x.f : this.caras.sg.hasGlyphForCodePoint(cp) ? 'sg' : this.caras.hq.hasGlyphForCodePoint(cp) ? 'hq' : x.f;
       const ult = out.at(-1);
       if (ult && ult.f === f) ult.t += ch; else out.push({ ...x, t: ch, f });
     }

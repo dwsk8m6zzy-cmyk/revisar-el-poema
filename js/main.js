@@ -28,7 +28,7 @@ const main = $('#main');
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null, uso: {}, propias: [],
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -743,7 +743,7 @@ function fundamentosPanel(doc) {
       x.confirmado ? chip(t('volverPropuesto'), t('volverPropuesto'), () => apply(t('op_operador'), (d) => FU.restaurarOps(d, x.clave)), 'sutil') : null);
     const etiquetas = h('div', { class: 'fets' }, h('span', { class: 'flabel', text: t('fundamento') }),
       x.etiquetas.map((e) => chip(e, (FU.categoriaDe(e) && FU.categoriaDe(e).nombre !== e ? FU.categoriaDe(e).nombre + ' · ' : '') + t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et')),
-      menuFundamento(FU.menuEtiquetas(ui.propias, ui.uso, x.etiquetas),
+      menuFundamento(FU.menuEtiquetas(ui.propias, ui.uso, x.etiquetas, ui.ocultas),
         async (e) => {
           if (e === '+') {
             e = (await pedir(t('nuevoFundamento')))?.trim();
@@ -760,8 +760,40 @@ function fundamentosPanel(doc) {
       h('div', { class: 'fcambio' }, h('b', { text: 'v' + x.n }), ' ', x.despues ? t('pasaA', { a: FU.sinPunto(x.antes), b: FU.sinPunto(x.despues) }) : t('seSuprime', { a: FU.sinPunto(x.antes) })),
       ops, etiquetas, tx);
   });
+  const lista = chip(t('listaEtiquetas'), t('listaEtiquetasAyuda'), () => { ui.listaUso = !ui.listaUso; draw(); }, 'sutil');
   return h('section', { class: 'registro fundamentos', 'aria-label': t('fundamentos') },
-    h('h3', { text: t('fundamentos') }), h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', {}, rows));
+    h('div', { class: 'fcab' }, h('h3', { text: t('fundamentos') }), lista),
+    ui.listaUso ? listaUso() : null,
+    h('p', { class: 'fayuda', text: t('fundamentosAyuda') }), h('ol', {}, rows));
+}
+
+/**
+ * Lista de etiquetas, para ir decidiendo con el uso cuáles quedan: cada una con
+ * cuántas veces se eligió; tocarla la saca del menú o la vuelve a poner.
+ */
+function listaUso() {
+  const tb = FU.tablaUso(ui.propias, ui.uso, ui.ocultas);
+  const item = (x) => {
+    const b = h('button', { type: 'button', class: 'luso' + (x.visible ? '' : ' fuera'), 'aria-pressed': String(x.visible), title: t(x.visible ? 'sacarDelMenu' : 'ponerEnMenu') },
+      h('span', { class: 'cuadro', 'aria-hidden': 'true' }), x.e, x.n ? h('span', { class: 'n', text: String(x.n) }) : null);
+    b.onclick = () => {
+      ui.ocultas = x.visible ? [...ui.ocultas, x.e] : ui.ocultas.filter((e) => e !== x.e);
+      store.setSettings({ ocultas: ui.ocultas });
+      draw();
+    };
+    return b;
+  };
+  const fila = (nombre, items) => h('div', { class: 'lgrupo' }, h('span', { class: 'lnombre', text: nombre }), items.map(item));
+  const copiar = h('button', { type: 'button', class: 'chip', text: t('copiarLista') });
+  copiar.onclick = async () => {
+    try { await navigator.clipboard.writeText(FU.usoTexto(FU.tablaUso(ui.propias, ui.uso, ui.ocultas), getLangSafe())); toast(t('listaCopiada')); }
+    catch { toast(t('dv_sinCopiar')); }
+  };
+  const ops = h('div', { class: 'lgrupo' }, h('span', { class: 'lnombre', text: t('operadores') }),
+    tb.ops.map((x) => h('span', { class: 'luso op' }, `${OPERATORS[x.o].sym} ${OPERATORS[x.o][getLangSafe()]}`, x.n ? h('span', { class: 'n', text: String(x.n) }) : null)));
+  return h('div', { class: 'listauso' }, h('p', { class: 'fayuda', text: t('listaEtiquetasAyuda') }),
+    tb.grupos.map((g) => fila(g.nombre, g.items)), tb.propias.length ? fila(t('propios'), tb.propias) : null, ops,
+    h('div', { class: 'row' }, copiar));
 }
 
 // ---------- marcar: resaltado y subrayado ----------
@@ -1150,6 +1182,7 @@ async function boot() {
   if (s.legend?.colors) ui.legend = s.legend;
   if (s.uso) ui.uso = s.uso;
   if (Array.isArray(s.etiquetasPropias)) ui.propias = s.etiquetasPropias;
+  if (Array.isArray(s.ocultas)) ui.ocultas = s.ocultas;
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();

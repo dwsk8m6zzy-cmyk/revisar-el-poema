@@ -161,7 +161,7 @@ export function normalize(doc) {
 }
 
 /** Operadores que se eligen del menú de fundamentos (js/fundamentos.js). */
-export const OPS_FUNDAMENTO = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado'];
+export const OPS_FUNDAMENTO = ['supresion', 'adicion', 'sustitucion', 'permutacion', 'negacion', 'corte', 'union', 'traslado', 'expansion', 'condensacion', 'integracion'];
 
 /** Limpia doc.fundamentos al abrir un documento guardado: operadores conocidos, etiquetas y texto. */
 export function limpiarFundamentos(F) {

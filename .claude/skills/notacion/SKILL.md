@@ -60,6 +60,8 @@ Nunca uses `*` para un juicio estético ni `✗` para la agramaticalidad. Las ma
 | juicio | ✓ ✗ ? | U+2713, U+2717, U+003F | Capa 2 |
 | tema | letras, números, ··· | | ··· = fuera de tema |
 
+Operadores propios de la revisión (17-12-2026; tabla completa en `docs/DISENO.md`, «Operadores»): expansión 𝆒 U+1D192 y condensación 𝆓 U+1D193 (horquillas de la notación musical, crescendo y decrescendo; nunca < >, que son el dilema y el vértice), integración ⋈ U+22C8 (reunión del álgebra relacional; nunca ∈, pertenencia en ISO 80000-2).
+
 El orden de dibujo y de escritura sigue esta tabla. Los signos están en `js/heads.js` (`GROUPS`, `GLYPH`); los dibujos, en `js/pencil.js` (`ICON`, `glyph`).
 
 ## Notación formal en el Registro

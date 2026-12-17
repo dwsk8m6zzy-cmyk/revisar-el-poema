@@ -32,3 +32,11 @@ test('un poema largo y sin lectura sigue en otra página, sin cortar nada', asyn
 test('nombre del archivo: fecha y título, sin barras', () => {
   assert.equal(nombrePDF({ fecha: '2026-12-16T12:00:00', titulo: 'Sal / mar' }), '2026-12-16 · Devolución de «Sal - mar».pdf');
 });
+
+test('las horquillas de expansión y condensación se dibujan con su fuente', async () => {
+  const n = { ...E.notas[0], recurso: 'Condensación', texto: 'operador \u{1D193} y \u{1D192}, integración ⋈.' };
+  const pdf = await PDFLib.PDFDocument.load(await entregaPDF({ ...E, notas: [n, ...E.notas.slice(1)] }, { PDFLib, fontkit, fuentes }));
+  const BF = PDFLib.PDFName.of('BaseFont');
+  const base = pdf.context.enumerateIndirectObjects().map(([, o]) => o instanceof PDFLib.PDFDict && o.get(BF)?.toString()).filter(Boolean).join(' ');
+  assert.ok(/NotoMusic/i.test(base), base);
+});

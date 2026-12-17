@@ -260,6 +260,13 @@ Una línea divisoria que se arrastra. Tres pestañas:
 | Negación | ¬ |
 | Corte de verso | / |
 | Unión de versos | ⌒ |
+| Expansión | 𝆒 (U+1D192) |
+| Condensación | 𝆓 (U+1D193) |
+| Integración | ⋈ (U+22C8) |
+
+Los tres últimos son propios del Laboratorio (17-12-2026, a pedido de la persona, que propuso < > ∈): se eligen solo desde el menú. Expansión y condensación usan las horquillas de la notación musical, crescendo y decrescendo (el material crece, se concentra), y no < >, que en el lápiz son el dilema y el vértice; integración usa la reunión del álgebra relacional (junta lo que estaba separado), y no ∈, que en ISO 80000-2 es la pertenencia. Las horquillas llevan su propia fuente (`fonts/horquillas-noto-music.ttf`, Noto Music, OFL), en la pantalla y en el PDF. La devolución usa conservar, explorar y reparar (confirmado por la persona el 17-12-2026).
+
+**Lista de etiquetas (17-12-2026).** En Fundamentos, «Lista de etiquetas» muestra cada etiqueta con cuántas veces se eligió y una casilla: tocarla la saca del menú o la vuelve a poner, así van quedando las que sirven con el uso. También cuenta los operadores. «Copiar la lista» la lleva como texto, de la más usada a la menos.
 
 Se proponen solos a partir de la comparación entre el inicio y el final. El mentor confirma y escribe el fundamento.
 
