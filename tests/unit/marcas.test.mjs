@@ -49,10 +49,11 @@ test('aspecto: franjas que se reparten la altura y subrayados cada vez más abaj
   const solo = fondo(['amarillo', 'azul'], { solo: 'azul' });
   assert.match(solo, /#e9c93c0d/); // lo demás casi transparente
   const [a, b] = subrayados([{ color: 'rojo', style: 'ondulante' }, { color: 'azul', style: 'doble' }]);
-  assert.match(a, /text-decoration-line:underline;.*text-decoration-style:wavy/);
-  assert.match(a, /-webkit-text-decoration-style:wavy/); // Safari
-  assert.match(b, /text-decoration-style:double/);
-  assert.ok(parseFloat(b.match(/offset:([\d.]+)/)[1]) > parseFloat(a.match(/offset:([\d.]+)/)[1]));
+  assert.match(a, /svg/); // la ondulada es un dibujo que se repite
+  assert.match(a, /repeat-x/);
+  assert.equal(b.match(/linear-gradient/g).length, 2); // la doble, dos líneas
+  assert.doesNotMatch(a + b, /text-decoration/); // Safari no lo dibujaba
+  assert.ok(parseFloat(b.match(/padding-bottom:([\d.]+)/)[1]) > parseFloat(a.match(/padding-bottom:([\d.]+)/)[1]));
 });
 
 test('Registro: una línea por capa y por verso, con el nombre de la leyenda; el título es v0', () => {

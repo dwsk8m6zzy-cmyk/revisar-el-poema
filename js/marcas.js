@@ -97,30 +97,36 @@ export function fondo(res, { solo } = {}) {
   return `background-image:${img.join(',')};background-position:${pos.join(',')};background-size:${size.join(',')};background-repeat:no-repeat`;
 }
 
-// estilo del lápiz → estilo de la línea de texto (CSS text-decoration)
-const DECO = { continuo: ['solid', 0.09], punteado: ['dotted', 0.11], cortado: ['dashed', 0.1], gruesa: ['solid', 0.16], doble: ['double', 0.07], ondulante: ['wavy', 0.07] };
+// Subrayados dibujados como fondo de la palabra, igual que el resaltado. No se usa el
+// subrayado de texto del navegador (text-decoration): Safari en el iPad no lo dibujaba.
+// Cada subrayado es un envoltorio de la palabra con un poco de relleno abajo; la línea
+// va en el borde de ese relleno, así cada uno queda más abajo que el anterior.
+// grosor de cada estilo, en em
+const GROSOR = { continuo: 0.075, punteado: 0.09, cortado: 0.08, gruesa: 0.14, doble: 0.055, ondulante: 0.22 };
+// alto que ocupa cada estilo (la doble son dos líneas con aire entre ellas)
+const alto = (st) => (st === 'doble' ? GROSOR.doble * 3.6 : GROSOR[st]);
 // una línea fina en amarillo casi no se ve sobre el papel: el subrayado usa un amarillo más oscuro
 const LINEA = { amarillo: '#c9a21a' };
 
-/** Subrayados: cada uno es un envoltorio de la palabra, más abajo que el anterior. */
-// cuánto alto ocupa cada estilo: la ondulada y la doble piden más aire para no tocar la siguiente
-const ALTO = { ondulante: 0.34, doble: 0.3, gruesa: 0.26 };
+const onda = (col) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' preserveAspectRatio='none'><path d='M0 3Q2 0.6 4 3T8 3' fill='none' stroke='${col}' stroke-width='1.1'/></svg>`)}")`;
+
+/** Estilo de cada subrayado (el primero, el más cercano a la letra). */
 export function subrayados(sub, { solo } = {}) {
-  let y = 0.14;
-  return (sub || []).map((s) => {
-    const [st, grosor] = DECO[s.style] || DECO.continuo;
+  let y = 0;
+  return (sub || []).map((s, i) => {
+    const st = GROSOR[s.style] ? s.style : 'continuo';
+    y += alto(st) + (i ? 0.16 : 0.04); // cada uno, debajo del anterior y sin tocarlo
+    const g = GROSOR[st];
     const a = !solo ? 0.95 : s.color === solo ? 0.85 : 0.12;
     const col = alfa(LINEA[s.color] || HEX[s.color] || '#999999', a);
-    // propiedades una por una, y con el prefijo de Safari: Safari no dibuja la forma abreviada
-    // «text-decoration: underline wavy color» sin prefijo, y el subrayado no aparecía en el iPad
-    const css = [
-      'text-decoration-line:underline', '-webkit-text-decoration-line:underline',
-      `text-decoration-style:${st}`, `-webkit-text-decoration-style:${st}`,
-      `text-decoration-color:${col}`, `-webkit-text-decoration-color:${col}`,
-      `text-decoration-thickness:${grosor}em`, `text-underline-offset:${y.toFixed(2)}em`,
-      'text-decoration-skip-ink:none', '-webkit-text-decoration-skip:none',
-    ].join(';');
-    y += ALTO[s.style] || 0.22;
+    const liso = `linear-gradient(${col},${col})`;
+    let img, size, pos = ['left 0 bottom 0'], rep = 'no-repeat';
+    if (st === 'punteado') { img = [`repeating-linear-gradient(90deg,${col} 0 .1em,transparent .1em .26em)`]; size = [`100% ${g}em`]; }
+    else if (st === 'cortado') { img = [`repeating-linear-gradient(90deg,${col} 0 .42em,transparent .42em .66em)`]; size = [`100% ${g}em`]; }
+    else if (st === 'doble') { img = [liso, liso]; size = [`100% ${g}em`, `100% ${g}em`]; pos = ['left 0 bottom 0', `left 0 bottom ${(g * 2.6).toFixed(3)}em`]; }
+    else if (st === 'ondulante') { img = [onda(col)]; size = [`.5em ${g}em`]; rep = 'repeat-x'; }
+    else { img = [liso]; size = [`100% ${g}em`]; }
+    const css = `padding-bottom:${y.toFixed(2)}em;background-image:${img.join(',')};background-size:${size.join(',')};background-position:${pos.join(',')};background-repeat:${rep}`;
     return css;
   });
 }
