@@ -62,6 +62,42 @@ export function renombrarNodo(e, nid, t) {
   return true;
 }
 
+const limpia = (x) => String(x ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Coma: lo escrito en una rama se reparte en ramas hermanas, en orden, debajo de ella
+ * (después de lo que ya cuelga de ella). Devuelve el id de la última, donde sigue el cursor,
+ * o null si no hay coma.
+ */
+export function repartirComa(e, nid, valor) {
+  const partes = String(valor ?? '').split(',');
+  if (partes.length < 2 || idx(e, nid) < 0) return null;
+  renombrarNodo(e, nid, partes[0]);
+  let ultimo = nid;
+  for (const p of partes.slice(1)) ultimo = agregarDespues(e, ultimo, limpia(p));
+  return ultimo;
+}
+
+/**
+ * Coma en el nombre del esquema (la raíz): lo que sigue a la coma son ramas de primer nivel.
+ * La rama vacía con la que nace un esquema se aprovecha; las demás van al final.
+ * Devuelve el id de la última rama, o null si no hay coma.
+ */
+export function ramasDesdeNombre(e, valor) {
+  const partes = String(valor ?? '').split(',');
+  if (partes.length < 2) return null;
+  e.nombre = limpia(partes[0]).slice(0, 120);
+  let vacia = e.nodos.length === 1 && !e.nodos[0].t && !e.nodos[0].ws.length ? e.nodos[0] : null;
+  let ultimo = null;
+  for (const p of partes.slice(1)) {
+    if (vacia) { vacia.t = limpia(p).slice(0, 200); ultimo = vacia.id; vacia = null; continue; }
+    const n = { id: uid('n'), nivel: 0, t: limpia(p).slice(0, 200), ws: [] };
+    e.nodos.push(n);
+    ultimo = n.id;
+  }
+  return ultimo;
+}
+
 /** Quita un nodo; sus hijos suben un nivel (no se pierden). Siempre queda uno. */
 export function quitarNodo(e, nid) {
   const i = idx(e, nid);

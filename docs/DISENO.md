@@ -531,3 +531,9 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 
 - Lápiz › Recorte ahora también dibuja por contacto: encierra solo las palabras por las que pasó el trazo (`ws` en el trazo; `w0`/`w1` quedan como primera y última), en una sola figura en escalera a través de los versos (`contornoEscalera`). Los recortes viejos, con solo `w0`/`w1`, se siguen dibujando como antes. El Registro los escribe verso por verso: `v1 ▭(«uno», v2 «cuatro», v3 «seis»)`.
 - En el teléfono la fila de herramientas de cada panel (Lápiz, Marcar, Concepto) baja a otro renglón en vez de esconderse a la derecha: «Opciones» (antes «Paleta», con una flechita que indica si está abierto) y «Cerrar» siempre se ven. Las filas largas de signos y colores se deslizan y se desvanecen en el borde derecho para que se note que siguen.
+
+## Esquema: la coma produce ramas (17-12-2026)
+
+- Cada rama sigue siendo una caja (para anclarla a sus versos y colgarle subramas), pero se escribe como en una sola: la coma corta lo escrito y abre la rama siguiente debajo, con el cursor ya en ella (`repartirComa`); pegar «a, b, c» produce tres. En el nombre del esquema (la raíz), la coma abre las ramas de primer nivel (`ramasDesdeNombre`), aprovechando la rama vacía con la que nace.
+- El dibujo sigue lo que se escribe, letra por letra, sin tocar la historia; en pantallas angostas va arriba de las cajas.
+- En el teléfono no hay Tab: cada rama tiene «‹» (subirla un nivel) y «›» (colgarla de la de arriba). Esos botones y «Anclar» actúan al soltar el dedo, después de guardar la caja que se estaba escribiendo (si no, el redibujo por el cambio de foco se comía el toque).

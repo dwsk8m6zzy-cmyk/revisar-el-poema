@@ -464,6 +464,10 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 .chip.ancla.con { border-style: solid; color: var(--ink); }
 .cu-bin { font: 11px var(--sans); font-variant: small-caps; color: var(--mute); }
 .cu-bin.fuera { color: #c8443a; }
+.cu-nodos .chip.nivel { min-width: 26px; padding: 0 6px; font-size: 16px; line-height: 1; }
+.cu-nodos .chip.nivel:disabled { opacity: .25; }
+/* en pantallas angostas el dibujo va arriba: se ve crecer mientras se escriben las ramas */
+@media (max-width: 860px) { .cu-dos > .cu-dibujo { order: -1; } }
 .cu-dibujo { overflow: auto; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--bg); }
 .cu-svg { display: block; }
 .cu-svg .cu-arista, .cu-svg .cu-llave { fill: none; stroke: var(--mute); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }

@@ -46,6 +46,29 @@ export function createCuaderno(api) {
 
   const boton = (txt, fn, extra = {}) => { const b = h('button', { type: 'button', class: 'chip', ...extra }, txt); b.onclick = fn; return b; };
 
+  /**
+   * Un botón junto a cajas de texto: al tocarlo, la caja que se estaba escribiendo pierde el foco,
+   * guarda y el panel se redibuja antes del clic, que se perdería. Por eso actúa al soltar el dedo
+   * (o el mouse), después de guardar lo pendiente; el clic solo sirve para el teclado.
+   */
+  function botonFijo(txt, fn, extra = {}) {
+    const b = h('button', { type: 'button', class: 'chip', ...extra }, txt);
+    b.addEventListener('mousedown', (ev) => ev.preventDefault()); // con mouse, la caja no pierde el foco
+    b.addEventListener('pointerup', (ev) => { if (b.disabled || ev.button > 0) return; ultimoFijo = performance.now(); asentar(); fn(); });
+    // el clic que sigue cae sobre el botón ya redibujado (otro): no cuenta
+    b.addEventListener('click', () => { if (performance.now() - ultimoFijo > 600) { asentar(); fn(); } });
+    return b;
+  }
+  let ultimoFijo = 0;
+  /** Guarda lo que se estaba escribiendo en una caja del Cuaderno (una sola vez). */
+  function asentar() {
+    const a = document.activeElement;
+    if (!a?.closest?.('#cuaderno') || typeof a.onchange !== 'function') return;
+    const f = a.onchange;
+    a.onchange = null;
+    f();
+  }
+
   // ---------- Esquema ----------
   function esquema(doc) {
     if (!doc.schemas.length) {
@@ -61,6 +84,15 @@ export function createCuaderno(api) {
     const nombre = h('input', { class: 'cu-nombre', value: e.nombre, placeholder: t('nombreEsquema'), 'aria-label': t('nombreEsquema'), 'data-foco': 'nombre' });
     nombre.onchange = () => hacer((x) => { const v = nombre.value.trim().slice(0, 120); if (v === x.nombre) return false; x.nombre = v; });
     nombre.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ui.foco = e.nodos[0].id; nombre.blur(); api.draw(); } };
+    // una coma en el nombre abre las ramas de primer nivel; sin coma, el dibujo sigue lo que se escribe
+    nombre.addEventListener('input', () => {
+      if (nombre.value.includes(',')) {
+        nombre.onchange = null; // al redibujar, la caja pierde el foco: que no guarde otra vez
+        let u;
+        api.apply(t('op_esquema'), (d) => { u = E.ramasDesdeNombre(E.esquemaDe(d, e.id), nombre.value); });
+        ui.foco = u; api.draw();
+      } else vistaPrevia({ ...e, nombre: nombre.value });
+    });
     const vista = h('select', { 'aria-label': t('vistaEsquema') }, E.VISTAS.map((v) => h('option', { value: v, text: t('vista_' + v) })));
     vista.value = e.vista;
     vista.onchange = () => hacer((x) => { x.vista = vista.value; });
@@ -73,37 +105,61 @@ export function createCuaderno(api) {
     const lista = h('ol', { class: 'cu-nodos' }, e.nodos.map((n) => {
       const i = h('input', { value: n.t, placeholder: t('nodoVacio'), 'aria-label': t('nodo'), 'data-foco': n.id, autocomplete: 'off' });
       i.onchange = () => hacer((x) => E.renombrarNodo(x, n.id, i.value));
+      // coma: rama nueva debajo, con el cursor ya en ella (también al pegar «a, b, c»)
+      i.addEventListener('input', () => {
+        if (/^\s/.test(i.value)) i.value = i.value.trimStart(); // el espacio que sigue a la coma no queda adelante
+        if (i.value.includes(',')) {
+          i.onchange = null; // al redibujar, la caja pierde el foco: que no guarde otra vez
+          let u;
+          api.apply(t('op_esquema'), (d) => { u = E.repartirComa(E.esquemaDe(d, e.id), n.id, i.value); });
+          ui.foco = u; api.draw();
+        } else vistaPrevia({ ...e, nodos: e.nodos.map((x) => (x.id === n.id ? { ...x, t: i.value } : x)) });
+      });
+      // en el teléfono no hay Tab: colgar de la de arriba y subir, con dos botones
+      const mover = (sube) => {
+        api.apply(t('op_esquema'), (d) => { const x = E.esquemaDe(d, e.id); const a = E.renombrarNodo(x, n.id, i.value); const b = sube ? E.desangrar(x, n.id) : E.sangrar(x, n.id); return a || b ? undefined : false; });
+        api.draw();
+      };
+      const k = e.nodos.indexOf(n);
+      const colgar = botonFijo('›', () => mover(false), { class: 'chip nivel', title: t('colgarRama'), 'aria-label': t('colgarRama'), disabled: k > 0 && n.nivel <= e.nodos[k - 1].nivel ? null : true });
+      const subir = botonFijo('‹', () => mover(true), { class: 'chip nivel', title: t('subirRama'), 'aria-label': t('subirRama'), disabled: n.nivel > 0 ? null : true });
       i.onkeydown = (ev) => {
         if (ev.key === 'Enter') {
           ev.preventDefault();
+          i.onchange = null;
           let nid;
           api.apply(t('op_esquema'), (d) => { const x = E.esquemaDe(d, e.id); E.renombrarNodo(x, n.id, i.value); nid = E.agregarDespues(x, n.id); });
           ui.foco = nid; api.draw();
         } else if (ev.key === 'Tab') {
           ev.preventDefault();
+          i.onchange = null;
           api.apply(t('op_esquema'), (d) => { const x = E.esquemaDe(d, e.id); const a = E.renombrarNodo(x, n.id, i.value); const b = ev.shiftKey ? E.desangrar(x, n.id) : E.sangrar(x, n.id); return a || b ? undefined : false; });
           ui.foco = n.id; api.draw();
         } else if (ev.key === 'Backspace' && !i.value && e.nodos.length > 1) {
           ev.preventDefault();
+          i.onchange = null;
           const k = e.nodos.findIndex((x) => x.id === n.id);
           api.apply(t('op_esquema'), (d) => E.quitarNodo(E.esquemaDe(d, e.id), n.id));
           ui.foco = e.nodos[Math.max(0, k - 1)]?.id; api.draw();
         }
       };
       const vs = E.versosNodo(doc, n);
-      const ancla = boton(vs || t('anclar'), () => {
+      const ancla = botonFijo(vs || t('anclar'), () => {
         const ws = api.selWords();
         if (!ws.length && !n.ws.length) { api.toast(t('anclarAyuda')); return; }
         hacer((x) => E.anclar(x, n.id, ws));
         api.clearSel(); api.draw();
       }, { class: 'chip ancla' + (vs ? ' con' : ''), title: vs ? t('anclaCambiar') : t('anclarAyuda') });
       const marca = binarios.includes(n.id) ? h('span', { class: 'cu-bin', text: t('binario') }) : fuera.includes(n.id) ? h('span', { class: 'cu-bin fuera', text: t('noBinario') }) : null;
-      return h('li', { style: `margin-left:${n.nivel * 1.4}em` }, i, ancla, marca);
+      return h('li', { style: `margin-left:${n.nivel * 1.4}em` }, subir, colgar, i, ancla, marca);
     }));
+    let lienzo = null;
+    // el dibujo se rehace mientras se escribe, sin tocar la historia ni las cajas
+    function vistaPrevia(x) { const nuevo = dibujo(doc, x); lienzo?.replaceWith(nuevo); lienzo = nuevo; }
     return h('div', { class: 'cu-esquema' },
       pestanas,
       h('div', { class: 'cu-fila' }, nombre, vista, estricto, quitar),
-      h('div', { class: 'cu-dos' }, h('div', {}, lista, h('p', { class: 'cu-ayuda', text: t('esquemaAyuda') })), dibujo(doc, e)));
+      h('div', { class: 'cu-dos' }, h('div', {}, lista, h('p', { class: 'cu-ayuda', text: t('esquemaAyuda') })), (lienzo = dibujo(doc, e))));
   }
 
   /** El dibujo: árbol, llaves o cadena, desde la misma disposición. */

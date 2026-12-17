@@ -75,3 +75,21 @@ test('nodos anclados muestran sus versos; normalize limpia', () => {
   const n = M.normalize(JSON.parse(JSON.stringify(d)));
   assert.equal(n.schemas[0].nodos[2].nivel, 2);
 });
+
+test('coma: una rama se reparte en hermanas; en el nombre, en ramas de primer nivel', () => {
+  const d = poema();
+  const id = E.nuevoEsquema(d, '');
+  const e = E.esquemaDe(d, id);
+  // en el nombre: «La semilla, Encierro, Espera» → raíz y dos ramas (aprovecha la rama vacía)
+  const u = E.ramasDesdeNombre(e, 'La semilla, Encierro,  Espera');
+  assert.equal(e.nombre, 'La semilla');
+  assert.deepEqual(e.nodos.map((n) => [n.t, n.nivel]), [['Encierro', 0], ['Espera', 0]]);
+  assert.equal(u, e.nodos[1].id);
+  assert.equal(E.ramasDesdeNombre(e, 'sin coma'), null);
+  // en una rama: «tierra, oscuras,» → la rama queda «tierra» y aparecen «oscuras» y una vacía para seguir
+  const t = E.agregarDespues(e, e.nodos[0].id, ''); E.sangrar(e, t);
+  const v = E.repartirComa(e, t, 'tierra, oscuras,');
+  assert.deepEqual(e.nodos.map((n) => [n.t, n.nivel]), [['Encierro', 0], ['tierra', 1], ['oscuras', 1], ['', 1], ['Espera', 0]]);
+  assert.equal(v, e.nodos[3].id);
+  assert.equal(E.repartirComa(e, t, 'tierra'), null);
+});
