@@ -451,11 +451,12 @@ export function createPencil(api) {
   const bandas = new Map();
   // cuadro de una o más palabras para una figura: a lo ancho, las palabras; a lo alto, la banda de la letra
   const cuadro = (ws) => ({ x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.by0 ?? w.y0)), y1: Math.max(...ws.map((w) => w.by1 ?? w.y1)) });
-  function tinta(el, b) {
+  const fuenteDe = (el) => { const cs = getComputedStyle(el); return `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; };
+  // la fuente se pide una vez por verso (todas sus palabras la comparten): pedirla por palabra era lo más lento del dibujo
+  function tinta(el, b, fuente) {
     try {
       lienzo = lienzo || document.createElement('canvas').getContext('2d');
-      const cs = getComputedStyle(el);
-      lienzo.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      lienzo.font = fuente || fuenteDe(el);
       const m = lienzo.measureText(el.textContent || '');
       const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       if (!(fa > 0) || !(m.actualBoundingBoxAscent >= 0)) return { ...b, iy0: b.y0, iy1: b.y1 };
@@ -482,7 +483,8 @@ export function createPencil(api) {
     for (const le of poemEl.querySelectorAll('.l0[data-id], .line')) {
       const lb = rel(le.getBoundingClientRect());
       const ws = [...le.querySelectorAll('.w')];
-      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect())) }));
+      const fuente = ws.length ? fuenteDe(ws[0]) : '';
+      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect()), fuente) }));
       for (const b of boxes) { words.push(b); byWord.set(b.id, b); }
       const wsEl = le.querySelector('.ws');
       const left = wsEl ? rel(wsEl.getBoundingClientRect()).x0 : lb.x0;

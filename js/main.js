@@ -948,6 +948,25 @@ function abrirMarcar(on = !ui.mk.on) {
   else draw();
 }
 
+/**
+ * La selección cambia mientras el dedo recorre: se repinta solo lo seleccionado y la
+ * barra de la selección, no la página entera (redibujar todo en cada movimiento trababa el iPad).
+ */
+function pintarSel() {
+  const p = curPoem();
+  if (!p) return draw();
+  p.querySelectorAll('.w').forEach((e) => e.classList.toggle('sel', ui.sel.words.has(e.dataset.w)));
+  p.querySelectorAll('.line').forEach((e) => e.classList.toggle('sel-line', ui.sel.lines.has(e.dataset.id)));
+  const vieja = main.querySelector(':scope > .selbar');
+  const nueva = ui.mk.on || ui.cc.on ? null : selBar();
+  if (vieja && nueva) vieja.replaceWith(nueva);
+  else if (vieja) vieja.remove();
+  else if (nueva) {
+    const eb = main.querySelector(':scope > .elabbar');
+    if (eb) eb.after(nueva); else main.prepend(nueva);
+  }
+}
+
 /** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
 function superpuestos(doc, lg = legendOf(doc)) {
   const p = curPoem();
@@ -1299,10 +1318,14 @@ function wire() {
     apply,
     doc: () => hist.doc,
     sel: () => ui.sel,
-    setSel: (s) => { ui.sel.lines = new Set(s.lines); ui.sel.words = new Set(s.words); draw(); },
-    clearSel: () => { clearSel(); draw(); },
-    toggleLine: (id) => { ui.sel.words.clear(); ui.sel.lines.has(id) ? ui.sel.lines.delete(id) : ui.sel.lines.add(id); draw(); },
-    select: (w) => { ui.sel.lines.clear(); ui.sel.words.has(w) ? ui.sel.words.delete(w) : ui.sel.words.add(w); draw(); },
+    setSel: (s) => {
+      const igual = (a, b) => a.size === b.length && b.every((x) => a.has(x));
+      if (igual(ui.sel.lines, s.lines) && igual(ui.sel.words, s.words)) return; // el dedo se movió sin cambiar nada
+      ui.sel.lines = new Set(s.lines); ui.sel.words = new Set(s.words); pintarSel();
+    },
+    clearSel: () => { clearSel(); pintarSel(); },
+    toggleLine: (id) => { ui.sel.words.clear(); ui.sel.lines.has(id) ? ui.sel.lines.delete(id) : ui.sel.lines.add(id); pintarSel(); },
+    select: (w) => { ui.sel.lines.clear(); ui.sel.words.has(w) ? ui.sel.words.delete(w) : ui.sel.words.add(w); pintarSel(); },
     confirm: ask,
     reintegrate,
     edit,
