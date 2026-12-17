@@ -34,7 +34,7 @@ test('fundamento: etiquetas del menú y texto libre; Registro de fundamentos', (
   F.alternarEtiqueta(d, f.clave, 'concreción');
   F.escribir(d, f.clave, 'el verbo da reposo sin nombrarlo');
   const [r] = F.registroFundamentos(d);
-  assert.equal(r.text, 'v3 ↦ sustitución (propuesto): «está la semilla» pasa a «duerme la semilla». Fundamento: ritmo, concreción. El verbo da reposo sin nombrarlo.');
+  assert.equal(r.text, 'v3 ↦ sustitución (propuesto): «está la semilla» pasa a «duerme la semilla». Fundamento: ritmo, concreción (imaginario). El verbo da reposo sin nombrarlo.');
   F.alternarEtiqueta(d, f.clave, 'ritmo');
   F.alternarEtiqueta(d, f.clave, 'concreción');
   F.escribir(d, f.clave, '');
@@ -56,9 +56,13 @@ test('análisis de uso: los más usados primero en el menú', () => {
   let u = F.contarUso({}, { ops: ['sustitucion'], etiquetas: ['tono', 'tono'] });
   u = F.contarUso(u, { etiquetas: ['ritmo'] });
   assert.equal(u.etiquetas.tono, 2);
-  const m = F.menuEtiquetas(['mi razón'], u);
-  assert.deepEqual(m.slice(0, 3), ['tono', 'ritmo', 'economía']);
-  assert.ok(m.includes('mi razón'));
+  const m = F.menuEtiquetas(['mi razón'], u, ['ritmo']);
+  assert.deepEqual(m.usadas, ['tono']); // ritmo ya está elegido
+  assert.equal(m.grupos.length, 9);
+  assert.deepEqual(m.grupos.find((g) => g.nombre === 'ritmo').items.slice(0, 2), ['acentuación', 'pausas']);
+  assert.deepEqual(m.propias, ['mi razón']);
+  assert.equal(F.categoriaDe('pausas').nombre, 'ritmo');
+  assert.equal(new Set(F.ETIQUETAS).size, F.ETIQUETAS.length); // ninguna se repite entre categorías
 });
 
 import { notasCalculadas } from '../../js/devolucion.js';

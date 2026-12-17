@@ -722,6 +722,17 @@ function fundamentosPanel(doc) {
     s.onchange = () => { const v = s.value; s.value = ''; if (v) fn(v); };
     return s;
   };
+  // «+ Fundamento»: más usados, las nueve categorías (cada una entera o por una distinción), propios, Otro…
+  const menuFundamento = (m, fn) => {
+    const grupo = (label, items, fmt = (e) => e) => (items.length ? h('optgroup', { label }, items.map((e) => h('option', { value: e, text: fmt(e) }))) : null);
+    const s = h('select', { class: 'fmenu', 'aria-label': t('agregarFundamento') }, h('option', { value: '', text: t('agregarFundamento') }),
+      grupo(t('masUsados'), m.usadas),
+      m.grupos.map((g) => grupo(g.nombre[0].toUpperCase() + g.nombre.slice(1), g.items, (e) => (e === g.nombre ? t('enGeneral', { x: e }) : e))),
+      grupo(t('propios'), m.propias),
+      h('option', { value: '+', text: t('otroFundamento') }));
+    s.onchange = () => { const v = s.value; s.value = ''; if (v) fn(v); };
+    return s;
+  };
   const rows = fs.map((x) => {
     const ops = h('div', { class: 'fops' },
       x.ops.map((o) => chip(`${OPERATORS[o].sym} ${OPERATORS[o][lang]}`, t('quitarOperador'), () => apply(t('op_operador'), (d) => FU.alternarOp(d, x.clave, o)), x.confirmado ? 'op' : 'op propuesto')),
@@ -731,8 +742,8 @@ function fundamentosPanel(doc) {
         (o) => { apply(t('op_operador'), (d) => FU.alternarOp(d, x.clave, o)); usar({ ops: [o] }); }),
       x.confirmado ? chip(t('volverPropuesto'), t('volverPropuesto'), () => apply(t('op_operador'), (d) => FU.restaurarOps(d, x.clave)), 'sutil') : null);
     const etiquetas = h('div', { class: 'fets' }, h('span', { class: 'flabel', text: t('fundamento') }),
-      x.etiquetas.map((e) => chip(e, t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et')),
-      menu(t('agregarFundamento'), [...FU.menuEtiquetas(ui.propias, ui.uso).filter((e) => !x.etiquetas.includes(e)).map((e) => [e, e]), ['+', t('otroFundamento')]],
+      x.etiquetas.map((e) => chip(e, (FU.categoriaDe(e) && FU.categoriaDe(e).nombre !== e ? FU.categoriaDe(e).nombre + ' · ' : '') + t('quitarFundamento'), () => apply(t('op_fundamento'), (d) => FU.alternarEtiqueta(d, x.clave, e)), 'et')),
+      menuFundamento(FU.menuEtiquetas(ui.propias, ui.uso, x.etiquetas),
         async (e) => {
           if (e === '+') {
             e = (await pedir(t('nuevoFundamento')))?.trim();

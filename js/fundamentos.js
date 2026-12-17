@@ -12,12 +12,26 @@ import { OPS_FUNDAMENTO } from './model.js';
 /** Operadores que se eligen del menú (los de la retórica y los propios declarados). */
 export const MENU_OPS = OPS_FUNDAMENTO;
 
-/** Fundamentos de partida: por qué se hace una operación. El mentor suma los suyos («Otro…»). */
-export const ETIQUETAS = [
-  'economía', 'precisión', 'concreción', 'condensación',
-  'ritmo', 'sonoridad', 'imagen', 'extrañamiento', 'ambigüedad productiva',
-  'tensión', 'progresión', 'cierre', 'coherencia isotópica', 'registro', 'tono',
+/**
+ * Fundamentos de partida: qué dimensión del poema mejora una operación. Las nueve
+ * categorías de la Obra (efecto estético) con sus distinciones, según la
+ * depuración aprobada el 17-12-2026 (docs/CATEGORIAS.md). Cada una se elige
+ * entera («ritmo») o por una distinción («pausas»). El mentor suma las suyas («Otro…»).
+ */
+export const CATEGORIAS = [
+  { id: 'proyecto', nombre: 'proyecto poético', subs: ['idea-fuerza', 'necesidad expresiva', 'unidad', 'singularidad'] },
+  { id: 'significacion', nombre: 'significación', subs: ['profundidad', 'densidad', 'polisemia', 'ambigüedad', 'subtexto', 'inferencia', 'resonancia'] },
+  { id: 'imaginario', nombre: 'imaginario', subs: ['imagen', 'metáfora', 'analogía', 'asociación', 'originalidad imaginativa', 'concreción', 'extrañamiento'] },
+  { id: 'lenguaje', nombre: 'lenguaje', subs: ['precisión', 'propiedad', 'economía', 'concisión', 'austeridad', 'originalidad verbal', 'registro'] },
+  { id: 'sintaxis', nombre: 'sintaxis', subs: ['construcción', 'orden', 'claridad', 'complejidad', 'elipsis', 'dislocación', 'encabalgamiento'] },
+  { id: 'sonoridad', nombre: 'sonoridad', subs: ['aliteración', 'asonancia', 'consonancia', 'eufonía', 'disonancia', 'timbre'] },
+  { id: 'ritmo', nombre: 'ritmo', subs: ['acentuación', 'pausas', 'cadencia', 'velocidad', 'respiración', 'variación', 'tensión rítmica'] },
+  { id: 'estructura', nombre: 'estructura', subs: ['arquitectura', 'secuencia', 'progresión', 'transición', 'repetición', 'contraste', 'apertura', 'cierre'] },
+  { id: 'enunciacion', nombre: 'enunciación', subs: ['voz', 'perspectiva', 'focalización', 'distancia', 'tono', 'destinatario'] },
 ];
+export const ETIQUETAS = CATEGORIAS.flatMap((c) => [c.nombre, ...c.subs]);
+/** Categoría a la que pertenece una etiqueta (null si es propia). */
+export const categoriaDe = (e) => CATEGORIAS.find((c) => c.nombre === e || c.subs.includes(e)) || null;
 
 /** RAE: el punto de cierre va fuera de las comillas: se saca el del verso. */
 export const sinPunto = (s) => s.replace(/[.,;:]+$/, '');
@@ -100,7 +114,8 @@ export function escribir(doc, clave, texto) {
 
 /** «ritmo, concreción. El verbo da reposo.» */
 export function fundamentoDe(fila) {
-  const et = fila.etiquetas.join(', ');
+  // una distinción se dice con su categoría: «pausas (ritmo)»
+  const et = fila.etiquetas.map((e) => { const c = categoriaDe(e); return c && c.nombre !== e ? `${e} (${c.nombre})` : e; }).join(', ');
   const tx = fila.texto ? fila.texto.replace(/([^.!?…])$/, '$1.') : '';
   if (et && tx) return `${et}. ${tx[0].toUpperCase()}${tx.slice(1)}`;
   return et ? et + '.' : tx;
@@ -127,11 +142,20 @@ export function contarUso(uso = {}, { ops = [], etiquetas = [] } = {}) {
   return u;
 }
 
-/** Etiquetas para el menú: las de partida y las propias, las más usadas primero. */
-export function menuEtiquetas(propias = [], uso = {}) {
-  const todas = [...new Set([...ETIQUETAS, ...propias])];
+/**
+ * Menú de etiquetas: primero las más usadas (hasta 6), después las nueve
+ * categorías con sus distinciones, después las propias. Sin las ya elegidas.
+ */
+export function menuEtiquetas(propias = [], uso = {}, ya = []) {
+  const fuera = new Set(ya);
   const n = (e) => uso.etiquetas?.[e] || 0;
-  return todas.map((e, i) => [e, i]).sort((a, b) => n(b[0]) - n(a[0]) || a[1] - b[1]).map(([e]) => e);
+  const todas = [...ETIQUETAS, ...propias.filter((e) => !ETIQUETAS.includes(e))];
+  const usadas = todas.filter((e) => n(e) > 0 && !fuera.has(e)).sort((a, b) => n(b) - n(a)).slice(0, 6);
+  return {
+    usadas,
+    grupos: CATEGORIAS.map((c) => ({ nombre: c.nombre, items: [c.nombre, ...c.subs].filter((e) => !fuera.has(e)) })),
+    propias: propias.filter((e) => !ETIQUETAS.includes(e) && !fuera.has(e)),
+  };
 }
 
 export { limpiarFundamentos } from './model.js';
