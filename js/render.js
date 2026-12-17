@@ -7,6 +7,7 @@ import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
 import { fondo, subrayados } from './marcas.js';
 import { COLORS, colorLabel } from './legend.js';
+import { nombreConcepto, numerarNotas } from './conceptos.js';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -76,7 +77,7 @@ export function poem(doc, which, opts = {}) {
     const tit = h('span', { class: 'tit ws' + (tw.length ? '' : ' vacio'), 'data-campo': editable ? 'title' : null });
     if (tw.length) tw.forEach((w, i) => { if (i) tit.append(espacio(tw[i - 1], w, opts)); tit.append(palabra(doc, w, 'w' + (which === 'cur' && sel.words.has(w) ? ' sel' : ''), opts)); });
     else tit.textContent = doc.title || t('sinTitulo');
-    root.append(h('div', { class: 'l0', 'data-id': tw.length && which === 'cur' ? doc.tit.id : null },
+    root.append(h('div', { class: 'l0' + (opts.rotulos && tw.some((w) => opts.rotulos.has(w)) ? ' rotulada' : ''), 'data-id': tw.length && which === 'cur' ? doc.tit.id : null },
       h('span', { class: 'n0', 'aria-hidden': 'true', text: '0' }), tit));
   }
   for (const l of lines) {
@@ -100,7 +101,8 @@ export function poem(doc, which, opts = {}) {
       ws.append(palabra(doc, w, cls, opts));
       prev = w;
     }
-    const line = h('div', { class: 'line' + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
+    const rot = opts.rotulos && l.ws.some((w) => opts.rotulos.has(w)) ? ' rotulada' : '';
+    const line = h('div', { class: 'line' + rot + (l.ws.length ? '' : ' empty') + (which === 'cur' && sel.lines.has(l.id) ? ' sel-line' : ''), 'data-id': l.id, style: l.ind ? `margin-left:${l.ind * 1.6}em` : null },
       h('span', { class: 'num', 'aria-hidden': 'true', text: String(nums[l.id]) }), ws);
     root.append(line);
   }
@@ -150,6 +152,106 @@ export function hilos(poemEl, doc, legend) {
   svg.setAttribute('width', poemEl.clientWidth);
   svg.setAttribute('height', poemEl.clientHeight);
   poemEl.append(svg);
+}
+
+/** Palabras que llevan un nombre encima (titulillo o recuadro): su verso pide un poco más de aire. */
+export function rotulos(doc) {
+  const s = new Set();
+  for (const n of doc.notes || []) if (n.kind === 'titulillo' || n.kind === 'recuadro') n.ws.forEach((w) => s.add(w));
+  return s;
+}
+
+/**
+ * Concepto (js/conceptos.js): titulillos, recuadros, conexiones y números de nota,
+ * dibujados sobre el poema a partir de dónde quedaron las palabras. Los nombres
+ * se pueden tocar (data-concepto) para cambiarlos.
+ */
+export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
+  poemEl?.querySelector('.conceptos')?.remove();
+  if (!poemEl || !doc.notes?.length) return;
+  const lang = getLang();
+  const pr = poemEl.getBoundingClientRect();
+  const caja = (els) => {
+    const rs = els.map((e) => e.getBoundingClientRect());
+    return { l: Math.min(...rs.map((r) => r.left)) - pr.left, r: Math.max(...rs.map((r) => r.right)) - pr.left, t: Math.min(...rs.map((r) => r.top)) - pr.top, b: Math.max(...rs.map((r) => r.bottom)) - pr.top };
+  };
+  // palabras a la vista, agrupadas por verso, en orden de lectura
+  const grupos = (ws) => {
+    const m = new Map();
+    for (const w of ws) {
+      const e = poemEl.querySelector(`.w[data-w="${w}"]`);
+      if (!e) continue;
+      const l = e.closest('.line, .l0');
+      if (!m.has(l)) m.set(l, []);
+      m.get(l).push(e);
+    }
+    return [...m.values()].map(caja).sort((a, b) => a.t - b.t || a.l - b.l);
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', poemEl.clientWidth);
+  svg.setAttribute('height', poemEl.clientHeight);
+  const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); svg.append(e); return e; };
+  const capa = h('div', { class: 'conceptos' + (tenue ? ' tenue' : ''), 'aria-hidden': 'true' });
+  const rotulo = (n, x, y, cls, txt) => capa.append(h('span', { class: 'crot ' + cls, 'data-concepto': n.id, title: txt, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`, text: txt }));
+  const num = new Map(numerarNotas(doc).map((x) => [x.id, x]));
+  // el margen derecho: después de la palabra más lejana (y de los hilos, si hay)
+  const derecha = Math.max(0, ...[...poemEl.querySelectorAll('.w')].map((e) => e.getBoundingClientRect().right - pr.left));
+  let nCon = 0;
+  for (const n of doc.notes) {
+    const g = grupos(n.ws);
+    if (!g.length) continue;
+    const nombre = nombreConcepto(n.concepto, lang);
+    if (n.kind === 'titulillo') g.forEach((b) => rotulo(n, (b.l + b.r) / 2, b.t, 'tit', nombre));
+    else if (n.kind === 'recuadro') {
+      g.forEach((b) => el('rect', { class: 'crec', x: b.l - 4, y: b.t - 1, width: b.r - b.l + 8, height: b.b - b.t + 2, rx: 3 }));
+      rotulo(n, g[0].l - 4, g[0].t - 1, 'rec', nombre);
+    } else if (n.kind === 'conexion') {
+      const g2 = grupos(n.ws2 || []);
+      if (!g2.length) continue;
+      const a = g[0], b = g2[0];
+      const mismo = Math.abs(a.t - b.t) < 4;
+      if (mismo) {
+        // en el mismo verso: un arco por debajo
+        const p0 = [(a.l + a.r) / 2, a.b - 2], p1 = [(b.l + b.r) / 2, b.b - 2];
+        const c = [(p0[0] + p1[0]) / 2, p0[1] + Math.min(30, 12 + Math.abs(p1[0] - p0[0]) * 0.12)];
+        el('path', { class: 'ccon', d: `M${p0[0]} ${p0[1]}Q${c[0]} ${c[1]} ${p1[0]} ${p1[1]}` });
+        el('circle', { class: 'cpto', cx: p0[0], cy: p0[1], r: 2.4 });
+        el('circle', { class: 'cpto', cx: p1[0], cy: p1[1], r: 2.4 });
+        rotulo(n, (p0[0] + p1[0]) / 2, (p0[1] + c[1]) / 2 + 6, 'con', nombre);
+      } else {
+        // entre versos: sale por la derecha de cada parte y se curva en el margen, sin cruzar el texto
+        const cima = derecha + 26 + margen * 12 + nCon++ * 16;
+        // una curva con los dos puntos de control en x llega a 3/4 del camino: se corrige para que la cima quede en el margen
+        const x = (cima - 0.125 * (a.r + b.r + 10)) / 0.75;
+        const ya = (a.t + a.b) / 2, yb = (b.t + b.b) / 2;
+        el('path', { class: 'ccon', d: `M${a.r + 5} ${ya}C${x} ${ya} ${x} ${yb} ${b.r + 5} ${yb}` });
+        el('circle', { class: 'cpto', cx: a.r + 5, cy: ya, r: 2.4 });
+        el('circle', { class: 'cpto', cx: b.r + 5, cy: yb, r: 2.4 });
+        rotulo(n, cima + 4, (ya + yb) / 2, 'con lado', nombre);
+      }
+    } else if (n.kind === 'nota') {
+      const x = num.get(n.id);
+      const e = x && poemEl.querySelector(`.w[data-w="${x.ultima}"]`);
+      if (!e) continue;
+      const r = e.getBoundingClientRect();
+      rotulo(n, r.right - pr.left + 1, r.top - pr.top, 'nota', String(x.n));
+    }
+  }
+  if (svg.childNodes.length) capa.prepend(svg);
+  poemEl.append(capa);
+}
+
+/** Las notas de Concepto, debajo del poema, con su número. */
+export function notasVista(doc) {
+  const ns = numerarNotas(doc);
+  if (!ns.length) return null;
+  const lang = getLang();
+  return h('ol', { class: 'notas', 'aria-label': t('notas') }, ns.map((x) => h('li', { 'data-concepto': x.id },
+    h('span', { class: 'nn', text: String(x.n) }),
+    h('span', { class: 'nq', text: x.nota.ws.filter((w) => doc.words[w]).map((w) => '«' + text(doc, w) + '»').join(' ') }),
+    x.nota.concepto ? h('span', { class: 'nc', text: ' (' + nombreConcepto(x.nota.concepto, lang) + ')' }) : null,
+    ' ', h('span', { class: 'nt', text: x.nota.texto }))));
 }
 
 const range = (f) => (!f ? '' : f.a === f.b ? `v. ${f.a}` : `vv. ${f.a}–${f.b}`);

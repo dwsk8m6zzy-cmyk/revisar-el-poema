@@ -5,7 +5,8 @@ import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t, getLang } from './i18n.js';
 const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h, rotulos, conceptosVista, notasVista } from './render.js';
+import * as CC from './conceptos.js';
 import { marcar, borrarMarcas, capas, enUso, marcasRegister } from './marcas.js';
 import * as FU from './fundamentos.js';
 import * as ESQ from './esquema.js';
@@ -30,7 +31,8 @@ const main = $('#main');
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
-const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
+// cc: la paleta de Concepto (clase de anotación, concepto elegido y, en una conexión, la primera parte)
+const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'continuo', solo: null, quitar: false, nombres: false }, cc: { on: false, kind: 'titulillo', concepto: 'anafora', a: null }, conceptosPropios: [], usoConceptos: {}, legend: null, uso: {}, propias: [], ocultas: [], listaUso: false,
   tipo: B.TIPO_INICIAL, view: 'cur', veil: false, focus: 0, size: 19, night: false, sel: { lines: new Set(), words: new Set() }, stack: [] };
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
@@ -40,7 +42,7 @@ const pencil = createPencil({
   doc: () => hist.doc,
   apply: (label, fn) => apply(label, fn),
   toast: (msg, action) => toast(msg, action),
-  redraw: () => { if (pencil?.pen.on) ui.mk.on = false; draw(); },
+  redraw: () => { if (pencil?.pen.on) { ui.mk.on = false; ui.cc.on = false; ui.cc.a = null; } draw(); },
 });
 const curPoem = () => main.querySelector('.poem[data-which=cur]');
 
@@ -91,7 +93,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', cuadernoRail: 'cuaderno', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', cuadernoRail: 'cuaderno', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -602,30 +604,30 @@ function draw() {
   $('#veil').setAttribute('aria-pressed', String(ui.veil));
   $('#pen').setAttribute('aria-pressed', String(pencil.pen.on));
   $('#marcar').setAttribute('aria-pressed', String(ui.mk.on));
+  $('#conceptoRail').setAttribute('aria-pressed', String(ui.cc.on));
 
   const scroll = scrollY;
   const live = M.liveWords(doc);
   const home = homeLines(doc);
   const lg = legendOf(doc);
-  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(doc), solo: ui.mk.on ? ui.mk.solo : null };
+  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(doc), solo: ui.mk.on ? ui.mk.solo : null, rotulos: rotulos(doc) };
   // el Registro dice el lápiz y las marcas, en el orden del poema
-  const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg)].sort((a, b) => a.v - b.v); return r; };
+  const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg), ...CC.conceptosRegister(d, getLangSafe())].sort((a, b) => a.v - b.v); return r; };
   let content;
   if (ui.view === 'both') {
     content = h('div', {},
       h('div', { class: 'cols two' },
         h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
-        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
+        h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), notasVista(doc), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
     content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
   } else {
-    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
+    content = h('div', { class: 'sheet' }, poem(doc, 'cur', pOpts), leyendaVista(enUso(doc), lg, pOpts), notasVista(doc), cuaderno.ui.on ? null : registro(doc, registroDe), cuaderno.ui.on ? null : fundamentosPanel(doc), trayectoria(doc, TR), tray(doc), elabZone(doc));
   }
-  main.replaceChildren(...[elabBar(), ui.mk.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), content].filter(Boolean));
-  main.classList.toggle('marcando', ui.mk.on);
-  pencil.render(curPoem(), doc);
-  hilos(curPoem(), doc, lg);
+  main.replaceChildren(...[elabBar(), ui.mk.on || ui.cc.on ? null : selBar(), ui.view === 'orig' ? null : pencil.panel(), ui.view === 'orig' ? null : marcarPanel(doc, lg), ui.view === 'orig' ? null : conceptoPanel(), content].filter(Boolean));
+  main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
+  superpuestos(doc, lg);
   cuaderno.panel(inElab ? null : doc);
   $('#cuadernoRail').setAttribute('aria-pressed', String(cuaderno.ui.on));
   applyVeil();
@@ -729,6 +731,7 @@ function registroLineas(doc) {
     const m = doc.marks.find((y) => y.id === x.id);
     out.push({ ...x, tipo: 'marcas', color: hex(x.color), ws: m ? m.ws : [], quitable: !!m });
   }
+  for (const x of CC.conceptosRegister(doc, getLangSafe())) out.push({ ...x, tipo: 'conceptos', quitable: true });
   for (const x of FU.registroFundamentos(doc, getLangSafe())) out.push({ ...x, tipo: 'fundamentos' });
   doc.schemas.forEach((e) => out.push({ v: Infinity, id: e.id, tipo: 'esquemas', text: ESQ.esquemaTexto(doc, e), ws: e.nodos.flatMap((n) => n.ws) }));
   return out.sort((a, b) => a.v - b.v);
@@ -939,9 +942,107 @@ function aplicarMarca(type = ui.mk.type) {
 function abrirMarcar(on = !ui.mk.on) {
   if (on && ui.view === 'orig') ui.view = 'cur';
   ui.mk.on = on;
+  if (on) Object.assign(ui.cc, { on: false, a: null });
   if (!on) Object.assign(ui.mk, { solo: null, nombres: false });
   if (on && pencil.pen.on) pencil.toggle(false);
   else draw();
+}
+
+/** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
+function superpuestos(doc, lg = legendOf(doc)) {
+  const p = curPoem();
+  pencil.render(p, doc);
+  hilos(p, doc, lg);
+  const margen = Object.values(lg?.colors || {}).filter((c) => c.kind === 'hilo').length;
+  conceptosVista(p, doc, { tenue: ui.mk.on && !!ui.mk.solo, margen });
+}
+
+// ---------- Concepto ----------
+
+/** Menú de conceptos: primero los más usados, después el resto y los propios. */
+function opcionesConcepto() {
+  const uso = ui.usoConceptos;
+  const lang = getLangSafe();
+  const base = Object.keys(CC.CONCEPTOS);
+  const orden = (xs) => [...xs].sort((a, b) => (uso[b] || 0) - (uso[a] || 0));
+  return [...orden(base).map((c) => ({ v: c, n: CC.nombreConcepto(c, lang) })), ...orden(ui.conceptosPropios).map((c) => ({ v: c, n: c }))];
+}
+
+/** Paleta de Concepto: qué se pone (titulillo, recuadro, conexión, nota) y con qué concepto. */
+function conceptoPanel() {
+  if (!ui.cc.on) return null;
+  const cc = ui.cc;
+  const set = (patch) => { Object.assign(cc, patch); draw(); };
+  const pb = (label, pressed, fn) => { const b = h('button', { type: 'button', class: 'pb wide', title: label, 'aria-pressed': pressed == null ? null : String(!!pressed) }, label); b.onclick = fn; return b; };
+  const row = (cls, ...kids) => h('div', { class: 'prow ' + cls }, ...kids);
+  const clases = row('tools', CC.CLASES.map((k) => pb(t('cc_' + k), cc.kind === k, () => set({ kind: k, a: null, concepto: k === 'nota' ? '' : cc.concepto || 'anafora' }))),
+    h('span', { class: 'psp' }), pb(t('cerrarConcepto'), null, () => abrirConcepto(false)));
+  const sel = h('select', { 'aria-label': t('concepto') },
+    cc.kind === 'nota' ? h('option', { value: '', text: t('sinConcepto') }) : null,
+    opcionesConcepto().map((o) => h('option', { value: o.v, text: o.n })),
+    h('option', { value: '+', text: t('otroConcepto') }));
+  sel.value = cc.concepto;
+  if (sel.value !== cc.concepto) sel.value = cc.kind === 'nota' ? '' : 'anafora';
+  sel.onchange = async () => {
+    if (sel.value !== '+') { cc.concepto = sel.value; return; }
+    const v = (await pedir(t('nombreConcepto')))?.trim().replace(/\s+/g, ' ');
+    if (v) {
+      if (!ui.conceptosPropios.includes(v) && !CC.CONCEPTOS[v]) { ui.conceptosPropios = [...ui.conceptosPropios, v]; store.setSettings({ conceptosPropios: ui.conceptosPropios }); }
+      cc.concepto = v;
+    }
+    draw();
+  };
+  const ayuda = cc.kind === 'conexion' && cc.a ? t('ccAyuda_conexion2') : t('ccAyuda_' + cc.kind);
+  const cancelar = cc.a ? pb(t('cancelar'), null, () => set({ a: null })) : null;
+  return h('div', { class: 'penpanel mkpanel ccpanel', role: 'toolbar', 'aria-label': t('concepto') }, clases,
+    row('ley', h('span', { class: 'plabel', text: t('concepto') }), sel, cancelar),
+    h('p', { class: 'mkayuda', text: ayuda }));
+}
+
+function abrirConcepto(on = !ui.cc.on) {
+  if (on && ui.view === 'orig') ui.view = 'cur';
+  Object.assign(ui.cc, { on, a: null });
+  if (on) Object.assign(ui.mk, { on: false, solo: null, nombres: false });
+  if (on && pencil.pen.on) pencil.toggle(false);
+  else draw();
+}
+
+/** Al soltar el dedo con Concepto abierto: lo seleccionado recibe la anotación elegida. */
+async function aplicarConcepto() {
+  const doc = hist.doc;
+  const ws = palabrasSel(doc);
+  clearSel();
+  if (!ws.length) { draw(); return; }
+  const cc = ui.cc;
+  const concepto = cc.kind === 'nota' ? cc.concepto || '' : cc.concepto || 'anafora';
+  if (cc.kind === 'conexion' && !cc.a) { cc.a = ws; draw(); destello(ws); return; }
+  let texto;
+  if (cc.kind === 'nota') {
+    draw();
+    texto = (await pedir(t('textoNota')))?.trim();
+    if (!texto) return;
+  }
+  const datos = { kind: cc.kind, concepto, texto, ws: cc.kind === 'conexion' ? cc.a : ws, ws2: cc.kind === 'conexion' ? ws : undefined };
+  cc.a = null;
+  let hecho = false;
+  apply(t('op_concepto'), (d) => (hecho = !!CC.agregarConcepto(d, datos)));
+  if (hecho && concepto) {
+    ui.usoConceptos = { ...ui.usoConceptos, [concepto]: (ui.usoConceptos[concepto] || 0) + 1 };
+    store.setSettings({ usoConceptos: ui.usoConceptos });
+  }
+  draw();
+}
+
+/** Tocar un nombre de Concepto (o una nota) lo cambia. */
+async function renombrarConcepto(id) {
+  const n = (hist.doc.notes || []).find((x) => x.id === id);
+  if (!n) return;
+  const nota = n.kind === 'nota';
+  const v = await pedir(t(nota ? 'textoNota' : 'nombreConcepto'), nota ? n.texto : CC.nombreConcepto(n.concepto, getLangSafe()));
+  if (v == null) return;
+  // un nombre del menú vuelve a su clave (así sigue traduciéndose)
+  const clave = nota ? v : Object.keys(CC.CONCEPTOS).find((k) => CC.nombreConcepto(k, getLangSafe()) === v.trim()) || v;
+  apply(t('op_concepto'), (d) => CC.renombrarConcepto(d, id, clave));
 }
 
 function applyVeil() {
@@ -1120,10 +1221,11 @@ function wire() {
   $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; pencil.toggle(); };
   $('#marcar').onclick = () => abrirMarcar();
   $('#cuadernoRail').onclick = () => cuaderno.toggle();
+  $('#conceptoRail').onclick = () => abrirConcepto();
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hist) { pencil.render(curPoem(), hist.doc); hilos(curPoem(), hist.doc, legendOf(hist.doc)); } }, 120); });
-  document.fonts?.ready.then(() => { if (hist) { pencil.render(curPoem(), hist.doc); hilos(curPoem(), hist.doc, legendOf(hist.doc)); } });
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (hist) superpuestos(hist.doc); }, 120); });
+  document.fonts?.ready.then(() => { if (hist) superpuestos(hist.doc); });
   $('#night').onclick = () => setNight(!ui.night);
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);
@@ -1181,7 +1283,7 @@ function wire() {
 
   main.addEventListener('click', (e) => {
     const c = e.target.closest('[data-campo]');
-    if (c && hist && !(ui.mk.on && e.target.closest('.w'))) editCampo(c);
+    if (c && hist && !((ui.mk.on || ui.cc.on) && e.target.closest('.w'))) editCampo(c);
   });
 
   // Botones de las tarjetas de Elaborar
@@ -1204,19 +1306,27 @@ function wire() {
     confirm: ask,
     reintegrate,
     edit,
-    marcando: () => ui.mk.on,
+    marcando: () => ui.mk.on || ui.cc.on,
   });
   // con Marcar abierto, lo que se selecciona (un toque, un recorrido, un verso) se marca al soltar
   main.addEventListener('pointerup', (e) => {
-    if (!ui.mk.on || !hist || e.target.closest?.('.mkpanel')) return;
-    if (ui.sel.words.size || ui.sel.lines.size) aplicarMarca();
+    if (!hist || e.target.closest?.('.mkpanel, .crot')) return;
+    if (!ui.sel.words.size && !ui.sel.lines.size) return;
+    if (ui.mk.on) aplicarMarca();
+    else if (ui.cc.on) aplicarConcepto();
+  });
+  // los nombres de Concepto se tocan para cambiarlos; no empiezan un gesto sobre el poema
+  main.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.crot')) e.stopPropagation(); }, true);
+  main.addEventListener('click', (e) => {
+    const x = e.target.closest?.('[data-concepto]');
+    if (x && hist) renombrarConcepto(x.dataset.concepto);
   });
 }
 
 async function setSize(n) {
   ui.size = Math.max(15, Math.min(32, n));
   document.documentElement.style.setProperty('--poem-size', ui.size + 'px');
-  if (hist) pencil.render(curPoem(), hist.doc);
+  if (hist) superpuestos(hist.doc);
   store.setSettings({ size: ui.size });
 }
 async function setNight(on) {
@@ -1242,6 +1352,8 @@ async function boot() {
   if (Array.isArray(s.etiquetasPropias)) ui.propias = s.etiquetasPropias;
   if (Array.isArray(s.ocultas)) ui.ocultas = s.ocultas;
   if (s.cuadernoAlto) cuaderno.ui.alto = s.cuadernoAlto;
+  if (Array.isArray(s.conceptosPropios)) ui.conceptosPropios = s.conceptosPropios;
+  if (s.usoConceptos) ui.usoConceptos = s.usoConceptos;
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();

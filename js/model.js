@@ -149,6 +149,8 @@ export function normalize(doc) {
   if ('entrega' in d) { const e = limpiarEntrega(d.entrega); if (e) d.entrega = e; else delete d.entrega; }
   // esquemas del Cuaderno (js/esquema.js)
   d.schemas = limpiarEsquemas(d.schemas);
+  // Concepto: titulillos, recuadros, conexiones y notas (js/conceptos.js)
+  d.notes = limpiarNotas(d.notes);
   // Lista para el alumno (js/lista.js)
   if ('lista' in d) { const l = limpiarLista(d.lista); if (l.length) d.lista = l; else delete d.lista; }
   // operadores confirmados y fundamentos de cada verso (js/fundamentos.js)
@@ -180,6 +182,23 @@ export function limpiarFundamentos(F) {
     if (Object.keys(x).length) out[k] = x;
   }
   return Object.keys(out).length ? out : null;
+}
+
+/** Clases de anotación de Concepto (js/conceptos.js). */
+export const CLASES_CONCEPTO = ['titulillo', 'recuadro', 'conexion', 'nota'];
+const limpioCorto = (s, max = 120) => (typeof s === 'string' ? s.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+
+/** Limpia doc.notes (Concepto) al abrir un documento guardado: quita lo que no se puede dibujar. */
+export function limpiarNotas(N) {
+  if (!Array.isArray(N)) return [];
+  const ids = (xs) => (Array.isArray(xs) ? xs.filter((w) => typeof w === 'string') : []);
+  return N.filter((n) => n && CLASES_CONCEPTO.includes(n.kind)).map((n) => {
+    const o = { id: typeof n.id === 'string' ? n.id : uid('c'), at: +n.at || 0, kind: n.kind, ws: ids(n.ws) };
+    if (limpioCorto(n.concepto)) o.concepto = limpioCorto(n.concepto);
+    if (limpioCorto(n.texto, 1000)) o.texto = limpioCorto(n.texto, 1000);
+    if (n.kind === 'conexion') o.ws2 = ids(n.ws2);
+    return o;
+  }).filter((n) => n.ws.length && (n.kind !== 'conexion' || n.ws2.length) && (n.kind === 'nota' ? n.texto : n.concepto));
 }
 
 /** Limpia doc.schemas al abrir un documento guardado. */

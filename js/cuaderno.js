@@ -9,7 +9,7 @@ import * as E from './esquema.js';
 import * as L from './lista.js';
 
 const PESTANAS = ['esquema', 'registro', 'lista'];
-const FILTROS = ['todo', 'lapiz', 'marcas', 'fundamentos', 'esquemas'];
+const FILTROS = ['todo', 'lapiz', 'marcas', 'conceptos', 'fundamentos', 'esquemas'];
 
 /**
  * api: { doc(), apply(label, fn), draw(), toast(msg), selWords(), clearSel(),

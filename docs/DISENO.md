@@ -230,6 +230,13 @@ Toda línea es una terna $\ell = (e, h_0, h_1)$: un estilo y, para cada punta, u
 
 Sobre la palabra (titulillo), Recuadro con nombre, Conexión con nombre, Nota. Hay un menú de conceptos (anáfora, isotopía, encabalgamiento, foricidad, condensación, imagen, sinestesia, contraste) y también se puede escribir uno libre.
 
+**Hecho (17-12-2026).** Botón Concepto en el costado; abre una paleta como la de Marcar (cerrar una abre la otra; el lápiz se apaga). Se elige qué poner y el concepto del menú (los más usados primero, contados en el navegador; «Otro…» agrega uno propio que queda en el menú), y se toca o se recorre:
+- **Sobre la palabra:** el nombre, chico y en versalitas (como pide la norma para los conceptos), encima de las palabras; si están en varios versos, encima de cada tramo. El verso toma un poco más de aire para que no toque el de arriba.
+- **Recuadro:** un marco por verso alrededor de las palabras, con el nombre en el borde de arriba.
+- **Conexión:** se recorre la primera parte, después la segunda («Cancelar» la deja). Entre versos, la línea sale por la derecha de cada parte y se curva en el margen, después de los hilos, sin cruzar el texto; en el mismo verso, un arco por debajo. El nombre va en la curva.
+- **Nota:** se recorren las palabras y se escribe el texto; un número volado queda después de la última palabra y la nota se lee debajo del poema, numerada en el orden del poema. El concepto es optativo.
+Tocar un nombre, un número o una nota permite cambiarlo; todo se deshace y viaja con el poema (`doc.notes`). Va también en el título. En el Registro: `v1–v2 titulillo (anáfora): «Bajo» «bajo»`, `v2–v3 recuadro (encabalgamiento): «…»`, `v1 conexión (contraste) v4: «tierra,» — «semilla.»`, `v0 nota 1: «dormida». Texto.`; en el Cuaderno tiene su filtro, Conceptos. Lógica pura en `js/conceptos.js`; el dibujo, en `conceptosVista` (`js/render.js`). Pendiente: llevar los conceptos al PDF de la devolución y al Registro en LaTeX.
+
 ## Cuaderno (panel inferior, pantalla dividida)
 
 Una línea divisoria que se arrastra. Tres pestañas:

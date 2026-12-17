@@ -461,3 +461,27 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 .chip.val.conversar { border-color: #b07a2a; color: #b07a2a; }
 .w.destello { animation: destello 1.6s ease-out; }
 @keyframes destello { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--drop) 55%, transparent); background-color: color-mix(in srgb, var(--drop) 25%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
+/* ---------- Concepto: titulillo, recuadro, conexión, nota (js/conceptos.js) ---------- */
+:root { --concepto: #2c6e72; }
+:root[data-theme=dark] { --concepto: #7cc3c6; }
+.poem .line.rotulada, .poem .l0.rotulada { padding-top: .55em; }
+.poem .conceptos { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.poem .conceptos.tenue { opacity: .35; }
+.poem .conceptos svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.conceptos .crec { fill: none; stroke: var(--concepto); stroke-width: 1.2; }
+.conceptos .ccon { fill: none; stroke: var(--concepto); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.conceptos .cpto { fill: var(--concepto); }
+.conceptos .crot { position: absolute; pointer-events: auto; cursor: pointer; white-space: nowrap; font: 600 10.5px/1.25 var(--sans); letter-spacing: .04em; font-variant: small-caps; color: var(--concepto); background: var(--bg); border-radius: 3px; padding: 0 3px; max-width: 16em; overflow: hidden; text-overflow: ellipsis; }
+.conceptos .crot.tit { transform: translate(-50%, -100%); background: transparent; text-shadow: 0 0 2px var(--bg), 0 0 2px var(--bg); }
+.conceptos .crot.rec { transform: translate(0, -60%); }
+.conceptos .crot.con { transform: translate(-50%, -50%); }
+.conceptos .crot.con.lado { transform: translate(0, -50%); background: transparent; text-shadow: 0 0 2px var(--bg), 0 0 2px var(--bg); }
+.conceptos .crot.nota { font: 600 11px/1 var(--sans); font-variant: normal; padding: 0 1px; background: transparent; }
+.notas { margin: 8px 0 0; padding: 8px 0 0 calc(2.6 * var(--poem-size)); list-style: none; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); color: var(--ink); }
+.notas li { cursor: pointer; margin: 2px 0; }
+.notas .nn { display: inline-block; min-width: 1.4em; font-weight: 600; color: var(--concepto); }
+.notas .nq { color: var(--mute); }
+.notas .nc { color: var(--concepto); font-variant: small-caps; }
+@media (max-width: 700px) { .notas { padding-left: calc(2 * var(--poem-size)); } }
+.ccpanel select { height: 32px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
