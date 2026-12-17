@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Sala — maqueta</title>
+<style>
+  :root{
+    --paper:#fbfaf7; --ink:#1d1d1f; --mute:#6e6e73; --line:#e6e3dc;
+    --seal:#f3e3c4; --accent:#7a4b1e; --ok:#2f6b3a; --no:#9a3b2e; --hi:#f6d98a; --lav:#e4e1f5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:15px/1.5 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);display:flex}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px}
+  button:hover{border-color:var(--ink)}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.ghost{border-color:transparent;background:transparent}
+  input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+
+  /* barra lateral */
+  aside{width:240px;flex:none;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto;background:#f5f3ee}
+  .brand{font-weight:600;padding:0 8px 12px}
+  .brand small{display:block;font-weight:400;color:var(--mute)}
+  .sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:14px 8px 4px}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .nav:hover{background:#ebe8e1}
+  .nav.on{background:var(--ink);color:#fff}
+  .badge{font-size:11px;background:var(--accent);color:#fff;border-radius:10px;padding:0 6px}
+  .me{margin-top:auto;padding:10px 8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+
+  main{flex:1;display:flex;flex-direction:column;min-width:0}
+  header.top{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff}
+  header.top h1{font-size:16px;margin:0;flex:1}
+  .bell{position:relative}
+  .bell .badge{position:absolute;top:-6px;right:-6px}
+
+  /* vista de poema */
+  .view{flex:1;overflow:auto;position:relative}
+  .poem-card{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:16px 28px 12px;box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
+  .poem-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .poem-head .title{font-family:Georgia,serif;font-size:20px;margin-right:auto}
+  .vtab{padding:2px 9px;font-size:13px}
+  .vtab.on{background:var(--ink);color:#fff}
+  .poem{font-family:Georgia,serif;font-size:19px;line-height:1.65;max-width:640px}
+  .verse{display:flex;gap:10px}
+  .vn{width:20px;flex:none;color:var(--mute);font:12px/2.4 system-ui;text-align:right;cursor:pointer}
+  .w{cursor:pointer;border-radius:3px;padding:0 1px}
+  .w:hover{background:var(--seal)}
+  .w.sel{background:var(--hi)}
+  .w.hl{background:var(--lav)}
+  .stanza-gap{height:12px}
+  .anchor-hint{font-size:13px;color:var(--mute);margin-top:6px}
+
+  .thread{padding:16px 28px 160px;max-width:760px}
+  .msg{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff}
+  .msg .who{font-weight:600}
+  .msg .meta{font-size:12px;color:var(--mute)}
+  .chip{display:inline-block;font-size:12px;border-radius:10px;padding:0 8px;margin-right:4px;border:1px solid var(--line);background:#fff}
+  .chip.anc{background:var(--lav);border-color:transparent;cursor:pointer}
+  .chip.up{color:var(--ok)} .chip.down{color:var(--no)} .chip.mark{color:var(--accent)}
+  .chip.st{background:#f0efe9}
+  .tool-card{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;display:flex;gap:10px;align-items:center}
+  .tool-card b{font-weight:600}
+  .amend{margin-top:6px;border-left:3px solid var(--accent);padding:4px 10px;background:#fff;font-family:Georgia,serif}
+  .op{font-family:system-ui;font-weight:700;color:var(--accent);margin-right:6px}
+
+  /* compositor */
+  .composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 20px;display:flex;flex-direction:column;gap:8px}
+  .quick{display:flex;gap:6px;flex-wrap:wrap}
+  .quick .on{background:var(--ink);color:#fff}
+  .row{display:flex;gap:8px}
+  .row input,.row textarea{flex:1}
+  .amend-box{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+  .amend-box.show{display:flex}
+
+  /* paneles */
+  .drawer{position:fixed;top:0;right:0;width:360px;height:100%;background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.08);transform:translateX(100%);transition:transform .25s;z-index:20;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .drawer header h2{font-size:15px;margin:0;flex:1}
+  .drawer .body{overflow:auto;padding:12px 16px;flex:1}
+  .app{display:block;width:100%;text-align:left;margin-bottom:6px}
+  .notif{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .notif.new{font-weight:600}
+  .notif small{display:block;color:var(--mute);font-weight:400}
+
+  /* encuentro */
+  .meet{background:var(--ink);color:#fff;padding:10px 20px;display:none;align-items:center;gap:14px;flex-wrap:wrap}
+  .meet.show{display:flex}
+  .meet .ph{opacity:.45;font-size:13px}
+  .meet .ph.on{opacity:1;font-weight:600}
+  .meet .timer{font-variant-numeric:tabular-nums;font-size:18px;margin-left:auto}
+  .meet button{background:transparent;color:#fff;border-color:#555}
+  .guide{background:var(--seal);padding:10px 28px;font-size:14px;display:none}
+  .guide.show{display:block}
+
+  /* bolsa */
+  .pool{padding:24px 28px;max-width:860px}
+  .pool h2{font-size:18px;margin:0 0 4px}
+  .pool p.lead{color:var(--mute);margin:0 0 16px}
+  .balance{display:inline-block;background:var(--seal);border-radius:10px;padding:4px 12px;margin-bottom:16px}
+  .pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:16px;align-items:flex-start}
+  .pcard .excerpt{font-family:Georgia,serif;flex:1;white-space:pre-line}
+  .pcard .side{width:220px;flex:none;font-size:13px;display:flex;flex-direction:column;gap:6px}
+
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;max-width:340px}
+  .toast.show{opacity:1;transform:none}
+
+  @media print{
+    aside,header.top,.composer,.meet,.guide,.drawer,.toast,.vtab,.poem-head button{display:none!important}
+    body{display:block} .view{overflow:visible} .poem-card{position:static;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">La Sala<small>Laboratorio del Poeta</small></div>
+  <div class="sec">Salas</div>
+  <div class="nav on" data-go="poema" data-poem="lampara"># taller-jueves <span class="badge">3</span></div>
+  <div class="nav" data-go="poema" data-poem="rio"># mentoría-grupal</div>
+  <div class="sec">Encuentros</div>
+  <div class="nav" data-go="encuentro">Ana + Luis · en vivo</div>
+  <div class="sec">Bolsa de poemas</div>
+  <div class="nav" data-go="bolsa">Poemas que esperan <span class="badge" id="poolCount">4</span></div>
+  <div class="sec">Mensajes directos</div>
+  <div class="nav" data-go="poema" data-poem="rio">Luis Ferrer</div>
+  <div class="nav" data-go="poema" data-poem="lampara">Lisandro (mentor)</div>
+  <div class="me">Conectada como <b>Ana Ruiz</b> · alumna</div>
+</aside>
+
+<main>
+  <header class="top">
+    <h1 id="topTitle"># taller-jueves</h1>
+    <button id="btnMeet">Iniciar Encuentro</button>
+    <button id="btnTools">Herramientas</button>
+    <button class="bell" id="btnBell">Avisos <span class="badge" id="bellCount">2</span></button>
+  </header>
+
+  <div class="meet" id="meet">
+    <span class="ph" data-ph="0">1 · Cada uno el suyo</span>
+    <span class="ph" data-ph="1">2 · Ana revisa a Luis</span>
+    <span class="ph" data-ph="2">3 · Luis revisa a Ana</span>
+    <span class="ph" data-ph="3">4 · Registro y PDF</span>
+    <span class="timer" id="timer">15:00</span>
+    <button id="nextPh">Siguiente fase</button>
+    <button id="endMeet">Salir</button>
+  </div>
+  <div class="guide" id="guide"></div>
+
+  <div class="view" id="view"></div>
+</main>
+
+<div class="drawer" id="drTools">
+  <header><h2>Herramientas del Campus</h2><button class="ghost" data-close>Cerrar</button></header>
+  <div class="body">
+    <input id="toolSearch" placeholder="Buscar herramienta" style="width:100%;margin-bottom:10px">
+    <div id="toolList"></div>
+  </div>
+</div>
+<div class="drawer" id="drBell">
+  <header><h2>Avisos</h2><button class="ghost" data-close>Cerrar</button></header>
+  <div class="body" id="notifList"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const APPS=["Revisar el poema","Checklist","El orden","Elegir","Cadena","Un poema, tres veces","Perseguidor de atributos","Combinar palabras","Rueda mágica","Desarrollar el verso","Desbloqueador de rutina","Ordenar los versos","Cambiar de lugar","Clasificar el contenido","Red semántica","Presuposición y sobreentendido","Escena / suceso","Roles actanciales","Cartografía","Foricidad","Líneas isotópicas","Energía","Sinfonía","Regular","Valorar las palabras","Regulador de intensidad","Imaginador","Tres gramáticas","Retórica","Premisa generativa","Cortar y pegar versos","Separar estrofas","Encabalgar","Signos de puntuación","Hablar","Extracción compositiva","Integración","Limpiar el escritorio","Versiones","Permutar","La voz","Figuras","Constitución de hilos","Distribución","Anchura y profundidad","Capas","Árbol","Operadores","Acoplamiento","Inversión de escala","Nexos","Progresiones","Reconexiones","Una constelación de poemas","Librería"];
+const OPS={"−":"Supresión","+":"Adición","↦":"Sustitución","↔":"Permutación","¬":"Negación","/":"Corte","⌒":"Unión"};
+const PEOPLE={ana:{n:"Ana Ruiz",c:"#7a4b1e"},luis:{n:"Luis Ferrer",c:"#2f5d7a"},lis:{n:"Lisandro",c:"#3d3d3f"},tool:{n:"Herramienta",c:"#8a8a8e"}};
+const ME="ana";
+
+const POEMS={
+  lampara:{title:"Lámpara",author:"ana",room:"# taller-jueves",
+    versions:[
+      ["Brillando en mi habitación","Mística melodía de tu piel","Antorcha hecha caricia","","¿Hacia dónde va el amor","cuando los cuerpos gritan?"],
+      ["Brilla en mi habitación,","la lámpara de tu piel.","","¿Hacia dónde va el amor","cuando los cuerpos gritan?"],
+      ["Brilla en mi habitación,","la lámpara de tu piel.","","¿Hacia dónde va el amor","cuando sale de los cuerpos?"]
+    ],
+    registro:["","«Melodía» no se filma. Una lámpara, sí.","Quería que el amor se moviera, no que hiciera ruido."],
+    msgs:[
+      {who:"luis",v:0,a:[1,0,2],kind:"down",text:"«Mística melodía» no la veo. Es un adjetivo sobre un sonido.",st:"resuelto por supresión"},
+      {who:"lis",v:0,a:[1,1,1],kind:"amend",op:"↦",from:"melodía",to:"lámpara",text:"Algo que se pueda filmar.",st:"aceptada en v2"},
+      {who:"ana",v:1,a:null,kind:"tool",tool:"Imaginador",text:"Pasé «lámpara de tu piel» por el Imaginador: la piel como fuente de luz, no como objeto iluminado."},
+      {who:"luis",v:1,a:[1,1,2],kind:"up",text:"Ahora se ve. La piel encendida."},
+      {who:"luis",v:1,a:[4,2,3],kind:"q",text:"¿Los cuerpos «gritan»? Me saca de la luz del principio.",st:"respondido por reescritura"},
+      {who:"luis",v:2,a:[4,1,1],kind:"mark",text:"«sale» hace del amor algo que se mueve: tiene dirección, como la luz."}
+    ]},
+  rio:{title:"El río de abajo",author:"luis",room:"# mentoría-grupal",
+    versions:[["El río de abajo no tiene nombre,","lo nombran las piedras","cuando el agua se va.","","Yo bajo cada tarde","a escuchar cómo se olvida."]],
+    registro:[""],
+    msgs:[{who:"ana",v:0,a:[1,0,3],kind:"mark",text:"Las piedras nombran: personificación sostenida. Funciona porque no la explicás."}]}
+};
+
+const POOL=[
+  {id:"p1",title:"Sal",author:"Marta G.",ex:"La sal de tu nombre\nse queda en mis manos\ncomo un mar que no vuelve.",asks:["imagen","último verso"],tool:"Imaginador",due:"vence en 3 días",state:"libre"},
+  {id:"p2",title:"Inventario",author:"Pablo S.",ex:"Tengo una silla,\nuna taza rota,\nuna tarde entera para no llamarte.",asks:["corte de verso"],tool:"Encabalgar",due:"vence en 5 días",state:"libre"},
+  {id:"p3",title:"Domingo",author:"Julia P.",ex:"Los domingos tienen\nel color de la ropa tendida\ny el ruido de nadie.",asks:["orden","título"],tool:"Ordenar los versos",due:"vence mañana",state:"libre"},
+  {id:"p4",title:"Fiebre",author:"Tomás L.",ex:"Arde la casa\npor dentro de las paredes\ny nadie llama a nadie.",asks:["intensidad"],tool:"Regulador de intensidad",due:"vence en 6 días",state:"libre"}
+];
+
+let NOTIFS=[
+  {t:"Luis señaló el verso 5 de «Lámpara»: Interesante",s:"hace 2 min",new:true},
+  {t:"Luis te invita a un Encuentro el jueves a las 19 h",s:"hace 1 h",new:true},
+  {t:"Lisandro propuso ↦ en el verso 2 de «Lámpara»",s:"ayer",new:false}
+];
+
+let state={view:"poema",poem:"lampara",ver:2,sel:null,kind:null,meetPh:-1};
+let pendingTool=null, timerInt=null, secs=900;
+const $=s=>document.querySelector(s);
+
+function av(w){const p=PEOPLE[w];return `<div class="av" style="background:${p.c}">${p.n[0]}</div>`}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function words(line){return line.split(/\s+/).filter(Boolean)}
+function anchorText(P,v,a){if(!a)return"poema entero";const line=P.versions[v][a[0]]||"";return words(line).slice(a[1],a[2]+1).join(" ")}
+function verseNo(P,v,i){let n=0;for(let k=0;k<=i;k++)if(P.versions[v][k]!=="")n++;return n}
+
+function render(){
+  if(state.view==="bolsa")return renderPool();
+  renderPoem();
+}
+
+function renderPoem(){
+  const P=POEMS[state.poem], V=P.versions[state.ver];
+  $("#topTitle").textContent=P.room+" · «"+P.title+"»";
+  let html=`<div class="poem-card"><div class="poem-head"><span class="title">«${P.title}» · ${PEOPLE[P.author].n}</span>`;
+  P.versions.forEach((_,k)=>html+=`<button class="vtab ${k===state.ver?"on":""}" data-ver="${k}">v${k+1}</button>`);
+  html+=`<button id="openRev">Abrir en Revisar el poema</button><button id="pdf">PDF</button></div><div class="poem">`;
+  V.forEach((line,i)=>{
+    if(line===""){html+=`<div class="stanza-gap"></div>`;return}
+    html+=`<div class="verse"><span class="vn" data-line="${i}">${verseNo(P,state.ver,i)}</span><span>`;
+    words(line).forEach((w,j)=>{
+      const s=state.sel&&state.sel[0]===i&&j>=state.sel[1]&&j<=state.sel[2];
+      html+=`<span class="w ${s?"sel":""}" data-i="${i}" data-j="${j}">${esc(w)}</span> `});
+    html+=`</span></div>`});
+  html+=`</div><div class="anchor-hint">${state.sel?`Ancla: verso ${verseNo(P,state.ver,state.sel[0])} · «${esc(anchorText(P,state.ver,state.sel))}» <button class="ghost" id="clearSel">quitar</button>`:"Tocá una palabra (y otra del mismo verso con Mayúsculas) o el número de un verso para anclar el comentario."}</div>`;
+  if(P.registro[state.ver])html+=`<div class="anchor-hint"><b>Registro v${state.ver}→v${state.ver+1}:</b> «${esc(P.registro[state.ver])}»</div>`;
+  html+=`</div><div class="thread">`;
+  P.msgs.forEach((m,idx)=>{html+=renderMsg(P,m,idx)});
+  html+=`</div>`;
+  html+=composer();
+  $("#view").innerHTML=html;
+  bindPoem();
+}
+
+function renderMsg(P,m,idx){
+  const lab={up:["up","Funciona"],down:["down","No funciona"],mark:["mark","Interesante"],q:["","Pregunta"],amend:["mark","Enmienda"],tool:["","Herramienta"],text:["",""]}[m.kind];
+  let anc=m.a?`<span class="chip anc" data-hl="${idx}">v${m.v+1} · verso ${verseNo(P,m.v,m.a[0])} · «${esc(anchorText(P,m.v,m.a))}»</span>`:"";
+  let body=`<div>${esc(m.text||"")}</div>`;
+  if(m.kind==="amend")body=`<div class="amend"><span class="op">${m.op}</span>${OPS[m.op]}: «${esc(m.from||"")}» → «${m.op==="−"?"∅":esc(m.to||"∅")}»</div>`+body+
+    (P.author===ME&&!m.st?`<div style="margin-top:6px"><button class="primary" data-accept="${idx}">Aceptar y crear versión</button> <button data-reject="${idx}">Descartar</button></div>`:"");
+  if(m.kind==="tool")body=`<div class="tool-card"><b>${esc(m.tool)}</b><span style="flex:1;color:var(--mute);font-size:13px">resultado compartido · se abre en el mismo estado</span><button data-opentool="${esc(m.tool)}">Abrir</button></div>`+body;
+  return `<div class="msg">${av(m.who)}<div style="flex:1"><div><span class="who">${PEOPLE[m.who].n}</span> <span class="meta">${m.time||""}</span></div>
+    <div style="margin:2px 0">${lab[1]?`<span class="chip ${lab[0]}">${lab[1]}</span>`:""}${anc}${m.st?`<span class="chip st">${m.st}</span>`:""}</div>${body}</div></div>`;
+}
+
+function composer(){
+  const b=(k,t)=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`;
+  return `<div class="composer">
+   <div class="quick">${b("up","Funciona")}${b("down","No funciona")}${b("mark","Interesante")}${b("q","Pregunta")}${b("amend","Ω Enmienda")}<button id="qTool">Compartir herramienta</button>
+   ${pendingTool?`<span class="chip">Adjunta: ${esc(pendingTool)} <a href="#" id="rmTool">quitar</a></span>`:""}</div>
+   <div class="amend-box ${state.kind==="amend"?"show":""}"><select id="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k==="↦"?"selected":""}>${k} ${v}</option>`).join("")}</select>
+     <span>«${state.sel?esc(anchorText(POEMS[state.poem],state.ver,state.sel)):"elegí un ancla"}» →</span><input id="to" placeholder="texto nuevo (vacío en la supresión)"></div>
+   <div class="row"><input id="txt" placeholder="Escribí tu lectura…"><button class="primary" id="send">Enviar</button></div></div>`;
+}
+
+function bindPoem(){
+  const P=POEMS[state.poem];
+  document.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{state.ver=+b.dataset.ver;state.sel=null;render()});
+  document.querySelectorAll(".w").forEach(w=>w.onclick=e=>{
+    const i=+w.dataset.i,j=+w.dataset.j;
+    if(e.shiftKey&&state.sel&&state.sel[0]===i)state.sel=[i,Math.min(state.sel[1],j),Math.max(state.sel[2],j)];
+    else state.sel=[i,j,j];
+    render()});
+  document.querySelectorAll(".vn").forEach(v=>v.onclick=()=>{const i=+v.dataset.line;state.sel=[i,0,words(P.versions[state.ver][i]).length-1];render()});
+  const cs=$("#clearSel");if(cs)cs.onclick=()=>{state.sel=null;render()};
+  document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{state.kind=state.kind===b.dataset.kind?null:b.dataset.kind;keep(render)});
+  document.querySelectorAll("[data-hl]").forEach(c=>{
+    const m=P.msgs[+c.dataset.hl];
+    c.onmouseenter=()=>{if(m.v!==state.ver)return;document.querySelectorAll(`.w[data-i="${m.a[0]}"]`).forEach(w=>{const j=+w.dataset.j;if(j>=m.a[1]&&j<=m.a[2])w.classList.add("hl")})};
+    c.onmouseleave=()=>document.querySelectorAll(".w.hl").forEach(w=>w.classList.remove("hl"));
+    c.onclick=()=>{state.ver=m.v;state.sel=m.a.slice();render()}});
+  $("#send").onclick=send;
+  $("#txt").onkeydown=e=>{if(e.key==="Enter")send()};
+  $("#qTool").onclick=()=>openDrawer("#drTools");
+  const rt=$("#rmTool");if(rt)rt.onclick=e=>{e.preventDefault();pendingTool=null;render()};
+  $("#openRev").onclick=()=>{toast("Se abre «"+P.title+"» v"+(state.ver+1)+" en Revisar el poema. Al volver, sus marcas llegan como comentarios anclados.");
+    setTimeout(()=>{P.msgs.push({who:"tool",v:state.ver,a:[0,0,0],kind:"mark",text:"Revisar el poema: figura en el verso 1; el verbo abre el poema en presente."});render();scrollEnd()},1400)};
+  $("#pdf").onclick=()=>window.print();
+  document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>accept(+b.dataset.accept));
+  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>{P.msgs[+b.dataset.reject].st="descartada";render()});
+  document.querySelectorAll("[data-opentool]").forEach(b=>b.onclick=()=>toast("Se abriría «"+b.dataset.opentool+"» con el mismo poema y el mismo estado."));
+}
+function keep(fn){const v=$("#txt")?.value;fn();if(v&&$("#txt"))$("#txt").value=v}
+function scrollEnd(){const v=$("#view");v.scrollTop=v.scrollHeight}
+
+function send(){
+  const P=POEMS[state.poem],txt=$("#txt").value.trim();
+  let m={who:ME,v:state.ver,a:state.sel?state.sel.slice():null,kind:state.kind||"text",text:txt,time:"ahora"};
+  if(state.kind==="amend"){
+    if(!state.sel)return toast("Una enmienda necesita un ancla: tocá una palabra o un verso.");
+    m.op=$("#op").value;m.from=anchorText(P,state.ver,state.sel);m.to=$("#to").value.trim();
+  }
+  if(pendingTool){m.kind="tool";m.tool=pendingTool;pendingTool=null}
+  if(!txt&&!["up","down","mark","amend","tool"].includes(m.kind))return;
+  P.msgs.push(m);state.kind=null;
+  if(P.author!==ME)toast("Aviso enviado a "+PEOPLE[P.author].n+": «"+PEOPLE[ME].n+" comentó tu poema»");
+  render();scrollEnd();
+}
+
+function accept(idx){
+  const P=POEMS[state.poem],m=P.msgs[idx],base=P.versions[m.v].slice();
+  const [i,j1,j2]=m.a;let ws=words(base[i]);
+  switch(m.op){
+    case"↦":ws.splice(j1,j2-j1+1,...words(m.to));base[i]=ws.join(" ");break;
+    case"−":ws.splice(j1,j2-j1+1);base[i]=ws.join(" ");break;
+    case"+":ws.splice(j2+1,0,...words(m.to));base[i]=ws.join(" ");break;
+    case"/":base.splice(i,1,ws.slice(0,j2+1).join(" "),ws.slice(j2+1).join(" "));break;
+    case"⌒":if(base[i+1]!==undefined&&base[i+1]!==""){base.splice(i,2,base[i]+" "+base[i+1])}break;
+    case"↔":ws.splice(j1,j2-j1+1,...words(m.to||m.from).reverse());base[i]=ws.join(" ");break;
+    case"¬":ws.splice(j1,0,"no");base[i]=ws.join(" ");break;
+  }
+  P.versions.push(base);P.registro.push("");
+  // transporte de anclas: compara el tramo anclado en la versión vieja y en la nueva
+  const nv=P.versions.length-1;
+  P.msgs.forEach((c,k)=>{if(k===idx||c.st||!c.a||c.v!==m.v)return;
+    const before=anchorText(P,c.v,c.a),after=anchorText(P,nv,c.a);
+    if(before===after){c.v=nv}else c.st="respondido por reescritura"});
+  m.st="aceptada en v"+(nv+1);
+  P.registro[nv-1]=prompt("Registro: ¿por qué aceptaste este cambio? (una línea)","")||"";
+  state.ver=nv;state.sel=null;
+  toast("Versión v"+(nv+1)+" creada."+(m.who!==ME?" Aviso a "+PEOPLE[m.who].n+": «tu enmienda ahora es parte del poema»":""));
+  render();
+}
+
+/* Bolsa */
+let given=2,received=3;
+function renderPool(){
+  $("#topTitle").textContent="Bolsa de poemas";
+  let h=`<div class="pool"><h2>Poemas que esperan lectura</h2><p class="lead">Tomá uno, trabajalo con la herramienta sugerida y entregalo. El autor recibe el aviso.</p>
+  <div class="balance">Tu balance: dadas ${given} · recibidas ${received} · β = ${given-received}</div>`;
+  POOL.forEach(p=>{h+=`<div class="pcard"><div class="excerpt"><b style="font-family:system-ui">«${p.title}»</b> · <span style="font-family:system-ui;color:var(--mute)">${p.author}</span>\n${esc(p.ex)}</div>
+   <div class="side"><div>Pide: ${p.asks.map(a=>`<span class="chip">${a}</span>`).join("")}</div><div>Herramienta: <b>${p.tool}</b></div><div style="color:var(--mute)">${p.due}</div>
+   ${p.state==="libre"?`<button class="primary" data-take="${p.id}">Tomar</button>`:p.state==="tomado"?`<button data-deliver="${p.id}">Entregar</button><span style="color:var(--mute)">Reservado para vos</span>`:`<span class="chip up">Entregado</span>`}</div></div>`});
+  $("#view").innerHTML=h+`</div>`;
+  document.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>{const p=POOL.find(x=>x.id===b.dataset.take);p.state="tomado";toast("Tomaste «"+p.title+"». Aviso a "+p.author+": «tu poema fue tomado»");render()});
+  document.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>{const p=POOL.find(x=>x.id===b.dataset.deliver);p.state="entregado";given++;
+    $("#poolCount").textContent=POOL.filter(x=>x.state==="libre").length;toast("Entregaste «"+p.title+"». "+p.author+" recibe el aviso: «llegó una entrega»");render()});
+}
+
+/* Encuentro */
+const GUIDES=[
+  "Fase 1 · Cada uno revisa su poema. Elegí una herramienta del Campus y trabajá solo tu texto. No mires el del otro todavía.",
+  "Fase 2 · Guion de mentor (Ana → «El río de abajo»): 1) Decí qué ves, sin juzgar. 2) Señalá lo que funciona. 3) Una sola pregunta. 4) Como mucho dos enmiendas, con operador.",
+  "Fase 3 · Guion de mentor (Luis → «Lámpara»): 1) Decí qué ves, sin juzgar. 2) Señalá lo que funciona. 3) Una sola pregunta. 4) Como mucho dos enmiendas, con operador. Las enmiendas de Luis quedan pendientes hasta que Ana las acepte.",
+  "Fase 4 · Cada uno escribe la línea del Registro y descarga el PDF: versión inicial, versión final y enmiendas con su autor."
+];
+function setPhase(ph){
+  state.meetPh=ph;$("#meet").classList.add("show");$("#guide").classList.add("show");$("#guide").textContent=GUIDES[ph];
+  document.querySelectorAll(".ph").forEach(e=>e.classList.toggle("on",+e.dataset.ph===ph));
+  secs=[900,1200,1200,300][ph];
+  if(ph===1){state.poem="rio";state.ver=0}
+  if(ph===2||ph===0){state.poem="lampara";state.ver=POEMS.lampara.versions.length-1}
+  if(ph===3){$("#nextPh").textContent="Descargar PDF"}else $("#nextPh").textContent="Siguiente fase";
+  state.view="poema";state.sel=null;render();
+}
+function tick(){secs=Math.max(0,secs-1);$("#timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")}
+function startMeet(){setPhase(0);clearInterval(timerInt);timerInt=setInterval(tick,1000);toast("Luis se unió al Encuentro.")}
+$("#btnMeet").onclick=startMeet;
+$("#nextPh").onclick=()=>{if(state.meetPh<3)setPhase(state.meetPh+1);else window.print()};
+$("#endMeet").onclick=()=>{$("#meet").classList.remove("show");$("#guide").classList.remove("show");clearInterval(timerInt);state.meetPh=-1};
+
+/* navegación */
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{
+  if(n.dataset.go==="encuentro")return startMeet();
+  state.view=n.dataset.go;if(n.dataset.poem){state.poem=n.dataset.poem;state.ver=POEMS[state.poem].versions.length-1;state.sel=null}
+  render();document.querySelectorAll(".nav").forEach(x=>x.classList.remove("on"));n.classList.add("on")});
+
+/* paneles */
+function openDrawer(id){document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));$(id).classList.add("open")}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".drawer").classList.remove("open"));
+$("#btnTools").onclick=()=>openDrawer("#drTools");
+function renderTools(q=""){
+  $("#toolList").innerHTML=APPS.filter(a=>a.toLowerCase().includes(q.toLowerCase())).map(a=>`<button class="app" data-app="${a}">${a}</button>`).join("");
+  document.querySelectorAll("[data-app]").forEach(b=>b.onclick=()=>{pendingTool=b.dataset.app;$("#drTools").classList.remove("open");state.view="poema";render();toast("«"+pendingTool+"» queda adjunta. Escribí qué viste y enviá.")});
+}
+$("#toolSearch").oninput=e=>renderTools(e.target.value);renderTools();
+$("#btnBell").onclick=()=>{openDrawer("#drBell");
+  $("#notifList").innerHTML=NOTIFS.map(n=>`<div class="notif ${n.new?"new":""}">${esc(n.t)}<small>${n.s}</small></div>`).join("");
+  NOTIFS.forEach(n=>n.new=false);$("#bellCount").style.display="none"};
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),3600)}
+
+render();
+</script>
+</body>
+</html>

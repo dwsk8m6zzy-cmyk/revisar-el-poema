@@ -299,7 +299,103 @@ La Sala es, en una frase, **un pull request para poemas, dentro de una comunidad
 
 ---
 
-## 9. Preguntas abiertas
+## 9. Tres modos de uso
+
+La Sala no es solo un canal de grupo. Tiene tres modos, y los tres trabajan sobre el mismo objeto: el poema con su Registro.
+
+### 9.1 Pantalla: el poema fijo arriba, la conversación debajo
+
+```
+┌───────────────────────────────────────────────┐
+│  «Lámpara» · Ana · v3      [v1][v2][v3]  PDF  │  ← fijo (sticky)
+│  Brilla en mi habitación,                     │
+│  la lámpara de tu piel.                       │  ← cada palabra se toca
+│  ¿Hacia dónde va el amor ...                  │
+├───────────────────────────────────────────────┤
+│  Luis · verso 2 · «lámpara» · Funciona        │
+│  Ana  · Herramienta: Imaginador  [abrir]      │  ← scroll
+│  Luis · ↦ «tu piel» → «tus manos»  [Aceptar]  │
+├───────────────────────────────────────────────┤
+│ [Funciona][No funciona][Interesante][?][Ω][⚒] │  ← botones
+└───────────────────────────────────────────────┘
+```
+
+Tocar una palabra o un verso fija el ancla, y el botón elegido produce la intervención. Los tres primeros botones son los mismos que ya usan las aplicaciones del Campus (*Funciona, No funciona, Interesante*), así que el alumno ya los conoce.
+
+### 9.2 Modo Encuentro (de a dos, en vivo)
+
+Dos alumnos se citan, suben un poema cada uno y siguen un guion con tiempos:
+
+$$
+\mathcal{E}(A,B) = \underbrace{\big(A \circlearrowleft P^A \;\|\; B \circlearrowleft P^B\big)}_{\text{1. cada uno el suyo}}
+\;\to\;
+\underbrace{A \rightarrow P^B}_{\text{2. A mentor de B}}
+\;\to\;
+\underbrace{B \rightarrow P^A}_{\text{3. B mentor de A}}
+\;\to\;
+\underbrace{R^A,\ R^B,\ \mathrm{PDF}}_{\text{4. registro}}
+$$
+
+- $\circlearrowleft$ es la autorrevisión, $\|$ significa en paralelo y $\rightarrow$ es revisar el poema del otro.
+- En la fase 1 cada uno elige una herramienta del Campus y trabaja su propio poema.
+- En las fases 2 y 3, el que hace de mentor recibe un **guion de mentor** (qué preguntar y en qué orden). Así aprende también a enseñar, que es la otra mitad del Laboratorio («Quiero enseñar a escribir»).
+- **Edición colaborativa con mano prestada:** los dos ven el poema y los cursores en tiempo real, pero lo que escribe el invitado entra como enmienda pendiente, con su operador, y el autor la acepta con un toque. Se edita a la vez sin perder la autoría.
+- Al cerrar, cada uno descarga el PDF: versión inicial, versión final, enmiendas con su autor y la línea del Registro.
+- Puede haber audio o video (una llamada) o ser solo por escrito.
+
+### 9.3 Modo Bolsa (asíncrono, cuando hay tiempo libre)
+
+Una base de poemas que esperan lectura. Cada poema declara qué pide:
+
+$$
+b = (P_k,\ \text{pide} \subseteq M,\ \text{herramienta sugerida},\ \text{plazo})
+$$
+
+Por ejemplo: *pide: imagen, último verso; herramienta: Imaginador*. Quien tiene un rato **toma** un poema (queda reservado para esa persona), lo trabaja con la herramienta y lo **entrega**. El autor recibe la notificación, como en Slack.
+
+Se lleva una cuenta de reciprocidad:
+
+$$
+\beta(u) = \#\,\text{entregas hechas}(u) \;-\; \#\,\text{entregas recibidas}(u)
+$$
+
+Con $\beta(u) < 0$ se puede seguir participando, pero los poemas propios quedan más atrás en la cola. Es la regla de «dar antes de recibir» convertida en un número visible.
+
+### 9.4 Notificaciones
+
+Como en Slack, pero sobre el poema y no sobre el canal:
+
+| Evento | Texto |
+|---|---|
+| intervención anclada | «Luis señaló el verso 2 de *Lámpara*: Funciona» |
+| enmienda | «Luis propone $\mapsto$ en el verso 2» |
+| enmienda aceptada | «Ana aceptó tu enmienda: ahora es parte de la v3» |
+| Bolsa | «Tu poema fue tomado» · «Llegó una entrega» |
+| Encuentro | «Luis te invita a un Encuentro el jueves a las 19 h» · «Empieza en 10 min» |
+| versión nueva | «Ana publicó la v3: 2 de tus comentarios quedaron respondidos por reescritura» |
+
+Con resumen diario opcional y horario de silencio.
+
+---
+
+## 10. Lo que no hace ninguna otra plataforma (y encaja con el Laboratorio)
+
+1. **La herramienta como mensaje.** El resultado de una aplicación (*Imaginador*, *Red semántica*, *Encabalgar*) se comparte como una tarjeta que el otro abre en el mismo estado y puede seguir trabajando. No es una captura: es la herramienta viva.
+2. **Recetas: cadenas de herramientas.** Un alumno comparte un procedimiento, por ejemplo *Desbloqueador de rutina → Imaginador → Encabalgar → Revisar el poema*, y otro lo aplica a su poema. El método se vuelve transferible entre pares.
+3. **La propuesta con operador** ($\Omega$) y **el crédito de la enmienda**: se sabe quién propuso cada cambio que quedó en el poema.
+4. **El comentario que sigue al verso** entre versiones ($\varphi_k$).
+5. **Lectura a ciegas** antes de ver las otras lecturas.
+6. **Guion de mentor** para el alumno que revisa a otro: mentoría entre pares con estructura.
+7. **Lectura en voz alta anclada** (con *Hablar*): se graba el poema y se comenta la respiración, la pausa o el corte en un verso preciso del audio.
+8. **Consigna verificable** en la Pizarra: el ejercicio de la semana tiene restricciones formales («sin adjetivos», «último verso sin verbo») que la herramienta comprueba sola.
+9. **Antes y después automático:** del Registro salen el PDF y la lámina, listos para la Mesa pública o para Instagram, con consentimiento.
+10. **Sin «me gusta».** Solo intervenciones que enseñan algo, y un mapa de oficio en lugar de un ranking.
+11. **Tres niveles de privacidad por poema:** borrador (solo yo), sala (mi grupo), público (la Mesa). El poema inédito no circula fuera de donde el autor decidió.
+12. **La IA como herramienta y no como participante:** puede devolver marcas o hipótesis firmadas como «herramienta», pero nunca reescribe el poema ni habla en nombre de un compañero.
+
+---
+
+## 11. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
