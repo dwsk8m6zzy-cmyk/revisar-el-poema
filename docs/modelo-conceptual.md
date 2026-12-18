@@ -1223,7 +1223,74 @@ Además de la guía, la aplicación **sugiere la interacción oportuna** según 
 
 ---
 
-## 19. Preguntas abiertas
+## 19. Vidriera y cocina (aportes de otra conversación)
+
+Esta sección suma lo que se planteó en otra conversación sobre la comunidad del Laboratorio y no figuraba en las secciones anteriores. No modifica lo anterior.
+
+### 19.1 Principio: primero la vidriera, después la cocina
+
+- **La vidriera** son páginas públicas que se comparten y aparecen en los buscadores: análisis de poemas, tarjetas de citas, el Ejemplario abierto. Atraen gente.
+- **La cocina** es la conversación entre miembros (la Sala). Retiene a la gente.
+- Lo que se dice en un chat no lo ve nadie de afuera; por eso la visibilidad del Laboratorio depende de la vidriera, no de la cocina.
+
+El objetivo de la vidriera es que más gente vea el trabajo del Laboratorio y elija contratar mentorías, invitar a lecturas o a dar clases.
+
+### 19.2 Espíritu académico y multilingüe
+
+- **Citas en formato MLA** en toda ficha o análisis que use un texto ajeno.
+- **Notación formal** (operadores, marcas) como lenguaje común de los análisis.
+- **Multilingüe:** la interfaz se traduce a varios idiomas; los poemas quedan siempre en su lengua original (la traducción paralela de §12.2 es opcional y aparte).
+
+### 19.3 Ejemplario abierto: la ficha
+
+Cada ficha pública tiene:
+
+$$
+f = (\text{fragmento},\ \text{recurso u operador},\ \text{marca o notación},\ \text{comentario},\ \text{fuente MLA},\ \text{autor de la ficha},\ \text{fecha},\ \text{idioma})
+$$
+
+- Se entra por **recurso** (índice tipo glosario) o por **novedades** (como un blog).
+- **Suscripción por correo, por tema** (por ejemplo, solo fichas de corte de verso).
+- Cada ficha tiene su enlace propio para compartir y un botón para contratar mentoría.
+
+### 19.4 Foro de discusión por ficha
+
+Cada ficha del Ejemplario tiene su foro, organizado por temas, orientado a comprender los operadores estéticos. Es un foro y no un chat porque la discusión queda pegada al ejemplo, se encuentra después y es pública: suma a la vidriera.
+
+### 19.5 Comunidad abierta
+
+Además de la sala de alumnos (privada), una comunidad abierta con:
+
+- perfiles con autores favoritos, poemas y análisis;
+- microcomunidades por género: **poesía, microficción, traducción**;
+- eventos, vivos y **espacios para universidades** (cátedras, seminarios, grupos de investigación).
+
+Orden de las piezas propuesto en esa conversación:
+
+1. Ejemplario abierto.
+2. Foro de discusión por ficha.
+3. Sala de alumnos del Laboratorio.
+4. Comunidad abierta.
+
+Este orden empieza por la vidriera, y es distinto del alcance de primera versión de §8 y §11.8, que empieza por la Sala. Queda para decidir cuál se sigue (ver preguntas abiertas).
+
+### 19.6 Técnica
+
+- **Construcción propia**, dentro de la web del Laboratorio, como el Campus; no una plataforma ajena, que solo sería una puerta hacia afuera.
+- **Servidor Supabase**, gratuito mientras la comunidad sea chica.
+- **El Ejemplario publicado no necesita servidor**: son páginas estáticas.
+- **Más adelante, aplicación para App Store y Google Play** con el mismo código, compartiendo cuenta y formato del poema con Revisar el poema.
+- **Cuándo:** después de terminar Revisar el poema. El Ejemplario nace dentro de esa herramienta y es la primera pieza de la vidriera.
+
+### 19.7 Cuidado legal
+
+- Fragmentos de obras publicadas solo como **cita breve con su fuente**; confirmar el derecho de cita del país.
+- Obras de **dominio público** completas.
+- Poemas propios y de alumnos, **solo con permiso** (en línea con el consentimiento de §12.2).
+
+---
+
+## 20. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
@@ -1234,3 +1301,4 @@ Además de la guía, la aplicación **sugiere la interacción oportuna** según 
 7. ¿Quién puede avalar a un coordinador o a un mentor: solo vos, o también mentores avalados?
 8. ¿En qué orden conviene abrir los siete operadores?
 9. ¿Con qué editoriales hay relación personal para empezar?
+10. ¿Qué se construye primero: la vidriera (Ejemplario abierto, §19.5) o la cocina (la Sala, §8)?
