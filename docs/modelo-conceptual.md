@@ -1351,7 +1351,79 @@ Además, el autor puede marcar un poema como **reservado**, por ejemplo porque l
 
 ---
 
-## 21. Preguntas abiertas
+## 21. La pauta de revisión y la línea de progreso
+
+### 21.1 La pauta
+
+Quien entrega un poema para que lo revisen completa antes una **pauta**: qué quiere que revisen, qué no se toca y qué tipo de devolución acepta. Le da a quien lo toma una consigna clara, y protege lo que el autor ya decidió.
+
+$$
+\pi = \big(\ A,\ Z,\ T_\pi,\ \Omega_\pi,\ d,\ \text{nota}\ \big)
+$$
+
+| Componente | Qué es | Opciones |
+|---|---|---|
+| $A$ | aspectos a revisar | todo, o una selección: imagen, corte de verso, ritmo y sonido, puntuación, primer verso, último verso, orden, título, narrar o evaluar, idea fuerza |
+| $Z$ | lo que no se toca | versos o palabras marcados en el poema |
+| $T_\pi$ | tipos de devolución aceptados | señalar, explicar, preguntar, proponer con operador, reescritura como comentario |
+| $\Omega_\pi \subseteq \Omega$ | operadores permitidos, si acepta propuestas | por ejemplo, solo $-$, $\mapsto$ y $/$ |
+| $d$ | profundidad | breve, media, profunda |
+| nota | lo que más le preocupa al autor | texto libre, una línea |
+
+Para que completarla no sea una carga, hay **pautas prearmadas** de un toque: «revisión completa», «solo la imagen», «primer y último verso», «solo señalar». También se propone una por defecto según el tiempo del poema (§11.1 A): un poema en improvisación no acepta propuestas; uno en revisión acepta todo.
+
+### 21.2 La pauta se cumple sola
+
+La interfaz solo habilita lo que la pauta permite. Una intervención $c$ es admisible cuando:
+
+$$
+\text{adm}(c) \iff \alpha(c) \cap Z = \varnothing \ \wedge\ \tau(c) \in T_\pi \ \wedge\ \big(\tau(c) = \textsf{enmienda} \Rightarrow \omega(c) \in \Omega_\pi\big) \ \wedge\ a(c) \in A \ \wedge\ \tau(c) \in F\big(\sigma(\text{revisor})\big)
+$$
+
+Es decir: no ancla en lo que no se toca, es de un tipo aceptado, usa un operador permitido, corresponde a un aspecto pedido, y quien revisa está en una etapa de la escalera (§16) que habilita ese tipo de intervención. En la práctica, las palabras protegidas no se pueden seleccionar, y los botones y operadores no permitidos no aparecen. Quien quiera hacer otra cosa no puede: el poema no está habilitado para eso.
+
+### 21.3 Revisión parcial y la línea de progreso
+
+Cada aspecto de la pauta se toma por separado. Un revisor puede tomar uno solo, entregarlo y dejar los demás para otros. Cada aspecto tiene tres estados:
+
+$$
+\text{estado}(a) \in \{\ \text{libre},\ \text{tomado por } u,\ \text{cubierto por } u\ \}
+$$
+
+Un aspecto queda **cubierto** cuando recibe una devolución que alcanza la profundidad pedida:
+
+| Profundidad $d$ | Qué cubre un aspecto |
+|---|---|
+| breve | al menos un señalamiento anclado |
+| media | al menos una explicación (el porqué) |
+| profunda | una explicación y, si la pauta las acepta, una propuesta o una pregunta |
+
+La **línea de progreso** del poema es la proporción de aspectos cubiertos:
+
+$$
+p(\pi) = \frac{\big|\{\, a \in A : \text{cubierto}(a) \,\}\big|}{|A|}
+$$
+
+Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una barra, «2 de 3 aspectos», y debajo cada aspecto con su estado y quién lo trabajó.
+
+### 21.4 Reglas
+
+- **Reserva con plazo.** Un aspecto tomado queda reservado unos días; si no se entrega, vuelve a estar libre y quien lo tenía recibe un aviso antes.
+- **El autor confirma.** El autor puede reabrir un aspecto si la devolución no responde a lo que pidió; vuelve a libre y el progreso baja.
+- **Crédito por aspecto.** Cada aspecto cubierto suma a la reciprocidad de quien lo trabajó ($\beta$, §9.3) y queda con su nombre en el Registro. Las revisiones parciales cuentan.
+- **Se cierra al 100 %** o cuando el autor decide cerrarla antes.
+- **La misma pauta para todos.** Sirve para la Fuente, para la revisión entre pares en un Encuentro y para la revisión a pedido de un mentor (§14.3): el mentor también recibe la consigna del autor.
+
+### 21.5 Por qué importa
+
+- Quien revisa sabe a qué atenerse y no se pierde en el poema entero.
+- El autor aprende a formular qué necesita: pedir bien una revisión ya es parte del oficio.
+- Las revisiones parciales bajan la barrera de entrada: alcanza con un rato libre para cubrir un aspecto.
+- Lo que el autor ya decidió queda protegido.
+
+---
+
+## 22. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
