@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El Convivio — maqueta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6da4a'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='700' font-size='38' fill='%233a3a3c'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="Maqueta navegable de El Convivio, un espacio de conversación para talleres de poesía. El poema queda fijo arriba y los comentarios se anclan a versos y palabras, con versiones, encuentros de a dos, una fuente de poemas para leer, convites para buscar compañeros, un perfil con escalera de etapas y una ficha pública de ejemplos. Parecido a Slack, pero centrado en el poema.">
 <style>
@@ -317,7 +318,7 @@ function renderMsg(P,m,idx){
 function composer(){
   const b=(k,t)=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`;
   return `<div class="composer">
-   <div class="quick">${b("up","Funciona")}${b("down","No funciona")}${b("mark","Interesante")}${b("q","Pregunta")}${b("amend","Ω Enmienda")}<button id="qTool">Compartir herramienta</button>
+   <div class="quick">${b("up","Funciona")}${b("down","No funciona")}${b("mark","Interesante")}${b("q","Pregunta")}${b("amend","Enmienda")}<button id="qTool">Compartir herramienta</button>
    ${pendingTool?`<span class="chip">Adjunta: ${esc(pendingTool)} <a href="#" id="rmTool">quitar</a></span>`:""}</div>
    <div class="amend-box ${state.kind==="amend"?"show":""}"><select id="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k==="↦"?"selected":""}>${k} ${v}</option>`).join("")}</select>
      <span>«${state.sel?esc(anchorText(POEMS[state.poem],state.ver,state.sel)):"elegí un ancla"}» →</span><input id="to" placeholder="texto nuevo (vacío en la supresión)"></div>

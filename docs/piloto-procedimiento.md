@@ -37,7 +37,7 @@ Por eso el camino tiene tres etapas:
 >
 > Para recorrerla:
 > 1. Tocá una palabra del poema y después uno de los botones de abajo (Funciona, No funciona, Interesante, Pregunta).
-> 2. Probá «Ω Enmienda»: elegí una palabra, un operador y escribí el cambio. Después aceptalo y mirá cómo se crea una versión nueva.
+> 2. Probá «Enmienda»: elegí una palabra, un operador y escribí el cambio. Después aceptalo y mirá cómo se crea una versión nueva.
 > 3. Entrá a «Iniciar Encuentro» y pasá por las fases.
 > 4. Mirá la «Fuente de poemas» y los «Convites».
 > 5. Mirá «Mi perfil».

@@ -1458,6 +1458,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 15 | Mentores | Por ahora el único mentor es Lisandro; los próximos salen de la escalera (§16), con su aval. |
 | 16 | IA | Solo como herramienta (consultas con lectura crítica, §15.5), nunca como participante que comenta poemas. |
 | 17 | Legal | Revisión breve de las condiciones de uso (§20) por un abogado, con la Ley 11.723 de propiedad intelectual y, si corresponde, la Ley 25.326 de datos personales. |
+| 18 | Notación en pantalla | La notación formal (Ω, los símbolos de los operadores, las fórmulas) no aparece en la interfaz de alumnos: los botones dicen «Enmienda», «Sustitución», «Supresión». La notación queda para la enseñanza y la investigación. |
 
 ### 22.2 Preguntas abiertas
 
