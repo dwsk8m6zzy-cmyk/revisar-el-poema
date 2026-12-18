@@ -615,6 +615,8 @@ Se responde a un poema con otro poema, y la conversación queda como un hilo de 
 
 #### T. Lectura asignada, no un feed
 
+*Es la forma en que la Bolsa (§9.3) entrega poemas por defecto: no son dos piezas distintas.*
+
 No hay desplazamiento infinito ni algoritmo de atención. Cada día cada miembro recibe **un** poema para leer, elegido según su constelación y su balance de reciprocidad. Se lee menos y mejor, y todos los poemas reciben lectores, no solo los populares.
 
 #### U. El inédito protegido
@@ -709,6 +711,8 @@ De todos, los cinco que no existen en ningún otro lado y que resuelven problema
 ---
 
 ## 13. Microsalas de investigación y experimentación
+
+> **Nota.** La sección 15 reorganiza esta: las microsalas de investigación y de experimentación pasan a ser proyectos (líneas y pruebas) de esas dos áreas, y la mastermind queda en producción. Lo que sigue vale como descripción del ciclo de vida, la coordinación y los servicios de cualquier proyecto.
 
 El Campus ya anuncia dos cosas que hoy no tienen espacio propio: **Investigación** («procesos creativos, lenguaje poético, estilos, experimentación; hay líneas abiertas y proyectos puntuales») y **la Mesa como mastermind** («recibir revisión de colegas, revisar el texto de otro, visitar la clase de un compañero»). Las microsalas son ese espacio.
 
@@ -1037,10 +1041,92 @@ $$
 
 ---
 
-## 16. Preguntas abiertas
+## 16. Desbloqueo por oficio
+
+### 16.1 Principio
+
+No todos tienen que ver todo desde el primer día. La aplicación se va abriendo a medida que la persona practica, como el método: primero se aprende a leer, después a señalar, después a proponer, después a acompañar a otro. El desbloqueo **no se compra y no es un ranking**: ordena la experiencia y hace que la interfaz sea simple al principio.
+
+Formalmente, cada persona $u$ tiene un estado $\sigma(u)$ en un orden de etapas, y cada etapa habilita un conjunto de funciones:
+
+$$
+\sigma \preceq \sigma' \;\Longrightarrow\; F(\sigma) \subseteq F(\sigma')
+$$
+
+Lo que ya se abrió no se vuelve a cerrar. El paso de una etapa a la siguiente depende de lo que la persona hizo (su historial), nunca de cuántas reacciones recibió:
+
+$$
+\sigma(u) \to \sigma'(u) \iff \text{cond}_{\sigma'}\big(\text{historial}(u)\big) \ \vee\ \text{aval de un mentor}
+$$
+
+El aval permite que vos o un mentor abran una etapa a mano, por ejemplo a alguien que llega con experiencia.
+
+### 16.2 Tres reglas
+
+1. **Se desbloquean responsabilidades, no contenidos.** Leer, escribir y recibir lecturas está abierto siempre. Lo que se abre con la práctica es lo que tiene efecto sobre otros: proponer cambios, acompañar, coordinar.
+2. **Lo pagado nunca se bloquea.** Quien paga un producto (En vivo, mentoría, revisión) lo recibe completo, esté en la etapa que esté.
+3. **El progreso es privado.** Lo ven la persona y su mentor. No hay tabla de posiciones ni insignias públicas que comparen.
+
+### 16.3 Las etapas
+
+Las etapas siguen el orden natural del oficio de leer y acompañar:
+
+| Etapa | Nombre | Qué se abre | Cómo se llega |
+|---|---|---|---|
+| 1 | **Lector** | subir poemas, leer, los tres botones (*Funciona, No funciona, Interesante*), Trébol del día | al entrar |
+| 2 | **Señalador** | pregunta, marca de recurso, lectura progresiva, palabra oculta, espejo cruzado | haber dejado lecturas en $n_1$ poemas ajenos (por ejemplo, 5) |
+| 3 | **Proponente** | enmiendas con operador, abanico | haber cerrado un poema propio con Registro y tener $n_2$ marcas en poemas ajenos |
+| 4 | **Compañero** | Encuentros de a dos con guion de mentor, tríadas, tomar poemas de la Bolsa | que $n_3$ enmiendas propias hayan sido aceptadas por otros autores |
+| 5 | **Investigador** | proponer pruebas y líneas, escribir en la wiki | participar en un proyecto hasta su cierre |
+| 6 | **Coordinador** | coordinar proyectos, tríadas o una mastermind rotativa | aval de un mentor |
+| 7 | **Mentor** | revisión a pedido como mentor, Mesa de mentores, panel de grupo | aval tuyo |
+
+Los números $n_1, n_2, n_3$ se ajustan con el uso; conviene que las primeras etapas se alcancen en pocos días, para que nadie sienta una espera.
+
+### 16.4 Los operadores, uno por vez
+
+Dentro de la etapa de proponente, los siete operadores se abren de a uno, siguiendo el principio del método («una por vez»):
+
+$$
+- \;\prec\; + \;\prec\; \mapsto \;\prec\; \leftrightarrow \;\prec\; / \;\prec\; \frown \;\prec\; \neg
+$$
+
+Cada operador se abre cuando el anterior se usó con éxito (una enmienda aceptada, propia o en un poema ajeno). Quien aprende el método ve, en la propia herramienta, que cada movimiento tiene su momento. El orden de la tabla es una propuesta: vos sabés mejor en qué orden conviene enseñarlos.
+
+### 16.5 Reconocimientos
+
+No hay puntos ni medallas automáticas. Hay **sellos**, y los otorga una persona (vos o un mentor) por algo concreto y visible en el Registro:
+
+- *Primer poema cerrado*: un poema llevado de la versión 1 a la final, con Registro.
+- *Enmienda que quedó*: una propuesta propia que otro autor aceptó.
+- *Lectura que abrió*: una intervención que el autor citó en su línea de Registro.
+- *Hallazgo*: una entrada de cuaderno que pasó a la wiki o al blog.
+- *Primer Encuentro acompañado*: haber hecho de mentor de un par con el guion completo.
+
+El sello queda en el perfil enlazado a lo que lo motivó. Así un reconocimiento muestra oficio y no popularidad, y enseña a los demás qué tipo de trabajo se valora.
+
+### 16.6 La primera vez
+
+Para que sea fácil, la primera experiencia es mínima:
+
+1. Entrar con la misma cuenta del sitio.
+2. Ver un solo lugar: la sala del grupo, con un poema fijo arriba.
+3. Tres botones y un campo de texto.
+4. Una sugerencia: «Dejá tu primer poema» o «Leé el poema de hoy».
+5. Todo lo demás aparece cuando hace falta: el botón de enmienda aparece al llegar a la etapa 3, el Encuentro aparece cuando hay un compañero disponible, la Bolsa aparece cuando hay poemas para tomar.
+
+Cada vez que se abre algo, un aviso breve explica qué es y para qué sirve, con un ejemplo, y se puede descartar.
+
+---
+
+## 17. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
-2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
+2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
 3. ¿Hay lectores externos (público) o es siempre cerrada?
-4. ¿La IA interviene? Si lo hace, propongo que solo como herramienta del §5 (devuelve marcas e hipótesis firmadas como «herramienta»), nunca como un participante más.
-5. ¿Las enmiendas aceptadas dan crédito visible en la versión final, o solo en el Registro?
+4. ¿Las enmiendas aceptadas dan crédito visible en la versión final, o solo en el Registro?
+5. «Mesa de poema» (el hilo de un poema) puede confundirse con la Mesa pública del sitio. ¿Se cambia por otro nombre, por ejemplo **Hoja**?
+6. ¿Qué precio tiene la entrada de un En vivo, y cuántos poemas se revisan en cada uno?
+7. ¿Quién puede avalar a un coordinador o a un mentor: solo vos, o también mentores avalados?
+8. ¿En qué orden conviene abrir los siete operadores?
+9. ¿Con qué editoriales hay relación personal para empezar?
