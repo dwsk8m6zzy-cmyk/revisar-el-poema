@@ -239,6 +239,40 @@ $$
 
 recibe el poema y un ancla, y devuelve intervenciones ancladas. Con ese contrato cualquier herramienta nueva del Laboratorio se enchufa sin rediseñar nada.
 
+### 5.1 La ida y vuelta con Revisar el poema
+
+**Acceso.** Revisar el poema vive en laboratoriodelpoeta.com/start y se abre directo con `/start#revisar`. Hoy carga sin cuenta: cualquier visitante la usa. La regla es que **las herramientas quedan abiertas siempre**; lo único que pide cuenta es El Convivio, porque ahí hay poemas inéditos y conversación con nombre.
+
+**Cómo pasa hoy el texto.** Dentro de /start, cuando un poema pasa de una aplicación a otra, el texto queda guardado en el navegador y la siguiente lo levanta. Eso funciona solo dentro del mismo sitio.
+
+**El circuito.** Sin descargar ni subir archivos:
+
+1. En la Hoja, el alumno aprieta «Abrir en Revisar el poema».
+2. Se abre la herramienta con el poema cargado; el enlace lleva el texto y la dirección de vuelta.
+3. Revisa y marca como siempre.
+4. Un botón **«Volver al Convivio»** (solo visible si vino la dirección de vuelta) devuelve el texto revisado y las marcas.
+5. El Convivio pregunta «¿Guardar como versión nueva?»; si sí, crea $P_{k+1}$ con su línea de Huella, y las marcas quedan ancladas como intervenciones de tipo *marca*.
+
+Formalmente, la ida y la vuelta son
+
+$$
+\textsf{ida}(P_k) = \texttt{/start\#revisar}\,\Vert\,(\texttt{poema}=P_k,\ \texttt{volver}=u_{\text{Hoja}}), \qquad
+\textsf{vuelta} = u_{\text{Hoja}}\,\Vert\,(\texttt{version}=P',\ \texttt{marcas}=\{c_1,\dots,c_r\}).
+$$
+
+**Privacidad.** El sitio tiene Google Analytics, que registra las direcciones visitadas. Por eso el poema viaja siempre **después del signo #** (el fragmento no llega al servidor) y nunca en la parte con `?`. Si El Convivio vive en la misma dirección del sitio (`/convivio`), las dos aplicaciones comparten el navegador y el texto puede pasar sin ir en el enlace; esa es la opción preferida (§22.1, decisión 21).
+
+**Pedido para Grok** (el constructor del sitio), listo para copiar:
+
+> En la aplicación «Revisar el poema» de /start#revisar, agregá dos cosas sin cambiar nada de lo que ya funciona:
+>
+> 1. **Recibir un poema por enlace.** Si la dirección trae, después del #, los parámetros `poema` (texto codificado para URL) y `volver` (una dirección), cargá ese texto en la herramienta como poema a revisar. Leelos solo del fragmento (#), nunca de la parte con ?, para que el texto no quede registrado en Analytics. Si no vienen, la herramienta funciona igual que hoy.
+> 2. **Botón «Volver al Convivio».** Mostralo solo cuando vino el parámetro `volver`. Al apretarlo, abrí esa dirección agregando después del # dos parámetros codificados: `version`, con el texto revisado, y `marcas`, con las marcas en JSON (verso, palabra, tipo de marca, nota). Mismo estilo visual que el resto de los botones de la herramienta, sin destacarlo.
+>
+> La herramienta sigue abierta para todos, sin cuenta.
+
+Del lado del Convivio, recibir la vuelta es el punto 5 de la etapa B del procedimiento del piloto.
+
 ---
 
 ## 6. Perfil del poeta
@@ -1458,7 +1492,11 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 15 | Mentores | Por ahora el único mentor es Lisandro; los próximos salen de la escalera (§16), con su aval. |
 | 16 | IA | Solo como herramienta (consultas con lectura crítica, §15.5), nunca como participante que comenta poemas. |
 | 17 | Legal | Revisión breve de las condiciones de uso (§20) por un abogado, con la Ley 11.723 de propiedad intelectual y, si corresponde, la Ley 25.326 de datos personales. |
-| 18 | Notación en pantalla | El símbolo Ω no aparece en la interfaz: el botón dice «Enmienda». La notación formal queda para la enseñanza y la investigación. |
+| 18 | Notación en pantalla | El símbolo Ω no aparece en la interfaz: el botón dice «Enmienda» (ver también la decisión 19). La notación formal queda para la enseñanza y la investigación. |
+| 19 | Operaciones en pantalla | Tampoco aparecen los símbolos de los operadores ($-,+,\mapsto,\leftrightarrow,\neg,/,\frown$): la pantalla dice Supresión, Adición, Sustitución, Permutación, Negación, Corte, Unión, con un enlace discreto «¿Qué hace cada una?» a la página de operadores del sitio. La notación sigue completa en este documento. |
+| 20 | Ida y vuelta con Revisar el poema | Por enlace, con el poema después del #, y botón «Volver al Convivio» (§5.1). Las herramientas quedan abiertas a todos, sin cuenta. |
+| 21 | Ubicación | Preferida: ruta `/convivio` dentro de laboratoriodelpoeta.com (comparte el navegador con /start y simplifica la ida y vuelta). Alternativa: el subdominio de la decisión 10. |
+| 22 | Espacios institucionales | Se aprueba el modelo de §23: gratis para educación sin fines de lucro, con límites y aprobación previa. Se construye después del piloto; el formulario se publica desde enero de 2027 como lista de espera. |
 
 ### 22.2 Preguntas abiertas
 
@@ -1469,3 +1507,86 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 5. ¿Pueden avalar coordinadores y mentores también los mentores ya avalados, o solo Lisandro?
 6. ¿En qué orden conviene abrir los siete operadores?
 7. ¿Con qué editoriales hay relación personal para empezar?
+
+---
+
+## 23. Espacios institucionales: universidades, institutos, talleres y proyectos
+
+> Ubicación: va al final, como sección nueva, para no cambiar la numeración que ya citan los otros documentos (§8, §19, §20, §22). Retoma y amplía lo que §19.5 dice de la comunidad abierta y de las universidades.
+
+### 23.1 La idea
+
+Un docente, un tallerista o un investigador completa un formulario, abre un **espacio** propio dentro del Convivio e invita a sus alumnos. El Laboratorio pasa a ser la infraestructura donde otros enseñan poesía: como en una biblioteca pública, quien entra a estudiar ve también quién la sostiene.
+
+En términos del modelo, un espacio es una tupla
+
+$$
+s = (\text{titular},\ \text{tipo},\ \text{institución},\ M_s,\ \text{período},\ v_s), \qquad v_s \in \{\text{cerrado},\ \text{vidriera}\},
+$$
+
+donde $M_s$ es el conjunto de miembros y $v_s$ la visibilidad.
+
+### 23.2 Gratis para quién
+
+| Caso | Condición | Justificación |
+|---|---|---|
+| Universidades, institutos, escuelas, bibliotecas, centros culturales, proyectos de investigación, cursos sin fines de lucro | **gratis** para el docente y para los alumnos | la ganancia es visibilidad, demanda y calidad del espacio común |
+| Talleres privados pagos («nombre del emprendimiento») | **no** entran en el espacio gratuito: cuota baja de tallerista o la misma membresía | si no, otro tallerista cobra su taller sobre la plataforma sin costo y el Laboratorio queda como su proveedor gratuito y su competencia a la vez |
+
+### 23.3 Límites del espacio gratuito
+
+- Hasta **40 alumnos** por espacio.
+- Hasta **3 espacios** por docente.
+- Por un **período** definido (un cuatrimestre, un curso), renovable.
+- Lo que pase de ahí, por **convenio**.
+
+Justificación: Supabase y el correo cuestan cuando el uso crece; los límites hacen que lo gratuito sea sostenible.
+
+### 23.4 Cuidados
+
+- **Menores de edad.** Una escuela secundaria implica autorización de padres y más responsabilidad legal. Se empieza solo con mayores de 18 (universidades, terciarios, talleres de adultos); lo otro se abre después de la revisión legal (§22.1, decisión 17). El formulario lo pregunta y, si la respuesta es no, deja el pedido en espera.
+- **Usos de las revisiones (§20).** En un espacio institucional, los poemas son de alumnos de otro docente. Por defecto nada sale a promoción ni a investigación; sale solo con doble consentimiento:
+
+$$
+\text{uso}(x) \iff \text{acepta}(\text{autor}(x)) \,\wedge\, \text{acepta}(\text{titular}(s)).
+$$
+
+- **Aprobación previa.** El formulario no crea el espacio en el acto: lo aprueba Lisandro o un coordinador. Lleva un minuto y evita espacios falsos o comerciales disfrazados.
+
+### 23.5 El formulario «Abrir un espacio»
+
+| Campo | Ejemplo |
+|---|---|
+| Tipo | Universidad · Instituto o terciario · Taller independiente · Biblioteca o centro cultural · Proyecto de investigación |
+| Institución o proyecto | Universidad Nacional de… |
+| Curso o materia | Taller de escritura poética II |
+| Responsable | nombre, correo institucional, rol (profesor, tallerista, investigador) |
+| Alumnos estimados | 25 |
+| Edad | todos mayores de 18: sí / no |
+| Período | de marzo a julio de 2027 |
+| Propósito | dos o tres líneas |
+| Con fines de lucro | sí / no |
+| Visibilidad | cerrado · con vidriera (los poemas que cada alumno elija pueden ir al Ejemplario) |
+| Condiciones | aceptación de las condiciones de uso |
+
+Está en la maqueta (barra lateral, «Espacios › Abrir un espacio»; captura 13).
+
+### 23.6 Dentro del espacio
+
+- El docente invita por **enlace** o pegando una **lista de correos**.
+- El docente queda como **coordinador** de su espacio: tiene abierta toda la escalera (§16) y ve el panel del grupo.
+- Sus alumnos empiezan en «leer», como todos.
+- Las herramientas, la Fuente y los convites comunes quedan a su alcance; lo que pasa en el espacio queda en el espacio, salvo lo que cada uno decida mostrar.
+
+### 23.7 Lo que gana el Laboratorio
+
+- **Visibilidad con firma.** Cada espacio dice «en El Convivio · Laboratorio del Poeta», y todas las herramientas que usan son del Laboratorio.
+- **Demanda que llega sola.** Al pie, como en §19.8, un enlace discreto a mentorías y a «invitar a leer o dar un taller»: el docente que quiere más profundidad, o una clase puntual para su curso, encuentra cómo pedirla.
+- **Investigación.** Una universidad que usa los operadores con sus alumnos es la puerta natural para proyectos conjuntos, tesis o publicaciones sobre la notación. Vale más que cualquier cuota.
+- **Calidad del espacio común.** Docentes y estudiantes universitarios en la Fuente y en los convites elevan el nivel para todos.
+- **Mentores.** Los docentes de esos espacios son candidatos naturales a la Mesa de mentores.
+
+### 23.8 Cuándo
+
+No en el piloto de febrero: el piloto prueba la Hoja con el grupo propio. Los espacios institucionales vienen después, cuando la base funcione. El formulario se puede publicar antes, desde enero de 2027, como **lista de espera**, para medir el interés.
+

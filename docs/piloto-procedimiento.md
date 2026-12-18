@@ -13,6 +13,7 @@ Por eso el camino tiene tres etapas:
 | **A. Mostrar** | los alumnos recorren la maqueta y dan su opinión | la maqueta | primera semana de enero de 2027, durante el Desafío |
 | **B. Construir** | se hace la versión mínima que funciona de verdad | desarrollo en sesiones con Claude (Supabase, ingreso por enlace al correo, primero para celular) | enero de 2027 |
 | **C. Piloto** | un grupo la usa en serio | la versión mínima | febrero y marzo de 2027 |
+| **D. Espacios institucionales** | docentes de otras instituciones abren espacios para sus alumnos (modelo conceptual §23) | formulario «Abrir un espacio» | lista de espera desde enero de 2027; apertura después del piloto |
 
 ---
 
@@ -61,7 +62,7 @@ Lo que tiene que funcionar para el piloto, y nada más:
 2. **Canal del grupo** con el poema fijo arriba y comentarios anclados a palabra o verso.
 3. **Tres botones** (Funciona, No funciona, Interesante), **Pregunta** y **Explicar** (marca de recurso con el porqué).
 4. **Versiones y Huella** (una línea de por qué en cada versión).
-5. **Abrir en Revisar el poema** y volver con las marcas.
+5. **Abrir en Revisar el poema** y volver con las marcas, por enlace y sin descargar nada (modelo conceptual §5.1, con el pedido para Grok listo para copiar).
 6. **Convites** básicos (propósito, cupo, horarios, «Me sumo»).
 7. **Avisos** por la aplicación y por correo (Telegram queda para después del piloto).
 8. **Condiciones de participación** aceptadas al entrar (§20 del modelo conceptual).

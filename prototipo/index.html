@@ -147,6 +147,13 @@
   .quiet{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
   .quiet a{color:var(--mute);text-decoration:underline;text-underline-offset:2px}
   .quiet a:hover{color:var(--ink)}
+  .opslink{font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:2px;margin:0 6px}
+  .esp .form{display:flex;max-width:720px}
+  .esp .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .esp .opts label{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
+  .esp .note{font-size:13px;color:var(--mute);max-width:720px;margin:4px 0 14px}
+  .esp .warn{font-size:13px;color:var(--mute)}
+  input[type=radio],input[type=checkbox]{accent-color:var(--act)}
   @media (max-width:700px){
     aside{display:none} header.top h1{font-size:14px} header.top button{padding:5px 8px;font-size:13px}
     #btnTools,#btnMeet{display:none}
@@ -180,6 +187,8 @@
   <div class="sec">Vidriera</div>
   <div class="nav" data-go="ficha">Ejemplario abierto</div>
   <div class="nav" data-go="perfil">Mi perfil</div>
+  <div class="sec">Espacios</div>
+  <div class="nav" data-go="espacio">Abrir un espacio</div>
   <div class="me">Conectada como <b>Ana Ruiz</b> · alumna</div>
 </aside>
 
@@ -250,7 +259,7 @@ const ASPECTS=["Imagen","Corte de verso","Ritmo y sonido","Puntuación","Primer 
 const TYPES=["Señalar","Explicar","Preguntar","Proponer con operador","Reescritura como comentario"];
 const POOL=[
   {id:"p1",title:"Sal",author:"Marta G.",ex:"La sal de tu nombre\nse queda en mis manos\ncomo un mar que no vuelve.",tool:"Imaginador",due:"vence en 3 días",
-   pauta:{asp:[{n:"Imagen",st:"cubierto",who:"Luis"},{n:"Último verso",st:"tomado",who:"Julia"},{n:"Narrar o evaluar",st:"libre"}],types:["Señalar","Explicar","Proponer con operador"],ops:"− ↦ /",keep:"«como un mar»",depth:"Profunda"}},
+   pauta:{asp:[{n:"Imagen",st:"cubierto",who:"Luis"},{n:"Último verso",st:"tomado",who:"Julia"},{n:"Narrar o evaluar",st:"libre"}],types:["Señalar","Explicar","Proponer con operador"],ops:"Supresión, Sustitución, Corte",keep:"«como un mar»",depth:"Profunda"}},
   {id:"p2",title:"Inventario",author:"Pablo S.",ex:"Tengo una silla,\nuna taza rota,\nuna tarde entera para no llamarte.",tool:"Encabalgar",due:"vence en 5 días",
    pauta:{asp:[{n:"Corte de verso",st:"libre"},{n:"Ritmo y sonido",st:"libre"}],types:["Señalar","Explicar"],ops:"",keep:"",depth:"Breve"}},
   {id:"p3",title:"Domingo",author:"Julia P.",ex:"Los domingos tienen\nel color de la ropa tendida\ny el ruido de nadie.",tool:"Ordenar los versos",due:"vence mañana",
@@ -278,6 +287,7 @@ function render(){
   if(state.view==="convites")return renderConvites();
   if(state.view==="perfil")return renderPerfil();
   if(state.view==="ficha")return renderFicha();
+  if(state.view==="espacio")return renderEspacio();
   renderPoem();
 }
 
@@ -308,7 +318,7 @@ function renderMsg(P,m,idx){
   const lab={up:["up","Funciona"],down:["down","No funciona"],mark:["mark","Interesante"],q:["","Pregunta"],amend:["mark","Enmienda"],tool:["","Herramienta"],text:["",""]}[m.kind];
   let anc=m.a?`<span class="chip anc" data-hl="${idx}">v${m.v+1} · verso ${verseNo(P,m.v,m.a[0])} · «${esc(anchorText(P,m.v,m.a))}»</span>`:"";
   let body=`<div>${esc(m.text||"")}</div>`;
-  if(m.kind==="amend")body=`<div class="amend"><span class="op">${m.op}</span>${OPS[m.op]}: «${esc(m.from||"")}» → «${m.op==="−"?"∅":esc(m.to||"∅")}»</div>`+body+
+  if(m.kind==="amend")body=`<div class="amend"><span class="op">${OPS[m.op]}:</span>«${esc(m.from||"")}»${m.op==="−"?" (se quita)":" → «"+esc(m.to||"")+"»"}</div>`+body+
     (P.author===ME&&!m.st?`<div style="margin-top:6px"><button class="primary" data-accept="${idx}">Aceptar y crear versión</button> <button data-reject="${idx}">Descartar</button></div>`:"");
   if(m.kind==="tool")body=`<div class="tool-card"><b>${esc(m.tool)}</b><span style="flex:1;color:var(--mute);font-size:13px">resultado compartido · se abre en el mismo estado</span><button data-opentool="${esc(m.tool)}">Abrir</button></div>`+body;
   return `<div class="msg">${av(m.who)}<div style="flex:1"><div><span class="who">${PEOPLE[m.who].n}</span> <span class="meta">${m.time||""}</span></div>
@@ -320,7 +330,7 @@ function composer(){
   return `<div class="composer">
    <div class="quick">${b("up","Funciona")}${b("down","No funciona")}${b("mark","Interesante")}${b("q","Pregunta")}${b("amend","Enmienda")}<button id="qTool">Compartir herramienta</button>
    ${pendingTool?`<span class="chip">Adjunta: ${esc(pendingTool)} <a href="#" id="rmTool">quitar</a></span>`:""}</div>
-   <div class="amend-box ${state.kind==="amend"?"show":""}"><select id="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k==="↦"?"selected":""}>${k} ${v}</option>`).join("")}</select>
+   <div class="amend-box ${state.kind==="amend"?"show":""}"><select id="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k==="↦"?"selected":""}>${v}</option>`).join("")}</select><a href="#" class="opslink" title="Qué hace cada operación">¿Qué hace cada una?</a>
      <span>«${state.sel?esc(anchorText(POEMS[state.poem],state.ver,state.sel)):"elegí un ancla"}» →</span><input id="to" placeholder="texto nuevo (vacío en la supresión)"></div>
    <div class="row"><input id="txt" placeholder="Escribí tu lectura…"><button class="primary" id="send">Enviar</button></div></div>`;
 }
@@ -416,7 +426,7 @@ function renderPool(){
    <div style="margin-top:8px">${A.map((x,k)=>`<div style="display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0"><span style="width:14px">${x.st==="cubierto"?"✓":x.st==="tomado"?"◐":"○"}</span><span style="flex:1">${x.n}</span>
      ${x.st==="cubierto"?`<span style="color:var(--mute);font-size:13px">cubierto por ${x.who}</span>`:x.st==="tomado"?(x.who==="vos"?`<button data-done="${p.id}|${k}">Entregar este aspecto</button>`:`<span style="color:var(--mute);font-size:13px">lo está revisando ${x.who}</span>`):`<button data-tk="${p.id}|${k}">Tomar este aspecto</button>`}</div>`).join("")}</div></div></div>
    <div class="side"><div><b>Pauta</b></div><div>Acepta: ${p.pauta.types.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
-   ${p.pauta.ops?`<div>Operadores: <b>${p.pauta.ops}</b></div>`:""}${p.pauta.keep?`<div style="color:var(--no)">No tocar: ${p.pauta.keep}</div>`:""}
+   ${p.pauta.ops?`<div>Operaciones: <b>${p.pauta.ops}</b></div>`:""}${p.pauta.keep?`<div style="color:var(--no)">No tocar: ${p.pauta.keep}</div>`:""}
    <div>Profundidad: <b>${p.pauta.depth}</b></div><div>Herramienta: <b>${p.tool}</b></div><div style="color:var(--mute)">${p.due}</div>
    ${pc===100?`<span class="chip up">Revisión completa</span>`:""}</div></div>`});
   $("#view").innerHTML=h+`</div>`;
@@ -467,7 +477,7 @@ function renderFicha(){
    <div class="frag">Verde que te quiero verde.<br>Verde viento. Verdes ramas.</div>
    <div class="mla">García Lorca, Federico. «Romance sonámbulo». <i>Romancero gitano</i>, Revista de Occidente, 1928.</div>
    <div><span class="chip mark">recurso: repetición</span><span class="chip mark">operador: + (adición)</span><span class="chip">tiempo: revisar</span></div>
-   <div class="nota"><b>Marca.</b> La repetición de «verde» no agrega información: agrega insistencia. El segundo verso suprime el verbo y deja solo la imagen. <span class="op" style="margin-left:6px">+</span>«verde» <span class="op">−</span>verbo</div>
+   <div class="nota"><b>Marca.</b> La repetición de «verde» no agrega información: agrega insistencia. El segundo verso suprime el verbo y deja solo la imagen. Adición: «verde». Supresión: el verbo.</div>
    <div style="font-size:13px;color:var(--mute)">Ficha de Lisandro Gallardón · 18 dic 2026 · cita breve con fines de análisis</div>
    <div class="cta"><button>Recibir fichas de «operadores» por correo</button><button>Compartir</button></div>
    <h3 style="font-size:15px;margin-top:28px">Discusión de esta ficha</h3>
@@ -549,6 +559,39 @@ function startMeet(){setPhase(0);clearInterval(timerInt);timerInt=setInterval(ti
 $("#btnMeet").onclick=startMeet;
 $("#nextPh").onclick=()=>{if(state.meetPh<3)setPhase(state.meetPh+1);else pdf()};
 $("#endMeet").onclick=()=>{$("#meet").classList.remove("show");$("#guide").classList.remove("show");clearInterval(timerInt);state.meetPh=-1};
+
+/* Abrir un espacio (instituciones, cursos, talleres) */
+function renderEspacio(){
+  $("#topTitle").textContent="Abrir un espacio";
+  const TIPOS=["Universidad","Instituto o terciario","Taller independiente","Biblioteca o centro cultural","Proyecto de investigación"];
+  let h=`<div class="pool esp"><h2>Abrir un espacio para tu curso</h2>
+  <p class="lead">Para docentes, talleristas e investigadores que quieren usar El Convivio con sus propios alumnos. Para instituciones educativas y cursos sin fines de lucro es gratuito, para el docente y para los alumnos.</p>
+  <p class="note">Espacio gratuito: hasta 40 alumnos, hasta 3 espacios por docente, por un período renovable. Cada pedido se revisa antes de abrirse; la respuesta llega por correo.</p>
+  <div class="form">
+    <label>Tipo</label><div class="opts">${TIPOS.map((t,i)=>`<label><input type="radio" name="esT" value="${t}" ${i?"":"checked"}> ${t}</label>`).join("")}</div>
+    <label>Institución o proyecto</label><input id="esI" placeholder="Universidad Nacional de…">
+    <label>Curso o materia</label><input id="esC" placeholder="Taller de escritura poética II">
+    <div class="row"><div style="flex:2"><label>Responsable</label><br><input id="esR" placeholder="Nombre y apellido" style="width:100%"></div>
+    <div style="flex:2"><label>Correo institucional</label><br><input id="esM" placeholder="nombre@universidad.edu" style="width:100%"></div>
+    <div style="flex:1"><label>Rol</label><br><select id="esRol"><option>Profesor</option><option>Tallerista</option><option>Investigador</option></select></div></div>
+    <div class="row"><div style="flex:1"><label>Alumnos estimados</label><br><input id="esN" type="number" min="1" max="200" value="25" style="width:90px"></div>
+    <div style="flex:2"><label>Período</label><br><input id="esP" placeholder="marzo a julio de 2027" style="width:100%"></div></div>
+    <label>Propósito (dos o tres líneas)</label><textarea id="esD" rows="2" placeholder="Qué van a trabajar y cómo piensan usar el espacio"></textarea>
+    <label>¿Todos los participantes son mayores de 18 años?</label><div class="opts"><label><input type="radio" name="esE" value="si" checked> Sí</label><label><input type="radio" name="esE" value="no"> No</label></div>
+    <label>¿El curso tiene fines de lucro?</label><div class="opts"><label><input type="radio" name="esL" value="no" checked> No</label><label><input type="radio" name="esL" value="si"> Sí, es un taller pago</label></div>
+    <div class="warn" id="esWarn"></div>
+    <label>Visibilidad</label><div class="opts"><label><input type="radio" name="esV" value="cerrado" checked> Cerrado: solo el curso ve los poemas</label><label><input type="radio" name="esV" value="vidriera"> Con vidriera: cada alumno puede elegir poemas para el Ejemplario</label></div>
+    <label><input type="checkbox" id="esOk"> Acepto las condiciones de uso. Nada de este espacio se usa para promoción ni investigación sin el consentimiento del docente y del alumno.</label>
+    <div><button class="primary" id="esSend">Enviar pedido</button></div>
+  </div></div>`;
+  $("#view").innerHTML=h;
+  const warn=()=>{const e=document.querySelector('[name=esE]:checked').value,l=document.querySelector('[name=esL]:checked').value;
+    $("#esWarn").textContent=(e==="no"?"Por ahora los espacios son solo para mayores de 18 años. Dejá el pedido y te avisamos cuando se abran para escuelas. ":"")+(l==="si"?"Los talleres pagos no entran en el espacio gratuito: te escribimos con la opción para talleristas.":"")};
+  document.querySelectorAll('[name=esE],[name=esL]').forEach(r=>r.onchange=warn);
+  $("#esSend").onclick=()=>{if(!$("#esI").value.trim()||!$("#esM").value.trim())return toast("Faltan la institución y el correo institucional.");
+    if(!$("#esOk").checked)return toast("Falta aceptar las condiciones de uso.");
+    toast("Pedido recibido. Lo revisamos y te escribimos a "+$("#esM").value.trim()+". Cuando se apruebe, vas a poder invitar a tus alumnos por enlace o con una lista de correos.")};
+}
 
 /* navegación */
 document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{
