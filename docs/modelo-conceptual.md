@@ -809,7 +809,103 @@ Puede ser un producto pago con cupo, coordinado por vos o por un mentor avalado,
 
 ---
 
-## 14. Preguntas abiertas
+## 14. Oferta por niveles de interés
+
+### 14.1 La escalera
+
+No todos llegan con el mismo interés. La Sala ofrece un escalón para cada nivel, y cada escalón muestra el siguiente sin empujar:
+
+$$
+N_0 \to N_1 \to N_2 \to N_3 \to N_4
+$$
+
+| Nivel | Quién es | Qué recibe | Costo |
+|---|---|---|---|
+| $N_0$ **Visitante** | llegó por el podcast, Instagram o el blog | la wiki pública, el Trébol del día en modo lectura, las lecturas abiertas como público | gratis |
+| $N_1$ **Curioso** | quiere probar sin comprometerse | entrada a un **En vivo** temático, una **revisión a pedido** breve, inscripción como lector en un ciclo de lecturas | pago por evento, bajo |
+| $N_2$ **Practicante** | escribe con regularidad | la Sala completa: Mesa de poema, Bolsa, Encuentros, herramientas del Campus | membresía (hoy USD 15) |
+| $N_3$ **Comprometido** | quiere método y acompañamiento | grupo de poesía, mentoría en grupo, microsalas, mastermind | los productos actuales (USD 30, USD 60, cupos) |
+| $N_4$ **Autor con obra** | tiene un libro en marcha | clínica de obra, manuscrito, convocatorias, editoriales, vitrina de manuscritos | mentoría individual y servicios de obra |
+
+Cada escalón se puede usar sin subir al siguiente. El que solo quiere ver un En vivo por mes tiene su lugar; el que quiere publicar un libro también.
+
+### 14.2 En vivo con entrada
+
+Una charla tuya sobre un tema concreto, con entrada paga y barata.
+
+- **Antes:** se anuncia el tema (por ejemplo, «El último verso no explica»). Quien compra la entrada puede enviar un poema relacionado.
+- **Durante:** hablás del tema y revisás en vivo una selección de los poemas enviados. Las marcas que hacés quedan ancladas en el poema, como en cualquier Mesa.
+- **Después:** quien tiene entrada conserva la grabación, los poemas revisados con su Registro y la lámina del antes y después (con consentimiento).
+- **Lo que ningún webinar ofrece:** el poema del asistente vuelve revisado y versionado; no se queda en lo que se dijo en el video.
+
+### 14.3 Revisión a pedido
+
+Un botón en tu perfil: «Pedir una revisión». Tres formatos:
+
+| Formato | Qué incluye | Plazo |
+|---|---|---|
+| **Lectura breve** | marcas ancladas y una pregunta clave | 48 h |
+| **Revisión completa** | marcas, enmiendas con operador, hipótesis sobre el poema | 5 días |
+| **Sesión en vivo** | 30 minutos sobre el poema, con el Registro de la sesión | con agenda |
+
+La aplicación lleva la cola, los plazos, el pago y el aviso de entrega. La revisión llega **dentro del poema**, no como un correo con comentarios, y el alumno puede responder versionando. Más adelante pueden ofrecer el mismo servicio otros mentores avalados.
+
+### 14.4 Ciclos de lectura
+
+Un botón para anotarse en los conciertos de lectura, con dos inscripciones distintas:
+
+- **como lector**: con cupo, eligiendo los poemas que va a leer;
+- **como público**: con entrada gratis o paga.
+
+La aplicación arma el programa (orden de lectores, tiempos), la sala de video o el lugar, y los recordatorios. Al cerrar el ciclo, queda una antología en PDF con los poemas leídos y, si se graba, el audio alineado verso a verso.
+
+### 14.5 Wiki del Laboratorio
+
+Una wiki con tres tipos de entrada:
+
+| Tipo | Ejemplo | De dónde sale |
+|---|---|---|
+| **Concepto** | alivio comprensivo, gancho, idea fuerza, operadores | el método: Recursos, Tarjetas, blog |
+| **Pregunta** | ¿Cuándo un adjetivo sí funciona? | las preguntas que se repiten en la Sala y en los En vivo |
+| **Hallazgo** | Un corte después del verbo sostiene el deseo de seguir | la síntesis de una microsala (§13) |
+
+Lo que la distingue de una wiki común:
+
+- **cada entrada tiene ejemplos anclados** en poemas reales del Ejemplario y de la comunidad, que se suman solos cuando alguien marca ese recurso en la Sala;
+- **se enlaza desde las intervenciones**: un comentario de tipo *marca* lleva a la entrada del concepto;
+- **se edita con control**: los miembros proponen cambios y un mentor los aprueba; cada entrada muestra quién la escribió y de qué microsala salió.
+
+La parte de conceptos es pública ($N_0$) y sirve para atraer lectores al sitio; los hallazgos completos quedan para los miembros.
+
+### 14.6 Editoriales: qué es relevante y qué ya existe
+
+Las listas de editoriales ya están en internet. Una lista más no aporta nada. Lo que no existe, y sí sería valioso, es esto:
+
+1. **Ficha pensada para quien escribe poesía.** No solo nombre y página web, sino lo que importa al enviar: si tiene colección de poesía, si recibe manuscritos y por qué vía (convocatoria, envío abierto, solo por recomendación), si es edición tradicional o **coedición pagada por el autor** (con aviso claro), plazos y país.
+2. **Experiencia de la comunidad.** Cuánto tardó de verdad en responder, cómo fue el trato, si cumplió. Esa información no está en ningún lado, y la comunidad la produce sola si cada envío queda registrado (el servicio de convocatorias y envíos, §12.2).
+3. **Afinidad.** A partir del catálogo de cada editorial y del manuscrito del autor, la aplicación sugiere las editoriales cuya línea se parece al libro. Se evita mandar un libro a quien nunca publicaría algo así.
+4. **Preparación del envío.** Carta de presentación, muestra de poemas y propuesta del libro, revisadas por un mentor antes de mandarlas. Es una extensión natural de la clínica de obra.
+5. **Editor invitado.** Editores que aceptan participar dan un En vivo sobre qué buscan y cómo leen un manuscrito, y pueden recorrer una **vitrina de manuscritos**: libros terminados que sus autores eligieron mostrar, con su Registro como garantía de proceso.
+
+Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna relación personal, antes que un directorio grande sin cuidar.
+
+### 14.7 Prestaciones para alumnos y para mentores
+
+| Para alumnos | Para mentores |
+|---|---|
+| Mesa de poema, versiones y Registro | panel del grupo: quién no escribe, qué espera devolución, qué problema se repite |
+| Bolsa, Encuentros, Trébol del día | cola de revisiones a pedido, con plazos y cobro |
+| herramientas del Campus dentro de la conversación | plantillas de devolución y guiones de mentor reutilizables |
+| perfil de oficio y espejo del lector | preinforme de trayectoria de cada alumno |
+| En vivo, revisión a pedido, ciclos de lectura | perfil profesional con «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller» |
+| wiki con ejemplos | publicación en la wiki y en el blog con crédito |
+| convocatorias, editoriales, preparación del envío | coordinación de microsalas y masterminds |
+| certificado de proceso | Mesa de mentores: supervisión entre pares, intercambio de consignas |
+| custodia del inédito | ingresos: En vivo, revisiones, programas; con comisión si se suman otros mentores |
+
+---
+
+## 15. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
