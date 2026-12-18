@@ -29,6 +29,7 @@ import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF, cargarLibreria } from './entregapdf.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
+import { crearEjemplario } from './ejemplariovista.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -41,7 +42,7 @@ const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'cont
 // ui.stack: cuando se abre un segmento en elaboración, el historial del poema queda guardado acá.
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
-let store, hist, tabs, drive;
+let store, hist, tabs, drive, ejemplario;
 const pencil = createPencil({
   doc: () => hist.doc,
   apply: (label, fn) => apply(label, fn),
@@ -185,6 +186,9 @@ async function showStart(tipo = ui.tipo) {
     open(doc);
   };
 
+  const nEj = await ejemplario.cuantas();
+  const abrirEj = h('button', { class: 'btn' }, t('ej_abrir'), ' ', h('small', { text: nEj === 1 ? t('ej_1') : t('ej_n', { n: nEj }) }));
+  abrirEj.onclick = () => ejemplario.abrir();
   const desc = h('button', { class: 'btn', text: t('driveDesconectar') });
   desc.onclick = async () => { await drive.desconectar(); toast(t('driveDesconectado')); showStart(); };
   const zonaDrive = drive.on ? await seccionDrive() : null;
@@ -208,6 +212,9 @@ async function showStart(tipo = ui.tipo) {
     nav, chips,
     n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
     h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
+    h('h2', { text: t('ej_nombre'), style: 'margin-top:32px' }),
+    h('p', { class: 'hint', text: t('ej_ayuda') }),
+    h('div', { class: 'row' }, abrirEj),
     h('h2', { text: t('paraCitas'), style: 'margin-top:32px' }),
     h('p', { class: 'hint', text: t('paraCitasAyuda') }),
     h('div', { class: 'row' }, mentor),
@@ -1026,6 +1033,7 @@ function selBar() {
     !ui.sel.lines.size && ui.sel.words.size === 1 ? b(t('reescribir'), () => { const w = [...ui.sel.words][0]; done(); const span = curPoem()?.querySelector(`.w[data-w="${w}"]`); if (span) edit(span); }) : null,
     ui.sel.lines.size === 1 ? b(t('escribirEnVerso'), () => { const l = [...ui.sel.lines][0]; done(); escribirEnVerso(l); }) : null,
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
+    b(t('ej_alEjemplario'), async () => { const f = await ejemplario.nuevaFicha(hist.doc, { ws: [...ui.sel.words], lines: [...ui.sel.lines] }); if (f) done(); }),
     b(t('quitarSeleccion'), done));
 }
 
@@ -2230,6 +2238,13 @@ async function boot() {
   labels();
   store = new Store(await pickBackend());
   drive = new Drive({ store, onState: driveState, devolucion: (doc) => pdfDevolucion(doc), avances: (doc) => avancesDe(doc) });
+  ejemplario = crearEjemplario({ store, drive, toast, abrirPoema: async (id) => {
+    const d = await store.load(id);
+    if (!d) return false;
+    if (hist) await leave();
+    open(d);
+    return true;
+  } });
   await drive.iniciar();
   ui.alumnos = await drive.alumnos();
   const s = await store.settings();

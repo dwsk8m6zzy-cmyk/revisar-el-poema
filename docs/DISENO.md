@@ -568,3 +568,11 @@ Pedido de la persona: que el poema quede visible en múltiples vistas y diagrama
 - Una raya fina y después lo que solo cambia la vista, en el orden en que se usa: Verso a verso (para trabajar), Capas (para mirar por partes), Lectura (para ver cómo va quedando).
 - Otra raya y los ajustes de pantalla (letra, noche, restaurar); en el teléfono siguen en «Más». Verso a verso sale de «Más» y queda en la barra del teléfono.
 - Pendiente de charlar: barra a gusto de cada persona (ordenar, favoritos).
+
+### Ejemplario abierto, paso 1 (18-12-2026)
+Decidido por la persona: por ahora las fichas las hace solo el mentor; el índice usa los operadores y las nueve categorías de la Obra (con sus distinciones), más recursos propios; se llama «Ejemplario abierto».
+- **Ficha:** los versos enteros que tocan la selección (con número y con sus resaltados y subrayados), el recurso, un comentario breve, la fuente en MLA (se puede completar a mano), quién la hizo, fecha, idioma y de qué poema salió. `publicar` queda en falso: está pensada para publicarse después.
+- **Guardar:** elegir palabras o versos y tocar «Al Ejemplario» en la barra de la selección. «Otro recurso…» suma uno propio. Recuerda el último recurso usado.
+- **Ver:** desde la Biblioteca («Abrir el Ejemplario») o desde el aviso «Ver» al guardar. Dos pestañas: Por recurso (índice con cuántas fichas tiene cada uno; la categoría entera incluye sus distinciones) y Novedades. Cada ficha: Copiar (como texto con su cita), Editar, Ir al poema, Borrar.
+- **Dónde vive:** aparte de los poemas (`store.ejemplario`), en la copia de seguridad, y en Drive como «Ejemplario.json» en la carpeta raíz privada; al subir se juntan las fichas de otros dispositivos (gana la cambiada más tarde; las borradas no vuelven). Módulo puro `js/ejemplario.js`; pantalla en `js/ejemplariovista.js`.
+- **Pasos siguientes (docs/ARQUITECTURA.md):** publicar las fichas elegidas como páginas del sitio (índice, novedades, una página por ficha), boletín por correo, hilos de discusión por ficha.

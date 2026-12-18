@@ -7,9 +7,11 @@
 //   saves:<id>     los guardados numerados del poema [{n, at, label, doc}]
 //   index          lista de poemas [{id, title, author, updated, tipo, firma}]
 //   settings       preferencias, leyendas, relaciones, sellos con nombre
+//   ejemplario     las fichas del Ejemplario abierto { fichas, borradas } (de la persona, no de un poema)
 
 import { clone, normalize, FORMAT, plain } from './model.js';
 import { firma } from './biblioteca.js';
+import { limpiar as limpiarFichas, juntar as juntarFichas } from './ejemplario.js';
 
 // lo que se compara para no abrir dos veces el mismo poema que llega del sitio
 const firmaDe = (doc) => firma(plain(doc, 'orig'));
@@ -161,6 +163,24 @@ export class Store {
     return s;
   }
 
+  // --- Ejemplario abierto ---
+
+  async ejemplario() {
+    const e = (await this.b.get('ejemplario')) || {};
+    return { fichas: limpiarFichas(e.fichas), borradas: Array.isArray(e.borradas) ? e.borradas : [] };
+  }
+  async setEjemplario({ fichas, borradas }) {
+    const e = { fichas: limpiarFichas(fichas), borradas: [...new Set(borradas || [])].slice(-2000) };
+    await this.b.set('ejemplario', e);
+    return e;
+  }
+  /** Suma fichas que llegan de otro lado (Drive, una copia) sin perder las de acá. */
+  async juntarEjemplario(otras, borradasOtras = []) {
+    const e = await this.ejemplario();
+    const borradas = [...new Set([...e.borradas, ...borradasOtras])];
+    return this.setEjemplario({ fichas: juntarFichas(e.fichas, otras, borradas), borradas });
+  }
+
   // --- copia de seguridad: todo en un archivo ---
 
   async backup() {
@@ -184,6 +204,8 @@ export class Store {
         const merged = [...mine, ...v.filter((s) => !seen.has(s.at))].sort((a, b) => (a.at < b.at ? -1 : 1));
         merged.forEach((s, i) => { s.n = i + 1; });
         await this.b.set(k, merged);
+      } else if (k === 'ejemplario') {
+        await this.juntarEjemplario(v?.fichas, v?.borradas);
       } else if (k === 'settings') {
         await this.b.set(k, { ...v, ...(await this.settings()) });
       }

@@ -706,3 +706,32 @@ body.enfoque .top { margin-top: -53px; transform: translateY(-100%); }
 body.enfoque .app { grid-template-columns: 1fr; }
 body.enfoque .rail { display: none; }
 @media (max-width: 700px) { body.enfoque .rail { display: flex; transform: translateY(110%); } }
+
+/* ---------- Ejemplario abierto (js/ejemplariovista.js) ---------- */
+.ej-frag { font: 18px/1.7 "Latin Modern Roman", Georgia, serif; margin: 4px 0; }
+.ej-verso { display: flex; gap: 10px; align-items: baseline; }
+.ej-verso.tit .ej-txt { font-style: italic; }
+.ej-n { flex: none; width: 1.6em; text-align: right; font: 11px var(--sans); color: var(--mute); }
+.ej-txt { flex: 1; min-width: 0; }
+.ej-w { border-radius: 2px; }
+.ej-form { width: min(560px, 100%); max-height: 92vh; overflow-y: auto; }
+.ej-form-tit { font-weight: 600; }
+.ej-campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mute); }
+.ej-campo select, .ej-campo input { width: 100%; box-sizing: border-box; color: var(--ink); }
+.ej-coment { min-height: 5.5em; width: 100%; box-sizing: border-box; font: 15px/1.45 var(--sans); padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+.ej-cab { flex-wrap: wrap; row-gap: 8px; }
+.ej-cab .ej-tabs { order: 3; flex: 1 1 100%; display: flex; gap: 6px; }
+.ej-tabs .btn[aria-pressed=true] { border-color: var(--ink); font-weight: 600; }
+.ej-cuerpo h3 { margin-top: 18px; }
+.ej-recursos { display: flex; flex-wrap: wrap; gap: 6px; }
+.ej-recursos small, .start .btn small { color: var(--mute); margin-left: 4px; }
+.ej-ficha { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; background: var(--bg); }
+.ej-ficha-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ej-ficha-cab small { color: var(--mute); font-size: 12px; }
+.ej-rec { border: 0; background: none; padding: 0; font: 500 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); cursor: pointer; }
+.ej-coment-txt { font: 15px/1.5 var(--sans); margin: 8px 0 4px; white-space: pre-wrap; }
+.ej-cita { font: 13px/1.4 "Latin Modern Roman", Georgia, serif; color: var(--mute); margin: 6px 0 0; }
+.ej-acciones { justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ej-volver { margin-bottom: 4px; }
+.ej-acciones .btn { min-height: 32px; height: auto; padding: 4px 12px; font-size: 13px; }
+.ej-grupo + .ej-grupo { margin-top: 16px; }

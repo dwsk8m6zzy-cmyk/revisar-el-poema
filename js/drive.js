@@ -441,6 +441,7 @@ export class Drive {
           }
           await this.marcar(id, false);
         }
+        if ((await this.cfg()).ejPend) await this.subirEjemplario();
         this.onState('ok');
         return entregado ? 'entregado' : 'ok';
       } catch (e) {
@@ -450,6 +451,44 @@ export class Drive {
     };
     this.cola = this.cola.catch(() => {}).then(tarea);
     return this.cola;
+  }
+
+  /**
+   * El Ejemplario va como un solo archivo, «Ejemplario.json», en la carpeta raíz privada. Antes de
+   * subirlo se juntan las fichas que ya estén en Drive (de otro dispositivo), así no se pisan.
+   */
+  async subirEjemplario() {
+    const c = await this.cfg();
+    const root = c.root || await this.carpeta(RAIZ, null, 'raiz');
+    let prev = c.ejArchivo || null;
+    if (!prev) {
+      const tag = `appProperties has { key='rep' and value='ejemplario' } and trashed=false`;
+      const r = await this.api('GET', `${API}?q=${encodeURIComponent(tag)}&fields=files(id)&spaces=drive`);
+      if (r.files?.length) prev = { id: r.files[0].id, parent: root, name: 'Ejemplario.json' };
+    }
+    if (prev?.id) {
+      try {
+        const remoto = await this.api('GET', `${API}/${prev.id}?alt=media`);
+        if (remoto?.ejemplario) await this.store.juntarEjemplario(remoto.ejemplario.fichas, remoto.ejemplario.borradas);
+      } catch (e) { if (e.status !== 404) throw e; prev = null; }
+    }
+    const e = await this.store.ejemplario();
+    const content = JSON.stringify({ app: 'revisar-el-poema', ejemplario: e });
+    let r;
+    if (prev?.id) r = await this.archivo(prev, { name: 'Ejemplario.json', parent: root, content, mime: 'application/json' });
+    else {
+      const m = multipart({ name: 'Ejemplario.json', parents: [root], mimeType: 'application/json', appProperties: { rep: 'ejemplario' }, description: 'Ejemplario abierto · Revisar el poema · Laboratorio del Poeta' }, content, undefined, tipoParte('application/json'));
+      const x = await this.api('POST', `${UP}?uploadType=multipart&fields=id`, m);
+      r = { id: x.id, parent: root, name: 'Ejemplario.json' };
+    }
+    await this.setCfg({ root, ejArchivo: r, ejPend: false });
+  }
+
+  /** Marca el Ejemplario para subir y lo sube con la próxima tanda (sin pedir permiso fuera de un toque). */
+  async ejemplario({ toque = false } = {}) {
+    if (!this.on) return 'off';
+    await this.setCfg({ ejPend: true });
+    return this.guardar(null, { toque });
   }
 
   /** Primera vez: activa y pide permiso dentro del mismo toque. */

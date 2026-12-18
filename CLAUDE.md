@@ -4,7 +4,7 @@ Herramienta de revisión de poemas del Laboratorio del Poeta. El diseño aprobad
 
 ## Técnica
 - Módulos ES sin paso de compilación. Se publica tal cual con GitHub Pages desde la raíz.
-- Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/nest.js`, `js/ink.js`, `js/heads.js`, `js/registro.js`, `js/trayectoria.js`, `js/biblioteca.js`, `js/cita.js`, `js/i18n.js`, `js/materiales.js`, `js/entrega.js`, `js/devolucion.js`, `js/marcas.js`, `js/fundamentos.js`, `js/lista.js`, `js/esquema.js`, `js/conceptos.js`, `js/capas.js`, `js/latex.js`, `js/avancespdf.js`, `js/entregapdf.js` (este recibe pdf-lib y las fuentes; en el navegador las carga `cargarPDF`). Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
+- Módulos puros (sin DOM): `js/model.js`, `js/diff.js`, `js/history.js`, `js/store.js`, `js/legend.js`, `js/nest.js`, `js/ink.js`, `js/heads.js`, `js/registro.js`, `js/trayectoria.js`, `js/biblioteca.js`, `js/cita.js`, `js/i18n.js`, `js/materiales.js`, `js/entrega.js`, `js/devolucion.js`, `js/marcas.js`, `js/fundamentos.js`, `js/lista.js`, `js/esquema.js`, `js/conceptos.js`, `js/capas.js`, `js/latex.js`, `js/avancespdf.js`, `js/ejemplario.js`, `js/entregapdf.js` (este recibe pdf-lib y las fuentes; en el navegador las carga `cargarPDF`). Cada uno con pruebas en `tests/unit/` (`npm test`, usa `node:test`).
 - Toda modificación del documento pasa por `History.apply` para que se pueda deshacer. Única excepción: `doc.trayectoria`, que se anota después de cada cambio y no se deshace (ver `js/main.js`, `makeHist`).
 - Las marcas se enganchan a identificadores de palabra, nunca a posiciones.
 - Nada de `confirm()` ni `prompt()`: en el iPad hacen reaparecer la barra de Safari. Usar `js/dialogo.js`.
