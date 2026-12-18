@@ -1,18 +1,18 @@
-# La Sala — procedimiento para empezar con los alumnos
+# El Convivio — procedimiento para empezar con los alumnos
 
 *Para Lisandro. Diciembre de 2026.*
 
 ## Dónde estamos
 
-La Sala existe hoy como **maqueta**: se ve y se comporta como la aplicación, pero no tiene cuentas ni servidor. Cada persona que la abre ve su propia copia con datos de ejemplo. Lo que escribe no le llega a nadie y se borra al recargar.
+El Convivio existe hoy como **maqueta**: se ve y se comporta como la aplicación, pero no tiene cuentas ni servidor. Cada persona que la abre ve su propia copia con datos de ejemplo. Lo que escribe no le llega a nadie y se borra al recargar.
 
 Por eso el camino tiene tres etapas:
 
 | Etapa | Qué se hace | Con qué | Duración |
 |---|---|---|---|
-| **A. Mostrar** | los alumnos recorren la maqueta y dan su opinión | la maqueta, ya | 1 semana |
-| **B. Construir** | se hace la versión mínima que funciona de verdad | desarrollo (Supabase, cuentas del sitio) | a definir |
-| **C. Piloto** | un grupo la usa en serio | la versión mínima | 4 a 6 semanas |
+| **A. Mostrar** | los alumnos recorren la maqueta y dan su opinión | la maqueta | primera semana de enero de 2027, durante el Desafío |
+| **B. Construir** | se hace la versión mínima que funciona de verdad | desarrollo en sesiones con Claude (Supabase, ingreso por enlace al correo, primero para celular) | enero de 2027 |
+| **C. Piloto** | un grupo la usa en serio | la versión mínima | febrero y marzo de 2027 |
 
 ---
 
@@ -27,7 +27,7 @@ Por eso el camino tiene tres etapas:
 
 ### Mensaje para los alumnos (listo para copiar)
 
-> Hola. Estoy preparando un espacio nuevo del Laboratorio para que podamos trabajar los poemas entre todos, entre clase y clase. Se llama **La Sala**.
+> Hola. Estoy preparando un espacio nuevo del Laboratorio para que podamos trabajar los poemas entre todos, entre clase y clase. Se llama **El Convivio**.
 >
 > La idea es simple: el poema queda fijo arriba y los comentarios se enganchan a un verso o a una palabra, en lugar de decir «en el tercer verso…». Cada poema guarda sus versiones, y se ve qué cambió y por qué.
 >
@@ -57,13 +57,13 @@ Por eso el camino tiene tres etapas:
 
 Lo que tiene que funcionar para el piloto, y nada más:
 
-1. **Cuenta única** con el sitio (la misma del Campus).
-2. **Sala del grupo** con el poema fijo arriba y comentarios anclados a palabra o verso.
+1. **Ingreso por enlace al correo**, sin contraseña. Si hay acceso al repositorio del sitio, como ruta del sitio con la misma cuenta del Campus; si no, en convivio.laboratoriodelpoeta.com.
+2. **Canal del grupo** con el poema fijo arriba y comentarios anclados a palabra o verso.
 3. **Tres botones** (Funciona, No funciona, Interesante), **Pregunta** y **Explicar** (marca de recurso con el porqué).
-4. **Versiones y Registro** (una línea de por qué en cada versión).
+4. **Versiones y Huella** (una línea de por qué en cada versión).
 5. **Abrir en Revisar el poema** y volver con las marcas.
 6. **Convites** básicos (propósito, cupo, horarios, «Me sumo»).
-7. **Avisos** por la aplicación y por correo.
+7. **Avisos** por la aplicación y por correo (Telegram queda para después del piloto).
 8. **Condiciones de participación** aceptadas al entrar (§20 del modelo conceptual).
 
 Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y reloj, Trébol, proyectos de experimentación e investigación, wiki, Ejemplario público, editoriales, certificado de proceso.
@@ -74,8 +74,9 @@ Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y r
 
 ### Quiénes y cuánto
 
-- **Un grupo** de 6 a 10 alumnos (por ejemplo, el de los jueves), con vos como mentor.
-- **4 a 6 semanas.**
+- **El grupo de poesía**, de 6 a 10 alumnos, con vos como único mentor.
+- **Febrero y marzo de 2027** (de 4 a 6 semanas de uso).
+- Incluido en la membresía: no se cobra aparte.
 
 ### Antes de empezar
 
@@ -90,11 +91,11 @@ Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y r
 |---|---|---|
 | 1 | cada uno lee tres poemas y deja un señalamiento en cada uno | que todos aprendan a anclar y a usar los botones |
 | 2 | cada uno sube un poema y explica el porqué en dos poemas ajenos | pasar de señalar a explicar |
-| 3 | cada uno publica una versión nueva de su poema con su línea de Registro | que se vea el valor de las versiones |
+| 3 | cada uno publica una versión nueva de su poema con su línea de la Huella | que se vea el valor de las versiones |
 | 4 | cada uno propone o se suma a un convite de revisión recíproca | que haya encuentros entre pares |
 | 5–6 | uso libre; en la última clase, conversación sobre la experiencia | evaluar |
 
-En cada clase de la semana, dedicá cinco minutos a mostrar algo que pasó en la Sala: un comentario bien anclado, una explicación buena, un Registro interesante. Es la forma más rápida de que todos entiendan qué se espera.
+En cada clase de la semana, dedicá cinco minutos a mostrar algo que pasó en el Convivio: un comentario bien anclado, una explicación buena, una Huella interesante. Es la forma más rápida de que todos entiendan qué se espera.
 
 ### Cómo saber si funciona
 

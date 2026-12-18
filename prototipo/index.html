@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Sala — maqueta</title>
+<title>El Convivio — maqueta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
-<meta name="claude:search" content="Maqueta navegable de una sala de conversación para talleres de poesía. El poema queda fijo arriba y los comentarios se anclan a versos y palabras, con versiones, encuentros de a dos, una fuente de poemas para leer, convites para buscar compañeros, un perfil con escalera de etapas y una ficha pública de ejemplos. Parecido a Slack, pero centrado en el poema.">
+<meta name="claude:search" content="Maqueta navegable de El Convivio, un espacio de conversación para talleres de poesía. El poema queda fijo arriba y los comentarios se anclan a versos y palabras, con versiones, encuentros de a dos, una fuente de poemas para leer, convites para buscar compañeros, un perfil con escalera de etapas y una ficha pública de ejemplos. Parecido a Slack, pero centrado en el poema.">
 <style>
   :root{
     --paper:#ffffff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --gray:#f5f5f7; --gray2:#d1d1d6;
-    --seal:#f6da4a; --pale:#f7f0cc; --accent:#1d1d1f; --ok:#1d1d1f; --no:#b3261e; --hi:#f6da4a; --lav:#f7f0cc;
+    --seal:#f6da4a; --pale:#f7f0cc; --accent:#1d1d1f; --act:#3a3a3c; --gray3:#8a8a8e; --ok:#1d1d1f; --no:#b3261e; --hi:#f6da4a; --lav:#f7f0cc;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{font:15px/1.5 "Outfit",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);display:flex}
   button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px}
-  button:hover{border-color:var(--ink)}
-  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button:hover{border-color:var(--gray3)}
+  button.primary{background:var(--act);color:#fff;border-color:var(--act)}
   button.ghost{border-color:transparent;background:transparent}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gray2);outline-offset:0;border-color:var(--gray3)}
   input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
 
   /* barra lateral */
@@ -27,8 +28,8 @@
   .sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:14px 8px 4px}
   .nav{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
   .nav:hover{background:#e8e8ed}
-  .nav.on{background:var(--ink);color:#fff}
-  .badge{font-size:11px;background:var(--seal);color:var(--ink);font-weight:600;border-radius:10px;padding:0 6px}
+  .nav.on{background:var(--act);color:#fff}
+  .badge{font-size:11px;background:var(--gray2);color:var(--ink);font-weight:600;border-radius:10px;padding:0 6px}
   .me{margin-top:auto;padding:10px 8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 
   main{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -43,7 +44,7 @@
   .poem-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .poem-head .title{font-family:Georgia,serif;font-size:20px;margin-right:auto}
   .vtab{padding:2px 9px;font-size:13px}
-  .vtab.on{background:var(--ink);color:#fff}
+  .vtab.on{background:var(--act);color:#fff}
   .poem{font-family:Georgia,serif;font-size:19px;line-height:1.65;max-width:640px}
   .verse{display:flex;gap:10px}
   .vn{width:20px;flex:none;color:var(--mute);font:12px/2.4 Outfit,system-ui;text-align:right;cursor:pointer}
@@ -71,7 +72,7 @@
   /* compositor */
   .composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 20px;display:flex;flex-direction:column;gap:8px}
   .quick{display:flex;gap:6px;flex-wrap:wrap}
-  .quick .on{background:var(--ink);color:#fff}
+  .quick .on{background:var(--act);color:#fff}
   .row{display:flex;gap:8px}
   .row input,.row textarea{flex:1}
   .amend-box{display:none;gap:8px;align-items:center;flex-wrap:wrap}
@@ -89,20 +90,20 @@
   .notif small{display:block;color:var(--mute);font-weight:400}
 
   /* encuentro */
-  .meet{background:var(--ink);color:#fff;padding:10px 20px;display:none;align-items:center;gap:14px;flex-wrap:wrap}
+  .meet{background:var(--act);color:#fff;padding:10px 20px;display:none;align-items:center;gap:14px;flex-wrap:wrap}
   .meet.show{display:flex}
   .meet .ph{opacity:.45;font-size:13px}
   .meet .ph.on{opacity:1;font-weight:600}
   .meet .timer{font-variant-numeric:tabular-nums;font-size:18px;margin-left:auto}
   .meet button{background:transparent;color:#fff;border-color:#555}
-  .guide{background:var(--seal);color:var(--ink);padding:10px 28px;font-size:14px;display:none}
+  .guide{background:var(--gray);border-bottom:1px solid var(--line);color:var(--ink);padding:10px 28px;font-size:14px;display:none}
   .guide.show{display:block}
 
   /* bolsa */
   .pool{padding:24px 28px;max-width:860px}
   .slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
   .slot{font-size:13px;padding:3px 9px;border-radius:14px}
-  .slot.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slot.on{background:var(--act);color:#fff;border-color:var(--act)}
   .people{display:flex;gap:4px;align-items:center}
   .people .av{width:24px;height:24px;font-size:11px}
   .empty{width:24px;height:24px;border-radius:50%;border:1px dashed var(--mute)}
@@ -111,35 +112,35 @@
   .form label{font-size:13px;color:var(--mute)}
   .pool h2{font-size:18px;margin:0 0 4px}
   .pool p.lead{color:var(--mute);margin:0 0 16px}
-  .balance{display:inline-block;background:var(--pale);border-radius:10px;padding:4px 12px;margin-bottom:16px}
+  .balance{display:inline-block;background:var(--gray);border-radius:10px;padding:4px 12px;margin-bottom:16px}
   .pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:16px;align-items:flex-start}
   .pcard .excerpt{font-family:Georgia,serif;flex:1;white-space:pre-line}
   .pcard .side{width:220px;flex:none;font-size:13px;display:flex;flex-direction:column;gap:6px}
 
-  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;max-width:340px}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--act);color:#fff;padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;max-width:340px}
   .toast.show{opacity:1;transform:none}
 
   .stairs{display:flex;flex-direction:column;gap:6px;margin:10px 0 22px}
   .step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
   .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--gray);color:var(--mute);flex:none}
-  .step.done .n{background:var(--seal);color:var(--ink)}
-  .step.now{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .step.now .n{background:var(--ink);color:#fff}
+  .step.done .n{background:var(--gray2);color:var(--ink)}
+  .step.now{border-color:var(--gray3);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .step.now .n{background:var(--act);color:#fff}
   .step.lock{opacity:.55}
   .step .t{flex:1}.step .t b{display:block}.step .t small{color:var(--mute)}
-  .bar{height:8px;background:var(--gray2);border-radius:4px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:var(--seal)}
+  .bar{height:8px;background:var(--gray2);border-radius:4px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:var(--act)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .box{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px}
   .box h3{font-size:14px;margin:0 0 8px}
   .hbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hbar span:first-child{width:110px}
-  .hbar i{display:block;height:8px;border-radius:4px;background:var(--seal)}
-  .seal{display:inline-block;background:var(--seal);border:1px solid var(--seal);color:var(--ink);border-radius:14px;padding:2px 10px;font-size:12px;margin:0 4px 6px 0}
+  .hbar i{display:block;height:8px;border-radius:4px;background:var(--gray3)}
+  .seal{display:inline-block;background:#fff;border:1px solid var(--gray2);color:var(--ink);border-radius:14px;padding:2px 10px;font-size:12px;margin:0 4px 6px 0}
   .ficha{max-width:720px;margin:0 auto;padding:36px 28px}
   .ficha .crumb{font-size:13px;color:var(--mute)}
   .ficha h2{font-family:Georgia,serif;font-size:26px;margin:6px 0 18px;font-weight:normal}
   .frag{font-family:Georgia,serif;font-size:21px;line-height:1.7;border-left:4px solid var(--seal);padding:6px 0 6px 18px;margin:0 0 6px}
   .mla{font-size:13px;color:var(--mute);margin-bottom:20px}
-  .nota{background:var(--pale);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
+  .nota{background:var(--gray);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
   .cta{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
   .forum .msg{border-bottom:1px solid var(--line)}
   .quiet{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
@@ -162,8 +163,8 @@
 <body>
 
 <aside>
-  <div class="brand">La Sala<small>Laboratorio del Poeta</small></div>
-  <div class="sec">Salas</div>
+  <div class="brand">El Convivio<small>Laboratorio del Poeta</small></div>
+  <div class="sec">Grupos</div>
   <div class="nav on" data-go="poema" data-poem="lampara"># taller-jueves <span class="badge">3</span></div>
   <div class="nav" data-go="poema" data-poem="rio"># mentoría-grupal</div>
   <div class="sec">Encuentros</div>
@@ -193,7 +194,7 @@
     <span class="ph" data-ph="0">1 · Cada uno el suyo</span>
     <span class="ph" data-ph="1">2 · Ana revisa a Luis</span>
     <span class="ph" data-ph="2">3 · Luis revisa a Ana</span>
-    <span class="ph" data-ph="3">4 · Registro y PDF</span>
+    <span class="ph" data-ph="3">4 · Huella y PDF</span>
     <span class="timer" id="timer">15:00</span>
     <button id="nextPh">Siguiente fase</button>
     <button id="endMeet">Salir</button>
@@ -219,7 +220,7 @@
 <script>
 const APPS=["Revisar el poema","Checklist","El orden","Elegir","Cadena","Un poema, tres veces","Perseguidor de atributos","Combinar palabras","Rueda mágica","Desarrollar el verso","Desbloqueador de rutina","Ordenar los versos","Cambiar de lugar","Clasificar el contenido","Red semántica","Presuposición y sobreentendido","Escena / suceso","Roles actanciales","Cartografía","Foricidad","Líneas isotópicas","Energía","Sinfonía","Regular","Valorar las palabras","Regulador de intensidad","Imaginador","Tres gramáticas","Retórica","Premisa generativa","Cortar y pegar versos","Separar estrofas","Encabalgar","Signos de puntuación","Hablar","Extracción compositiva","Integración","Limpiar el escritorio","Versiones","Permutar","La voz","Figuras","Constitución de hilos","Distribución","Anchura y profundidad","Capas","Árbol","Operadores","Acoplamiento","Inversión de escala","Nexos","Progresiones","Reconexiones","Una constelación de poemas","Librería"];
 const OPS={"−":"Supresión","+":"Adición","↦":"Sustitución","↔":"Permutación","¬":"Negación","/":"Corte","⌒":"Unión"};
-const PEOPLE={ana:{n:"Ana Ruiz",c:"#1d1d1f"},luis:{n:"Luis Ferrer",c:"#6e6e73"},lis:{n:"Lisandro",c:"#3a3a3c"},tool:{n:"Herramienta",c:"#8a8a8e"}};
+const PEOPLE={ana:{n:"Ana Ruiz",c:"#48484a"},luis:{n:"Luis Ferrer",c:"#6e6e73"},lis:{n:"Lisandro",c:"#3a3a3c"},tool:{n:"Herramienta",c:"#8a8a8e"}};
 const ME="ana";
 
 const POEMS={
@@ -293,7 +294,7 @@ function renderPoem(){
       html+=`<span class="w ${s?"sel":""}" data-i="${i}" data-j="${j}">${esc(w)}</span> `});
     html+=`</span></div>`});
   html+=`</div><div class="anchor-hint">${state.sel?`Ancla: verso ${verseNo(P,state.ver,state.sel[0])} · «${esc(anchorText(P,state.ver,state.sel))}» <button class="ghost" id="clearSel">quitar</button>`:"Tocá una palabra (y otra del mismo verso con Mayúsculas) o el número de un verso para anclar el comentario."}</div>`;
-  if(P.registro[state.ver])html+=`<div class="anchor-hint"><b>Registro v${state.ver}→v${state.ver+1}:</b> «${esc(P.registro[state.ver])}»</div>`;
+  if(P.registro[state.ver])html+=`<div class="anchor-hint"><b>Huella v${state.ver}→v${state.ver+1}:</b> «${esc(P.registro[state.ver])}»</div>`;
   html+=`</div><div class="thread">`;
   P.msgs.forEach((m,idx)=>{html+=renderMsg(P,m,idx)});
   html+=`</div>`;
@@ -386,7 +387,7 @@ function accept(idx){
     const before=anchorText(P,c.v,c.a),after=anchorText(P,nv,c.a);
     if(before===after){c.v=nv}else c.st="respondido por reescritura"});
   m.st="aceptada en v"+(nv+1);
-  let why="";try{why=prompt("Registro: ¿por qué aceptaste este cambio? (una línea)","")||""}catch(e){}
+  let why="";try{why=prompt("Huella: ¿por qué aceptaste este cambio? (una línea)","")||""}catch(e){}
   P.registro[nv-1]=why||"Acepté el cambio propuesto.";
   state.ver=nv;state.sel=null;
   toast("Versión v"+(nv+1)+" creada."+(m.who!==ME?" Aviso a "+PEOPLE[m.who].n+": «tu enmienda ahora es parte del poema»":""));
@@ -442,9 +443,9 @@ function renderPerfil(){
     ["Señalar","Funciona, No funciona, Interesante.","done",""],
     ["Explicar","Nombrar el mecanismo: el porqué.","now","4 de 5 explicaciones útiles para el autor"],
     ["Proponer","Enmiendas con operador, de a uno.","lock","Se abre cuando tus explicaciones sirvan a 5 autores"],
-    ["Compartir","Archivo, prompts, Ejemplario, wiki.","lock",""],
+    ["Compartir","Biblioteca, prompts, Ejemplario, wiki.","lock",""],
     ["Acompañar","Encuentros uno a uno, revisión recíproca.","lock",""]];
-  let h=`<div class="pool"><div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><div class="av" style="width:56px;height:56px;font-size:22px;background:#1d1d1f">A</div>
+  let h=`<div class="pool"><div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><div class="av" style="width:56px;height:56px;font-size:22px;background:#48484a">A</div>
    <div><h2 style="margin:0">Ana Ruiz</h2><div style="color:var(--mute)">Alumna · grupo de los jueves · escribe poesía y microficción</div></div></div>
    <div class="grid2"><div><h3 style="font-size:15px;margin:14px 0 4px">Tu escalera</h3><div style="font-size:13px;color:var(--mute)">Privado: lo ven vos y tu mentor.</div><div class="stairs">`;
   steps.forEach((s,k)=>{h+=`<div class="step ${s[2]}"><span class="n">${s[2]==="done"?"✓":k+1}</span><div class="t"><b>${s[0]}</b><small>${s[1]}</small>${s[3]?`<small style="display:block;margin-top:4px">${s[3]}</small>`:""}</div>${s[2]==="now"?`<div class="bar"><i style="width:80%"></i></div>`:""}</div>`});
@@ -514,7 +515,7 @@ function renderConvites(){
   $("#cfOk").onclick=()=>{const d=$("#cfD").value.trim();const sl=$("#cfS").value.split(",").map(x=>x.trim()).filter(Boolean);
     if(!d)return toast("Contá en dos o tres líneas qué buscás.");
     CONVITES.unshift({id:"c"+Date.now(),who:ME,purpose:$("#cfP").value,desc:d,n:+$("#cfN").value||1,mode:$("#cfM").value,freq:$("#cfF").value,slots:sl.length?sl:["A convenir"],joined:[],due:"cierra en 7 días"});
-    toast("Convite publicado en la sala. Se avisa a quienes coinciden con el perfil.");render()};
+    toast("Convite publicado en el Convivio. Se avisa a quienes coinciden con el perfil.");render()};
   document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const [id,s]=b.dataset.slot.split("|");const a=convPick[id]=convPick[id]||[];
     a.includes(s)?a.splice(a.indexOf(s),1):a.push(s);render()});
   document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{const c=CONVITES.find(x=>x.id===b.dataset.join);const pick=convPick[c.id]||[];
@@ -531,7 +532,7 @@ const GUIDES=[
   "Fase 1 · Cada uno revisa su poema. Elegí una herramienta del Campus y trabajá solo tu texto. No mires el del otro todavía.",
   "Fase 2 · Guion de mentor (Ana → «El río de abajo»): 1) Decí qué ves, sin juzgar. 2) Señalá lo que funciona. 3) Una sola pregunta. 4) Como mucho dos enmiendas, con operador.",
   "Fase 3 · Guion de mentor (Luis → «Lámpara»): 1) Decí qué ves, sin juzgar. 2) Señalá lo que funciona. 3) Una sola pregunta. 4) Como mucho dos enmiendas, con operador. Las enmiendas de Luis quedan pendientes hasta que Ana las acepte.",
-  "Fase 4 · Cada uno escribe la línea del Registro y descarga el PDF: versión inicial, versión final y enmiendas con su autor."
+  "Fase 4 · Cada uno escribe la línea de la Huella y descarga el PDF: versión inicial, versión final y enmiendas con su autor."
 ];
 function setPhase(ph){
   state.meetPh=ph;$("#meet").classList.add("show");$("#guide").classList.add("show");$("#guide").textContent=GUIDES[ph];
@@ -567,7 +568,7 @@ $("#btnBell").onclick=()=>{openDrawer("#drBell");
   $("#notifList").innerHTML=NOTIFS.map(n=>`<div class="notif ${n.new?"new":""}">${esc(n.t)}<small>${n.s}</small></div>`).join("");
   NOTIFS.forEach(n=>n.new=false);$("#bellCount").style.display="none"};
 
-function pdf(){try{window.print()}catch(e){}toast("En la versión real se descarga el PDF con la versión inicial, la final, las enmiendas y el Registro.")}
+function pdf(){try{window.print()}catch(e){}toast("En la versión real se descarga el PDF con la versión inicial, la final, las enmiendas y la Huella.")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),3600)}
 
 render();

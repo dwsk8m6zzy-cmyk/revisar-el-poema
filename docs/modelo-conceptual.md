@@ -1,21 +1,21 @@
-# La Sala — modelo conceptual
+# El Convivio — modelo conceptual
 
 *Espacio de conversación de Laboratorio del Poeta, dedicado solo a la poesía. Borrador 0.1, diciembre de 2026.*
 
-> Nombre de trabajo: **La Sala**. La página del Campus ya habla de «la sala de al lado», y la Mesa dice de sí misma: «No es una conversación». La Sala es la conversación que la Mesa deja fuera: el lugar donde el poema se discute antes de llegar a la Mesa.
+> Nombre: **El Convivio** (decidido, ver §22). El nombre viene del *convivium* latino, el banquete donde se come y se conversa, y del *Convivio* de Dante, un banquete de saber servido a quien quiera sentarse. La página del Campus ya habla de «la sala de al lado», y la Mesa dice de sí misma: «No es una conversación». El Convivio es la conversación que la Mesa deja fuera: el lugar donde el poema se discute antes de llegar a la Mesa.
 
 ---
 
 ## 0. Tesis
 
-En Slack, Discord, Circle o Skool la unidad mínima es **el mensaje**: el poema queda pegado como texto y la conversación corre por debajo de él. En La Sala la unidad mínima es **el poema**: la conversación se engancha al poema, a sus versos y a sus palabras, y sigue al poema de una versión a la siguiente.
+En Slack, Discord, Circle o Skool la unidad mínima es **el mensaje**: el poema queda pegado como texto y la conversación corre por debajo de él. En El Convivio la unidad mínima es **el poema**: la conversación se engancha al poema, a sus versos y a sus palabras, y sigue al poema de una versión a la siguiente.
 
-Una analogía: en un chat el poema es una foto que se pasa de mano en mano. En La Sala el poema está sobre la mesa y cada uno señala con el dedo una parte de él.
+Una analogía: en un chat el poema es una foto que se pasa de mano en mano. En El Convivio el poema está sobre la mesa y cada uno señala con el dedo una parte de él.
 
 $$
 \textbf{Chat:}\quad \text{Conversación} \supset \text{Poema}
 \qquad\qquad
-\textbf{La Sala:}\quad \text{Poema} \supset \text{Conversación}
+\textbf{El Convivio:}\quad \text{Poema} \supset \text{Conversación}
 $$
 
 ---
@@ -115,9 +115,9 @@ Hay tres casos:
 
 Es el equivalente poético de lo que pasa en un code review cuando cambia la línea comentada. Esa información se registra sola, sin que nadie tenga que escribir «ya lo cambié».
 
-### 1.6 El Registro
+### 1.6 La Huella
 
-Entre dos versiones queda una entrada del Registro:
+Entre dos versiones queda una entrada de la Huella:
 
 $$
 R_k = \big(\, \delta_k,\; E_k,\; \rho_k \,\big)
@@ -127,7 +127,7 @@ $$
 - $E_k \subseteq \{e\}$: las enmiendas aceptadas, con su autor (procedencia).
 - $\rho_k$: la razón del autor, en una línea («Por qué cambié esto»).
 
-La composición del Registro reconstruye el proceso compositivo entero:
+La composición de la Huella reconstruye el proceso compositivo entero:
 
 $$
 P_n = (\delta_{n-1} \circ \cdots \circ \delta_1 \circ \delta_0)(P_0).
@@ -143,8 +143,8 @@ Eso es lo que hoy muestra el *Antes y después* de la portada, pero generado por
 
 | Espacio | Qué contiene | Analogía |
 |---|---|---|
-| **Sala** (canal) | un grupo, un taller o una cohorte | el aula |
-| **Mesa de poema** (hilo) | un poema, sus versiones, sus intervenciones | el poema sobre la mesa |
+| **Grupo** (canal) | un grupo, un taller o una cohorte | el aula |
+| **Hoja** (hilo) | un poema, sus versiones, sus intervenciones | el poema en su hoja |
 | **Pizarra** | el ejercicio de la semana, sus restricciones y las respuestas | el pizarrón |
 | **Ejemplario** | poemas de referencia anotados, compartidos | la biblioteca |
 | **Perfil** | el poeta: obra, lecturas, ejemplario personal, servicios | la tarjeta y el portfolio |
@@ -161,7 +161,7 @@ El hilo no es una lista de mensajes ordenada en el tiempo: es el poema con sus i
  ¿Hacia dónde va el amor              │ ?  Luis · pregunta
  cuando sale de los cuerpos?          │    ¿«sale» o «se va»?
                                       │
- Registro v2→v3: ↦ verso 4 «gritan» → «sale de»
+ Huella v2→v3: ↦ verso 4 «gritan» → «sale de»
  «Quería que el amor se moviera, no que hiciera ruido.»
 ```
 
@@ -173,18 +173,18 @@ $$
 \text{Rol} = \{\ \textsf{alumno},\ \textsf{mentor},\ \textsf{editor},\ \textsf{lector}\ \}
 $$
 
-| | publicar poema | intervenir | enmienda | marcar recurso | cerrar Mesa | Ejemplario |
+| | publicar poema | intervenir | enmienda | marcar recurso | cerrar Hoja | Ejemplario |
 |---|---|---|---|---|---|---|
 | alumno | sí | sí | sí | sí | su poema | leer y proponer |
 | mentor | sí | sí | sí | sí, y validar marcas | cualquiera de su sala | editar |
 | editor | sí | sí | sí | sí | — | proponer para publicación |
 | lector | no | lectura y pregunta | no | no | — | leer |
 
-El editor tiene una acción propia: **seleccionar para publicación** (una antología, la Mesa del sitio, una revista). Así se conecta La Sala con la Mesa pública: «Entra cuando el alumno dice que sí».
+El editor tiene una acción propia: **seleccionar para publicación** (una antología, la Mesa del sitio, una revista). Así se conecta El Convivio con la Mesa pública: «Entra cuando el alumno dice que sí».
 
 ---
 
-## 4. La dinámica: el ciclo de una Mesa
+## 4. La dinámica: el ciclo de una Hoja
 
 $$
 \textsf{Presentar} \to \textsf{Leer} \to \textsf{Marcar} \to \textsf{Proponer} \to \textsf{Reescribir} \to \textsf{Registrar} \to (\textsf{Leer} \mid \textsf{Cerrar})
@@ -192,11 +192,11 @@ $$
 
 Corresponde a los tres tiempos del método:
 
-| Tiempo | Paso de la Mesa | En La Sala |
+| Tiempo | Paso de la Hoja | En El Convivio |
 |---|---|---|
 | Improvisar | Presentar | el poema llega desde la Pizarra o desde cero |
 | Componer | Leer, Marcar, Proponer | las intervenciones ancladas |
-| Revisar | Reescribir, Registrar, Cerrar | versiones y Registro |
+| Revisar | Reescribir, Registrar, Cerrar | versiones y Huella |
 
 ### Reglas de juego (la diferencia frente a un chat genérico)
 
@@ -204,7 +204,7 @@ Corresponde a los tres tiempos del método:
 2. **Una decisión por vez.** El autor puede tener abierta una sola pregunta para la sala («¿qué hago con el verso 3?»). Enfoca la conversación.
 3. **Dar antes de recibir.** Para presentar un poema hay que haber intervenido en $N$ Mesas ajenas. Es la regla de las mastermind, aplicada sola.
 4. **Sin enmienda sin operador.** Toda propuesta de cambio lleva su operador de $\Omega$.
-5. **El autor cierra.** La Mesa se cierra con una versión final y una línea de Registro; puede pasar entonces a la Mesa pública.
+5. **El autor cierra.** La Hoja se cierra con una versión final y una línea de la Huella; puede pasar entonces a la Mesa pública.
 
 ### Métrica de aprendizaje (no de popularidad)
 
@@ -214,24 +214,24 @@ $$
 \mathrm{Competencia}(u) = \Big( \#\{c : \text{autor}(c)=u,\ \mu(c)=m\} \Big)_{m \in M}
 $$
 
-es decir, qué recursos $m$ sabe nombrar en poemas ajenos, y qué operadores usa en los propios ($\delta_k$ de sus Registros). Es un mapa del oficio, no un ranking.
+es decir, qué recursos $m$ sabe nombrar en poemas ajenos, y qué operadores usa en los propios ($\delta_k$ de sus Huellas). Es un mapa del oficio, no un ranking.
 
 ---
 
 ## 5. Integración con las herramientas del Laboratorio
 
-| Herramienta | Uso desde La Sala |
+| Herramienta | Uso desde El Convivio |
 |---|---|
 | **Revisar el poema** | botón «Abrir en Revisar el poema»: el poema viaja con su versión; vuelve con las marcas convertidas en intervenciones ancladas de tipo *marca* |
 | **Permutar / Combinar palabras** | genera variantes de un verso; cada variante entra como enmienda ($\leftrightarrow$, $\mapsto$) |
 | **Cinco marcas** | vocabulario cerrado del tipo *marca* |
 | **Tarjetas / Frases** | enlazables como *referencia* en una intervención |
 | **Hipótesis** | plantilla del tipo *hipótesis* |
-| **Una figura / Antes y después** | se generan del Registro de una Mesa cerrada |
+| **Una figura / Antes y después** | se generan de la Huella de una Hoja cerrada |
 | **Mesa (pública)** | destino de los poemas cerrados con consentimiento |
-| **Escritorio en Notion** | exportación de la Mesa cerrada a la página del alumno |
+| **Escritorio en Notion** | exportación de la Hoja cerrada a la página del alumno |
 
-El contrato entre La Sala y las herramientas es uno solo:
+El contrato entre El Convivio y las herramientas es uno solo:
 
 $$
 \textsf{herramienta} : (P_k,\ \alpha) \longrightarrow \{\, c_1, \dots, c_r \,\}
@@ -243,23 +243,23 @@ recibe el poema y un ancla, y devuelve intervenciones ancladas. Con ese contrato
 
 ## 6. Perfil del poeta
 
-- Obra: poemas cerrados (con su Registro, si el autor lo hace público).
+- Obra: poemas cerrados (con su Huella, si el autor lo hace público).
 - Autores favoritos y lecturas actuales.
 - Ejemplario personal: poemas ajenos anotados.
 - Mapa de oficio (§4).
 - **En el perfil del mentor**: «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller». Cada botón abre una solicitud con calendario (Calendly o el calendario del sitio) y queda como Mensaje directo.
 
-Esto vuelve La Sala un canal de ingresos del Laboratorio y de otros mentores que se sumen (modelo de *marketplace* moderado).
+Esto vuelve El Convivio un canal de ingresos del Laboratorio y de otros mentores que se sumen (modelo de *marketplace* moderado).
 
 ---
 
 ## 7. Diferencia comparativa
 
-| | Slack / Discord | Circle / Skool | Google Docs | Genius | Foros de taller | **La Sala** |
+| | Slack / Discord | Circle / Skool | Google Docs | Genius | Foros de taller | **El Convivio** |
 |---|---|---|---|---|---|---|
 | Unidad mínima | mensaje | publicación | documento | letra publicada | publicación | **poema versionado** |
 | Comentario anclado a palabra | no | no | sí | sí | no | **sí** |
-| Versiones con razón del cambio | no | no | historial sin razón | no | no | **Registro** |
+| Versiones con razón del cambio | no | no | historial sin razón | no | no | **Huella** |
 | Gramática de la propuesta | libre | libre | sugerencia libre | libre | libre | **7 operadores** |
 | Comentario sigue al texto entre versiones | — | — | parcial | — | — | **transporte $\varphi_k$** |
 | Herramientas de análisis poético | no | no | no | no | no | **sí** |
@@ -273,7 +273,7 @@ Cada pieza existe en algún lado; **la intersección no existe**. Lo más cercan
 - Versiones con revisión: GitHub (pull request), pero para código.
 - Comunidad con pago: Circle y Skool, pero con contenido genérico.
 
-La Sala es, en una frase, **un pull request para poemas, dentro de una comunidad de taller, con una gramática de cambio propia**.
+El Convivio es, en una frase, **un pull request para poemas, dentro de una comunidad de taller, con una gramática de cambio propia**.
 
 ---
 
@@ -281,10 +281,10 @@ La Sala es, en una frase, **un pull request para poemas, dentro de una comunidad
 
 **Dentro**
 
-1. Una Sala por grupo (invitación por enlace, como hoy el Campus).
-2. Mesa de poema: publicar, versionar, intervenir anclado a palabra o verso.
+1. Un canal por grupo (invitación por enlace, como hoy el Campus).
+2. Hoja: publicar, versionar, intervenir anclado a palabra o verso.
 3. Tipos de intervención y enmiendas con operador.
-4. Transporte de anclas y Registro.
+4. Transporte de anclas y Huella.
 5. Lectura a ciegas.
 6. Botón «Abrir en Revisar el poema» (ida y vuelta).
 7. Perfil básico con los tres botones del mentor.
@@ -301,7 +301,7 @@ La Sala es, en una frase, **un pull request para poemas, dentro de una comunidad
 
 ## 9. Tres modos de uso
 
-La Sala no es solo un canal de grupo. Tiene tres modos, y los tres trabajan sobre el mismo objeto: el poema con su Registro.
+El Convivio no es solo un canal de grupo. Tiene tres modos, y los tres trabajan sobre el mismo objeto: el poema con su Huella.
 
 ### 9.1 Pantalla: el poema fijo arriba, la conversación debajo
 
@@ -333,14 +333,14 @@ $$
 \;\to\;
 \underbrace{B \rightarrow P^A}_{\text{3. B mentor de A}}
 \;\to\;
-\underbrace{R^A,\ R^B,\ \mathrm{PDF}}_{\text{4. registro}}
+\underbrace{R^A,\ R^B,\ \mathrm{PDF}}_{\text{4. huella}}
 $$
 
 - $\circlearrowleft$ es la autorrevisión, $\|$ significa en paralelo y $\rightarrow$ es revisar el poema del otro.
 - En la fase 1 cada uno elige una herramienta del Campus y trabaja su propio poema.
 - En las fases 2 y 3, el que hace de mentor recibe un **guion de mentor** (qué preguntar y en qué orden). Así aprende también a enseñar, que es la otra mitad del Laboratorio («Quiero enseñar a escribir»).
 - **Edición colaborativa con mano prestada:** los dos ven el poema y los cursores en tiempo real, pero lo que escribe el invitado entra como enmienda pendiente, con su operador, y el autor la acepta con un toque. Se edita a la vez sin perder la autoría.
-- Al cerrar, cada uno descarga el PDF: versión inicial, versión final, enmiendas con su autor y la línea del Registro.
+- Al cerrar, cada uno descarga el PDF: versión inicial, versión final, enmiendas con su autor y la línea de la Huella.
 - Puede haber audio o video (una llamada) o ser solo por escrito.
 
 ### 9.3 Modo Fuente (asíncrono, cuando hay tiempo libre)
@@ -388,7 +388,7 @@ Con resumen diario opcional y horario de silencio.
 6. **Guion de mentor** para el alumno que revisa a otro: mentoría entre pares con estructura.
 7. **Lectura en voz alta anclada** (con *Hablar*): se graba el poema y se comenta la respiración, la pausa o el corte en un verso preciso del audio.
 8. **Consigna verificable** en la Pizarra: el ejercicio de la semana tiene restricciones formales («sin adjetivos», «último verso sin verbo») que la herramienta comprueba sola.
-9. **Antes y después automático:** del Registro salen el PDF y la lámina, listos para la Mesa pública o para Instagram, con consentimiento.
+9. **Antes y después automático:** de la Huella salen el PDF y la lámina, listos para la Mesa pública o para Instagram, con consentimiento.
 10. **Sin «me gusta».** Solo intervenciones que enseñan algo, y un mapa de oficio en lugar de un ranking.
 11. **Tres niveles de privacidad por poema:** borrador (solo yo), sala (mi grupo), público (la Mesa). El poema inédito no circula fuera de donde el autor decidió.
 12. **La IA como herramienta y no como participante:** puede devolver marcas o hipótesis firmadas como «herramienta», pero nunca reescribe el poema ni habla en nombre de un compañero.
@@ -438,7 +438,7 @@ Si las lecturas coinciden entre sí y no con el autor, el poema dice algo que el
 
 - **Principio.** «La premisa verbal es un punto de partida, no el destino. […] El texto no le debe lealtad a su primera oración.» (*La premisa es el marco*)
 - **Problema no planteado.** El autor no se da cuenta de que sigue atado a la frase que lo hizo empezar.
-- **Función.** La primera línea que generó el poema queda guardada como **marco**. En el Registro se ve si el marco sigue en el poema, se transformó o se suprimió. Los compañeros pueden proponer «quitar el marco» como enmienda especial: leer el poema sin esa línea.
+- **Función.** La primera línea que generó el poema queda guardada como **marco**. En la Huella se ve si el marco sigue en el poema, se transformó o se suprimió. Los compañeros pueden proponer «quitar el marco» como enmienda especial: leer el poema sin esa línea.
 - **Dinámica.** «Probá sin el marco» se vuelve un gesto común entre pares.
 
 ### 11.2 Valores y hábitos — «¿Qué priorizo y cómo actúo regularmente?»
@@ -466,7 +466,7 @@ Si las lecturas coinciden entre sí y no con el autor, el poema dice algo que el
 $$
 \vec{s}(u) = \big(\#\,\text{marcas de } m \text{ que } u \text{ hizo en poemas ajenos}\big)_{m\in M},
 \qquad
-\vec{p}(u) = \big(\#\,\text{usos de } m \text{ en los Registros de } u\big)_{m\in M}
+\vec{p}(u) = \big(\#\,\text{usos de } m \text{ en las Huellas de } u\big)_{m\in M}
 $$
 
 Donde $s_m$ es alto y $p_m$ es bajo, **ves el recurso en otros pero no lo usás**: es el próximo paso natural del entrenamiento. Donde $p_m$ es alto y $s_m$ es bajo, lo usás sin reconocerlo todavía.
@@ -508,7 +508,7 @@ $$
 
 - **Principio.** «No entrenes un solo músculo. […] La maestría no es la saturación. Es el contrapeso.» (*Alivio comprensivo*)
 - **Problema no planteado.** Al aprender un recurso nuevo, se lo usa en todos lados, y uno no se da cuenta.
-- **Función.** Con los Registros, el perfil muestra la distribución de operadores y recursos de los últimos poemas. Si uno solo concentra la mayor parte, el sistema lo señala y propone un contrapeso, por ejemplo una consigna que prohíbe ese recurso por una semana.
+- **Función.** Con las Huellas, el perfil muestra la distribución de operadores y recursos de los últimos poemas. Si uno solo concentra la mayor parte, el sistema lo señala y propone un contrapeso, por ejemplo una consigna que prohíbe ese recurso por una semana.
 
 $$
 \text{dominancia}(u) = \max_{m\in M} \frac{p_m(u)}{\sum_{m'} p_{m'}(u)}
@@ -543,21 +543,21 @@ $$
 | **Tríada** | autor, lector, observador, con roles que rotan | el observador comenta **la calidad de la devolución**: ¿respetó el tiempo del poema?, ¿narró o evaluó?, ¿usó operador? Así se entrena a mentores |
 | **Constelación** | quienes trabajan el mismo problema (el último verso, el gancho, la imagen) | el sistema propone la constelación a partir del mapa de oficio y del espejo del lector (§11.2 F); no se agrupa por nivel sino por problema |
 | **Mesa de mentores** | mentores entre sí | supervisión: comparten (con consentimiento) devoluciones que dieron y otros mentores las comentan; intercambian consignas; también presentan poemas propios en la Fuente, anónimos, y los alumnos los leen |
-| **Grupo de taller** | el grupo de los jueves, la mentoría en grupo | lo que hoy es el Campus, con La Sala como espacio entre clases |
+| **Grupo de taller** | el grupo de los jueves, la mentoría en grupo | lo que hoy es el Campus, con El Convivio como espacio entre clases |
 
 La lectura anónima (como en la Mesa del sitio: «Sin nombre») vale para todos: un poema de mentor leído sin nombre por alumnos invierte la jerarquía por un rato, y es una de las experiencias más edificantes para ambos lados.
 
 ### 11.6 Conexión con el sitio
 
-Cada parte del sitio tiene una puerta a La Sala y vuelve con algo:
+Cada parte del sitio tiene una puerta al Convivio y vuelve con algo:
 
 | En el sitio | Puerta | Vuelve al sitio |
 |---|---|---|
-| cada entrada del blog («Esto se practica en…») | «Practicarlo en La Sala»: abre la consigna en la Pizarra | los mejores resultados, con permiso, como ejemplo en la entrada |
+| cada entrada del blog («Esto se practica en…») | «Practicarlo en El Convivio»: abre la consigna en la Pizarra | los mejores resultados, con permiso, como ejemplo en la entrada |
 | *Recursos* y *Tarjetas* | las tarjetas son botones de marca | — |
-| la Mesa pública (ejercicio, antes y después, poema terminado) | el ejercicio semanal es la Pizarra | los poemas cerrados con su Registro alimentan el antes y el después |
-| la carta (newsletter) | — | «Esta semana en La Sala»: un Registro, un Trébol, un abanico |
-| *Diagnóstico de trayectoria* y *Clínica de obra* | — | el Registro y el espejo del lector se ofrecen como preinforme para el mentor: el alumno llega a la sesión paga con datos |
+| la Mesa pública (ejercicio, antes y después, poema terminado) | el ejercicio semanal es la Pizarra | los poemas cerrados con su Huella alimentan el antes y el después |
+| la carta (newsletter) | — | «Esta semana en El Convivio»: una Huella, un Trébol, un abanico |
+| *Diagnóstico de trayectoria* y *Clínica de obra* | — | la Huella y el espejo del lector se ofrecen como preinforme para el mentor: el alumno llega a la sesión paga con datos |
 | el Trébol | el Trébol del día | una antología anual de Tréboles de la comunidad |
 
 ### 11.7 Otras ventajas comparativas
@@ -597,13 +597,13 @@ Cualquier poema puede verse **en cámara lenta**, desde la primera palabra hasta
 
 #### Q. Certificado de proceso
 
-El Registro, encadenado y fechado (cada versión con una huella de la anterior), prueba que el poema tuvo un proceso humano:
+La Huella, encadenada y fechada (cada versión con una huella de la anterior), prueba que el poema tuvo un proceso humano:
 
 $$
 h_k = H\big(P_k \,\|\, h_{k-1}\big)
 $$
 
-En una época en que se sospecha que cualquier texto lo escribió una IA, el autor puede presentar a un concurso, una editorial o una revista el certificado de cómo escribió su poema. Ninguna red social ofrece esto, y le da al Registro un valor fuera de la comunidad.
+En una época en que se sospecha que cualquier texto lo escribió una IA, el autor puede presentar a un concurso, una editorial o una revista el certificado de cómo escribió su poema. Ninguna red social ofrece esto, y le da a la Huella un valor fuera de la comunidad.
 
 #### R. Destilación en Trébol
 
@@ -650,7 +650,7 @@ Están en cuatro capas. La marca **(propio)** indica que el servicio no existe e
 | **Anclaje** (propio) | $(P_k,\ \alpha) \to$ identificador estable del tramo | que un comentario, una marca o una cita apunte a un verso o una palabra y no se pierda |
 | **Transporte de anclas** (propio) | $(P_k,\ P_{k+1},\ \{\alpha\}) \to \{\varphi_k(\alpha)\} \cup \{\bot\}$ | que los comentarios sigan al verso entre versiones y se marquen solos como vivos, respondidos o resueltos |
 | **Diff poético** (propio) | $(P_k,\ P_{k+1}) \to \delta_k \in \Omega^{\ast}$ | describe el cambio entre dos versiones con los siete operadores, sin que el autor tenga que explicarlo: «2 sustituciones, 1 corte, 1 supresión» |
-| **Registro** (propio) | $\langle P_0,\dots,P_n\rangle \to \langle R_0,\dots,R_{n-1}\rangle$ | la historia del poema con cambios, autores de cada propuesta y razones |
+| **Huella** (propio) | $\langle P_0,\dots,P_n\rangle \to \langle R_0,\dots,R_{n-1}\rangle$ | la historia del poema con cambios, autores de cada propuesta y razones |
 | **Certificado de proceso** (propio) | $\langle P_k \rangle \to (h_n,\ \text{fechas},\ \text{enlace de verificación})$ | prueba verificable por terceros de que el poema tuvo un proceso humano; se adjunta a un concurso o a una editorial |
 | **Orquestador de herramientas** (propio) | $(P_k,\ \alpha,\ \text{app}) \to \{c_1,\dots,c_r\}$ | conecta las 55 aplicaciones del Campus con un contrato único: cualquier herramienta recibe el poema y devuelve marcas ancladas |
 | **Estado compartible de herramienta** (propio) | $(\text{app},\ \text{estado}) \to \text{enlace}$ | abrir una aplicación en el mismo estado en que la dejó otra persona |
@@ -672,7 +672,7 @@ Están en cuatro capas. La marca **(propio)** indica que el servicio no existe e
 | Servicio | Contrato | Qué resuelve |
 |---|---|---|
 | **Emparejamiento** (propio) | $(u,\ \text{perfil},\ \text{disponibilidad}) \to$ compañeros sugeridos | conecta personas que se complementan: lo que una ve en otros y la otra todavía no usa; también mentor y alumno, o mentores entre sí, por problema y no por nivel |
-| **Perfil de oficio** (propio) | Registros de $u \to$ distribución de operadores y recursos, tiempos de trabajo | un retrato del proceso creativo de la persona, para ella y para su mentor |
+| **Perfil de oficio** (propio) | Huellas de $u \to$ distribución de operadores y recursos, tiempos de trabajo | un retrato del proceso creativo de la persona, para ella y para su mentor |
 | **Panel del mentor** (propio) | grupo $\to$ quién no escribe hace días, qué poemas esperan devolución, qué problema se repite en el grupo | el mentor ve el estado del grupo sin leer todo; prepara la clase con datos |
 | **Preinforme de trayectoria** (propio) | $\{\mathcal{P}\}$ de un alumno $\to$ informe | el borrador del *Diagnóstico de trayectoria*: el mentor llega a la sesión con el proceso ya resumido |
 | **Agenda** (base) | $(u_1,\ u_2,\ \text{zonas horarias}) \to$ cita, sala de video, recordatorios | encuentros, mentorías, lecturas y talleres sin salir de la aplicación |
@@ -687,14 +687,14 @@ Están en cuatro capas. La marca **(propio)** indica que el servicio no existe e
 |---|---|---|
 | **Búsqueda estructural** (propio) | consulta por recurso, operador, tiempo, autor $\to$ versos y poemas | buscar por estructura y no solo por palabra: «todos los cortes de verso que aceptó Ana», «poemas del grupo que abren con una pregunta», «todas las sustituciones de adjetivo por sustantivo» |
 | **Ejemplario** (propio) | $(\text{recurso}\ m) \to$ ejemplos de poetas y de la comunidad, anclados | cada recurso del método con ejemplos reales, que crecen solos a medida que se marcan en la sala |
-| **Memoria del grupo** (propio) | grupo $\to$ lo decidido, las consignas, los mejores Registros | lo que en Slack se pierde en el desplazamiento; queda como biblioteca del grupo |
+| **Memoria del grupo** (propio) | grupo $\to$ lo decidido, las consignas, las mejores Huellas | lo que en Slack se pierde en el desplazamiento; queda como biblioteca del grupo |
 | **Asistente como herramienta** (propio) | $(P_k,\ \alpha) \to$ marcas e hipótesis firmadas como «herramienta» | IA que señala, pero no reescribe ni habla en nombre de nadie |
 
 ### 12.5 Capa de integración
 
 | Servicio | Contrato | Qué resuelve |
 |---|---|---|
-| **Inserción en el sitio** | componente $\to$ `/sala` y piezas sueltas (un poema con su Registro, un antes y después) insertables en cualquier página del sitio | que la sala viva dentro de laboratoriodelpoeta.com y que el sitio muestre lo que pasa en ella |
+| **Inserción en el sitio** | componente $\to$ `/sala` y piezas sueltas (un poema con su Huella, un antes y después) insertables en cualquier página del sitio | que la sala viva dentro de laboratoriodelpoeta.com y que el sitio muestre lo que pasa en ella |
 | **Puentes** | eventos $\leftrightarrow$ Notion (Escritorio), Telegram, Zoom, Google Calendar, la carta | no duplicar lo que ya funciona; la sala alimenta el Escritorio y la carta |
 | **API pública** | contrato de §12.1 abierto a terceros | que otros talleres o escuelas usen el anclaje, el diff poético y el certificado de proceso; posible fuente de ingresos |
 
@@ -732,7 +732,7 @@ $$
 | $U$ | los miembros, con su rol | coordinador, investigadores, lectores |
 | $\kappa$ | el modelo de coordinación | ver §13.3 |
 | $[t_0,t_1]$ | la duración | seis semanas |
-| $C$ | el corpus: poemas propios, poemas de referencia, Registros | 20 poemas del grupo y 10 del Ejemplario |
+| $C$ | el corpus: poemas propios, poemas de referencia, Huellas | 20 poemas del grupo y 10 del Ejemplario |
 | $\Sigma$ | el entregable | un informe, una entrada del blog, una antología, una herramienta nueva |
 
 La diferencia con una sala común es que **una microsala termina y produce algo**.
@@ -743,7 +743,7 @@ La diferencia con una sala común es que **una microsala termina y produce algo*
 |---|---|---|---|
 | **Línea de investigación** | una pregunta abierta sobre el proceso creativo o el lenguaje poético; se suma gente a lo largo del tiempo | abierta, con cortes trimestrales | informes parciales, entradas del blog, un concepto nuevo del método |
 | **Proyecto de experimentación** | probar una forma, una restricción o una herramienta (el Trébol nació así) | 4 a 8 semanas | poemas producidos bajo el protocolo, manifiesto o reglas de la forma, antología |
-| **Mastermind** | un grupo cerrado de pares que se sostienen en un proyecto de obra (un libro, una serie) | un ciclo de 10 a 12 semanas | el avance de la obra de cada uno, con su Registro |
+| **Mastermind** | un grupo cerrado de pares que se sostienen en un proyecto de obra (un libro, una serie) | un ciclo de 10 a 12 semanas | el avance de la obra de cada uno, con su Huella |
 
 ### 13.3 Modelos de coordinación
 
@@ -777,7 +777,7 @@ $$
 - **Ciclos:** semanas de trabajo con un ritmo fijo (por ejemplo, un poema por semana bajo el protocolo y una reunión quincenal).
 - **Síntesis:** el coordinador reúne lo encontrado.
 - **Publicación:** el resultado sale al sitio (blog, Mesa, Recursos) con el crédito de cada participante.
-- **Archivo:** la microsala queda como consulta, con su corpus y su Registro, para quien abra una línea parecida después.
+- **Archivo:** la microsala queda como consulta, con su corpus y su Huella, para quien abra una línea parecida después.
 
 ### 13.5 Lo que la aplicación presta a una microsala
 
@@ -787,7 +787,7 @@ Siguiendo la lógica de los microservicios (§12), las microsalas usan servicios
 |---|---|---|
 | **Protocolo** | $\Pi \to$ restricción verificable sobre cada poema | la aplicación comprueba sola que cada poema cumple la condición del experimento (tres palabras, sin adjetivos, un solo corte) |
 | **Condiciones comparadas** | $(P^{a},\ P^{b})$ que difieren en un operador $\to$ diferencia en las respuestas de lectores | el experimento literal: misma pieza, un solo cambio, lectores que no saben cuál leen. Es un laboratorio en sentido estricto |
-| **Cuaderno de laboratorio** | entradas fechadas de hipótesis, observación, resultado | la bitácora de la investigación, encadenada como el Registro (con fecha verificable de cada hallazgo) |
+| **Cuaderno de laboratorio** | entradas fechadas de hipótesis, observación, resultado | la bitácora de la investigación, encadenada como la Huella (con fecha verificable de cada hallazgo) |
 | **Corpus compartido** | $C \to$ búsqueda estructural sobre el corpus | consultar por recurso y operador solo dentro de los poemas del proyecto |
 | **Crédito de hallazgos** | aportes $\to$ autoría | quién propuso la hipótesis, quién encontró el ejemplo, quién formuló el concepto |
 | **Síntesis y publicación** | microsala cerrada $\to$ informe, entrada del blog, antología en PDF | el paso al sitio, con consentimiento y créditos |
@@ -801,7 +801,7 @@ Una mastermind es una microsala de tipo programa, con estructura fija:
 - cada miembro declara su proyecto y su meta del ciclo (el pacto, §11.2 E);
 - un ciclo de 10 a 12 semanas con reuniones fijas;
 - en cada reunión, uno o dos miembros presentan su avance y el grupo devuelve;
-- al final, cada uno cierra con su Registro y el grupo produce, si quiere, una muestra conjunta.
+- al final, cada uno cierra con su Huella y el grupo produce, si quiere, una muestra conjunta.
 
 Puede ser un producto pago con cupo, coordinado por vos o por un mentor avalado, al lado del grupo de poesía, la mentoría en grupo y la mentoría individual.
 
@@ -817,7 +817,7 @@ Puede ser un producto pago con cupo, coordinado por vos o por un mentor avalado,
 
 ### 14.1 La escalera
 
-No todos llegan con el mismo interés. La Sala ofrece un escalón para cada nivel, y cada escalón muestra el siguiente sin empujar:
+No todos llegan con el mismo interés. El Convivio ofrece un escalón para cada nivel, y cada escalón muestra el siguiente sin empujar:
 
 $$
 N_0 \to N_1 \to N_2 \to N_3 \to N_4
@@ -827,7 +827,7 @@ $$
 |---|---|---|---|
 | $N_0$ **Visitante** | llegó por el podcast, Instagram o el blog | la wiki pública, el Trébol del día en modo lectura, las lecturas abiertas como público | gratis |
 | $N_1$ **Curioso** | quiere probar sin comprometerse | entrada a un **En vivo** temático, una **revisión a pedido** breve, inscripción como lector en un ciclo de lecturas | pago por evento, bajo |
-| $N_2$ **Practicante** | escribe con regularidad | la Sala completa: Mesa de poema, Fuente, Encuentros, herramientas del Campus | membresía (hoy USD 15) |
+| $N_2$ **Practicante** | escribe con regularidad | El Convivio completo: Hoja, Fuente, Encuentros, herramientas del Campus | membresía (hoy USD 15) |
 | $N_3$ **Comprometido** | quiere método y acompañamiento | grupo de poesía, mentoría en grupo, microsalas, mastermind | los productos actuales (USD 30, USD 60, cupos) |
 | $N_4$ **Autor con obra** | tiene un libro en marcha | clínica de obra, manuscrito, convocatorias, editoriales, vitrina de manuscritos | mentoría individual y servicios de obra |
 
@@ -838,8 +838,8 @@ Cada escalón se puede usar sin subir al siguiente. El que solo quiere ver un En
 Una charla tuya sobre un tema concreto, con entrada paga y barata.
 
 - **Antes:** se anuncia el tema (por ejemplo, «El último verso no explica»). Quien compra la entrada puede enviar un poema relacionado.
-- **Durante:** hablás del tema y revisás en vivo una selección de los poemas enviados. Las marcas que hacés quedan ancladas en el poema, como en cualquier Mesa.
-- **Después:** quien tiene entrada conserva la grabación, los poemas revisados con su Registro y la lámina del antes y después (con consentimiento).
+- **Durante:** hablás del tema y revisás en vivo una selección de los poemas enviados. Las marcas que hacés quedan ancladas en el poema, como en cualquier Hoja.
+- **Después:** quien tiene entrada conserva la grabación, los poemas revisados con su Huella y la lámina del antes y después (con consentimiento).
 - **Lo que ningún webinar ofrece:** el poema del asistente vuelve revisado y versionado; no se queda en lo que se dijo en el video.
 
 ### 14.3 Revisión a pedido
@@ -850,7 +850,7 @@ Un botón en tu perfil: «Pedir una revisión». Tres formatos:
 |---|---|---|
 | **Lectura breve** | marcas ancladas y una pregunta clave | 48 h |
 | **Revisión completa** | marcas, enmiendas con operador, hipótesis sobre el poema | 5 días |
-| **Sesión en vivo** | 30 minutos sobre el poema, con el Registro de la sesión | con agenda |
+| **Sesión en vivo** | 30 minutos sobre el poema, con la Huella de la sesión | con agenda |
 
 La aplicación lleva la cola, los plazos, el pago y el aviso de entrega. La revisión llega **dentro del poema**, no como un correo con comentarios, y el alumno puede responder versionando. Más adelante pueden ofrecer el mismo servicio otros mentores avalados.
 
@@ -870,12 +870,12 @@ Una wiki con tres tipos de entrada:
 | Tipo | Ejemplo | De dónde sale |
 |---|---|---|
 | **Concepto** | alivio comprensivo, gancho, idea fuerza, operadores | el método: Recursos, Tarjetas, blog |
-| **Pregunta** | ¿Cuándo un adjetivo sí funciona? | las preguntas que se repiten en la Sala y en los En vivo |
+| **Pregunta** | ¿Cuándo un adjetivo sí funciona? | las preguntas que se repiten en el Convivio y en los En vivo |
 | **Hallazgo** | Un corte después del verbo sostiene el deseo de seguir | la síntesis de una microsala (§13) |
 
 Lo que la distingue de una wiki común:
 
-- **cada entrada tiene ejemplos anclados** en poemas reales del Ejemplario y de la comunidad, que se suman solos cuando alguien marca ese recurso en la Sala;
+- **cada entrada tiene ejemplos anclados** en poemas reales del Ejemplario y de la comunidad, que se suman solos cuando alguien marca ese recurso en el Convivio;
 - **se enlaza desde las intervenciones**: un comentario de tipo *marca* lleva a la entrada del concepto;
 - **se edita con control**: los miembros proponen cambios y un mentor los aprueba; cada entrada muestra quién la escribió y de qué microsala salió.
 
@@ -889,7 +889,7 @@ Las listas de editoriales ya están en internet. Una lista más no aporta nada. 
 2. **Experiencia de la comunidad.** Cuánto tardó de verdad en responder, cómo fue el trato, si cumplió. Esa información no está en ningún lado, y la comunidad la produce sola si cada envío queda registrado (el servicio de convocatorias y envíos, §12.2).
 3. **Afinidad.** A partir del catálogo de cada editorial y del manuscrito del autor, la aplicación sugiere las editoriales cuya línea se parece al libro. Se evita mandar un libro a quien nunca publicaría algo así.
 4. **Preparación del envío.** Carta de presentación, muestra de poemas y propuesta del libro, revisadas por un mentor antes de mandarlas. Es una extensión natural de la clínica de obra.
-5. **Editor invitado.** Editores que aceptan participar dan un En vivo sobre qué buscan y cómo leen un manuscrito, y pueden recorrer una **vitrina de manuscritos**: libros terminados que sus autores eligieron mostrar, con su Registro como garantía de proceso.
+5. **Editor invitado.** Editores que aceptan participar dan un En vivo sobre qué buscan y cómo leen un manuscrito, y pueden recorrer una **vitrina de manuscritos**: libros terminados que sus autores eligieron mostrar, con su Huella como garantía de proceso.
 
 Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna relación personal, antes que un directorio grande sin cuidar.
 
@@ -897,7 +897,7 @@ Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna rel
 
 | Para alumnos | Para mentores |
 |---|---|
-| Mesa de poema, versiones y Registro | panel del grupo: quién no escribe, qué espera devolución, qué problema se repite |
+| Hoja, versiones y Huella | panel del grupo: quién no escribe, qué espera devolución, qué problema se repite |
 | Fuente, Encuentros, Trébol del día | cola de revisiones a pedido, con plazos y cobro |
 | herramientas del Campus dentro de la conversación | plantillas de devolución y guiones de mentor reutilizables |
 | perfil de oficio y espejo del lector | preinforme de trayectoria de cada alumno |
@@ -914,18 +914,18 @@ Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna rel
 Todo lo descrito hasta acá se ordena en cinco áreas, como las funciones de una institución de conocimiento. Las tres primeras son las que propusiste; la docencia ya estaba en todo el modelo; la quinta, **difusión**, completa el ciclo: es lo que sale del Laboratorio hacia afuera.
 
 $$
-\text{La Sala} = \mathsf{P} \,\sqcup\, \mathsf{E} \,\sqcup\, \mathsf{I} \,\sqcup\, \mathsf{D} \,\sqcup\, \mathsf{X}
+\text{El Convivio} = \mathsf{P} \,\sqcup\, \mathsf{E} \,\sqcup\, \mathsf{I} \,\sqcup\, \mathsf{D} \,\sqcup\, \mathsf{X}
 $$
 
 | Área | Pregunta | Unidad | Qué contiene (de las secciones anteriores) |
 |---|---|---|---|
-| $\mathsf{P}$ **Producción** | ¿qué estoy escribiendo? | el poema y la obra | Mesa de poema, versiones y Registro, Encuentros, Fuente, Trébol del día, manuscrito, mastermind |
+| $\mathsf{P}$ **Producción** | ¿qué estoy escribiendo? | el poema y la obra | Hoja, versiones y Huella, Encuentros, Fuente, Trébol del día, manuscrito, mastermind |
 | $\mathsf{E}$ **Experimentación** | ¿qué pasa si hago esto? | la prueba | pruebas con protocolo, ejemplos de antes y después, condiciones comparadas |
 | $\mathsf{I}$ **Investigación** | ¿qué es esto y cómo funciona? | la línea | líneas teóricas, hallazgos, wiki |
 | $\mathsf{D}$ **Docencia** | ¿cómo se aprende y cómo se enseña? | el grupo y la mentoría | grupos y talleres, mentorías, En vivo, revisión a pedido, Pizarra y consignas, panel del mentor, guiones de mentor, tríadas, Mesa de mentores |
 | $\mathsf{X}$ **Difusión** | ¿qué sale al mundo? | la publicación | ciclos de lectura, Mesa pública, blog, antologías, convocatorias, editoriales, vitrina de manuscritos, certificado de proceso |
 
-Lo que atraviesa las cinco áreas (el Archivo común, las consultas a IA, la búsqueda, los avisos, la agenda) es transversal: sirve a todas.
+Lo que atraviesa las cinco áreas (la Biblioteca común, las consultas a IA, la búsqueda, los avisos, la agenda) es transversal: sirve a todas.
 
 Las áreas se alimentan en ciclo:
 
@@ -948,7 +948,7 @@ Cada persona puede estar en varias áreas a la vez. En experimentación e invest
 | unidad de experimentación | **prueba** | algo que se ensaya sobre poemas y se muestra |
 | unidad de investigación | **línea** | el Campus ya habla de «líneas abiertas» |
 | la bitácora de cada una | **cuaderno** | es tu palabra: el blog ya cita «Fuente: cuaderno…» |
-| el repositorio común | **Archivo** | documentos y consultas a IA, por categoría |
+| el repositorio común | **Biblioteca** | documentos y consultas a IA, por categoría |
 
 Para el usuario, las pruebas y las líneas son **proyectos**; la aplicación distingue a qué área pertenece cada uno. La mastermind (§13.6) pertenece a producción.
 
@@ -998,11 +998,11 @@ $$
 
 - **Tipo**: en experimentación, *protocolo*, *ejemplo*, *observación*; en investigación, *pregunta*, *tesis*, *fuente*, *contraejemplo*.
 - **Prompt**: si la entrada usó una IA (ChatGPT, Claude u otra), se sube el prompt y la respuesta (ver §15.6).
-- **Enlaces**: a poemas de la Sala, a entradas de la wiki, a proyectos del otro ala.
+- **Enlaces**: a poemas del Convivio, a entradas de la wiki, a proyectos del otro ala.
 
 El cuaderno de cada proyecto se puede leer completo, filtrar por tipo y exportar. Los cuadernos de todos los proyectos juntos forman **la bitácora de experimentación e investigación**: todas las experimentaciones y todas las teorías, en un solo lugar.
 
-### 15.5 El Archivo común
+### 15.5 La Biblioteca común
 
 Un lugar donde cada miembro deja documentos compartidos y los encuentra ordenados.
 
@@ -1020,24 +1020,24 @@ Además, cada documento puede pertenecer a un proyecto, a un área o a una sala.
 
 ### 15.6 Consultas a IA compartidas
 
-Una consulta a IA es un objeto del Archivo con forma propia:
+Una consulta a IA es un objeto de la Biblioteca con forma propia:
 
 $$
 q = (\text{autor},\ \text{modelo},\ \text{prompt},\ \text{respuesta},\ \text{categorías},\ \text{lectura crítica},\ \text{¿sirvió?})
 $$
 
 - **Prompt y respuesta** quedan juntos, con el modelo usado y la fecha.
-- **Lectura crítica**: quien sube la consulta escribe una línea sobre qué está bien, qué está mal o qué falta en la respuesta. Sin esa línea no se publica. Así el Archivo no se llena de texto de IA sin revisar, y cada consulta enseña también a leer críticamente a la IA.
+- **Lectura crítica**: quien sube la consulta escribe una línea sobre qué está bien, qué está mal o qué falta en la respuesta. Sin esa línea no se publica. Así la Biblioteca no se llena de texto de IA sin revisar, y cada consulta enseña también a leer críticamente a la IA.
 - **¿Sirvió?**: los demás indican si el prompt les funcionó al usarlo con su propio poema.
 - **Reutilizar**: un botón copia el prompt para usarlo en ChatGPT o Claude. Con el tiempo se forma una biblioteca de prompts del método, ordenada por categoría y probada por la comunidad. Es la ampliación natural de «La instrucción para tu ChatGPT» que ya está en el Campus.
-- **Separación clara**: el texto generado por IA queda siempre marcado como tal, y nunca entra en el Registro de un poema como si fuera del autor. El certificado de proceso (§12.1) se mantiene confiable.
+- **Separación clara**: el texto generado por IA queda siempre marcado como tal, y nunca entra en la Huella de un poema como si fuera del autor. El certificado de proceso (§12.1) se mantiene confiable.
 
 ### 15.7 Conexión con el resto
 
 - Los hallazgos de las pruebas alimentan el **Ejemplario**; las conclusiones de las líneas, la **wiki**.
 - Lo mejor de cada cuaderno sale al **blog** («Fuente: Investigación, línea…»).
 - Las pruebas que funcionan pueden volverse **aplicaciones nuevas** del Campus, o una **forma nueva**, como el Trébol.
-- El Archivo y la bitácora se pueden buscar con la **búsqueda estructural** (§12.4).
+- La Biblioteca y la bitácora se pueden buscar con la **búsqueda estructural** (§12.4).
 
 ---
 
@@ -1080,8 +1080,8 @@ $$
 | 1 | **Leer** | recibe el poema; todavía no lo juzga | leer en la sala y en la Fuente, subir poemas propios, Trébol del día, lectura progresiva como lector | al entrar |
 | 2 | **Señalar** | valora sin fundamentar: dice qué funciona, qué no, qué le interesa | los tres botones (*Funciona, No funciona, Interesante*), ¿se puede filmar?, palabra oculta | haber leído $n_1$ poemas ajenos |
 | 3 | **Explicar** | identifica el mecanismo: el porqué de lo que señaló | marca de recurso, hipótesis, pregunta, espejo cruzado, mapa de tensiones | haber dejado $n_2$ señalamientos |
-| 4 | **Proponer** | transforma: reescritura, corrección, propuesta | enmiendas con operador (uno por vez, §16.4), abanico | que $n_3$ explicaciones propias hayan sido útiles para el autor (citadas en su Registro o marcadas por él) |
-| 5 | **Compartir** | aporta conocimiento a la comunidad | Archivo, consultas a IA y prompts, Ejemplario, wiki, cuadernos de experimentación e investigación | que $n_4$ enmiendas propias hayan sido aceptadas |
+| 4 | **Proponer** | transforma: reescritura, corrección, propuesta | enmiendas con operador (uno por vez, §16.4), abanico | que $n_3$ explicaciones propias hayan sido útiles para el autor (citadas en su Huella o marcadas por él) |
+| 5 | **Compartir** | aporta conocimiento a la comunidad | Biblioteca, consultas a IA y prompts, Ejemplario, wiki, cuadernos de experimentación e investigación | que $n_4$ enmiendas propias hayan sido aceptadas |
 | 6 | **Acompañar** | dialoga con otro en su proceso | Encuentros uno a uno, revisión recíproca de pares, tríadas, tomar poemas de la Fuente, guion de mentor, crear convites de acompañamiento (§17) | haber compartido material que otros usaron, o aval de un mentor |
 
 Más arriba de la escalera quedan dos roles que no se alcanzan por actividad sino por aval:
@@ -1107,11 +1107,11 @@ Cada operador se abre cuando el anterior se usó con éxito (una enmienda acepta
 
 ### 16.5 Reconocimientos
 
-No hay puntos ni medallas automáticas. Hay **sellos**, y los otorga una persona (vos o un mentor) por algo concreto y visible en el Registro:
+No hay puntos ni medallas automáticas. Hay **sellos**, y los otorga una persona (vos o un mentor) por algo concreto y visible en la Huella:
 
-- *Primer poema cerrado*: un poema llevado de la versión 1 a la final, con Registro.
+- *Primer poema cerrado*: un poema llevado de la versión 1 a la final, con Huella.
 - *Enmienda que quedó*: una propuesta propia que otro autor aceptó.
-- *Lectura que abrió*: una intervención que el autor citó en su línea de Registro.
+- *Lectura que abrió*: una intervención que el autor citó en su línea de la Huella.
 - *Hallazgo*: una entrada de cuaderno que pasó a la wiki o al blog.
 - *Primer Encuentro acompañado*: haber hecho de mentor de un par con el guion completo.
 
@@ -1230,7 +1230,7 @@ Esta sección suma lo que se planteó en otra conversación sobre la comunidad d
 ### 19.1 Principio: primero la vidriera, después la cocina
 
 - **La vidriera** son páginas públicas que se comparten y aparecen en los buscadores: análisis de poemas, tarjetas de citas, el Ejemplario abierto. Atraen gente.
-- **La cocina** es la conversación entre miembros (la Sala). Retiene a la gente.
+- **La cocina** es la conversación entre miembros (el Convivio). Retiene a la gente.
 - Lo que se dice en un chat no lo ve nadie de afuera; por eso la visibilidad del Laboratorio depende de la vidriera, no de la cocina.
 
 El objetivo de la vidriera es que más gente vea el trabajo del Laboratorio y elija contratar mentorías, invitar a lecturas o a dar clases.
@@ -1269,10 +1269,10 @@ Orden de las piezas propuesto en esa conversación:
 
 1. Ejemplario abierto.
 2. Foro de discusión por ficha.
-3. Sala de alumnos del Laboratorio.
+3. Grupo de alumnos del Laboratorio.
 4. Comunidad abierta.
 
-Este orden empieza por la vidriera, y es distinto del alcance de primera versión de §8 y §11.8, que empieza por la Sala. Queda para decidir cuál se sigue (ver preguntas abiertas).
+Este orden empieza por la vidriera, y es distinto del alcance de primera versión de §8 y §11.8, que empieza por el Convivio. Queda para decidir cuál se sigue (ver preguntas abiertas).
 
 ### 19.6 Técnica
 
@@ -1306,7 +1306,7 @@ El trabajo visible (las fichas, los antes y después, las devoluciones) es lo qu
 
 ### 20.1 Principio
 
-Toda revisión que se hace en la Sala (marcas, explicaciones, enmiendas, Registro, antes y después) puede usarse para tres fines:
+Toda revisión que se hace en el Convivio (marcas, explicaciones, enmiendas, Huella, antes y después) puede usarse para tres fines:
 
 $$
 \mathcal{U} = \{\ \textsf{promoción},\ \textsf{docencia},\ \textsf{investigación}\ \}
@@ -1315,10 +1315,10 @@ $$
 | Uso | Qué incluye | Ejemplo |
 |---|---|---|
 | **Promoción** | mostrar el trabajo del Laboratorio | el antes y el después en la portada del sitio, en Instagram, en la carta |
-| **Docencia** | enseñar con casos reales | un Registro como ejemplo en una clase, una ficha del Ejemplario, un curso |
+| **Docencia** | enseñar con casos reales | una Huella como ejemplo en una clase, una ficha del Ejemplario, un curso |
 | **Investigación** | producir conocimiento | ejemplos en la tesis o en los artículos del mentor, en las líneas de investigación, en ponencias |
 
-Se acepta una sola vez, al entrar a la Sala, como parte de las condiciones de participación. Queda escrito en un lugar visible, en lenguaje claro y sin letra chica, y se recuerda cada vez que se sube un poema («Este poema y su revisión pueden usarse para promoción, docencia e investigación del Laboratorio»).
+Se acepta una sola vez, al entrar al Convivio, como parte de las condiciones de participación. Queda escrito en un lugar visible, en lenguaje claro y sin letra chica, y se recuerda cada vez que se sube un poema («Este poema y su revisión pueden usarse para promoción, docencia e investigación del Laboratorio»).
 
 ### 20.2 Qué se cede y qué no
 
@@ -1356,7 +1356,7 @@ Además, el autor puede marcar un poema como **reservado**, por ejemplo porque l
 ### 20.5 Cuidados
 
 - **Menores de edad:** el uso requiere el consentimiento de sus padres o tutores.
-- **Retiro:** quien deja la Sala puede pedir que no se usen sus poemas en piezas nuevas; lo ya publicado o impreso (una tesis presentada, un libro) no se retira.
+- **Retiro:** quien deja el Convivio puede pedir que no se usen sus poemas en piezas nuevas; lo ya publicado o impreso (una tesis presentada, un libro) no se retira.
 - **Contenido sensible:** si un poema trata un tema muy íntimo, conviene usar solo un fragmento que no exponga ese tema, aun siendo anónimo.
 - **Registro de usos:** la aplicación lleva una lista de dónde se usó cada poema (el sitio, una clase, una tesis), que el autor puede ver desde su perfil.
 - **Revisión legal:** antes de publicar las condiciones, conviene que las revise un abogado, sobre todo en lo que toca a la ley de propiedad intelectual y la de protección de datos personales del país donde se ofrece el servicio.
@@ -1422,7 +1422,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 
 - **Reserva con plazo.** Un aspecto tomado queda reservado unos días; si no se entrega, vuelve a estar libre y quien lo tenía recibe un aviso antes.
 - **El autor confirma.** El autor puede reabrir un aspecto si la devolución no responde a lo que pidió; vuelve a libre y el progreso baja.
-- **Crédito por aspecto.** Cada aspecto cubierto suma a la reciprocidad de quien lo trabajó ($\beta$, §9.3) y queda con su nombre en el Registro. Las revisiones parciales cuentan.
+- **Crédito por aspecto.** Cada aspecto cubierto suma a la reciprocidad de quien lo trabajó ($\beta$, §9.3) y queda con su nombre en la Huella. Las revisiones parciales cuentan.
 - **Se cierra al 100 %** o cuando el autor decide cerrarla antes.
 - **La misma pauta para todos.** Sirve para la Fuente, para la revisión entre pares en un Encuentro y para la revisión a pedido de un mentor (§14.3): el mentor también recibe la consigna del autor.
 
@@ -1435,15 +1435,36 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 
 ---
 
-## 22. Preguntas abiertas
+## 22. Decisiones tomadas y preguntas abiertas
 
-1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
-2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
-3. ¿Hay lectores externos (público) o es siempre cerrada?
-4. ¿Las enmiendas aceptadas dan crédito visible en la versión final, o solo en el Registro?
-5. «Mesa de poema» (el hilo de un poema) puede confundirse con la Mesa pública del sitio. ¿Se cambia por otro nombre, por ejemplo **Hoja**?
-6. ¿Qué precio tiene la entrada de un En vivo, y cuántos poemas se revisan en cada uno?
-7. ¿Quién puede avalar a un coordinador o a un mentor: solo vos, o también mentores avalados?
-8. ¿En qué orden conviene abrir los siete operadores?
-9. ¿Con qué editoriales hay relación personal para empezar?
-10. ¿Qué se construye primero: la vidriera (Ejemplario abierto, §19.5) o la cocina (la Sala, §8)?
+### 22.1 Decisiones (aceptadas el 18 de diciembre de 2026)
+
+| | Tema | Decisión |
+|---|---|---|
+| 1 | Nombre | **El Convivio**. Reemplaza a «La Sala» en todo el modelo. |
+| 2 | Hilo de un poema | **Hoja** (antes «Mesa de poema»), para no confundirlo con la Mesa pública del sitio. |
+| 3 | Nombres internos | **Huella** en lugar de Registro (las razones de cada versión); **Biblioteca** en lugar de Archivo (documentos y consultas a IA). |
+| 4 | Color | El amarillo queda reservado al poema: palabra seleccionada, anclas, enmiendas, fragmentos. Los botones principales y las marcas de estado van en gris oscuro (#3a3a3c). El negro se usa solo para el texto. |
+| 5 | Grises | Escala de grises fríos: #f5f5f7, #e5e5ea, #d1d1d6, #8a8a8e, #6e6e73, #3a3a3c. |
+| 6 | Orden de construcción | Primero la cocina: terminar Revisar el poema, después el piloto del Convivio, después el Ejemplario abierto (la vidriera). |
+| 7 | Piloto | Con el grupo de poesía, de 6 a 10 personas, en febrero y marzo de 2027. |
+| 8 | Presentación | Mostrar la maqueta en la primera semana de enero de 2027, durante el Desafío. |
+| 9 | Construcción | La construye Claude en sesiones de trabajo, sobre este repositorio. |
+| 10 | Ubicación | Si hay acceso al repositorio del sitio, como ruta del sitio; si no, en el subdominio convivio.laboratoriodelpoeta.com. |
+| 11 | Cuentas | Ingreso por enlace al correo (sin contraseña). |
+| 12 | Diseño | Primero para celular. |
+| 13 | Avisos | Por correo en el piloto; Telegram más adelante. |
+| 14 | Precio | Incluido en la membresía de USD 15 y en todos los productos pagos; no es un nivel aparte. |
+| 15 | Mentores | Por ahora el único mentor es Lisandro; los próximos salen de la escalera (§16), con su aval. |
+| 16 | IA | Solo como herramienta (consultas con lectura crítica, §15.5), nunca como participante que comenta poemas. |
+| 17 | Legal | Revisión breve de las condiciones de uso (§20) por un abogado, con la Ley 11.723 de propiedad intelectual y, si corresponde, la Ley 25.326 de datos personales. |
+
+### 22.2 Preguntas abiertas
+
+1. ¿El Convivio reemplaza al Escritorio en Notion o lo alimenta?
+2. ¿Hay lectores externos (público) o es siempre cerrado?
+3. ¿Las enmiendas aceptadas dan crédito visible en la versión final, o solo en la Huella?
+4. ¿Qué precio tiene la entrada de un En vivo, y cuántos poemas se revisan en cada uno?
+5. ¿Pueden avalar coordinadores y mentores también los mentores ya avalados, o solo Lisandro?
+6. ¿En qué orden conviene abrir los siete operadores?
+7. ¿Con qué editoriales hay relación personal para empezar?
