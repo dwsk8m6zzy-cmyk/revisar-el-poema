@@ -1290,7 +1290,63 @@ Este orden empieza por la vidriera, y es distinto del alcance de primera versió
 
 ---
 
-## 20. Preguntas abiertas
+## 20. Usos de las revisiones: promoción, docencia e investigación
+
+### 20.1 Principio
+
+Toda revisión que se hace en la Sala (marcas, explicaciones, enmiendas, Registro, antes y después) puede usarse para tres fines:
+
+$$
+\mathcal{U} = \{\ \textsf{promoción},\ \textsf{docencia},\ \textsf{investigación}\ \}
+$$
+
+| Uso | Qué incluye | Ejemplo |
+|---|---|---|
+| **Promoción** | mostrar el trabajo del Laboratorio | el antes y el después en la portada del sitio, en Instagram, en la carta |
+| **Docencia** | enseñar con casos reales | un Registro como ejemplo en una clase, una ficha del Ejemplario, un curso |
+| **Investigación** | producir conocimiento | ejemplos en la tesis o en los artículos del mentor, en las líneas de investigación, en ponencias |
+
+Se acepta una sola vez, al entrar a la Sala, como parte de las condiciones de participación. Queda escrito en un lugar visible, en lenguaje claro y sin letra chica, y se recuerda cada vez que se sube un poema («Este poema y su revisión pueden usarse para promoción, docencia e investigación del Laboratorio»).
+
+### 20.2 Qué se cede y qué no
+
+- **Se cede el uso, no la autoría.** El poema sigue siendo de quien lo escribió. El Laboratorio puede citarlo y mostrar su revisión, pero no publicarlo como propio ni venderlo.
+- **La revisión es del mentor.** Las marcas, las explicaciones y el análisis son trabajo del mentor (o de quien los hizo); por eso pueden usarse en su investigación.
+- **Uso no comercial del poema.** Promocionar el Laboratorio con un antes y un después es distinto de publicar el poema en un libro a la venta. Lo segundo siempre necesita un permiso aparte.
+
+### 20.3 Cómo aparece el autor
+
+Cada persona elige, una vez y para todos sus poemas (y puede cambiarlo en cualquier momento para usos futuros), cómo aparece:
+
+$$
+\text{firma} \in \{\ \text{nombre y apellido},\ \text{iniciales},\ \text{anónimo}\ \}
+$$
+
+El valor por defecto es **anónimo**, como hoy la Mesa del sitio («Sin nombre»).
+
+### 20.4 La tensión con el inédito
+
+Muchos concursos y editoriales piden poemas inéditos. Si un poema completo se publica para promocionar el Laboratorio, puede dejar de ser inédito. Para cuidar eso:
+
+| Uso | Qué se muestra sin pedir nada más | Qué requiere permiso del autor en ese momento |
+|---|---|---|
+| promoción | fragmentos breves (unos pocos versos) y el antes y el después de un tramo | el poema completo |
+| docencia | el poema completo, **solo dentro de espacios cerrados** (clases, grupos, campus) | el poema completo en un espacio público |
+| investigación | fragmentos con su análisis, como cita, en tesis, artículos y ponencias | el poema completo publicado |
+
+Además, el autor puede marcar un poema como **reservado**, por ejemplo porque lo va a mandar a un concurso. Un poema reservado no se usa en promoción ni en publicaciones abiertas hasta que el autor quite la marca. Con esto la cesión general no interfiere con la custodia del inédito (§12.2).
+
+### 20.5 Cuidados
+
+- **Menores de edad:** el uso requiere el consentimiento de sus padres o tutores.
+- **Retiro:** quien deja la Sala puede pedir que no se usen sus poemas en piezas nuevas; lo ya publicado o impreso (una tesis presentada, un libro) no se retira.
+- **Contenido sensible:** si un poema trata un tema íntimo, el mentor lo usa solo de forma anónima, aunque el autor haya elegido firmar con su nombre, salvo que el autor lo pida expresamente.
+- **Registro de usos:** la aplicación lleva una lista de dónde se usó cada poema (el sitio, una clase, una tesis), que el autor puede ver desde su perfil.
+- **Revisión legal:** antes de publicar las condiciones, conviene que las revise un abogado, sobre todo en lo que toca a la ley de propiedad intelectual y la de protección de datos personales del país donde se ofrece el servicio.
+
+---
+
+## 21. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
