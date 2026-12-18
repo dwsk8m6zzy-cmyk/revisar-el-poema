@@ -708,7 +708,108 @@ De todos, los cinco que no existen en ningún otro lado y que resuelven problema
 
 ---
 
-## 13. Preguntas abiertas
+## 13. Microsalas de investigación y experimentación
+
+El Campus ya anuncia dos cosas que hoy no tienen espacio propio: **Investigación** («procesos creativos, lenguaje poético, estilos, experimentación; hay líneas abiertas y proyectos puntuales») y **la Mesa como mastermind** («recibir revisión de colegas, revisar el texto de otro, visitar la clase de un compañero»). Las microsalas son ese espacio.
+
+### 13.1 Qué es una microsala
+
+Una microsala es una sala pequeña, con una pregunta, un tiempo y un resultado. Se define por una tupla:
+
+$$
+\mathcal{M} = \big(\ Q,\ H,\ \Pi,\ U,\ \kappa,\ [t_0, t_1],\ C,\ \Sigma\ \big)
+$$
+
+| Componente | Qué es | Ejemplo |
+|---|---|---|
+| $Q$ | la pregunta de investigación | ¿El corte de verso cambia cuánto quiere seguir leyendo el lector? |
+| $H$ | la hipótesis, si la hay | Un corte después del verbo aumenta el deseo de seguir. |
+| $\Pi$ | el protocolo: la restricción o la variable que se prueba | mismo poema, dos versiones que difieren solo en un operador $/$ |
+| $U$ | los miembros, con su rol | coordinador, investigadores, lectores |
+| $\kappa$ | el modelo de coordinación | ver §13.3 |
+| $[t_0,t_1]$ | la duración | seis semanas |
+| $C$ | el corpus: poemas propios, poemas de referencia, Registros | 20 poemas del grupo y 10 del Ejemplario |
+| $\Sigma$ | el entregable | un informe, una entrada del blog, una antología, una herramienta nueva |
+
+La diferencia con una sala común es que **una microsala termina y produce algo**.
+
+### 13.2 Tres tipos
+
+| Tipo | Para qué | Duración | Entregable |
+|---|---|---|---|
+| **Línea de investigación** | una pregunta abierta sobre el proceso creativo o el lenguaje poético; se suma gente a lo largo del tiempo | abierta, con cortes trimestrales | informes parciales, entradas del blog, un concepto nuevo del método |
+| **Proyecto de experimentación** | probar una forma, una restricción o una herramienta (el Trébol nació así) | 4 a 8 semanas | poemas producidos bajo el protocolo, manifiesto o reglas de la forma, antología |
+| **Mastermind** | un grupo cerrado de pares que se sostienen en un proyecto de obra (un libro, una serie) | un ciclo de 10 a 12 semanas | el avance de la obra de cada uno, con su Registro |
+
+### 13.3 Modelos de coordinación
+
+$$
+\kappa \in \{\ \textsf{dirigida},\ \textsf{delegada},\ \textsf{rotativa},\ \textsf{por convocatoria}\ \}
+$$
+
+| Modelo | Quién coordina | Cuándo conviene |
+|---|---|---|
+| **Dirigida** | vos | las líneas de investigación del Laboratorio y los programas pagos |
+| **Delegada** | un mentor o un alumno avanzado, con tu aval | cuando la línea ya tiene protocolo y vos supervisás desde la Mesa de mentores |
+| **Rotativa** | cada miembro coordina un ciclo | las masterminds entre pares: todos aprenden a coordinar |
+| **Por convocatoria** | quien propone la microsala, si cumple un criterio | proyectos que nacen de la comunidad |
+
+En el modelo por convocatoria, cualquiera puede proponer una microsala, y la aplicación la abre cuando se cumplen las condiciones:
+
+$$
+\text{abrir}(\mathcal{M}) \iff Q \neq \varnothing \ \wedge\ \Pi \neq \varnothing \ \wedge\ |U| \geq n_{\min} \ \wedge\ \text{aval}(\mathcal{M})
+$$
+
+Es decir: una pregunta, un protocolo, un mínimo de interesados (por ejemplo, cuatro) y el aval tuyo o de un mentor. Así la comunidad propone, pero la calidad la cuida el Laboratorio.
+
+### 13.4 Ciclo de vida
+
+$$
+\textsf{propuesta} \to \textsf{convocatoria} \to \textsf{apertura} \to \textsf{ciclos} \to \textsf{síntesis} \to \textsf{publicación} \to \textsf{archivo}
+$$
+
+- **Propuesta:** pregunta, protocolo, duración, cupo y entregable.
+- **Convocatoria:** se publica en la sala general, en el sitio y en la carta; la gente se anota.
+- **Ciclos:** semanas de trabajo con un ritmo fijo (por ejemplo, un poema por semana bajo el protocolo y una reunión quincenal).
+- **Síntesis:** el coordinador reúne lo encontrado.
+- **Publicación:** el resultado sale al sitio (blog, Mesa, Recursos) con el crédito de cada participante.
+- **Archivo:** la microsala queda como consulta, con su corpus y su Registro, para quien abra una línea parecida después.
+
+### 13.5 Lo que la aplicación presta a una microsala
+
+Siguiendo la lógica de los microservicios (§12), las microsalas usan servicios propios:
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Protocolo** | $\Pi \to$ restricción verificable sobre cada poema | la aplicación comprueba sola que cada poema cumple la condición del experimento (tres palabras, sin adjetivos, un solo corte) |
+| **Condiciones comparadas** | $(P^{a},\ P^{b})$ que difieren en un operador $\to$ diferencia en las respuestas de lectores | el experimento literal: misma pieza, un solo cambio, lectores que no saben cuál leen. Es un laboratorio en sentido estricto |
+| **Cuaderno de laboratorio** | entradas fechadas de hipótesis, observación, resultado | la bitácora de la investigación, encadenada como el Registro (con fecha verificable de cada hallazgo) |
+| **Corpus compartido** | $C \to$ búsqueda estructural sobre el corpus | consultar por recurso y operador solo dentro de los poemas del proyecto |
+| **Crédito de hallazgos** | aportes $\to$ autoría | quién propuso la hipótesis, quién encontró el ejemplo, quién formuló el concepto |
+| **Síntesis y publicación** | microsala cerrada $\to$ informe, entrada del blog, antología en PDF | el paso al sitio, con consentimiento y créditos |
+| **Agenda del programa** | ciclos $\to$ calendario, recordatorios, sala de video | el ritmo de la mastermind sin coordinarlo a mano |
+
+### 13.6 Mastermind como programa
+
+Una mastermind es una microsala de tipo programa, con estructura fija:
+
+- de 4 a 8 personas, por invitación o por solicitud con criterio (por ejemplo, tener un proyecto de obra en marcha);
+- cada miembro declara su proyecto y su meta del ciclo (el pacto, §11.2 E);
+- un ciclo de 10 a 12 semanas con reuniones fijas;
+- en cada reunión, uno o dos miembros presentan su avance y el grupo devuelve;
+- al final, cada uno cierra con su Registro y el grupo produce, si quiere, una muestra conjunta.
+
+Puede ser un producto pago con cupo, coordinado por vos o por un mentor avalado, al lado del grupo de poesía, la mentoría en grupo y la mentoría individual.
+
+### 13.7 Conexión con el sitio
+
+- La página de **Investigación** del Campus lista las microsalas abiertas, las que están en convocatoria y las archivadas.
+- Los hallazgos alimentan el blog con la misma forma que ya usás («Fuente: cuaderno…»): ahora puede decir «Fuente: microsala…».
+- Una forma nueva, como pasó con el Trébol, puede nacer en una microsala, con su manifiesto, sus reglas y su primer caso.
+
+---
+
+## 14. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
