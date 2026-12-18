@@ -560,7 +560,68 @@ Cada parte del sitio tiene una puerta a La Sala y vuelve con algo:
 | *Diagnóstico de trayectoria* y *Clínica de obra* | — | el Registro y el espejo del lector se ofrecen como preinforme para el mentor: el alumno llega a la sesión paga con datos |
 | el Trébol | el Trébol del día | una antología anual de Tréboles de la comunidad |
 
-### 11.7 Por dónde empezar
+### 11.7 Otras ventajas comparativas
+
+#### M. La palabra oculta: sorpresa inevitable
+
+Se oculta una palabra clave del poema y los lectores intentan adivinarla. Después se revela y cada lector responde si, ya vista, le parece necesaria. Cada palabra queda en uno de cuatro cuadrantes:
+
+$$
+\big(\ \Pr(\text{acierto}),\ \ \text{necesidad}\ \big) \in [0,1]^2
+$$
+
+| | necesaria | no necesaria |
+|---|---|---|
+| **todos la adivinan** | correcta pero previsible | lugar común |
+| **nadie la adivina** | **sorpresa inevitable** (la meta) | arbitraria |
+
+Mide de forma objetiva lo que cualquier mentor dice de palabra: «sorprende y, al mismo tiempo, no podría ser otra».
+
+#### N. Reconstruir el orden: la necesidad de la composición
+
+Los versos (o las estrofas) se mezclan y los lectores intentan reconstruir el orden original, con la aplicación *Ordenar los versos*. Se mide la distancia entre el orden de cada lector, $\pi_r$, y el del autor, $\pi^\ast$:
+
+$$
+\tau(\pi_r, \pi^\ast) = \#\{(i,j) : \text{el par } (i,j) \text{ queda en orden inverso}\}
+$$
+
+Si los lectores reconstruyen el orden del autor, la trayectoria tiene necesidad. Si coinciden entre sí en **otro** orden, quizá ese orden sea mejor. Si se dispersan, la composición todavía no decide. Lo mismo vale a escala de libro, para la clínica de obra: los compañeros ordenan tus poemas.
+
+#### O. Lectura en voz ajena
+
+Un compañero lee en voz alta el poema sin haberlo visto antes, y queda grabado. Donde tropieza, duda o respira fuera de lugar, el sistema pone una marca anclada al verso. El autor escucha su poema en el cuerpo de otro y descubre el ritmo real del corte y de la puntuación, que en su propia voz no puede oír porque ya sabe cómo suena.
+
+#### P. Repetición del proceso
+
+Cualquier poema puede verse **en cámara lenta**, desde la primera palabra hasta la versión final, como una película del proceso, con pausas donde se puede comentar. Sobre todo, los mentores pueden abrir el proceso de sus propios poemas, y el alumno ve por primera vez cómo se hace un poema, no solo cómo queda. En ningún lado se puede ver el proceso de un poeta paso a paso.
+
+#### Q. Certificado de proceso
+
+El Registro, encadenado y fechado (cada versión con una huella de la anterior), prueba que el poema tuvo un proceso humano:
+
+$$
+h_k = H\big(P_k \,\|\, h_{k-1}\big)
+$$
+
+En una época en que se sospecha que cualquier texto lo escribió una IA, el autor puede presentar a un concurso, una editorial o una revista el certificado de cómo escribió su poema. Ninguna red social ofrece esto, y le da al Registro un valor fuera de la comunidad.
+
+#### R. Destilación en Trébol
+
+Cada lector condensa el poema en un Trébol (tres palabras). Si los Tréboles convergen, esas palabras son el núcleo del poema; si divergen, el poema tiene varios centros que compiten. Es el espejo cruzado (§11.1 B) llevado a la forma mínima del Laboratorio.
+
+#### S. Poema respuesta
+
+Se responde a un poema con otro poema, y la conversación queda como un hilo de poemas enlazados. Es la tradición de la respuesta poética, hecha estructura: el diálogo se produce en el mismo lenguaje que se aprende.
+
+#### T. Lectura asignada, no un feed
+
+No hay desplazamiento infinito ni algoritmo de atención. Cada día cada miembro recibe **un** poema para leer, elegido según su constelación y su balance de reciprocidad. Se lee menos y mejor, y todos los poemas reciben lectores, no solo los populares.
+
+#### U. El inédito protegido
+
+Los poemas no se indexan en buscadores, no se usan para entrenar modelos y no salen del nivel de privacidad que el autor eligió. Así siguen siendo inéditos a los efectos de concursos y editoriales. Para quien escribe, esto es una condición para compartir borradores, y las redes abiertas no la garantizan.
+
+### 11.8 Por dónde empezar
 
 Si hay que elegir tres funciones nuevas para la primera versión, propongo estas, porque son las que nadie más tiene y las que mejor expresan el método:
 
