@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Sala — maqueta</title>
+<meta name="claude:search" content="Maqueta navegable de una sala de conversación para talleres de poesía. El poema queda fijo arriba y los comentarios se anclan a versos y palabras, con versiones, encuentros de a dos, una fuente de poemas para leer, convites para buscar compañeros, un perfil con escalera de etapas y una ficha pública de ejemplos. Parecido a Slack, pero centrado en el poema.">
 <style>
   :root{
     --paper:#fbfaf7; --ink:#1d1d1f; --mute:#6e6e73; --line:#e6e3dc;
@@ -336,7 +337,7 @@ function bindPoem(){
   const rt=$("#rmTool");if(rt)rt.onclick=e=>{e.preventDefault();pendingTool=null;render()};
   $("#openRev").onclick=()=>{toast("Se abre «"+P.title+"» v"+(state.ver+1)+" en Revisar el poema. Al volver, sus marcas llegan como comentarios anclados.");
     setTimeout(()=>{P.msgs.push({who:"tool",v:state.ver,a:[0,0,0],kind:"mark",text:"Revisar el poema: figura en el verso 1; el verbo abre el poema en presente."});render();scrollEnd()},1400)};
-  $("#pdf").onclick=()=>window.print();
+  $("#pdf").onclick=pdf;
   document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>accept(+b.dataset.accept));
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>{P.msgs[+b.dataset.reject].st="descartada";render()});
   document.querySelectorAll("[data-opentool]").forEach(b=>b.onclick=()=>toast("Se abriría «"+b.dataset.opentool+"» con el mismo poema y el mismo estado."));
@@ -377,7 +378,8 @@ function accept(idx){
     const before=anchorText(P,c.v,c.a),after=anchorText(P,nv,c.a);
     if(before===after){c.v=nv}else c.st="respondido por reescritura"});
   m.st="aceptada en v"+(nv+1);
-  P.registro[nv-1]=prompt("Registro: ¿por qué aceptaste este cambio? (una línea)","")||"";
+  let why="";try{why=prompt("Registro: ¿por qué aceptaste este cambio? (una línea)","")||""}catch(e){}
+  P.registro[nv-1]=why||"Acepté el cambio propuesto.";
   state.ver=nv;state.sel=null;
   toast("Versión v"+(nv+1)+" creada."+(m.who!==ME?" Aviso a "+PEOPLE[m.who].n+": «tu enmienda ahora es parte del poema»":""));
   render();
@@ -508,7 +510,7 @@ function setPhase(ph){
 function tick(){secs=Math.max(0,secs-1);$("#timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")}
 function startMeet(){setPhase(0);clearInterval(timerInt);timerInt=setInterval(tick,1000);toast("Luis se unió al Encuentro.")}
 $("#btnMeet").onclick=startMeet;
-$("#nextPh").onclick=()=>{if(state.meetPh<3)setPhase(state.meetPh+1);else window.print()};
+$("#nextPh").onclick=()=>{if(state.meetPh<3)setPhase(state.meetPh+1);else pdf()};
 $("#endMeet").onclick=()=>{$("#meet").classList.remove("show");$("#guide").classList.remove("show");clearInterval(timerInt);state.meetPh=-1};
 
 /* navegación */
@@ -530,6 +532,7 @@ $("#btnBell").onclick=()=>{openDrawer("#drBell");
   $("#notifList").innerHTML=NOTIFS.map(n=>`<div class="notif ${n.new?"new":""}">${esc(n.t)}<small>${n.s}</small></div>`).join("");
   NOTIFS.forEach(n=>n.new=false);$("#bellCount").style.display="none"};
 
+function pdf(){try{window.print()}catch(e){}toast("En la versión real se descarga el PDF con la versión inicial, la final, las enmiendas y el Registro.")}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),3600)}
 
 render();
