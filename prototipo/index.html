@@ -98,6 +98,15 @@
 
   /* bolsa */
   .pool{padding:24px 28px;max-width:860px}
+  .slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+  .slot{font-size:13px;padding:3px 9px;border-radius:14px}
+  .slot.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .people{display:flex;gap:4px;align-items:center}
+  .people .av{width:24px;height:24px;font-size:11px}
+  .empty{width:24px;height:24px;border-radius:50%;border:1px dashed var(--mute)}
+  .form{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:none;gap:8px;flex-direction:column}
+  .form.show{display:flex}
+  .form label{font-size:13px;color:var(--mute)}
   .pool h2{font-size:18px;margin:0 0 4px}
   .pool p.lead{color:var(--mute);margin:0 0 16px}
   .balance{display:inline-block;background:var(--seal);border-radius:10px;padding:4px 12px;margin-bottom:16px}
@@ -125,6 +134,8 @@
   <div class="nav" data-go="encuentro">Ana + Luis · en vivo</div>
   <div class="sec">Fuente de poemas</div>
   <div class="nav" data-go="bolsa">Poemas que esperan <span class="badge" id="poolCount">4</span></div>
+  <div class="sec">Convites</div>
+  <div class="nav" data-go="convites">Busco a alguien para… <span class="badge" id="convCount">3</span></div>
   <div class="sec">Mensajes directos</div>
   <div class="nav" data-go="poema" data-poem="rio">Luis Ferrer</div>
   <div class="nav" data-go="poema" data-poem="lampara">Lisandro (mentor)</div>
@@ -219,6 +230,7 @@ function verseNo(P,v,i){let n=0;for(let k=0;k<=i;k++)if(P.versions[v][k]!=="")n+
 
 function render(){
   if(state.view==="bolsa")return renderPool();
+  if(state.view==="convites")return renderConvites();
   renderPoem();
 }
 
@@ -348,6 +360,56 @@ function renderPool(){
   document.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>{const p=POOL.find(x=>x.id===b.dataset.take);p.state="tomado";toast("Tomaste «"+p.title+"». Aviso a "+p.author+": «tu poema fue tomado»");render()});
   document.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=()=>{const p=POOL.find(x=>x.id===b.dataset.deliver);p.state="entregado";given++;
     $("#poolCount").textContent=POOL.filter(x=>x.state==="libre").length;toast("Entregaste «"+p.title+"». "+p.author+" recibe el aviso: «llegó una entrega»");render()});
+}
+
+/* Convites */
+const PURPOSES=["Leer juntos","Escribir en compañía","Ir juntos","Lectura cruzada","Explicarnos un poema","Revisión recíproca","Estudiar un tema","Abrir una prueba o una línea","Compañero de proceso","Busco mentor","Otro"];
+const CONVITES=[
+  {id:"c1",who:"luis",purpose:"Revisión recíproca",desc:"Tengo una serie sobre el río y quiero alguien que trabaje la imagen. Encuentro de a dos, con guion.",n:1,mode:"En vivo por video",freq:"Una sola vez",slots:["Jue 19 h","Sáb 11 h","Dom 18 h"],joined:[],due:"cierra en 4 días"},
+  {id:"c2",who:"lis",purpose:"Estudiar un tema",desc:"Leemos juntos «El arco y la lira», capítulo sobre el ritmo. Tres encuentros.",n:3,mode:"En vivo por video",freq:"Semanal, 3 semanas",slots:["Mar 20 h","Mié 20 h"],joined:[{u:"luis",s:["Mar 20 h"]}],due:"cierra en 6 días"},
+  {id:"c3",who:"luis",purpose:"Ir juntos",desc:"Lectura de poesía en el centro cultural, el viernes. Busco dos personas para ir y comentar después.",n:2,mode:"Presencial",freq:"Una sola vez",slots:["Vie 20 h"],joined:[],due:"cierra en 2 días"}
+];
+let convPick={};
+function renderConvites(){
+  $("#topTitle").textContent="Convites";
+  let h=`<div class="pool"><h2>Busco a alguien para…</h2><p class="lead">Un convite se cumple cuando se completa el cupo y hay un horario que sirve a todos. Entonces la aplicación agenda el encuentro y avisa.</p>
+  <button class="primary" id="newConv" style="margin-bottom:14px">Proponer un convite</button>
+  <div class="form" id="convForm">
+    <label>Propósito</label><select id="cfP">${PURPOSES.map(p=>`<option>${p}</option>`).join("")}</select>
+    <label>Qué buscás</label><textarea id="cfD" rows="2" placeholder="Dos o tres líneas: qué querés hacer y con quién"></textarea>
+    <div class="row"><div style="flex:1"><label>Cuántas personas</label><br><input id="cfN" type="number" min="1" max="8" value="1" style="width:80px"></div>
+    <div style="flex:2"><label>Modalidad</label><br><select id="cfM"><option>En vivo por video</option><option>Por escrito, sin horario</option><option>Presencial</option></select></div>
+    <div style="flex:2"><label>Frecuencia</label><br><select id="cfF"><option>Una sola vez</option><option>Semanal</option><option>Por un ciclo</option></select></div></div>
+    <label>Horarios posibles, separados por coma</label><input id="cfS" placeholder="Jue 19 h, Sáb 11 h">
+    <div><button class="primary" id="cfOk">Publicar convite</button> <button id="cfNo">Cancelar</button></div>
+  </div>`;
+  CONVITES.forEach(c=>{
+    const full=c.joined.length>=c.n, mine=c.who===ME, joined=c.joined.some(j=>j.u===ME);
+    const count={};c.slots.forEach(s=>count[s]=1);c.joined.forEach(j=>j.s.forEach(s=>count[s]=(count[s]||0)+1));
+    const best=c.slots.slice().sort((a,b)=>count[b]-count[a])[0];
+    let people=`<div class="people">${av(c.who)}${c.joined.map(j=>av(j.u)).join("")}${Array(Math.max(0,c.n-c.joined.length)).fill('<span class="empty"></span>').join("")}<span style="font-size:13px;color:var(--mute);margin-left:6px">${c.joined.length} de ${c.n}</span></div>`;
+    h+=`<div class="pcard"><div style="flex:1"><div><span class="chip mark">${c.purpose}</span> <b>${PEOPLE[c.who].n}</b></div>
+      <div style="margin:6px 0">${esc(c.desc)}</div>${people}
+      <div class="slots">${c.slots.map(s=>`<button class="slot ${(convPick[c.id]||[]).includes(s)?"on":""}" data-slot="${c.id}|${s}" ${full||mine||joined?"disabled":""}>${s}${count[s]>1?" · "+(count[s]-1):""}</button>`).join("")}</div></div>
+      <div class="side"><div>${c.mode}</div><div>${c.freq}</div><div style="color:var(--mute)">${c.due}</div>
+      ${full?`<span class="chip up">Cumplido · ${best}</span>`:mine?`<span class="chip st">Tu convite</span>`:joined?`<span class="chip st">Te sumaste</span>`:`<button class="primary" data-join="${c.id}">Me sumo</button><span style="color:var(--mute)">Marcá antes en qué horarios podés</span>`}</div></div>`});
+  $("#view").innerHTML=h+`</div>`;
+  $("#convCount").textContent=CONVITES.filter(c=>c.joined.length<c.n).length;
+  $("#newConv").onclick=()=>$("#convForm").classList.add("show");
+  $("#cfNo").onclick=()=>$("#convForm").classList.remove("show");
+  $("#cfOk").onclick=()=>{const d=$("#cfD").value.trim();const sl=$("#cfS").value.split(",").map(x=>x.trim()).filter(Boolean);
+    if(!d)return toast("Contá en dos o tres líneas qué buscás.");
+    CONVITES.unshift({id:"c"+Date.now(),who:ME,purpose:$("#cfP").value,desc:d,n:+$("#cfN").value||1,mode:$("#cfM").value,freq:$("#cfF").value,slots:sl.length?sl:["A convenir"],joined:[],due:"cierra en 7 días"});
+    toast("Convite publicado en la sala. Se avisa a quienes coinciden con el perfil.");render()};
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const [id,s]=b.dataset.slot.split("|");const a=convPick[id]=convPick[id]||[];
+    a.includes(s)?a.splice(a.indexOf(s),1):a.push(s);render()});
+  document.querySelectorAll("[data-join]").forEach(b=>b.onclick=()=>{const c=CONVITES.find(x=>x.id===b.dataset.join);const pick=convPick[c.id]||[];
+    if(c.slots.length>1&&!pick.length)return toast("Marcá al menos un horario en el que puedas.");
+    c.joined.push({u:ME,s:pick.length?pick:c.slots.slice()});
+    if(c.joined.length>=c.n){const all=[c.slots,...c.joined.map(j=>j.s)];const common=c.slots.filter(s=>all.every(x=>x.includes(s)));
+      toast(common.length?"Convite cumplido: "+common[0]+". Se agenda y se avisa a todos.":"Cupo completo, sin horario común: se propone al autor el que sirve a más personas.")}
+    else toast("Te sumaste. "+PEOPLE[c.who].n+" recibe el aviso.");
+    render()});
 }
 
 /* Encuentro */

@@ -1069,23 +1069,35 @@ El aval permite que vos o un mentor abran una etapa a mano, por ejemplo a alguie
 
 ### 16.3 Las etapas
 
-Las etapas siguen el orden natural del oficio de leer y acompañar:
+Cada etapa agrega un tipo de interacción más rica que la anterior. La riqueza crece en este orden: percibir, valorar, comprender, transformar, aportar conocimiento, acompañar.
 
-| Etapa | Nombre | Qué se abre | Cómo se llega |
-|---|---|---|---|
-| 1 | **Lector** | subir poemas, leer, los tres botones (*Funciona, No funciona, Interesante*), Trébol del día | al entrar |
-| 2 | **Señalador** | pregunta, marca de recurso, lectura progresiva, palabra oculta, espejo cruzado | haber dejado lecturas en $n_1$ poemas ajenos (por ejemplo, 5) |
-| 3 | **Proponente** | enmiendas con operador, abanico | haber cerrado un poema propio con Registro y tener $n_2$ marcas en poemas ajenos |
-| 4 | **Compañero** | Encuentros de a dos con guion de mentor, tríadas, tomar poemas de la Fuente | que $n_3$ enmiendas propias hayan sido aceptadas por otros autores |
-| 5 | **Investigador** | proponer pruebas y líneas, escribir en la wiki | participar en un proyecto hasta su cierre |
-| 6 | **Coordinador** | coordinar proyectos, tríadas o una mastermind rotativa | aval de un mentor |
-| 7 | **Mentor** | revisión a pedido como mentor, Mesa de mentores, panel de grupo | aval tuyo |
+$$
+\textsf{leer} \prec \textsf{señalar} \prec \textsf{explicar} \prec \textsf{proponer} \prec \textsf{compartir} \prec \textsf{acompañar}
+$$
 
-Los números $n_1, n_2, n_3$ se ajustan con el uso; conviene que las primeras etapas se alcancen en pocos días, para que nadie sienta una espera.
+| Etapa | Nombre | Qué hace | Qué se abre | Cómo se llega |
+|---|---|---|---|---|
+| 1 | **Leer** | recibe el poema; todavía no lo juzga | leer en la sala y en la Fuente, subir poemas propios, Trébol del día, lectura progresiva como lector | al entrar |
+| 2 | **Señalar** | valora sin fundamentar: dice qué funciona, qué no, qué le interesa | los tres botones (*Funciona, No funciona, Interesante*), ¿se puede filmar?, palabra oculta | haber leído $n_1$ poemas ajenos |
+| 3 | **Explicar** | identifica el mecanismo: el porqué de lo que señaló | marca de recurso, hipótesis, pregunta, espejo cruzado, mapa de tensiones | haber dejado $n_2$ señalamientos |
+| 4 | **Proponer** | transforma: reescritura, corrección, propuesta | enmiendas con operador (uno por vez, §16.4), abanico | que $n_3$ explicaciones propias hayan sido útiles para el autor (citadas en su Registro o marcadas por él) |
+| 5 | **Compartir** | aporta conocimiento a la comunidad | Archivo, consultas a IA y prompts, Ejemplario, wiki, cuadernos de experimentación e investigación | que $n_4$ enmiendas propias hayan sido aceptadas |
+| 6 | **Acompañar** | dialoga con otro en su proceso | Encuentros uno a uno, revisión recíproca de pares, tríadas, tomar poemas de la Fuente, guion de mentor, crear convites de acompañamiento (§17) | haber compartido material que otros usaron, o aval de un mentor |
+
+Más arriba de la escalera quedan dos roles que no se alcanzan por actividad sino por aval:
+
+| Rol | Qué se abre | Quién lo otorga |
+|---|---|---|
+| **Coordinador** | coordinar proyectos, tríadas, una mastermind rotativa | un mentor |
+| **Mentor** | revisión a pedido como mentor, Mesa de mentores, panel de grupo | vos |
+
+Los números $n_1,\dots,n_4$ se ajustan con el uso. Conviene que las tres primeras etapas se alcancen en pocos días, para que nadie sienta una espera.
+
+La distinción entre **señalar** y **explicar** es la que más enseña: separa la reacción («esto no funciona») del juicio fundado («no funciona porque es una evaluación y no se puede filmar»). Quien aprende a pasar de una a otra aprende a revisar su propio poema.
 
 ### 16.4 Los operadores, uno por vez
 
-Dentro de la etapa de proponente, los siete operadores se abren de a uno, siguiendo el principio del método («una por vez»):
+Dentro de la etapa de proponer, los siete operadores se abren de a uno, siguiendo el principio del método («una por vez»):
 
 $$
 - \;\prec\; + \;\prec\; \mapsto \;\prec\; \leftrightarrow \;\prec\; / \;\prec\; \frown \;\prec\; \neg
@@ -1113,13 +1125,105 @@ Para que sea fácil, la primera experiencia es mínima:
 2. Ver un solo lugar: la sala del grupo, con un poema fijo arriba.
 3. Tres botones y un campo de texto.
 4. Una sugerencia: «Dejá tu primer poema» o «Leé el poema de hoy».
-5. Todo lo demás aparece cuando hace falta: el botón de enmienda aparece al llegar a la etapa 3, el Encuentro aparece cuando hay un compañero disponible, la Fuente aparece cuando hay poemas para tomar.
+5. Todo lo demás aparece cuando hace falta: el botón de enmienda aparece al llegar a la etapa 4, el Encuentro aparece cuando hay un compañero disponible, la Fuente aparece cuando hay poemas para tomar.
 
 Cada vez que se abre algo, un aviso breve explica qué es y para qué sirve, con un ejemplo, y se puede descartar.
 
 ---
 
-## 17. Preguntas abiertas
+## 17. Convites
+
+### 17.1 Qué es
+
+Un convite es una invitación abierta: «busco a alguien para…». Como cuando alguien publica que busca con quién compartir un alquiler, un viaje o una mesa. Quien lo ve dice **«Me sumo»**, y cuando se completa el cupo el convite se cumple y la aplicación organiza el encuentro.
+
+$$
+c = \big(\ \text{autor},\ \text{propósito},\ \text{descripción},\ \text{perfil buscado},\ n,\ \text{modalidad},\ \text{frecuencia},\ S,\ \text{plazo}\ \big)
+$$
+
+| Campo | Qué es | Ejemplo |
+|---|---|---|
+| propósito | el tipo de convite (§17.2) | revisión recíproca |
+| descripción | qué busca, en dos o tres líneas | «Tengo una serie sobre la casa de mi abuela y quiero alguien que trabaje la memoria» |
+| perfil buscado | opcional | alguien que esté en etapa de proponer, que escriba en prosa poética |
+| $n$ | cuántas personas busca | 1, 2, 3… |
+| modalidad | en vivo por video · por escrito, sin horario · presencial | en vivo |
+| frecuencia | una sola vez · semanal · por un ciclo | una sola vez |
+| $S$ | los horarios posibles que propone el autor | jueves 19 h, sábado 11 h, domingo 18 h |
+| plazo | hasta cuándo está abierto | una semana |
+
+### 17.2 Cómo se cumple
+
+Cada persona que se suma marca en cuáles de los horarios $S$ puede, $S_u \subseteq S$. El convite se cumple cuando hay cupo completo y al menos un horario que sirve a todos:
+
+$$
+\text{cumplido}(c) \iff |U_c| = n \ \wedge\ \bigcap_{u \in U_c \cup \{\text{autor}\}} S_u \neq \varnothing
+$$
+
+Si no hay un horario común, la aplicación elige el que sirve a más personas y se lo propone al autor. Al cumplirse:
+
+- se crea el espacio que corresponde (un Encuentro, una microsala, un hilo);
+- se agenda la cita con recordatorios y enlace de video, o la dirección si es presencial;
+- todos reciben el aviso: «Tu convite se cumplió: jueves a las 19 h con Luis y Marta».
+
+Si el plazo vence sin cupo completo, el autor elige entre seguir con los que se sumaron, extender el plazo o cerrarlo.
+
+### 17.3 Tipos de convite
+
+La aplicación ofrece plantillas, para que proponer sea un toque y no un formulario largo. Las opciones que ve cada uno dependen de su etapa (§16.3).
+
+| Propósito | Para qué | Desde la etapa |
+|---|---|---|
+| **Leer juntos** | leer en voz alta poemas propios o ajenos | leer |
+| **Escribir en compañía** | escribir cada uno lo suyo, en silencio, con cámara, durante un tiempo fijo | leer |
+| **Ir juntos** | una lectura presencial, una feria del libro, una presentación | leer |
+| **Lectura cruzada** | intercambiar poemas y señalar | señalar |
+| **Explicarnos un poema** | dos o tres personas analizan juntas un poema del Ejemplario | explicar |
+| **Revisión recíproca** | Encuentro de a dos con el guion de §9.2 | proponer |
+| **Estudiar un tema** | leer juntos un texto teórico o un capítulo | compartir |
+| **Abrir una prueba o una línea** | buscar compañeros para un proyecto de experimentación o investigación | compartir |
+| **Compañero de proceso** | acompañarse durante un ciclo (pacto, §11.2 E) | acompañar |
+| **Busco mentor** | pedir acompañamiento a un mentor | cualquier etapa |
+
+Hay también una opción libre, para lo que no entra en ninguna plantilla.
+
+### 17.4 Dónde se ven
+
+- En la sala del grupo, como un mensaje destacado con el botón «Me sumo».
+- En una cartelera de convites abiertos, filtrable por propósito, modalidad y horario.
+- Si el perfil buscado coincide con alguien, la aplicación le avisa: «Hay un convite que parece para vos».
+
+---
+
+## 18. Guía de interacciones
+
+Un instructivo breve, dentro de la aplicación, para aprovechar cada tipo de interacción. Cada entrada responde cuatro preguntas: para qué sirve, cuándo conviene, cómo se aprovecha y qué evitar.
+
+| Interacción | Para qué sirve | Cuándo conviene | Cómo se aprovecha | Qué evitar |
+|---|---|---|---|---|
+| **Leer** | ver qué hace el poema en otro | siempre, antes de cualquier otra cosa | leer dos veces, la segunda en voz alta | opinar en la primera lectura |
+| **Señalar** | darle al autor un mapa de reacciones | cuando el poema está en revisión | tocar la palabra exacta, no el verso entero | señalar todo; mejor tres señales precisas |
+| **Explicar** | mostrar el mecanismo | después de señalar | nombrar el recurso y decir por qué produce ese efecto | explicar lo que el poema «quiere decir» |
+| **Proponer** | abrir una posibilidad | cuando el autor la pidió o el poema está en revisión | una enmienda, un operador, una razón | reescribir el poema a tu manera |
+| **Compartir** | que otros aprendan de lo que encontraste | cuando algo te sirvió | decir para qué sirvió y en qué poema | subir material sin decir para qué |
+| **Acompañar** | sostener el proceso de otro | cuando hay confianza y tiempo | preguntar más que afirmar; seguir el guion | decidir por el autor |
+| **Encuentro** | revisar en vivo, de a dos | cuando los dos tienen un poema en marcha | primero cada uno el suyo, después el del otro | saltear la autorrevisión |
+| **Fuente** | leer cuando hay un rato libre | cuando querés practicar sin compromiso | elegir un poema que pida algo que sabés ver | tomar y no entregar |
+| **Convite** | encontrar con quién | cuando buscás algo concreto | describir bien qué buscás y proponer varios horarios | convites sin propósito claro |
+
+Además de la guía, la aplicación **sugiere la interacción oportuna** según lo que pasa:
+
+| Situación | Sugerencia |
+|---|---|
+| un poema propio lleva dos semanas en la misma versión | «¿Querés proponer un convite de revisión recíproca?» |
+| un poema recibió muchos señalamientos y ninguna explicación | «Pedí a tus lectores el porqué» |
+| alguien señala mucho pero nunca explica | «Probá decir por qué»: con un ejemplo de explicación |
+| alguien comparte un prompt que varios marcaron como útil | «Podrías abrir una prueba con esto» |
+| dos personas se leen mucho entre sí | «¿Quieren hacer un Encuentro?» |
+
+---
+
+## 19. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿La Sala entra en la membresía de USD 15, o es un nivel aparte?
