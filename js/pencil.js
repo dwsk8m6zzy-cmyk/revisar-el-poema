@@ -449,6 +449,8 @@ export function createPencil(api) {
   // no a la caja, que deja el blanco de las ascendentes y descendentes que la palabra no tiene
   let lienzo = null;
   const bandas = new Map();
+  const medidas = new Map();
+  let ultimaFuente = '';
   // cuadro de una o más palabras para una figura: a lo ancho, las palabras; a lo alto, la banda de la letra
   const cuadro = (ws) => ({ x0: Math.min(...ws.map((w) => w.x0)), x1: Math.max(...ws.map((w) => w.x1)), y0: Math.min(...ws.map((w) => w.by0 ?? w.y0)), y1: Math.max(...ws.map((w) => w.by1 ?? w.y1)) });
   const fuenteDe = (el) => { const cs = getComputedStyle(el); return `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; };
@@ -456,19 +458,29 @@ export function createPencil(api) {
   function tinta(el, b, fuente) {
     try {
       lienzo = lienzo || document.createElement('canvas').getContext('2d');
-      lienzo.font = fuente || fuenteDe(el);
-      const m = lienzo.measureText(el.textContent || '');
+      const f = fuente || fuenteDe(el);
+      // asignar la fuente al lienzo cuesta (la interpreta cada vez): solo si cambió
+      if (f !== ultimaFuente) { lienzo.font = f; ultimaFuente = f; }
+      // la medida de la letra no cambia entre un dibujo y otro: se recuerda por fuente y palabra
+      const clave = f + '|' + (el.textContent || '');
+      let m = medidas.get(clave);
+      if (!m) {
+        const x = lienzo.measureText(el.textContent || '');
+        m = { fontBoundingBoxAscent: x.fontBoundingBoxAscent, fontBoundingBoxDescent: x.fontBoundingBoxDescent, actualBoundingBoxAscent: x.actualBoundingBoxAscent, actualBoundingBoxDescent: x.actualBoundingBoxDescent };
+        if (medidas.size > 4000) medidas.clear();
+        medidas.set(clave, m);
+      }
       const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       if (!(fa > 0) || !(m.actualBoundingBoxAscent >= 0)) return { ...b, iy0: b.y0, iy1: b.y1 };
       const base = b.y0 + (b.y1 - b.y0 - (fa + fd)) / 2 + fa;
       const iy0 = Math.max(b.y0, base - m.actualBoundingBoxAscent), iy1 = Math.min(b.y1, base + Math.max(0, m.actualBoundingBoxDescent));
       // banda de la letra: de la altura de las ascendentes (d, l, mayúsculas) a la de las descendentes
       // (p, g), igual para todas las palabras del renglón; las figuras se centran en ella, no en la caja
-      if (!bandas.has(lienzo.font)) {
+      if (!bandas.has(f)) {
         const as = lienzo.measureText('dlhbkH').actualBoundingBoxAscent, ds = lienzo.measureText('pgqy').actualBoundingBoxDescent;
-        bandas.set(lienzo.font, [as, ds, lienzo.measureText('xuvz').actualBoundingBoxAscent]);
+        bandas.set(f, [as, ds, lienzo.measureText('xuvz').actualBoundingBoxAscent]);
       }
-      const [as, ds, xh] = bandas.get(lienzo.font);
+      const [as, ds, xh] = bandas.get(f);
       const by0 = Math.min(iy0, base - as), by1 = Math.max(iy1, base + ds);
       return iy1 > iy0 ? { ...b, iy0, iy1, by0, by1, base, xh } : { ...b, iy0: b.y0, iy1: b.y1 };
     } catch { return { ...b, iy0: b.y0, iy1: b.y1 }; }

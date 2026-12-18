@@ -43,6 +43,7 @@ const ui = { mk: { on: false, type: 'resaltado', color: 'amarillo', style: 'cont
 const rootDoc = () => (ui.stack.length ? ui.stack[0].hist.doc : hist?.doc);
 const clearSel = () => { ui.sel.lines.clear(); ui.sel.words.clear(); };
 let store, hist, tabs, drive, ejemplario;
+let avancesPendientes = false;
 const pencil = createPencil({
   doc: () => hist.doc,
   apply: (label, fn) => apply(label, fn),
@@ -195,6 +196,8 @@ async function showStart(tipo = ui.tipo) {
   // tu nombre, para la cita (MLA) de cada revisión: «revisado por…»
   const mentor = h('input', { class: 'btn', style: 'flex:1;min-width:240px', placeholder: t('tuNombre'), 'aria-label': t('tuNombre'), value: (await store.settings()).mentor || '' });
   mentor.onchange = () => store.setSettings({ mentor: mentor.value.trim() }).then(() => toast(t('nombreGuardado')));
+  const rend = h('button', { class: 'btn', text: t('rendCopiar') });
+  rend.onclick = informeRendimiento;
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
   dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
@@ -220,6 +223,7 @@ async function showStart(tipo = ui.tipo) {
     h('div', { class: 'row' }, mentor),
     zonaDrive,
     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
+    h('div', { class: 'row' }, rend),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
 }
 
@@ -619,7 +623,7 @@ async function leave() {
   drive.preparar(); // dentro del toque, antes de esperar
   const doc = rootDoc();
   await store.flush(doc);
-  if (drive.on) drive.guardar(M.clone(doc), { toque: true }).catch(driveError);
+  if (drive.on) { avancesPendientes = false; drive.guardar(M.clone(doc), { toque: true, avances: true }).catch(driveError); }
 }
 
 // ---------- Registro en LaTeX (js/latex.js) ----------
@@ -689,6 +693,7 @@ function makeHist(doc) {
   // la trayectoria no se deshace: deshacer cambia el Registro, y eso también queda anotado
   let genesis = doc.trayectoria || [];
   hh.on((d, label) => {
+    ultimaAccion = label;
     if (label !== 'reset') { d.trayectoria = TR.record(genesis, strokeRegister(d)); genesis = d.trayectoria; }
     // dentro de un segmento, cada cambio se escribe en el poema que lo contiene
     if (ui.stack.length) writeBack();
@@ -889,7 +894,44 @@ function tramoVista(x) {
   return h('span', { class: 'ftramo' }, T('fquita', t.quita, 's'), ' ', T('fpone', t.pone));
 }
 
+// ---------- Informe de rendimiento: qué tardó y cuándo (se copia desde la Biblioteca) ----------
+// Sin textos del poema: solo tiempos, la última acción y cuánto tiene el poema.
+const lentos = [];
+let ultimaAccion = 'inicio';
+function anotarLento(ms, que) {
+  const d = hist?.doc;
+  const tam = d ? `${Object.keys(d.words || {}).length} pal., ${d.strokes?.length || 0} trazos, ${d.marks?.length || 0} marcas, ${d.notes?.length || 0} conceptos` : 'sin poema';
+  lentos.push(`${new Date().toTimeString().slice(0, 8)}  ${String(Math.round(ms)).padStart(5)} ms  ${que} · tras «${ultimaAccion}» · vista ${ui.view}${ui.veil ? ' + verso a verso' : ''}${dividida?.() ? ' (dividida)' : ''} · ${tam}`);
+  if (lentos.length > 80) lentos.shift();
+}
+function vigilarCongelamientos() {
+  let antes = performance.now();
+  setInterval(() => {
+    const ahora = performance.now();
+    if (!document.hidden && ahora - antes > 900) anotarLento(ahora - antes - 400, 'pantalla congelada');
+    antes = ahora;
+  }, 400);
+}
+async function informeRendimiento() {
+  const n = (await store.list()).length;
+  const texto = [
+    'Informe de rendimiento · Revisar el poema',
+    `${new Date().toISOString()} · ${navigator.userAgent}`,
+    `pantalla ${innerWidth}×${innerHeight} · ${devicePixelRatio}x · ${n} poemas`,
+    '',
+    ...(lentos.length ? lentos : ['(nada lento anotado desde que se abrió la página)']),
+  ].join('\n');
+  try { await navigator.clipboard.writeText(texto); toast(t('rendCopiado')); } catch { bajarTexto('informe-rendimiento.txt', texto); }
+}
+
 function draw() {
+  const t0 = performance.now();
+  dibujar();
+  const ms = performance.now() - t0;
+  if (ms > 120) anotarLento(ms, 'dibujar');
+}
+
+function dibujar() {
   if (!hist) return;
   const doc = hist.doc;
   const inElab = ui.stack.length > 0;
@@ -1542,13 +1584,18 @@ async function avancesDe(doc = rootDoc()) {
   const lista = avancesDistintos(saves, (d) => huella(d));
   const paginas = [];
   const fecha = (iso) => fechaLarga(iso);
-  for (const sv of lista) paginas.push({ titulo: t('avanceN', { n: sv.n }), sub: fecha(sv.at), escena: await escenaDe(M.normalize(sv.doc)) });
+  // entre página y página la pantalla respira: el armado no la deja congelada de un tirón
+  const respirar = () => new Promise((r) => setTimeout(r, 30));
+  for (const sv of lista) { await respirar(); paginas.push({ titulo: t('avanceN', { n: sv.n }), sub: fecha(sv.at), escena: await escenaDe(M.normalize(sv.doc)) }); }
   const ult = lista.length ? M.normalize(lista.at(-1).doc) : M.normalize(M.clone(doc));
   if (!lista.length) paginas.push({ titulo: t('sinGuardar'), sub: fecha(new Date().toISOString()), escena: await escenaDe(ult) });
   const n = CA.cuantas(ult);
   const hay = CA.CAPAS.filter((c) => n[c]);
   if (hay.length > 1) {
-    for (const c of hay) paginas.push({ titulo: (lista.length ? t('avanceN', { n: lista.at(-1).n }) : t('sinGuardar')) + ' · ' + nombreCapa(c), sub: t('vistaPorCapas'), escena: await escenaDe(ult, CA.CAPAS.filter((x) => x !== c)) });
+    for (const c of hay) {
+      await respirar();
+      paginas.push({ titulo: (lista.length ? t('avanceN', { n: lista.at(-1).n }) : t('sinGuardar')) + ' · ' + nombreCapa(c), sub: t('vistaPorCapas'), escena: await escenaDe(ult, CA.CAPAS.filter((x) => x !== c)) });
+    }
   }
   const bytes = await avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
   return { name: nombreAvances(doc.title), bytes };
@@ -2013,6 +2060,16 @@ function desacercar() {
 
 function wire() {
   sinZoomDobleToque();
+  vigilarCongelamientos();
+  // El PDF de los avances se arma sin apuro: al salir del poema o tras un minuto sin tocar nada
+  // (armarlo en cada «Guardar» congelaba la tableta un momento).
+  let ultimoToque = performance.now();
+  for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { ultimoToque = performance.now(); }, true);
+  setInterval(() => {
+    if (!avancesPendientes || !hist || !drive.on || !drive.vigente() || document.hidden || performance.now() - ultimoToque < 60e3) return;
+    avancesPendientes = false;
+    drive.guardar(M.clone(rootDoc()), { avances: true }).catch(driveError);
+  }, 15e3);
   $('#toList').onclick = async () => {
     if (ui.stack.length) return closeElab();
     await leave();
@@ -2069,7 +2126,7 @@ function wire() {
   $('#save').onclick = async () => {
     drive.preparar();
     try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { return report(e); }
-    if (drive.on) drive.guardar(M.clone(rootDoc()), { toque: true }).catch(driveError);
+    if (drive.on) { avancesPendientes = true; drive.guardar(M.clone(rootDoc()), { toque: true }).catch(driveError); }
   };
   $('#drive').onclick = async () => {
     if (!hist) return;

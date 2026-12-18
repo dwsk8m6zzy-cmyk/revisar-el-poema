@@ -267,7 +267,7 @@ export class Drive {
    * persona. La versión que se lee va a la carpeta compartida del alumno solo al entregar (`entregar`):
    * «Guardar» guarda avances; el alumno recibe lo que se le entrega, no cada avance.
    */
-  async subir(doc, { entregar = false } = {}) {
+  async subir(doc, { entregar = false, avances = false } = {}) {
     const c = await this.cfg();
     const files = { ...(c.files || {}) };
     const prev = files[doc.id];
@@ -276,7 +276,10 @@ export class Drive {
     // cada guardado nuevo cuenta como cambio: el PDF de los avances tiene que sumarlo
     const firma = `${doc.updated}|${doc.tipo}|${al?.id || ''}|${al?.activo !== false}|${MAT.firma(doc.materiales)}|${saves.length}`;
     const entrega = entregar && al && al.activo !== false && prev?.entregado !== firma;
-    if (prev && prev.firma === firma && !entrega) return 'igual';
+    // el PDF de los avances no se rehace en cada «Guardar» (congela la pantalla un momento): va al salir
+    // del poema o tras un rato sin tocar nada (`avances`)
+    const faltanAvances = avances && this.avances && saves.length && prev?.av?.n !== saves.length;
+    if (prev && prev.firma === firma && !entrega && !faltanAvances) return 'igual';
     let parent = await this.destino(doc.tipo);
     if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
     const name = nombreArchivo(doc, al);
@@ -301,7 +304,7 @@ export class Drive {
     // los avances, para leer: un PDF junto al respaldo, con cada guardado como se veía (colores,
     // subrayados, lápiz, conceptos) y el último por capas; se rehace cuando hay un guardado nuevo
     let av = prev?.av || null;
-    if (this.avances && saves.length && (av?.n !== saves.length || av?.parent !== parent || av?.base !== name)) {
+    if (avances && this.avances && saves.length && (av?.n !== saves.length || av?.parent !== parent || av?.base !== name)) {
       const hecho = await this.avances(doc).catch((e) => { console.warn(e); return null; });
       if (hecho) av = { ...(await this.archivo(av?.id ? av : null, { name: name.replace(/\.json$/, ' · Avances.pdf'), parent, content: hecho.bytes, mime: 'application/pdf' })), base: name, n: saves.length };
     }
@@ -419,7 +422,7 @@ export class Drive {
    * Guarda en Drive el poema (y lo que haya quedado pendiente). `toque`: viene de un toque de la
    * persona, así que se puede pedir permiso; si no, sin permiso vigente queda pendiente.
    */
-  guardar(doc, { toque = false, primera = false, entregar = false } = {}) {
+  guardar(doc, { toque = false, primera = false, entregar = false, avances = false } = {}) {
     const acceso = !this.on ? null : this.vigente() ? Promise.resolve() : toque ? this.permiso(primera) : null;
     const tarea = async () => {
       if (!(await this.activo())) return 'off';
@@ -432,7 +435,7 @@ export class Drive {
         for (const id of (await this.cfg()).pending || []) {
           const d = doc?.id === id ? doc : await this.store.load(id);
           if (d) {
-            const o = { entregar: entregar && d === doc };
+            const o = { entregar: entregar && d === doc, avances: avances || (entregar && d === doc) };
             let r;
             try { r = await this.subir(d, o); } catch (e) {
               if (e.status === 404) { await this.olvidarCarpetas(); r = await this.subir(d, o); } else throw e;

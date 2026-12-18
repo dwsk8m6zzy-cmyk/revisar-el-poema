@@ -576,3 +576,8 @@ Decidido por la persona: por ahora las fichas las hace solo el mentor; el índic
 - **Ver:** desde la Biblioteca («Abrir el Ejemplario») o desde el aviso «Ver» al guardar. Dos pestañas: Por recurso (índice con cuántas fichas tiene cada uno; la categoría entera incluye sus distinciones) y Novedades. Cada ficha: Copiar (como texto con su cita), Editar, Ir al poema, Borrar.
 - **Dónde vive:** aparte de los poemas (`store.ejemplario`), en la copia de seguridad, y en Drive como «Ejemplario.json» en la carpeta raíz privada; al subir se juntan las fichas de otros dispositivos (gana la cambiada más tarde; las borradas no vuelven). Módulo puro `js/ejemplario.js`; pantalla en `js/ejemplariovista.js`.
 - **Pasos siguientes (docs/ARQUITECTURA.md):** publicar las fichas elegidas como páginas del sitio (índice, novedades, una página por ficha), boletín por correo, hilos de discusión por ficha.
+
+### Rendimiento en la tableta (18-12-2026)
+- El PDF de los avances ya no se arma en cada «Guardar» (congelaba la pantalla un segundo o más, y más con cada guardado): se arma al salir del poema, o tras un minuto sin tocar nada, y entre página y página deja respirar a la pantalla. Al entregar, se arma como antes.
+- El dibujo del lápiz recuerda la medida de cada palabra y no vuelve a interpretar la fuente: deshacer o rehacer con muchos trazos tarda un tercio menos.
+- Informe de rendimiento: la aplicación anota cuándo un dibujo tarda más de 120 ms o la pantalla se congela, con la última acción, la vista y el tamaño del poema (sin su texto). Se copia desde la Biblioteca, «Copiar informe de rendimiento».
