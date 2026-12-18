@@ -905,7 +905,116 @@ Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna rel
 
 ---
 
-## 15. Preguntas abiertas
+## 15. El Obrador: experimentación, investigación y archivo común
+
+Esta sección ordena y precisa las microsalas de §13. La mastermind queda como programa aparte (§13.6); la investigación y la experimentación pasan a tener un sector propio.
+
+### 15.1 Nombres
+
+«Laboratorio» es la marca, así que el sector necesita otro nombre. Propuesta:
+
+| Pieza | Nombre | Por qué |
+|---|---|---|
+| el sector | **El Obrador** | es el lugar donde se trabaja la obra mientras se construye; no compite con «Laboratorio» ni con «Mesa» |
+| ala práctica | **Experimentación** | ejemplos concretos sobre la práctica misma |
+| ala teórica | **Investigación** | conceptos, preguntas y teoría |
+| unidad de experimentación | **prueba** | algo que se ensaya sobre poemas y se muestra |
+| unidad de investigación | **línea** | el Campus ya habla de «líneas abiertas» |
+| la bitácora de cada una | **cuaderno** | es tu palabra: el blog ya cita «Fuente: cuaderno…» |
+| el repositorio común | **Archivo** | documentos y consultas a IA, por categoría |
+
+Para el usuario, todas son **proyectos**; la aplicación distingue si un proyecto es una prueba o una línea.
+
+### 15.2 Las dos alas
+
+$$
+\mathcal{O} = \mathcal{E} \,\sqcup\, \mathcal{I},
+\qquad
+\mathcal{E} = \{\text{pruebas}\}, \quad \mathcal{I} = \{\text{líneas}\}
+$$
+
+| | Experimentación (pruebas) | Investigación (líneas) |
+|---|---|---|
+| Pregunta | ¿qué pasa si hago esto en un poema? | ¿qué es esto y cómo funciona? |
+| Material | poemas, versiones, antes y después | conceptos, fuentes, poemas de referencia |
+| Entrada del cuaderno | consigna o protocolo, ejemplo antes y después, prompt usado, observación | pregunta, tesis, fuentes, ejemplos a favor y en contra, prompt usado |
+| Resultado | ejemplos mostrables, una técnica probada | un concepto, una entrada de la wiki, una entrada del blog |
+| Ejemplo | «Suprimir todos los adjetivos del primer verso: 12 poemas, antes y después» | «El alivio comprensivo: ¿cuánta norma necesita un desvío para notarse?» |
+
+Las dos alas se alimentan entre sí, como en cualquier laboratorio:
+
+$$
+\text{línea} \xrightarrow{\ \text{propone}\ } \text{hipótesis} \xrightarrow{\ \text{se prueba en}\ } \text{prueba} \xrightarrow{\ \text{devuelve}\ } \text{ejemplos} \xrightarrow{\ \text{confirman o corrigen}\ } \text{línea}
+$$
+
+Cada entrada del cuaderno puede enlazar con un proyecto del otro ala. Así se ve qué teoría tiene ejemplos y qué práctica tiene explicación.
+
+### 15.3 Participación
+
+- Cualquier miembro se anota en los proyectos que quiera, **hasta tres a la vez**:
+
+$$
+|\,\text{proy}(u)\,| \leq 3 \qquad \text{para todo miembro } u
+$$
+
+- El límite cuida la profundidad: es mejor sostener tres proyectos que anotarse en diez y no aportar en ninguno.
+- Se puede salir de un proyecto y entrar a otro en cualquier momento; lo aportado queda en el cuaderno con su autor.
+- Cada proyecto tiene un responsable (vos, un mentor o un miembro avalado, según §13.3).
+
+### 15.4 El cuaderno
+
+Cada proyecto tiene un cuaderno: la bitácora fechada de todo lo que se hizo. Una entrada es
+
+$$
+x = (\text{autor},\ \text{fecha},\ \text{tipo},\ \text{contenido},\ \text{prompt}^{?},\ \text{enlaces})
+$$
+
+- **Tipo**: en experimentación, *protocolo*, *ejemplo*, *observación*; en investigación, *pregunta*, *tesis*, *fuente*, *contraejemplo*.
+- **Prompt**: si la entrada usó una IA (ChatGPT, Claude u otra), se sube el prompt y la respuesta (ver §15.6).
+- **Enlaces**: a poemas de la Sala, a entradas de la wiki, a proyectos del otro ala.
+
+El cuaderno de cada proyecto se puede leer completo, filtrar por tipo y exportar. Los cuadernos de todos los proyectos juntos forman **la bitácora del Obrador**: todas las experimentaciones y todas las teorías, en un solo lugar.
+
+### 15.5 El Archivo común
+
+Un lugar donde cada miembro deja documentos compartidos y los encuentra ordenados.
+
+**Qué se guarda:** apuntes, resúmenes de clases, esquemas, láminas, lecturas, fichas de autores, consignas, plantillas, consultas a IA.
+
+**Cómo se ordena:** cada documento lleva categorías de tres ejes, así se puede llegar a él por cualquier camino:
+
+| Eje | Valores |
+|---|---|
+| **Dimensión** (Poética de la Excelencia) | perspectiva y mentalidad · valores y hábitos · técnicas y capacidades · ejecución textual y herramientas |
+| **Tiempo** del método | improvisar · componer · revisar |
+| **Recurso** | imagen, corte, gancho, idea fuerza, operadores… (el mismo repertorio de la wiki) |
+
+Además, cada documento puede pertenecer a un proyecto del Obrador o a una sala. Un mentor puede marcar un documento como **recomendado**, y así sube en la búsqueda.
+
+### 15.6 Consultas a IA compartidas
+
+Una consulta a IA es un objeto del Archivo con forma propia:
+
+$$
+q = (\text{autor},\ \text{modelo},\ \text{prompt},\ \text{respuesta},\ \text{categorías},\ \text{lectura crítica},\ \text{¿sirvió?})
+$$
+
+- **Prompt y respuesta** quedan juntos, con el modelo usado y la fecha.
+- **Lectura crítica**: quien sube la consulta escribe una línea sobre qué está bien, qué está mal o qué falta en la respuesta. Sin esa línea no se publica. Así el Archivo no se llena de texto de IA sin revisar, y cada consulta enseña también a leer críticamente a la IA.
+- **¿Sirvió?**: los demás indican si el prompt les funcionó al usarlo con su propio poema.
+- **Reutilizar**: un botón copia el prompt para usarlo en ChatGPT o Claude. Con el tiempo se forma una biblioteca de prompts del método, ordenada por categoría y probada por la comunidad. Es la ampliación natural de «La instrucción para tu ChatGPT» que ya está en el Campus.
+- **Separación clara**: el texto generado por IA queda siempre marcado como tal, y nunca entra en el Registro de un poema como si fuera del autor. El certificado de proceso (§12.1) se mantiene confiable.
+
+### 15.7 Conexión con el resto
+
+- Los hallazgos de las pruebas alimentan el **Ejemplario**; las conclusiones de las líneas, la **wiki**.
+- Lo mejor de cada cuaderno sale al **blog** («Fuente: Obrador, línea…»).
+- Las pruebas que funcionan pueden volverse **aplicaciones nuevas** del Campus, o una **forma nueva**, como el Trébol.
+- El Archivo y la bitácora se pueden buscar con la **búsqueda estructural** (§12.4).
+
+---
+
+## 16. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
