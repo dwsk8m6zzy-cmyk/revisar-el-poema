@@ -343,7 +343,7 @@ $$
 - Al cerrar, cada uno descarga el PDF: versión inicial, versión final, enmiendas con su autor y la línea del Registro.
 - Puede haber audio o video (una llamada) o ser solo por escrito.
 
-### 9.3 Modo Bolsa (asíncrono, cuando hay tiempo libre)
+### 9.3 Modo Fuente (asíncrono, cuando hay tiempo libre)
 
 Una base de poemas que esperan lectura. Cada poema declara qué pide:
 
@@ -370,7 +370,7 @@ Como en Slack, pero sobre el poema y no sobre el canal:
 | intervención anclada | «Luis señaló el verso 2 de *Lámpara*: Funciona» |
 | enmienda | «Luis propone $\mapsto$ en el verso 2» |
 | enmienda aceptada | «Ana aceptó tu enmienda: ahora es parte de la v3» |
-| Bolsa | «Tu poema fue tomado» · «Llegó una entrega» |
+| Fuente | «Tu poema fue tomado» · «Llegó una entrega» |
 | Encuentro | «Luis te invita a un Encuentro el jueves a las 19 h» · «Empieza en 10 min» |
 | versión nueva | «Ana publicó la v3: 2 de tus comentarios quedaron respondidos por reescritura» |
 
@@ -542,7 +542,7 @@ $$
 | **Pareja** | dos alumnos | Encuentro (§9.2), pacto, Trébol diario |
 | **Tríada** | autor, lector, observador, con roles que rotan | el observador comenta **la calidad de la devolución**: ¿respetó el tiempo del poema?, ¿narró o evaluó?, ¿usó operador? Así se entrena a mentores |
 | **Constelación** | quienes trabajan el mismo problema (el último verso, el gancho, la imagen) | el sistema propone la constelación a partir del mapa de oficio y del espejo del lector (§11.2 F); no se agrupa por nivel sino por problema |
-| **Mesa de mentores** | mentores entre sí | supervisión: comparten (con consentimiento) devoluciones que dieron y otros mentores las comentan; intercambian consignas; también presentan poemas propios en la Bolsa, anónimos, y los alumnos los leen |
+| **Mesa de mentores** | mentores entre sí | supervisión: comparten (con consentimiento) devoluciones que dieron y otros mentores las comentan; intercambian consignas; también presentan poemas propios en la Fuente, anónimos, y los alumnos los leen |
 | **Grupo de taller** | el grupo de los jueves, la mentoría en grupo | lo que hoy es el Campus, con La Sala como espacio entre clases |
 
 La lectura anónima (como en la Mesa del sitio: «Sin nombre») vale para todos: un poema de mentor leído sin nombre por alumnos invierte la jerarquía por un rato, y es una de las experiencias más edificantes para ambos lados.
@@ -615,7 +615,7 @@ Se responde a un poema con otro poema, y la conversación queda como un hilo de 
 
 #### T. Lectura asignada, no un feed
 
-*Es la forma en que la Bolsa (§9.3) entrega poemas por defecto: no son dos piezas distintas.*
+*Es la forma en que la Fuente (§9.3) entrega poemas por defecto: no son dos piezas distintas.*
 
 No hay desplazamiento infinito ni algoritmo de atención. Cada día cada miembro recibe **un** poema para leer, elegido según su constelación y su balance de reciprocidad. Se lee menos y mejor, y todos los poemas reciben lectores, no solo los populares.
 
@@ -827,7 +827,7 @@ $$
 |---|---|---|---|
 | $N_0$ **Visitante** | llegó por el podcast, Instagram o el blog | la wiki pública, el Trébol del día en modo lectura, las lecturas abiertas como público | gratis |
 | $N_1$ **Curioso** | quiere probar sin comprometerse | entrada a un **En vivo** temático, una **revisión a pedido** breve, inscripción como lector en un ciclo de lecturas | pago por evento, bajo |
-| $N_2$ **Practicante** | escribe con regularidad | la Sala completa: Mesa de poema, Bolsa, Encuentros, herramientas del Campus | membresía (hoy USD 15) |
+| $N_2$ **Practicante** | escribe con regularidad | la Sala completa: Mesa de poema, Fuente, Encuentros, herramientas del Campus | membresía (hoy USD 15) |
 | $N_3$ **Comprometido** | quiere método y acompañamiento | grupo de poesía, mentoría en grupo, microsalas, mastermind | los productos actuales (USD 30, USD 60, cupos) |
 | $N_4$ **Autor con obra** | tiene un libro en marcha | clínica de obra, manuscrito, convocatorias, editoriales, vitrina de manuscritos | mentoría individual y servicios de obra |
 
@@ -898,7 +898,7 @@ Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna rel
 | Para alumnos | Para mentores |
 |---|---|
 | Mesa de poema, versiones y Registro | panel del grupo: quién no escribe, qué espera devolución, qué problema se repite |
-| Bolsa, Encuentros, Trébol del día | cola de revisiones a pedido, con plazos y cobro |
+| Fuente, Encuentros, Trébol del día | cola de revisiones a pedido, con plazos y cobro |
 | herramientas del Campus dentro de la conversación | plantillas de devolución y guiones de mentor reutilizables |
 | perfil de oficio y espejo del lector | preinforme de trayectoria de cada alumno |
 | En vivo, revisión a pedido, ciclos de lectura | perfil profesional con «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller» |
@@ -919,7 +919,7 @@ $$
 
 | Área | Pregunta | Unidad | Qué contiene (de las secciones anteriores) |
 |---|---|---|---|
-| $\mathsf{P}$ **Producción** | ¿qué estoy escribiendo? | el poema y la obra | Mesa de poema, versiones y Registro, Encuentros, Bolsa, Trébol del día, manuscrito, mastermind |
+| $\mathsf{P}$ **Producción** | ¿qué estoy escribiendo? | el poema y la obra | Mesa de poema, versiones y Registro, Encuentros, Fuente, Trébol del día, manuscrito, mastermind |
 | $\mathsf{E}$ **Experimentación** | ¿qué pasa si hago esto? | la prueba | pruebas con protocolo, ejemplos de antes y después, condiciones comparadas |
 | $\mathsf{I}$ **Investigación** | ¿qué es esto y cómo funciona? | la línea | líneas teóricas, hallazgos, wiki |
 | $\mathsf{D}$ **Docencia** | ¿cómo se aprende y cómo se enseña? | el grupo y la mentoría | grupos y talleres, mentorías, En vivo, revisión a pedido, Pizarra y consignas, panel del mentor, guiones de mentor, tríadas, Mesa de mentores |
@@ -1076,7 +1076,7 @@ Las etapas siguen el orden natural del oficio de leer y acompañar:
 | 1 | **Lector** | subir poemas, leer, los tres botones (*Funciona, No funciona, Interesante*), Trébol del día | al entrar |
 | 2 | **Señalador** | pregunta, marca de recurso, lectura progresiva, palabra oculta, espejo cruzado | haber dejado lecturas en $n_1$ poemas ajenos (por ejemplo, 5) |
 | 3 | **Proponente** | enmiendas con operador, abanico | haber cerrado un poema propio con Registro y tener $n_2$ marcas en poemas ajenos |
-| 4 | **Compañero** | Encuentros de a dos con guion de mentor, tríadas, tomar poemas de la Bolsa | que $n_3$ enmiendas propias hayan sido aceptadas por otros autores |
+| 4 | **Compañero** | Encuentros de a dos con guion de mentor, tríadas, tomar poemas de la Fuente | que $n_3$ enmiendas propias hayan sido aceptadas por otros autores |
 | 5 | **Investigador** | proponer pruebas y líneas, escribir en la wiki | participar en un proyecto hasta su cierre |
 | 6 | **Coordinador** | coordinar proyectos, tríadas o una mastermind rotativa | aval de un mentor |
 | 7 | **Mentor** | revisión a pedido como mentor, Mesa de mentores, panel de grupo | aval tuyo |
@@ -1113,7 +1113,7 @@ Para que sea fácil, la primera experiencia es mínima:
 2. Ver un solo lugar: la sala del grupo, con un poema fijo arriba.
 3. Tres botones y un campo de texto.
 4. Una sugerencia: «Dejá tu primer poema» o «Leé el poema de hoy».
-5. Todo lo demás aparece cuando hace falta: el botón de enmienda aparece al llegar a la etapa 3, el Encuentro aparece cuando hay un compañero disponible, la Bolsa aparece cuando hay poemas para tomar.
+5. Todo lo demás aparece cuando hace falta: el botón de enmienda aparece al llegar a la etapa 3, el Encuentro aparece cuando hay un compañero disponible, la Fuente aparece cuando hay poemas para tomar.
 
 Cada vez que se abre algo, un aviso breve explica qué es y para qué sirve, con un ejemplo, y se puede descartar.
 

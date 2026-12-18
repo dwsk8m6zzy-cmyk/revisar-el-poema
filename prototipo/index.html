@@ -123,7 +123,7 @@
   <div class="nav" data-go="poema" data-poem="rio"># mentoría-grupal</div>
   <div class="sec">Encuentros</div>
   <div class="nav" data-go="encuentro">Ana + Luis · en vivo</div>
-  <div class="sec">Bolsa de poemas</div>
+  <div class="sec">Fuente de poemas</div>
   <div class="nav" data-go="bolsa">Poemas que esperan <span class="badge" id="poolCount">4</span></div>
   <div class="sec">Mensajes directos</div>
   <div class="nav" data-go="poema" data-poem="rio">Luis Ferrer</div>
@@ -335,10 +335,10 @@ function accept(idx){
   render();
 }
 
-/* Bolsa */
+/* Fuente */
 let given=2,received=3;
 function renderPool(){
-  $("#topTitle").textContent="Bolsa de poemas";
+  $("#topTitle").textContent="Fuente de poemas";
   let h=`<div class="pool"><h2>Poemas que esperan lectura</h2><p class="lead">Tomá uno, trabajalo con la herramienta sugerida y entregalo. El autor recibe el aviso.</p>
   <div class="balance">Tu balance: dadas ${given} · recibidas ${received} · β = ${given-received}</div>`;
   POOL.forEach(p=>{h+=`<div class="pcard"><div class="excerpt"><b style="font-family:system-ui">«${p.title}»</b> · <span style="font-family:system-ui;color:var(--mute)">${p.author}</span>\n${esc(p.ex)}</div>
