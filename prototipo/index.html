@@ -17,7 +17,6 @@
   button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px}
   button:hover{border-color:var(--ink)}
   button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .primary.cta-y,.cta .primary{background:var(--seal);color:var(--ink);border-color:var(--seal);font-weight:600}
   button.ghost{border-color:transparent;background:transparent}
   input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
 
@@ -143,6 +142,9 @@
   .nota{background:var(--pale);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
   .cta{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
   .forum .msg{border-bottom:1px solid var(--line)}
+  .quiet{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+  .quiet a{color:var(--mute);text-decoration:underline;text-underline-offset:2px}
+  .quiet a:hover{color:var(--ink)}
   @media (max-width:700px){
     aside{display:none} header.top h1{font-size:14px} header.top button{padding:5px 8px;font-size:13px}
     #btnTools,#btnMeet{display:none}
@@ -465,12 +467,13 @@ function renderFicha(){
    <div><span class="chip mark">recurso: repetición</span><span class="chip mark">operador: + (adición)</span><span class="chip">tiempo: revisar</span></div>
    <div class="nota"><b>Marca.</b> La repetición de «verde» no agrega información: agrega insistencia. El segundo verso suprime el verbo y deja solo la imagen. <span class="op" style="margin-left:6px">+</span>«verde» <span class="op">−</span>verbo</div>
    <div style="font-size:13px;color:var(--mute)">Ficha de Lisandro Gallardón · 18 dic 2026 · cita breve con fines de análisis</div>
-   <div class="cta"><button class="primary">Contratar mentoría</button><button>Recibir fichas de «operadores» por correo</button><button>Compartir</button></div>
+   <div class="cta"><button>Recibir fichas de «operadores» por correo</button><button>Compartir</button></div>
    <h3 style="font-size:15px;margin-top:28px">Discusión de esta ficha</h3>
    <div class="forum">
     <div class="msg">${av("luis")}<div><span class="who">Luis Ferrer</span> <span class="chip mark">Explicar</span><div>¿La repetición funciona igual si el verso no tiene ritmo marcado? En verso libre me parece que pesa más.</div></div></div>
     <div class="msg">${av("lis")}<div><span class="who">Lisandro</span><div>Pesa distinto: sin metro, la repetición tiene que hacer el trabajo del ritmo. Hay una prueba abierta sobre esto en Experimentación.</div></div></div>
-   </div></div>`;
+   </div>
+   <div class="quiet">Si querés trabajar tus poemas con un mentor, <a href="#">ver mentorías</a>.</div></div>`;
 }
 
 /* Convites */

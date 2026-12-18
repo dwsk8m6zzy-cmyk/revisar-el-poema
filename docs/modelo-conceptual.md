@@ -1251,7 +1251,7 @@ $$
 
 - Se entra por **recurso** (índice tipo glosario) o por **novedades** (como un blog).
 - **Suscripción por correo, por tema** (por ejemplo, solo fichas de corte de verso).
-- Cada ficha tiene su enlace propio para compartir y un botón para contratar mentoría.
+- Cada ficha tiene su enlace propio para compartir. Al pie, en gris y en tamaño chico, un enlace discreto a las mentorías (ver §19.8).
 
 ### 19.4 Foro de discusión por ficha
 
@@ -1287,6 +1287,18 @@ Este orden empieza por la vidriera, y es distinto del alcance de primera versió
 - Fragmentos de obras publicadas solo como **cita breve con su fuente**; confirmar el derecho de cita del país.
 - Obras de **dominio público** completas.
 - Poemas propios y de alumnos, **solo con permiso** (en línea con el consentimiento de §12.2).
+
+---
+
+### 19.8 Las acciones comerciales son secundarias
+
+Contratar una mentoría, invitar a leer o invitar a dar un taller son acciones que tiene que encontrar quien las busca, no acciones que se impongan. Por eso:
+
+- nunca van como botón principal ni en amarillo ni en negro;
+- van como enlace en gris, en tamaño chico, al pie de la página o del perfil;
+- el lugar principal de cada pantalla queda siempre para el poema y la lectura.
+
+El trabajo visible (las fichas, los antes y después, las devoluciones) es lo que convence; el enlace solo está disponible para quien ya decidió.
 
 ---
 
