@@ -1314,15 +1314,20 @@ Se acepta una sola vez, al entrar a la Sala, como parte de las condiciones de pa
 - **La revisión es del mentor.** Las marcas, las explicaciones y el análisis son trabajo del mentor (o de quien los hizo); por eso pueden usarse en su investigación.
 - **Uso no comercial del poema.** Promocionar el Laboratorio con un antes y un después es distinto de publicar el poema en un libro a la venta. Lo segundo siempre necesita un permiso aparte.
 
-### 20.3 Cómo aparece el autor
+### 20.3 Cómo aparece el autor: siempre anónimo
 
-Cada persona elige, una vez y para todos sus poemas (y puede cambiarlo en cualquier momento para usos futuros), cómo aparece:
+Todo uso de promoción, docencia e investigación es **anónimo**, sin excepción y sin opciones que consultar. Lo que se muestra son trabajos en evolución, y lo que interesa es el proceso, no quién lo hizo. Así no hace falta buscar quién permitió qué antes de usar un ejemplo.
 
 $$
-\text{firma} \in \{\ \text{nombre y apellido},\ \text{iniciales},\ \text{anónimo}\ \}
+\text{firma}(x) =
+\begin{cases}
+\text{nombre y apellido} & \text{si } x \text{ es una versión final entregada como tal por el autor} \\
+\text{anónimo} & \text{en cualquier otro caso}
+\end{cases}
 $$
 
-El valor por defecto es **anónimo**, como hoy la Mesa del sitio («Sin nombre»).
+- **La única excepción** es el poema terminado: cuando el autor entrega una versión como final y pide que se publique con su nombre. Es el mismo criterio que ya usa la Mesa del sitio («El poema terminado. Nombre y apellido. Entra cuando el alumno dice que sí»). Serán casos poco frecuentes, y cada uno se decide en ese momento.
+- **Anónimo quiere decir no identificable.** Además de quitar el nombre, se quitan del fragmento y de su contexto los datos que permitirían reconocer al autor (nombres propios de personas cercanas, lugares muy precisos, fechas personales), cambiándolos o recortando el fragmento.
 
 ### 20.4 La tensión con el inédito
 
@@ -1340,7 +1345,7 @@ Además, el autor puede marcar un poema como **reservado**, por ejemplo porque l
 
 - **Menores de edad:** el uso requiere el consentimiento de sus padres o tutores.
 - **Retiro:** quien deja la Sala puede pedir que no se usen sus poemas en piezas nuevas; lo ya publicado o impreso (una tesis presentada, un libro) no se retira.
-- **Contenido sensible:** si un poema trata un tema íntimo, el mentor lo usa solo de forma anónima, aunque el autor haya elegido firmar con su nombre, salvo que el autor lo pida expresamente.
+- **Contenido sensible:** si un poema trata un tema muy íntimo, conviene usar solo un fragmento que no exponga ese tema, aun siendo anónimo.
 - **Registro de usos:** la aplicación lleva una lista de dónde se usó cada poema (el sitio, una clase, una tesis), que el autor puede ver desde su perfil.
 - **Revisión legal:** antes de publicar las condiciones, conviene que las revise un abogado, sobre todo en lo que toca a la ley de propiedad intelectual y la de protección de datos personales del país donde se ofrece el servicio.
 
