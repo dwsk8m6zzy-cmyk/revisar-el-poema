@@ -905,25 +905,48 @@ Conviene empezar chico: unas pocas editoriales con ficha bien hecha y alguna rel
 
 ---
 
-## 15. El Obrador: experimentación, investigación y archivo común
+## 15. Las cinco áreas: producción, experimentación, investigación, docencia y difusión
 
-Esta sección ordena y precisa las microsalas de §13. La mastermind queda como programa aparte (§13.6); la investigación y la experimentación pasan a tener un sector propio.
+Todo lo descrito hasta acá se ordena en cinco áreas, como las funciones de una institución de conocimiento. Las tres primeras son las que propusiste; la docencia ya estaba en todo el modelo; la quinta, **difusión**, completa el ciclo: es lo que sale del Laboratorio hacia afuera.
 
-### 15.1 Nombres
+$$
+\text{La Sala} = \mathsf{P} \,\sqcup\, \mathsf{E} \,\sqcup\, \mathsf{I} \,\sqcup\, \mathsf{D} \,\sqcup\, \mathsf{X}
+$$
 
-«Laboratorio» es la marca, así que el sector necesita otro nombre. Propuesta:
+| Área | Pregunta | Unidad | Qué contiene (de las secciones anteriores) |
+|---|---|---|---|
+| $\mathsf{P}$ **Producción** | ¿qué estoy escribiendo? | el poema y la obra | Mesa de poema, versiones y Registro, Encuentros, Bolsa, Trébol del día, manuscrito, mastermind |
+| $\mathsf{E}$ **Experimentación** | ¿qué pasa si hago esto? | la prueba | pruebas con protocolo, ejemplos de antes y después, condiciones comparadas |
+| $\mathsf{I}$ **Investigación** | ¿qué es esto y cómo funciona? | la línea | líneas teóricas, hallazgos, wiki |
+| $\mathsf{D}$ **Docencia** | ¿cómo se aprende y cómo se enseña? | el grupo y la mentoría | grupos y talleres, mentorías, En vivo, revisión a pedido, Pizarra y consignas, panel del mentor, guiones de mentor, tríadas, Mesa de mentores |
+| $\mathsf{X}$ **Difusión** | ¿qué sale al mundo? | la publicación | ciclos de lectura, Mesa pública, blog, antologías, convocatorias, editoriales, vitrina de manuscritos, certificado de proceso |
+
+Lo que atraviesa las cinco áreas (el Archivo común, las consultas a IA, la búsqueda, los avisos, la agenda) es transversal: sirve a todas.
+
+Las áreas se alimentan en ciclo:
+
+$$
+\mathsf{I} \to \mathsf{E} \to \mathsf{P} \to \mathsf{X},
+\qquad
+\mathsf{I} \to \mathsf{D} \to \mathsf{P},
+\qquad
+\mathsf{P} \to \mathsf{E} \to \mathsf{I}
+$$
+
+La teoría se prueba en la práctica, la práctica se vuelve obra, la obra sale al mundo; la teoría se enseña y lo enseñado se escribe; y lo que aparece al escribir abre nuevas pruebas y nuevas preguntas.
+
+Cada persona puede estar en varias áreas a la vez. En experimentación e investigación rige el límite de tres proyectos (§15.3).
+
+### 15.1 Nombres dentro de experimentación e investigación
 
 | Pieza | Nombre | Por qué |
 |---|---|---|
-| el sector | **El Obrador** | es el lugar donde se trabaja la obra mientras se construye; no compite con «Laboratorio» ni con «Mesa» |
-| ala práctica | **Experimentación** | ejemplos concretos sobre la práctica misma |
-| ala teórica | **Investigación** | conceptos, preguntas y teoría |
 | unidad de experimentación | **prueba** | algo que se ensaya sobre poemas y se muestra |
 | unidad de investigación | **línea** | el Campus ya habla de «líneas abiertas» |
 | la bitácora de cada una | **cuaderno** | es tu palabra: el blog ya cita «Fuente: cuaderno…» |
 | el repositorio común | **Archivo** | documentos y consultas a IA, por categoría |
 
-Para el usuario, todas son **proyectos**; la aplicación distingue si un proyecto es una prueba o una línea.
+Para el usuario, las pruebas y las líneas son **proyectos**; la aplicación distingue a qué área pertenece cada uno. La mastermind (§13.6) pertenece a producción.
 
 ### 15.2 Las dos alas
 
@@ -973,7 +996,7 @@ $$
 - **Prompt**: si la entrada usó una IA (ChatGPT, Claude u otra), se sube el prompt y la respuesta (ver §15.6).
 - **Enlaces**: a poemas de la Sala, a entradas de la wiki, a proyectos del otro ala.
 
-El cuaderno de cada proyecto se puede leer completo, filtrar por tipo y exportar. Los cuadernos de todos los proyectos juntos forman **la bitácora del Obrador**: todas las experimentaciones y todas las teorías, en un solo lugar.
+El cuaderno de cada proyecto se puede leer completo, filtrar por tipo y exportar. Los cuadernos de todos los proyectos juntos forman **la bitácora de experimentación e investigación**: todas las experimentaciones y todas las teorías, en un solo lugar.
 
 ### 15.5 El Archivo común
 
@@ -989,7 +1012,7 @@ Un lugar donde cada miembro deja documentos compartidos y los encuentra ordenado
 | **Tiempo** del método | improvisar · componer · revisar |
 | **Recurso** | imagen, corte, gancho, idea fuerza, operadores… (el mismo repertorio de la wiki) |
 
-Además, cada documento puede pertenecer a un proyecto del Obrador o a una sala. Un mentor puede marcar un documento como **recomendado**, y así sube en la búsqueda.
+Además, cada documento puede pertenecer a un proyecto, a un área o a una sala. Un mentor puede marcar un documento como **recomendado**, y así sube en la búsqueda.
 
 ### 15.6 Consultas a IA compartidas
 
@@ -1008,7 +1031,7 @@ $$
 ### 15.7 Conexión con el resto
 
 - Los hallazgos de las pruebas alimentan el **Ejemplario**; las conclusiones de las líneas, la **wiki**.
-- Lo mejor de cada cuaderno sale al **blog** («Fuente: Obrador, línea…»).
+- Lo mejor de cada cuaderno sale al **blog** («Fuente: Investigación, línea…»).
 - Las pruebas que funcionan pueden volverse **aplicaciones nuevas** del Campus, o una **forma nueva**, como el Trébol.
 - El Archivo y la bitácora se pueden buscar con la **búsqueda estructural** (§12.4).
 
