@@ -631,7 +631,84 @@ Si hay que elegir tres funciones nuevas para la primera versión, propongo estas
 
 ---
 
-## 12. Preguntas abiertas
+## 12. Microservicios
+
+Un microservicio es una pieza que la aplicación presta por sí sola, sin que nadie haga una actividad: recibe algo, devuelve algo y se puede conectar con las demás piezas, con el sitio y con otras plataformas. Cada uno se describe por su contrato:
+
+$$
+s : \text{Entrada} \longrightarrow \text{Salida}
+$$
+
+Están en cuatro capas. La marca **(propio)** indica que el servicio no existe en ninguna plataforma social; la marca **(base)** indica infraestructura que todas tienen, pero que acá trabaja sobre el poema.
+
+### 12.1 Capa del poema (el núcleo)
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Anclaje** (propio) | $(P_k,\ \alpha) \to$ identificador estable del tramo | que un comentario, una marca o una cita apunte a un verso o una palabra y no se pierda |
+| **Transporte de anclas** (propio) | $(P_k,\ P_{k+1},\ \{\alpha\}) \to \{\varphi_k(\alpha)\} \cup \{\bot\}$ | que los comentarios sigan al verso entre versiones y se marquen solos como vivos, respondidos o resueltos |
+| **Diff poético** (propio) | $(P_k,\ P_{k+1}) \to \delta_k \in \Omega^{\ast}$ | describe el cambio entre dos versiones con los siete operadores, sin que el autor tenga que explicarlo: «2 sustituciones, 1 corte, 1 supresión» |
+| **Registro** (propio) | $\langle P_0,\dots,P_n\rangle \to \langle R_0,\dots,R_{n-1}\rangle$ | la historia del poema con cambios, autores de cada propuesta y razones |
+| **Certificado de proceso** (propio) | $\langle P_k \rangle \to (h_n,\ \text{fechas},\ \text{enlace de verificación})$ | prueba verificable por terceros de que el poema tuvo un proceso humano; se adjunta a un concurso o a una editorial |
+| **Orquestador de herramientas** (propio) | $(P_k,\ \alpha,\ \text{app}) \to \{c_1,\dots,c_r\}$ | conecta las 55 aplicaciones del Campus con un contrato único: cualquier herramienta recibe el poema y devuelve marcas ancladas |
+| **Estado compartible de herramienta** (propio) | $(\text{app},\ \text{estado}) \to \text{enlace}$ | abrir una aplicación en el mismo estado en que la dejó otra persona |
+
+### 12.2 Capa de la obra (lo que pasa con el poema fuera de la sala)
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Gestión del manuscrito** (propio) | $\{\mathcal{P}\} \to$ libro (orden, secciones, estado de cada poema) | ordenar los poemas como obra; sirve a la clínica de obra |
+| **Convocatorias y envíos** (propio) | $(\text{poema},\ \text{bases}) \to$ cumple o no cumple, con motivos | una base de concursos y revistas con plazos; comprueba extensión, cantidad de versos, condición de inédito; registra qué poema se envió adónde y avisa si el mismo poema está en dos concursos que piden exclusividad |
+| **Custodia del inédito** (propio) | $(\text{poema},\ \text{nivel}) \to$ accesos permitidos y registro de quién leyó | que el poema no se indexe, no se use para entrenar IA, no salga del grupo elegido; con revocación y lista de lecturas |
+| **Crédito y derechos** (propio) | $\{e \text{ aceptadas}\} \to$ créditos; $(\text{poema},\ \text{destino}) \to$ consentimiento | quién aportó qué a un poema; permisos firmados para publicar en la Mesa, la carta o una antología |
+| **Maquetación y exportación** (base) | $(\mathcal{P},\ \text{formato}) \to$ PDF, plaqueta, manuscrito para concurso, ePub, lámina para Instagram | salir de la sala con un documento presentable, en el formato que piden las bases |
+| **Traducción paralela** (propio) | $(P_k,\ \text{idioma}) \to P_k'$ alineado verso a verso | el sitio ya es bilingüe: un poema y su traducción con anclas compartidas, para comentar entre hispanohablantes y angloparlantes |
+| **Voz** (propio) | $(\text{audio},\ P_k) \to$ audio alineado verso a verso | grabar el poema, que cada verso tenga su tramo de audio y que se pueda comentar el audio en un verso preciso |
+
+### 12.3 Capa de las personas
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Emparejamiento** (propio) | $(u,\ \text{perfil},\ \text{disponibilidad}) \to$ compañeros sugeridos | conecta personas que se complementan: lo que una ve en otros y la otra todavía no usa; también mentor y alumno, o mentores entre sí, por problema y no por nivel |
+| **Perfil de oficio** (propio) | Registros de $u \to$ distribución de operadores y recursos, tiempos de trabajo | un retrato del proceso creativo de la persona, para ella y para su mentor |
+| **Panel del mentor** (propio) | grupo $\to$ quién no escribe hace días, qué poemas esperan devolución, qué problema se repite en el grupo | el mentor ve el estado del grupo sin leer todo; prepara la clase con datos |
+| **Preinforme de trayectoria** (propio) | $\{\mathcal{P}\}$ de un alumno $\to$ informe | el borrador del *Diagnóstico de trayectoria*: el mentor llega a la sesión con el proceso ya resumido |
+| **Agenda** (base) | $(u_1,\ u_2,\ \text{zonas horarias}) \to$ cita, sala de video, recordatorios | encuentros, mentorías, lecturas y talleres sin salir de la aplicación |
+| **Avisos** (base, sobre el poema) | evento $\to$ notificación por la aplicación, correo o Telegram, con resumen diario y horario de silencio | lo de Slack, pero «Luis comentó el verso 3», no «hay 14 mensajes nuevos» |
+| **Clima de la conversación** (propio) | borrador de comentario $\to$ sugerencia de reformulación | antes de enviar, detecta un comentario que evalúa sin mostrar («esto es malo») y propone decirlo como lectura («acá no veo la escena»); cuida que la comunidad sea edificante |
+| **Identidad y membresías** (base) | sesión del sitio $\to$ rol y nivel (grupo, mentoría, membresía) | una sola cuenta para el sitio, el Campus y la sala; cada nivel abre lo que corresponde |
+| **Pagos y reservas** (base) | (servicio, mentor) $\to$ reserva pagada | «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller»; con comisión, si más adelante se suman otros mentores |
+
+### 12.4 Capa del conocimiento
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Búsqueda estructural** (propio) | consulta por recurso, operador, tiempo, autor $\to$ versos y poemas | buscar por estructura y no solo por palabra: «todos los cortes de verso que aceptó Ana», «poemas del grupo que abren con una pregunta», «todas las sustituciones de adjetivo por sustantivo» |
+| **Ejemplario** (propio) | $(\text{recurso}\ m) \to$ ejemplos de poetas y de la comunidad, anclados | cada recurso del método con ejemplos reales, que crecen solos a medida que se marcan en la sala |
+| **Memoria del grupo** (propio) | grupo $\to$ lo decidido, las consignas, los mejores Registros | lo que en Slack se pierde en el desplazamiento; queda como biblioteca del grupo |
+| **Asistente como herramienta** (propio) | $(P_k,\ \alpha) \to$ marcas e hipótesis firmadas como «herramienta» | IA que señala, pero no reescribe ni habla en nombre de nadie |
+
+### 12.5 Capa de integración
+
+| Servicio | Contrato | Qué resuelve |
+|---|---|---|
+| **Inserción en el sitio** | componente $\to$ `/sala` y piezas sueltas (un poema con su Registro, un antes y después) insertables en cualquier página del sitio | que la sala viva dentro de laboratoriodelpoeta.com y que el sitio muestre lo que pasa en ella |
+| **Puentes** | eventos $\leftrightarrow$ Notion (Escritorio), Telegram, Zoom, Google Calendar, la carta | no duplicar lo que ya funciona; la sala alimenta el Escritorio y la carta |
+| **API pública** | contrato de §12.1 abierto a terceros | que otros talleres o escuelas usen el anclaje, el diff poético y el certificado de proceso; posible fuente de ingresos |
+
+### 12.6 Los que más diferencian
+
+De todos, los cinco que no existen en ningún otro lado y que resuelven problemas reales de quien escribe:
+
+1. **Diff poético**: el cambio entre versiones, descrito con los siete operadores.
+2. **Certificado de proceso**: la prueba de autoría humana.
+3. **Convocatorias y envíos**: bases, plazos, cumplimiento y control de exclusividad.
+4. **Custodia del inédito**: compartir sin dejar de ser inédito.
+5. **Búsqueda estructural**: buscar por recurso y operador, no por palabra.
+
+---
+
+## 13. Preguntas abiertas
 
 1. ¿La Sala reemplaza al Escritorio en Notion o lo alimenta?
 2. ¿Pago: incluida en la membresía de USD 15, o un nivel aparte?
