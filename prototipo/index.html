@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Sala — maqueta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="Maqueta navegable de una sala de conversación para talleres de poesía. El poema queda fijo arriba y los comentarios se anclan a versos y palabras, con versiones, encuentros de a dos, una fuente de poemas para leer, convites para buscar compañeros, un perfil con escalera de etapas y una ficha pública de ejemplos. Parecido a Slack, pero centrado en el poema.">
 <style>
   :root{
-    --paper:#fbfaf7; --ink:#1d1d1f; --mute:#6e6e73; --line:#e6e3dc;
-    --seal:#f3e3c4; --accent:#7a4b1e; --ok:#2f6b3a; --no:#9a3b2e; --hi:#f6d98a; --lav:#e4e1f5;
+    --paper:#ffffff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e5e5ea; --gray:#f5f5f7; --gray2:#d1d1d6;
+    --seal:#f6da4a; --pale:#f7f0cc; --accent:#1d1d1f; --ok:#1d1d1f; --no:#b3261e; --hi:#f6da4a; --lav:#f7f0cc;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
-  body{font:15px/1.5 system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);display:flex}
+  body{font:15px/1.5 "Outfit",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--paper);display:flex}
   button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 10px}
   button:hover{border-color:var(--ink)}
   button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .primary.cta-y,.cta .primary{background:var(--seal);color:var(--ink);border-color:var(--seal);font-weight:600}
   button.ghost{border-color:transparent;background:transparent}
   input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
 
   /* barra lateral */
-  aside{width:240px;flex:none;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto;background:#f5f3ee}
+  aside{width:240px;flex:none;border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto;background:var(--gray)}
   .brand{font-weight:600;padding:0 8px 12px}
   .brand small{display:block;font-weight:400;color:var(--mute)}
   .sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:14px 8px 4px}
   .nav{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
-  .nav:hover{background:#ebe8e1}
+  .nav:hover{background:#e8e8ed}
   .nav.on{background:var(--ink);color:#fff}
-  .badge{font-size:11px;background:var(--accent);color:#fff;border-radius:10px;padding:0 6px}
+  .badge{font-size:11px;background:var(--seal);color:var(--ink);font-weight:600;border-radius:10px;padding:0 6px}
   .me{margin-top:auto;padding:10px 8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 
   main{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -45,9 +47,9 @@
   .vtab.on{background:var(--ink);color:#fff}
   .poem{font-family:Georgia,serif;font-size:19px;line-height:1.65;max-width:640px}
   .verse{display:flex;gap:10px}
-  .vn{width:20px;flex:none;color:var(--mute);font:12px/2.4 system-ui;text-align:right;cursor:pointer}
+  .vn{width:20px;flex:none;color:var(--mute);font:12px/2.4 Outfit,system-ui;text-align:right;cursor:pointer}
   .w{cursor:pointer;border-radius:3px;padding:0 1px}
-  .w:hover{background:var(--seal)}
+  .w:hover{background:var(--pale)}
   .w.sel{background:var(--hi)}
   .w.hl{background:var(--lav)}
   .stanza-gap{height:12px}
@@ -61,11 +63,11 @@
   .chip{display:inline-block;font-size:12px;border-radius:10px;padding:0 8px;margin-right:4px;border:1px solid var(--line);background:#fff}
   .chip.anc{background:var(--lav);border-color:transparent;cursor:pointer}
   .chip.up{color:var(--ok)} .chip.down{color:var(--no)} .chip.mark{color:var(--accent)}
-  .chip.st{background:#f0efe9}
+  .chip.st{background:var(--gray)}
   .tool-card{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;display:flex;gap:10px;align-items:center}
   .tool-card b{font-weight:600}
-  .amend{margin-top:6px;border-left:3px solid var(--accent);padding:4px 10px;background:#fff;font-family:Georgia,serif}
-  .op{font-family:system-ui;font-weight:700;color:var(--accent);margin-right:6px}
+  .amend{margin-top:6px;border-left:4px solid var(--seal);padding:4px 10px;background:#fff;font-family:Georgia,serif}
+  .op{font-family:Outfit,system-ui;font-weight:700;color:var(--accent);margin-right:6px}
 
   /* compositor */
   .composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 20px;display:flex;flex-direction:column;gap:8px}
@@ -94,7 +96,7 @@
   .meet .ph.on{opacity:1;font-weight:600}
   .meet .timer{font-variant-numeric:tabular-nums;font-size:18px;margin-left:auto}
   .meet button{background:transparent;color:#fff;border-color:#555}
-  .guide{background:var(--seal);padding:10px 28px;font-size:14px;display:none}
+  .guide{background:var(--seal);color:var(--ink);padding:10px 28px;font-size:14px;display:none}
   .guide.show{display:block}
 
   /* bolsa */
@@ -110,7 +112,7 @@
   .form label{font-size:13px;color:var(--mute)}
   .pool h2{font-size:18px;margin:0 0 4px}
   .pool p.lead{color:var(--mute);margin:0 0 16px}
-  .balance{display:inline-block;background:var(--seal);border-radius:10px;padding:4px 12px;margin-bottom:16px}
+  .balance{display:inline-block;background:var(--pale);border-radius:10px;padding:4px 12px;margin-bottom:16px}
   .pcard{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:16px;align-items:flex-start}
   .pcard .excerpt{font-family:Georgia,serif;flex:1;white-space:pre-line}
   .pcard .side{width:220px;flex:none;font-size:13px;display:flex;flex-direction:column;gap:6px}
@@ -120,25 +122,25 @@
 
   .stairs{display:flex;flex-direction:column;gap:6px;margin:10px 0 22px}
   .step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
-  .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:#eee;color:var(--mute);flex:none}
-  .step.done .n{background:var(--ok);color:#fff}
+  .step .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--gray);color:var(--mute);flex:none}
+  .step.done .n{background:var(--seal);color:var(--ink)}
   .step.now{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.06)}
   .step.now .n{background:var(--ink);color:#fff}
   .step.lock{opacity:.55}
   .step .t{flex:1}.step .t b{display:block}.step .t small{color:var(--mute)}
-  .bar{height:6px;background:#eee;border-radius:4px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:var(--accent)}
+  .bar{height:8px;background:var(--gray2);border-radius:4px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:var(--seal)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .box{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px}
   .box h3{font-size:14px;margin:0 0 8px}
   .hbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hbar span:first-child{width:110px}
-  .hbar i{display:block;height:8px;border-radius:4px;background:var(--accent)}
-  .seal{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:14px;padding:2px 10px;font-size:12px;margin:0 4px 6px 0}
+  .hbar i{display:block;height:8px;border-radius:4px;background:var(--seal)}
+  .seal{display:inline-block;background:var(--seal);border:1px solid var(--seal);color:var(--ink);border-radius:14px;padding:2px 10px;font-size:12px;margin:0 4px 6px 0}
   .ficha{max-width:720px;margin:0 auto;padding:36px 28px}
   .ficha .crumb{font-size:13px;color:var(--mute)}
   .ficha h2{font-family:Georgia,serif;font-size:26px;margin:6px 0 18px;font-weight:normal}
-  .frag{font-family:Georgia,serif;font-size:21px;line-height:1.7;border-left:3px solid var(--accent);padding:6px 0 6px 18px;margin:0 0 6px}
+  .frag{font-family:Georgia,serif;font-size:21px;line-height:1.7;border-left:4px solid var(--seal);padding:6px 0 6px 18px;margin:0 0 6px}
   .mla{font-size:13px;color:var(--mute);margin-bottom:20px}
-  .nota{background:var(--seal);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
+  .nota{background:var(--pale);border-radius:10px;padding:12px 16px;font-size:15px;margin:14px 0}
   .cta{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}
   .forum .msg{border-bottom:1px solid var(--line)}
   @media (max-width:700px){
@@ -215,7 +217,7 @@
 <script>
 const APPS=["Revisar el poema","Checklist","El orden","Elegir","Cadena","Un poema, tres veces","Perseguidor de atributos","Combinar palabras","Rueda mágica","Desarrollar el verso","Desbloqueador de rutina","Ordenar los versos","Cambiar de lugar","Clasificar el contenido","Red semántica","Presuposición y sobreentendido","Escena / suceso","Roles actanciales","Cartografía","Foricidad","Líneas isotópicas","Energía","Sinfonía","Regular","Valorar las palabras","Regulador de intensidad","Imaginador","Tres gramáticas","Retórica","Premisa generativa","Cortar y pegar versos","Separar estrofas","Encabalgar","Signos de puntuación","Hablar","Extracción compositiva","Integración","Limpiar el escritorio","Versiones","Permutar","La voz","Figuras","Constitución de hilos","Distribución","Anchura y profundidad","Capas","Árbol","Operadores","Acoplamiento","Inversión de escala","Nexos","Progresiones","Reconexiones","Una constelación de poemas","Librería"];
 const OPS={"−":"Supresión","+":"Adición","↦":"Sustitución","↔":"Permutación","¬":"Negación","/":"Corte","⌒":"Unión"};
-const PEOPLE={ana:{n:"Ana Ruiz",c:"#7a4b1e"},luis:{n:"Luis Ferrer",c:"#2f5d7a"},lis:{n:"Lisandro",c:"#3d3d3f"},tool:{n:"Herramienta",c:"#8a8a8e"}};
+const PEOPLE={ana:{n:"Ana Ruiz",c:"#1d1d1f"},luis:{n:"Luis Ferrer",c:"#6e6e73"},lis:{n:"Lisandro",c:"#3a3a3c"},tool:{n:"Herramienta",c:"#8a8a8e"}};
 const ME="ana";
 
 const POEMS={
@@ -405,8 +407,8 @@ function renderPool(){
     <div><button class="primary" id="rqOk">Publicar en la Fuente</button> <button id="rqNo">Cancelar</button></div>
   </div><div style="height:14px"></div>`;
   POOL.forEach(p=>{const A=p.pauta.asp,done=A.filter(x=>x.st==="cubierto").length,pc=Math.round(100*done/A.length);
-   h+=`<div class="pcard"><div class="excerpt"><b style="font-family:system-ui">«${p.title}»</b> · <span style="font-family:system-ui;color:var(--mute)">${p.author}</span>\n${esc(p.ex)}
-   <div style="font-family:system-ui;margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="width:220px"><i style="width:${pc}%"></i></div><span style="font-size:13px">${done} de ${A.length} aspectos · ${pc}%</span></div>
+   h+=`<div class="pcard"><div class="excerpt"><b style="font-family:Outfit,system-ui">«${p.title}»</b> · <span style="font-family:Outfit,system-ui;color:var(--mute)">${p.author}</span>\n${esc(p.ex)}
+   <div style="font-family:Outfit,system-ui;margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="width:220px"><i style="width:${pc}%"></i></div><span style="font-size:13px">${done} de ${A.length} aspectos · ${pc}%</span></div>
    <div style="margin-top:8px">${A.map((x,k)=>`<div style="display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0"><span style="width:14px">${x.st==="cubierto"?"✓":x.st==="tomado"?"◐":"○"}</span><span style="flex:1">${x.n}</span>
      ${x.st==="cubierto"?`<span style="color:var(--mute);font-size:13px">cubierto por ${x.who}</span>`:x.st==="tomado"?(x.who==="vos"?`<button data-done="${p.id}|${k}">Entregar este aspecto</button>`:`<span style="color:var(--mute);font-size:13px">lo está revisando ${x.who}</span>`):`<button data-tk="${p.id}|${k}">Tomar este aspecto</button>`}</div>`).join("")}</div></div></div>
    <div class="side"><div><b>Pauta</b></div><div>Acepta: ${p.pauta.types.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
@@ -428,6 +430,47 @@ function renderPool(){
   document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.done.split("|");const p=POOL.find(x=>x.id===id);p.pauta.asp[k].st="cubierto";p.pauta.asp[k].who="vos";given++;
     toast("Entregaste «"+p.pauta.asp[k].n+"». "+p.author+" recibe el aviso y la línea de progreso avanza.");render()});
   $("#poolCount").textContent=POOL.filter(p=>p.pauta.asp.some(x=>x.st==="libre")).length;
+}
+
+/* Perfil */
+function renderPerfil(){
+  $("#topTitle").textContent="Mi perfil";
+  const steps=[
+    ["Leer","Recibir el poema, sin juzgarlo.","done",""],
+    ["Señalar","Funciona, No funciona, Interesante.","done",""],
+    ["Explicar","Nombrar el mecanismo: el porqué.","now","4 de 5 explicaciones útiles para el autor"],
+    ["Proponer","Enmiendas con operador, de a uno.","lock","Se abre cuando tus explicaciones sirvan a 5 autores"],
+    ["Compartir","Archivo, prompts, Ejemplario, wiki.","lock",""],
+    ["Acompañar","Encuentros uno a uno, revisión recíproca.","lock",""]];
+  let h=`<div class="pool"><div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><div class="av" style="width:56px;height:56px;font-size:22px;background:#1d1d1f">A</div>
+   <div><h2 style="margin:0">Ana Ruiz</h2><div style="color:var(--mute)">Alumna · grupo de los jueves · escribe poesía y microficción</div></div></div>
+   <div class="grid2"><div><h3 style="font-size:15px;margin:14px 0 4px">Tu escalera</h3><div style="font-size:13px;color:var(--mute)">Privado: lo ven vos y tu mentor.</div><div class="stairs">`;
+  steps.forEach((s,k)=>{h+=`<div class="step ${s[2]}"><span class="n">${s[2]==="done"?"✓":k+1}</span><div class="t"><b>${s[0]}</b><small>${s[1]}</small>${s[3]?`<small style="display:block;margin-top:4px">${s[3]}</small>`:""}</div>${s[2]==="now"?`<div class="bar"><i style="width:80%"></i></div>`:""}</div>`});
+  h+=`</div></div><div><div class="box" style="margin-top:14px"><h3>Sellos</h3><span class="seal">Primer poema cerrado · «Lámpara»</span><span class="seal">Lectura que abrió · «El río de abajo»</span><div style="font-size:12px;color:var(--mute)">Los otorga un mentor; cada sello enlaza a lo que lo motivó.</div></div>
+   <div class="box" style="margin-top:12px"><h3>Espejo del lector</h3><div style="font-size:12px;color:var(--mute);margin-bottom:6px">Amarillo: lo que señalás en otros · gris: lo que usás en tus poemas</div>`;
+  [["imagen",90,70],["corte de verso",70,15],["gancho",40,35],["negación",10,5]].forEach(r=>{h+=`<div class="hbar"><span>${r[0]}</span><i style="width:${r[1]}px"></i><i style="width:${r[2]}px;background:var(--gray2)"></i></div>`});
+  h+=`<div class="nota" style="font-size:13px;margin-bottom:0">Ves mucho el <b>corte de verso</b> en otros y casi no lo usás: puede ser tu próximo paso.</div></div>
+   <div class="box" style="margin-top:12px"><h3>Autores favoritos y lecturas</h3><div style="font-size:14px">Olga Orozco · Juan Gelman · Wisława Szymborska</div><div style="font-size:13px;color:var(--mute)">Leyendo: <i>El arco y la lira</i>, Octavio Paz</div></div></div></div></div>`;
+  $("#view").innerHTML=h;
+}
+
+/* Ficha pública del Ejemplario */
+function renderFicha(){
+  $("#topTitle").textContent="Ejemplario abierto · laboratoriodelpoeta.com/ejemplario";
+  $("#view").innerHTML=`<div class="ficha">
+   <div class="crumb">Ejemplario › Operadores › Adición <span class="chip" style="margin-left:6px">ES</span></div>
+   <h2>La repetición que insiste</h2>
+   <div class="frag">Verde que te quiero verde.<br>Verde viento. Verdes ramas.</div>
+   <div class="mla">García Lorca, Federico. «Romance sonámbulo». <i>Romancero gitano</i>, Revista de Occidente, 1928.</div>
+   <div><span class="chip mark">recurso: repetición</span><span class="chip mark">operador: + (adición)</span><span class="chip">tiempo: revisar</span></div>
+   <div class="nota"><b>Marca.</b> La repetición de «verde» no agrega información: agrega insistencia. El segundo verso suprime el verbo y deja solo la imagen. <span class="op" style="margin-left:6px">+</span>«verde» <span class="op">−</span>verbo</div>
+   <div style="font-size:13px;color:var(--mute)">Ficha de Lisandro Gallardón · 18 dic 2026 · cita breve con fines de análisis</div>
+   <div class="cta"><button class="primary">Contratar mentoría</button><button>Recibir fichas de «operadores» por correo</button><button>Compartir</button></div>
+   <h3 style="font-size:15px;margin-top:28px">Discusión de esta ficha</h3>
+   <div class="forum">
+    <div class="msg">${av("luis")}<div><span class="who">Luis Ferrer</span> <span class="chip mark">Explicar</span><div>¿La repetición funciona igual si el verso no tiene ritmo marcado? En verso libre me parece que pesa más.</div></div></div>
+    <div class="msg">${av("lis")}<div><span class="who">Lisandro</span><div>Pesa distinto: sin metro, la repetición tiene que hacer el trabajo del ritmo. Hay una prueba abierta sobre esto en Experimentación.</div></div></div>
+   </div></div>`;
 }
 
 /* Convites */
