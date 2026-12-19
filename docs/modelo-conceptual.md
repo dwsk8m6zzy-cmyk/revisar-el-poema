@@ -1599,7 +1599,7 @@ Lo que un docente o un investigador obtiene, sin costo, al abrir un espacio o al
 
 1. **Un reservorio de casos de estudio.** Poemas con todas sus versiones, la Huella (por qué cambió cada cosa) y las intervenciones ancladas de lectores y mentores. Todo con permiso de los autores, que al entrar aceptan el uso para docencia e investigación (§20), siempre anónimo salvo la versión final entregada como tal.
 2. **Material de proceso, no solo de producto.** Lo que la crítica genética busca en borradores y manuscritos (el antetexto) acá está ordenado, fechado y con las razones del autor. Es un material escaso: casi nunca se tiene el borrador, el cambio y el porqué juntos.
-3. **Búsqueda por estructura.** Con la búsqueda estructural (§12.4) se arma un corpus por recurso, operación, tiempo del método o nivel: «todas las supresiones de adjetivo en primeros versos», «poemas que cambiaron el final después de una pregunta».
+3. **Búsqueda por estructura.** Con la búsqueda estructural (§12.4) se elabora un corpus por recurso, operación, tiempo del método o nivel: «todas las supresiones de adjetivo en primeros versos», «poemas que cambiaron el final después de una pregunta».
 4. **Exportación anonimizada** del corpus (tabla o JSON) para analizarlo con otras herramientas, con la constancia de consentimiento de cada caso.
 5. **Citas estables.** Cada caso tiene enlace propio, fecha verificable (la cadena de la Huella, §11) y una cita lista en formato MLA (§19.2), como las fichas del Ejemplario.
 6. **El corpus del propio curso.** En un espacio institucional, los poemas de sus alumnos forman un corpus propio, usable con el doble consentimiento de §23.4.
