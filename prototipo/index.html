@@ -152,6 +152,24 @@
   .esp .opts{display:flex;flex-wrap:wrap;gap:6px}
   .esp .opts label{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
   .esp .note{font-size:13px;color:var(--mute);max-width:720px;margin:4px 0 14px}
+  .ecard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fff;cursor:pointer}
+  .ecard:hover{border-color:var(--gray3)}
+  .ecard h3{margin:0 0 2px;font-size:16px}
+  .ecard .meta{font-size:13px;color:var(--mute)}
+  .ecard .frase{margin:8px 0;font-style:italic}
+  .tags .chip{margin-bottom:4px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .filters .chip{cursor:pointer;font-size:13px;padding:2px 10px}
+  .filters .chip.on{background:var(--act);color:#fff;border-color:var(--act)}
+  .portada h2{font-size:22px;margin:0}
+  .portada .inst{color:var(--mute);margin:2px 0 18px}
+  .coord{display:flex;gap:14px;align-items:flex-start;background:var(--gray);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+  .coord .av{width:52px;height:52px;font-size:20px;flex:none}
+  .portada h4{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+  .portada dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0}
+  .portada dt{color:var(--mute)}
+  .portada dd{margin:0}
+  .portada ol{margin:0;padding-left:20px}
   .esp .warn{font-size:13px;color:var(--mute)}
   input[type=radio],input[type=checkbox]{accent-color:var(--act)}
   @media (max-width:700px){
@@ -188,6 +206,7 @@
   <div class="nav" data-go="ficha">Ejemplario abierto</div>
   <div class="nav" data-go="perfil">Mi perfil</div>
   <div class="sec">Espacios</div>
+  <div class="nav" data-go="explorar">Explorar espacios</div>
   <div class="nav" data-go="espacio">Abrir un espacio</div>
   <div class="me">Conectada como <b>Ana Ruiz</b> · alumna</div>
 </aside>
@@ -288,6 +307,8 @@ function render(){
   if(state.view==="perfil")return renderPerfil();
   if(state.view==="ficha")return renderFicha();
   if(state.view==="espacio")return renderEspacio();
+  if(state.view==="explorar")return renderExplorar();
+  if(state.view==="portada")return renderPortada();
   renderPoem();
 }
 
@@ -563,7 +584,7 @@ $("#endMeet").onclick=()=>{$("#meet").classList.remove("show");$("#guide").class
 /* Abrir un espacio (instituciones, cursos, talleres) */
 function renderEspacio(){
   $("#topTitle").textContent="Abrir un espacio";
-  const TIPOS=["Universidad","Instituto o terciario","Taller independiente","Biblioteca o centro cultural","Proyecto de investigación"];
+  const TIPOS=["Universidad","Instituto o terciario","Taller independiente","Grupo independiente sin fines de lucro","Biblioteca o centro cultural","Proyecto de investigación"];
   let h=`<div class="pool esp"><h2>Abrir un espacio para tu curso</h2>
   <p class="lead">Para docentes, talleristas e investigadores que quieren usar El Convivio con sus propios alumnos. Para instituciones educativas y cursos sin fines de lucro es gratuito, para el docente y para los alumnos.</p>
   <p class="note">Espacio gratuito: hasta 40 alumnos, hasta 3 espacios por docente, por un período renovable. Cada pedido se revisa antes de abrirse; la respuesta llega por correo.</p>
@@ -580,7 +601,17 @@ function renderEspacio(){
     <label>¿Todos los participantes son mayores de 18 años?</label><div class="opts"><label><input type="radio" name="esE" value="si" checked> Sí</label><label><input type="radio" name="esE" value="no"> No</label></div>
     <label>¿El curso tiene fines de lucro?</label><div class="opts"><label><input type="radio" name="esL" value="no" checked> No</label><label><input type="radio" name="esL" value="si"> Sí, es un taller pago</label></div>
     <div class="warn" id="esWarn"></div>
-    <label>Visibilidad</label><div class="opts"><label><input type="radio" name="esV" value="cerrado" checked> Cerrado: solo el curso ve los poemas</label><label><input type="radio" name="esV" value="vidriera"> Con vidriera: cada alumno puede elegir poemas para el Ejemplario</label></div>
+    <h4 style="margin:10px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)">La portada del espacio</h4>
+    <label>Una frase tuya, para quien llega</label><input id="esF" placeholder="Escribir es decidir; revisar es saber por qué decidiste.">
+    <label>Tu trayectoria, en una o dos líneas</label><input id="esTr" placeholder="Docente de literatura, coordina talleres desde 2015.">
+    <label>Espíritu de trabajo</label><textarea id="esEs" rows="2" placeholder="Cómo se trabaja: el tono, el ritmo, lo que se valora"></textarea>
+    <label>Qué poemas (separados por coma)</label><input id="esPo" placeholder="poemas de amor, verso libre, formas breves">
+    <div class="row"><div style="flex:1"><label>Nivel</label><br><select id="esNi"><option>inicial</option><option>intermedio</option><option>avanzado</option><option>universitario</option></select></div>
+    <div style="flex:1"><label>Edades del grupo</label><br><input id="esEd" placeholder="18 a 30" style="width:100%"></div>
+    <div style="flex:2"><label>Quiénes participan</label><br><input id="esQu" placeholder="estudiantes de Letras" style="width:100%"></div></div>
+    <label>Reglas del espacio (una por línea)</label><textarea id="esRe" rows="3" placeholder="Cada comentario se ancla a una palabra o a un verso."></textarea>
+    <label>Cómo se entra</label><div class="opts"><label><input type="radio" name="esX" value="enlace" checked> Solo con enlace: no aparece en el directorio</label><label><input type="radio" name="esX" value="pedido"> Visible, con pedido de ingreso</label><label><input type="radio" name="esX" value="abierto"> Visible y abierto: entra quien acepta las reglas</label></div>
+    <label>Poemas fuera del espacio</label><div class="opts"><label><input type="radio" name="esV" value="cerrado" checked> Cerrado: solo el curso ve los poemas</label><label><input type="radio" name="esV" value="vidriera"> Con vidriera: cada alumno puede elegir poemas para el Ejemplario</label></div>
     <label><input type="checkbox" id="esOk"> Acepto las condiciones de uso. Nada de este espacio se usa para promoción ni investigación sin el consentimiento del docente y del alumno.</label>
     <div><button class="primary" id="esSend">Enviar pedido</button></div>
   </div></div>`;
@@ -591,6 +622,80 @@ function renderEspacio(){
   $("#esSend").onclick=()=>{if(!$("#esI").value.trim()||!$("#esM").value.trim())return toast("Faltan la institución y el correo institucional.");
     if(!$("#esOk").checked)return toast("Falta aceptar las condiciones de uso.");
     toast("Pedido recibido. Lo revisamos y te escribimos a "+$("#esM").value.trim()+". Cuando se apruebe, vas a poder invitar a tus alumnos por enlace o con una lista de correos.")};
+}
+
+/* Directorio y portadas de espacios */
+const ESPACIOS=[
+ {id:"taller-jueves",nombre:"Taller de los jueves",inst:"Laboratorio del Poeta · taller propio",tipo:"Taller del Laboratorio",entrada:"pedido",
+  coord:{w:"lis",n:"Lisandro",frase:"Escribir es decidir; revisar es saber por qué decidiste.",tray:"Poeta, mentor de poesía y profesor de filosofía. Coordina el Laboratorio del Poeta."},
+  proposito:"Llevar cada poema de la primera versión a una versión que el autor pueda defender verso por verso.",
+  espiritu:"Lectura atenta y sin apuro. Se señala antes de opinar y se explica antes de proponer.",
+  poemas:["verso libre","poemas breves","imagen"],grupo:{nivel:"intermedio",edad:"adultos de todas las edades",pert:"alumnos del Laboratorio",ritmo:"un poema cada dos semanas, encuentro en vivo los jueves",idioma:"español"},
+  reglas:["Cada comentario se ancla a una palabra o a un verso.","Se comenta el poema, nunca a la persona.","Quien sube un poema lee al menos dos de otros."],cupo:[8,10]},
+ {id:"catedra-contemporanea",nombre:"Poesía contemporánea II",inst:"Cátedra universitaria · Facultad de Letras",tipo:"Universidad",entrada:"pedido",
+  coord:{w:"luis",n:"Prof. Luis Ferrer",frase:"El poema contemporáneo se lee mejor cuando uno lo escribe.",tray:"Docente de literatura e investigador en procesos de escritura."},
+  proposito:"Leer poetas del siglo XXI y escribir a partir de sus procedimientos.",
+  espiritu:"Seminario: cada semana un procedimiento, un poema de referencia y un ejercicio de escritura.",
+  poemas:["poesía contemporánea","experimentación","prosa poética"],grupo:{nivel:"universitario",edad:"18 a 30",pert:"estudiantes de Letras",ritmo:"semanal, de marzo a julio",idioma:"español"},
+  reglas:["Prioridad para inscriptos en la materia.","Oyentes: con pedido y presentación breve.","Los poemas no salen del espacio sin permiso del autor y del docente."],cupo:[31,40]},
+ {id:"biblioteca-sur",nombre:"Poemas de amor, sin miedo a la palabra amor",inst:"Círculo de lectura · biblioteca popular",tipo:"Biblioteca o centro cultural",entrada:"abierto",
+  coord:{w:"ana",n:"Ana Ruiz",frase:"Escribimos poemas de amor sin pedir disculpas.",tray:"Coordina el círculo de lectura de su barrio desde hace seis años."},
+  proposito:"Escribir y leer poesía amorosa que no caiga en el lugar común.",
+  espiritu:"Cálido y exigente a la vez. Se celebra el riesgo, se discute el cliché.",
+  poemas:["poemas de amor","romántico","formas clásicas"],grupo:{nivel:"inicial",edad:"mayores de 40",pert:"vecinos y lectores de la biblioteca",ritmo:"un poema por mes",idioma:"español"},
+  reglas:["Se puede participar sin experiencia previa.","Cada uno elige qué poemas muestra.","Respeto ante todo: el tema es íntimo."],cupo:[12,20]},
+ {id:"traduccion",nombre:"Traducir poesía: inglés y portugués",inst:"Proyecto de investigación",tipo:"Proyecto de investigación",entrada:"pedido",
+  coord:{w:"tool",n:"Equipo del proyecto",frase:"Toda traducción es una revisión en otro idioma.",tray:"Grupo de traductores y estudiantes de traductorado."},
+  proposito:"Comparar versiones de un mismo poema y registrar cada decisión de traducción en la Huella.",
+  espiritu:"Taller de mesa: se discute palabra por palabra, con fuentes a la vista.",
+  poemas:["traducción","poesía brasileña","poesía en inglés"],grupo:{nivel:"avanzado",edad:"adultos",pert:"traductores y estudiantes de traductorado",ritmo:"quincenal",idioma:"español, inglés y portugués"},
+  reglas:["Se cita siempre el original.","Cada versión lleva su línea de Huella.","Los resultados pueden publicarse en Escritos con crédito de todos."],cupo:[6,8]}
+];
+const ENTRADA={abierto:"Entrada abierta",pedido:"Con pedido de ingreso",enlace:"Solo con enlace"};
+state.filtro="";
+function renderExplorar(){
+  $("#topTitle").textContent="Explorar espacios";
+  const tags=[...new Set(ESPACIOS.flatMap(e=>e.poemas))];
+  const vis=ESPACIOS.filter(e=>e.entrada!=="enlace"&&(!state.filtro||e.poemas.includes(state.filtro)));
+  let h=`<div class="pool"><h2>Espacios del Convivio</h2><p class="lead">Cada espacio tiene un coordinador y una portada que cuenta qué se hace ahí. Los espacios que entran solo con enlace no aparecen en esta lista.</p>
+  <div class="filters"><span class="chip ${state.filtro?"":"on"}" data-f="">Todos</span>${tags.map(t=>`<span class="chip ${state.filtro===t?"on":""}" data-f="${t}">${t}</span>`).join("")}</div>`;
+  h+=vis.map(e=>`<div class="ecard" data-esp="${e.id}"><h3>${e.nombre}</h3><div class="meta">${e.inst} · coordina ${e.coord.n}</div>
+   <div class="frase">«${e.coord.frase}»</div><div class="tags">${e.poemas.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+   <div class="meta" style="margin-top:6px">${e.grupo.nivel} · ${e.grupo.edad} · ${e.grupo.ritmo} · ${ENTRADA[e.entrada]} · ${e.cupo[1]-e.cupo[0]} lugares libres</div></div>`).join("");
+  $("#view").innerHTML=h+`</div>`;
+  document.querySelectorAll(".filters .chip").forEach(c=>c.onclick=()=>{state.filtro=c.dataset.f;renderExplorar()});
+  document.querySelectorAll(".ecard").forEach(c=>c.onclick=()=>{state.esp=c.dataset.esp;state.view="portada";render()});
+}
+function renderPortada(){
+  const e=ESPACIOS.find(x=>x.id===state.esp)||ESPACIOS[0];
+  $("#topTitle").textContent=e.nombre;
+  const libres=e.cupo[1]-e.cupo[0];
+  let h=`<div class="pool portada"><a href="#" id="backDir" class="opslink" style="margin:0">← Explorar espacios</a>
+  <h2 style="margin-top:10px">${e.nombre}</h2><div class="inst">${e.inst} · ${ENTRADA[e.entrada]}</div>
+  <div class="coord">${av(e.coord.w)}<div><b>${e.coord.n}</b> <span class="meta" style="color:var(--mute);font-size:13px">· coordina este espacio</span>
+   <div style="font-style:italic;margin:4px 0">«${e.coord.frase}»</div><div style="font-size:14px;color:var(--mute)">${e.coord.tray}</div>
+   <a href="#" class="opslink" style="margin:0">Ver perfil completo</a></div></div>
+  <h4>Propósito</h4><div>${e.proposito}</div>
+  <h4>Espíritu de trabajo</h4><div>${e.espiritu}</div>
+  <h4>Qué poemas</h4><div class="tags">${e.poemas.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+  <h4>El grupo</h4><dl><dt>Nivel</dt><dd>${e.grupo.nivel}</dd><dt>Edades</dt><dd>${e.grupo.edad}</dd><dt>Quiénes</dt><dd>${e.grupo.pert}</dd><dt>Ritmo</dt><dd>${e.grupo.ritmo}</dd><dt>Idioma</dt><dd>${e.grupo.idioma}</dd><dt>Cupo</dt><dd>${e.cupo[0]} de ${e.cupo[1]} · ${libres} lugares libres</dd></dl>
+  <h4>Reglas del espacio</h4><ol>${e.reglas.map(r=>`<li>${r}</li>`).join("")}</ol>
+  <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="pedir">${e.entrada==="abierto"?"Entrar al espacio":"Pedir ingreso"}</button><button id="shareEsp">Compartir este espacio</button></div>
+  <div class="form" id="pedirForm" style="margin-top:14px">
+   <label><input type="checkbox" id="okReglas"> Leí y acepto las reglas del espacio.</label>
+   ${e.entrada==="abierto"?"":`<label>Presentate en pocas líneas: quién sos y por qué querés participar</label><textarea id="pres" rows="3"></textarea>`}
+   <div><button class="primary" id="pedirOk">${e.entrada==="abierto"?"Entrar":"Enviar pedido"}</button></div>
+  </div>
+  <div class="quiet">¿Tenés una pregunta antes de pedir ingreso? <a href="#" id="contactCoord">Escribirle a ${e.coord.n}</a>.</div></div>`;
+  $("#view").innerHTML=h;
+  $("#backDir").onclick=ev=>{ev.preventDefault();state.view="explorar";render()};
+  $("#pedir").onclick=()=>$("#pedirForm").classList.toggle("show");
+  $("#shareEsp").onclick=()=>toast("Enlace copiado: laboratoriodelpoeta.com/convivio/e/"+e.id+" · muestra esta portada y da acceso solo a este espacio.");
+  $("#contactCoord").onclick=ev=>{ev.preventDefault();toast("Se abre un mensaje directo a "+e.coord.n+".")};
+  $("#pedirOk").onclick=()=>{if(!$("#okReglas").checked)return toast("Para entrar hay que aceptar las reglas del espacio.");
+    if(e.entrada==="abierto"){toast("Entraste a «"+e.nombre+"». Empezás en la etapa «leer».");return}
+    if(!$("#pres").value.trim())return toast("Falta tu presentación.");
+    toast("Pedido enviado a "+e.coord.n+". Te avisamos cuando responda.")};
 }
 
 /* navegación */

@@ -1504,6 +1504,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 23 | Beneficios para docentes e investigadores | Se enumeran en §23.9: el Convivio es también un reservorio de casos de estudio autorizado. |
 | 24 | Escritos | Lugar propio para notas y artículos firmados, con publicación retrospectiva o paralela en otros lugares (§24). |
 | 25 | Documentación | Una base (este documento), un manual para Lisandro y cuadernillos por tipo de usuario (§25). |
+| 26 | Portada, enlace y directorio | Cada espacio tiene portada pública, enlace que da acceso solo a ese espacio, y tres formas de entrar; el directorio «Explorar espacios» lista los visibles (§26). Se suman los grupos independientes sin fines de lucro. |
 
 ### 22.2 Preguntas abiertas
 
@@ -1564,7 +1565,7 @@ $$
 
 | Campo | Ejemplo |
 |---|---|
-| Tipo | Universidad · Instituto o terciario · Taller independiente · Biblioteca o centro cultural · Proyecto de investigación |
+| Tipo | Universidad · Instituto o terciario · Taller independiente · Grupo independiente sin fines de lucro · Biblioteca o centro cultural · Proyecto de investigación |
 | Institución o proyecto | Universidad Nacional de… |
 | Curso o materia | Taller de escritura poética II |
 | Responsable | nombre, correo institucional, rol (profesor, tallerista, investigador) |
@@ -1573,7 +1574,9 @@ $$
 | Período | de marzo a julio de 2027 |
 | Propósito | dos o tres líneas |
 | Con fines de lucro | sí / no |
-| Visibilidad | cerrado · con vidriera (los poemas que cada alumno elija pueden ir al Ejemplario) |
+| Poemas fuera del espacio | cerrado · con vidriera (los poemas que cada alumno elija pueden ir al Ejemplario) |
+| Portada | frase, trayectoria, espíritu de trabajo, qué poemas, nivel, edades, quiénes participan, reglas (§26) |
+| Cómo se entra | solo con enlace · visible con pedido · visible y abierto (§26.3) |
 | Condiciones | aceptación de las condiciones de uso |
 
 Está en la maqueta (barra lateral, «Espacios › Abrir un espacio»; captura 13).
@@ -1674,4 +1677,87 @@ La información se organiza en tres niveles, como un libro con su índice genera
 | | (más adelante) cuadernillo para mentores | mentores | panel, pauta, guiones, revisión a pedido |
 
 Regla: los cuadernillos y el manual **toman** de la base y nunca dicen algo que la base no diga. Si algo cambia, cambia primero en la base.
+
+---
+
+## 26. Portada, enlace y directorio de espacios
+
+> Ubicación: sección nueva al final, para no cambiar la numeración. Amplía §23 (espacios institucionales) y vale también para grupos independientes sin fines de lucro y para los espacios del propio Laboratorio. Nombre: se mantiene **espacio** para lo que abre un docente o un particular, porque **Grupo** ya nombra los canales internos (decisión 2 y §2); en la conversación se lo puede llamar «sala» sin problema.
+
+### 26.1 La idea
+
+Cada espacio tiene una **portada**: la puerta del taller, con su cartel. Cuenta quién lo coordina, qué se hace adentro y cómo se pide pasar. La portada sirve para dos cosas: que el coordinador **comparta su espacio** con un enlace, y que quien navega el Convivio **encuentre** espacios que le interesen y pida entrar.
+
+### 26.2 Qué tiene una portada
+
+| Parte | Contenido | Ejemplo |
+|---|---|---|
+| Coordinador | nombre, foto, **una frase** propia, trayectoria en una o dos líneas, enlace a su perfil | «Escribir es decidir; revisar es saber por qué decidiste.» |
+| Propósito | para qué existe el espacio | Llevar cada poema a una versión que el autor pueda defender verso por verso. |
+| Espíritu de trabajo | el tono, el ritmo, lo que se valora | Cálido y exigente a la vez. Se celebra el riesgo, se discute el cliché. |
+| Qué poemas | etiquetas | poemas de amor, verso libre, traducción, prosa poética |
+| El grupo | nivel, edades, quiénes participan (pertenencia institucional o comunidad), ritmo, idioma, cupo | universitario · 18 a 30 · estudiantes de Letras · semanal · 9 lugares libres |
+| Reglas | tres a cinco reglas de convivencia y de trabajo | Cada comentario se ancla a una palabra o a un verso. |
+| Muestra (opcional) | poemas que sus autores eligieron mostrar (vidriera) | — |
+
+La portada es pública: la ve quien tiene el enlace o quien navega el directorio. **El interior no**: poemas, Hojas y conversación son solo de los miembros.
+
+### 26.3 Tres formas de entrar
+
+| Forma | ¿Aparece en el directorio? | Cómo se entra |
+|---|---|---|
+| **Solo con enlace** | no | con el enlace que comparte el coordinador |
+| **Visible, con pedido** | sí | se aceptan las reglas, se escribe una presentación breve y el coordinador aprueba, rechaza o escribe para conversar |
+| **Visible y abierto** | sí | se aceptan las reglas y se entra, hasta completar el cupo |
+
+Por defecto, un espacio institucional empieza como **solo con enlace** (es un curso con sus alumnos); el coordinador puede cambiarlo cuando quiera.
+
+### 26.4 El enlace
+
+Cada espacio tiene un enlace propio, del tipo `laboratoriodelpoeta.com/convivio/e/nombre-del-espacio`. El enlace:
+
+- muestra la portada a cualquiera, con o sin cuenta (quien no tiene cuenta se registra desde ahí);
+- da acceso **solo a ese espacio**, nunca a otros;
+- se puede **renovar** (el anterior deja de funcionar), tener **vencimiento** o **límite de usos**.
+
+Formalmente, una invitación es $i = (s,\ \text{vence},\ \text{usos})$ y
+
+$$
+\text{acceso}(u) = \{\, s \;:\; u \in M_s \,\}, \qquad
+\text{usar}(i, u) \;\Rightarrow\; M_s \leftarrow M_s \cup \{u\} \ \text{ y nada más.}
+$$
+
+Entrar a un espacio no abre ningún otro: el acceso de cada persona es exactamente el conjunto de espacios de los que es miembro.
+
+### 26.5 El directorio «Explorar espacios»
+
+- Lista los espacios visibles (con pedido o abiertos), con su tarjeta: nombre, institución, coordinador, frase, etiquetas, nivel, edades, ritmo, forma de entrada y lugares libres.
+- Se filtra por **qué poemas**, nivel, edades, idioma, modalidad, institución y lugares libres.
+- Desde la portada: «Pedir ingreso» (o «Entrar al espacio» si es abierto), «Compartir este espacio» y, en gris al pie, «Escribirle al coordinador» para preguntar antes.
+
+### 26.6 El pedido de ingreso
+
+$$
+\text{visitante} \xrightarrow{\ \text{acepta reglas}\ } \text{pedido} \xrightarrow{\ \text{presentación}\ } \text{coordinador} \xrightarrow{\ \text{aprueba}\ } \text{miembro (etapa «leer»)}
+$$
+
+- El coordinador ve los pedidos con la presentación y el perfil del visitante; puede aprobar, rechazar con un mensaje amable o escribirle.
+- Quien entra empieza en la etapa «leer» de la escalera (§16), como todos.
+- Un espacio lleno no recibe pedidos, pero puede guardar una **lista de espera**.
+
+### 26.7 Cuidados
+
+- **La portada pasa por la aprobación del espacio** (§23.4): el Laboratorio revisa que la descripción sea veraz y que no sea una publicidad comercial disfrazada.
+- **Edades**: se describe el rango del grupo, no la edad de cada persona; mientras los espacios sean solo para mayores de 18 (§23.4), ninguna portada puede ofrecerse a menores.
+- **Pertenencia**: se describe por institución, comunidad o interés (estudiantes de Letras, vecinos de la biblioteca, traductores). No se piden ni se publican datos sensibles de las personas.
+- **Denuncia**: cada portada tiene un enlace discreto para avisar al Laboratorio si algo no corresponde.
+
+### 26.8 Por qué conviene
+
+- El docente tiene una **portada propia** con su perfil: es su vidriera dentro del Convivio y una forma de sumar participantes.
+- Quien navega encuentra un grupo **a su medida** (por tipo de poemas, edad, ritmo), lo que mejora la permanencia.
+- El Convivio deja de ser un conjunto de aulas cerradas y se vuelve un lugar de encuentro, sin perder la privacidad de lo que pasa dentro de cada espacio.
+- Para el Laboratorio, cada portada lleva su firma («en El Convivio · Laboratorio del Poeta»), y el directorio muestra la variedad de lo que se hace con sus herramientas.
+
+En la maqueta: «Espacios › Explorar espacios» (captura 14) y la portada de cada espacio (captura 15). El formulario «Abrir un espacio» (captura 13) suma los campos de la portada y la forma de entrar.
 

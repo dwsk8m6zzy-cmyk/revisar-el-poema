@@ -44,13 +44,16 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 
 Cada pedido del formulario llega a tu correo. Aprobalo si se cumplen estas condiciones (modelo, §23):
 
-- [ ] Es una institución educativa, una biblioteca, un centro cultural, un proyecto de investigación o un curso **sin fines de lucro**.
+- [ ] Es una institución educativa, una biblioteca, un centro cultural, un proyecto de investigación, un grupo independiente o un curso **sin fines de lucro**.
 - [ ] El correo es institucional, o hay otra forma clara de verificar quién es.
 - [ ] Todos los participantes son **mayores de 18 años**.
 - [ ] Entra en los límites: hasta 40 alumnos, hasta 3 espacios por docente, período definido.
 - [ ] El propósito tiene que ver con la escritura, la lectura o la investigación de poesía (o de microficción y traducción, cuando se abran).
+- [ ] La portada es veraz y no es una publicidad comercial disfrazada; describe al grupo por institución, comunidad o interés, sin datos sensibles (modelo, §26.7).
 
 Si es un **taller pago**, no entra en el espacio gratuito: respondé con la opción para talleristas. Si hay **menores**, dejalo en espera hasta que esté la revisión legal.
+
+Una vez aprobado el espacio, los pedidos de ingreso los decide **su coordinador**, no vos (modelo, §26.6). Vos solo intervenís si llega una denuncia sobre una portada.
 
 ### 4.3 Avalar coordinadores y mentores
 

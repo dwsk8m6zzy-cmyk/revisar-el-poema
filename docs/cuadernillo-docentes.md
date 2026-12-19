@@ -15,6 +15,7 @@ Podés abrir un **espacio** propio dentro del Convivio e invitar a tus alumnos.
 - **Es gratis** para instituciones educativas y cursos sin fines de lucro: universidades, institutos, bibliotecas, centros culturales, proyectos de investigación. Gratis para vos y para tus alumnos.
 - **Incluye** hasta 40 alumnos por espacio, hasta 3 espacios por docente, por un período que vos definís (un cuatrimestre, un curso) y que se puede renovar.
 - **Por ahora** los espacios son para mayores de 18 años.
+- **Grupos independientes** sin fines de lucro (un círculo de lectura, un grupo de amigos que escriben) también pueden abrir un espacio.
 - **Los talleres pagos** tienen una opción aparte para talleristas.
 
 ### Cómo se abre
@@ -23,6 +24,27 @@ Podés abrir un **espacio** propio dentro del Convivio e invitar a tus alumnos.
 2. El Laboratorio revisa el pedido y te responde por correo.
 3. Cuando se aprueba, invitás a tus alumnos con un enlace o pegando una lista de correos.
 4. Vos quedás como coordinador del espacio: tenés todas las funciones abiertas y ves el panel del grupo.
+
+### Tu portada
+
+Tu espacio tiene una **portada**: la primera página que ve quien llega. Incluye:
+
+- tu nombre, tu foto, **una frase** tuya y tu trayectoria en una o dos líneas;
+- el **propósito** del espacio y su **espíritu de trabajo**;
+- **qué poemas** se trabajan (por ejemplo: poemas de amor, verso libre, traducción);
+- **el grupo**: nivel, edades, quiénes participan, ritmo, idioma y cupo;
+- las **reglas** del espacio.
+
+La portada la ve cualquiera. Lo que pasa adentro (poemas, comentarios, versiones) lo ven solo los miembros.
+
+### Compartir y recibir participantes
+
+- **Tu enlace.** Cada espacio tiene un enlace propio para compartir. Muestra tu portada y da acceso **solo a tu espacio**, nunca a otros. Podés renovarlo, ponerle vencimiento o un límite de usos.
+- **Cómo se entra.** Elegís entre tres formas:
+  - *solo con enlace*: tu espacio no aparece en el directorio;
+  - *visible, con pedido*: aparece en «Explorar espacios» y quien quiere entrar acepta las reglas, se presenta y vos aprobás;
+  - *visible y abierto*: entra quien acepta las reglas, hasta completar el cupo.
+- **Pedidos.** Ves la presentación y el perfil de cada persona; podés aprobar, rechazar con un mensaje amable o escribirle antes de decidir.
 
 ## Qué te da
 
