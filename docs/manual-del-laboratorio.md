@@ -78,12 +78,12 @@ Antes de mostrar un poema o una revisión fuera de su Hoja (modelo, §20):
 - Si querés pasar un Escrito de otra persona al blog o a la wiki, pedile permiso al autor.
 - Tus propias notas y artículos pueden ir primero al Convivio y después a una revista, o al revés, con el enlace a la publicación original.
 
-### 4.5 bis Presentaciones y fotos
+### 4.6 Presentaciones y fotos
 
 - Invitá a cada alumno a completar su presentación en la primera semana (cuadernillo para alumnos, «Presentate»).
 - Si llega una denuncia por una foto (no es de la persona, o es inapropiada), pedí que la cambie o quitala (modelo, §6.1).
 
-### 4.6 Las acciones comerciales
+### 4.7 Las acciones comerciales
 
 Mentorías, invitaciones a leer y talleres: siempre como enlace gris y discreto al pie, nunca como botón principal (modelo, §19.8).
 
