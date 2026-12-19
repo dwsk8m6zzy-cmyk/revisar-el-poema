@@ -15,7 +15,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 | `docs/modelo-conceptual.md` | la base: para consultar cualquier decisión y su justificación |
 | `docs/manual-del-laboratorio.md` | este manual: para operar el día a día |
 | `docs/piloto-procedimiento.md` | para seguir las etapas A a D |
-| `docs/cuadernillo-alumnos.md` | para mandar a tus alumnos |
+| `docs/cuadernillo-alumnos.md` y `.pdf` | para mandar a tus alumnos (el PDF está listo para compartir) |
 | `docs/cuadernillo-docentes.md` | para mandar a docentes e investigadores interesados |
 | `prototipo/index.html` y `prototipo/capturas/` | la maqueta navegable y sus capturas |
 

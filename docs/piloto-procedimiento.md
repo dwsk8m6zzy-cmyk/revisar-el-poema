@@ -84,7 +84,7 @@ Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y r
 1. Revisá con un abogado las condiciones de participación (uso anónimo para promoción, docencia e investigación).
 2. Creá la sala del grupo e invitá a los alumnos con el enlace.
 3. Subí vos el primer poema (uno tuyo o uno de ejemplo), para que nadie tenga que ser el primero.
-4. Mandá el cuadernillo para alumnos (`docs/cuadernillo-alumnos.md`).
+4. Mandá el cuadernillo para alumnos: el PDF (`docs/cuadernillo-alumnos.pdf`) para compartir, o el texto (`docs/cuadernillo-alumnos.md`).
 
 ### Semana a semana
 

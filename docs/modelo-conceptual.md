@@ -1672,7 +1672,7 @@ La información se organiza en tres niveles, como un libro con su índice genera
 | **Base** | `docs/modelo-conceptual.md` | Lisandro y quien construya la aplicación | toda la información: modelo, decisiones, justificaciones. Nada se borra de acá; se reubica |
 | **Manual** | `docs/manual-del-laboratorio.md` | Lisandro | cómo operar El Convivio: qué decidir, qué aprobar, qué revisar, en qué orden |
 | **Procedimiento** | `docs/piloto-procedimiento.md` | Lisandro | las etapas, del mostrar la maqueta a los espacios institucionales |
-| **Cuadernillos** | `docs/cuadernillo-alumnos.md` | alumnos | cómo se usa, en lenguaje simple |
+| **Cuadernillos** | `docs/cuadernillo-alumnos.md` (y su PDF) | alumnos | cómo se usa el piloto, en lenguaje simple |
 | | `docs/cuadernillo-docentes.md` | docentes e investigadores | qué ofrece un espacio, cómo se abre, qué se puede investigar y publicar |
 | | (más adelante) cuadernillo para mentores | mentores | panel, pauta, guiones, revisión a pedido |
 
