@@ -1,4 +1,4 @@
-# El Convivio — instructivo para alumnos
+# El Convivio — cuadernillo para alumnos
 
 *Laboratorio del Poeta. Versión del piloto.*
 

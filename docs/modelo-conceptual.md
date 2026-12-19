@@ -1497,6 +1497,9 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 20 | Ida y vuelta con Revisar el poema | Por enlace, con el poema después del #, y botón «Volver al Convivio» (§5.1). Las herramientas quedan abiertas a todos, sin cuenta. |
 | 21 | Ubicación | Preferida: ruta `/convivio` dentro de laboratoriodelpoeta.com (comparte el navegador con /start y simplifica la ida y vuelta). Alternativa: el subdominio de la decisión 10. |
 | 22 | Espacios institucionales | Se aprueba el modelo de §23: gratis para educación sin fines de lucro, con límites y aprobación previa. Se construye después del piloto; el formulario se publica desde enero de 2027 como lista de espera. |
+| 23 | Beneficios para docentes e investigadores | Se enumeran en §23.9: el Convivio es también un reservorio de casos de estudio autorizado. |
+| 24 | Escritos | Lugar propio para notas y artículos firmados, con publicación retrospectiva o paralela en otros lugares (§24). |
+| 25 | Documentación | Una base (este documento), un manual para Lisandro y cuadernillos por tipo de usuario (§25). |
 
 ### 22.2 Preguntas abiertas
 
@@ -1589,4 +1592,82 @@ Está en la maqueta (barra lateral, «Espacios › Abrir un espacio»; captura 1
 ### 23.8 Cuándo
 
 No en el piloto de febrero: el piloto prueba la Hoja con el grupo propio. Los espacios institucionales vienen después, cuando la base funcione. El formulario se puede publicar antes, desde enero de 2027, como **lista de espera**, para medir el interés.
+
+### 23.9 Beneficios para docentes e investigadores
+
+Lo que un docente o un investigador obtiene, sin costo, al abrir un espacio o al sumarse al Convivio:
+
+1. **Un reservorio de casos de estudio.** Poemas con todas sus versiones, la Huella (por qué cambió cada cosa) y las intervenciones ancladas de lectores y mentores. Todo con permiso de los autores, que al entrar aceptan el uso para docencia e investigación (§20), siempre anónimo salvo la versión final entregada como tal.
+2. **Material de proceso, no solo de producto.** Lo que la crítica genética busca en borradores y manuscritos (el antetexto) acá está ordenado, fechado y con las razones del autor. Es un material escaso: casi nunca se tiene el borrador, el cambio y el porqué juntos.
+3. **Búsqueda por estructura.** Con la búsqueda estructural (§12.4) se arma un corpus por recurso, operación, tiempo del método o nivel: «todas las supresiones de adjetivo en primeros versos», «poemas que cambiaron el final después de una pregunta».
+4. **Exportación anonimizada** del corpus (tabla o JSON) para analizarlo con otras herramientas, con la constancia de consentimiento de cada caso.
+5. **Citas estables.** Cada caso tiene enlace propio, fecha verificable (la cadena de la Huella, §11) y una cita lista en formato MLA (§19.2), como las fichas del Ejemplario.
+6. **El corpus del propio curso.** En un espacio institucional, los poemas de sus alumnos forman un corpus propio, usable con el doble consentimiento de §23.4.
+7. **Herramientas del Laboratorio** para sus clases: Revisar el poema y las demás aplicaciones de /start, la pauta de revisión (§21), el panel del grupo y los guiones de mentor.
+8. **Un lugar para publicar lo que piensa y lo que investiga** (§24): notas breves y artículos, con comentarios anclados por párrafo, que se pueden publicar también, antes o después, en otro lugar.
+9. **Pares.** La Mesa de mentores, los convites y las líneas de investigación (§13, §15): con quién discutir, con quién investigar, a quién invitar.
+10. **Constancia.** Una constancia de coordinación del espacio o de participación en una línea de investigación, útil para el currículum académico.
+11. **Visibilidad.** Perfil público con sus escritos y sus espacios; enlaces discretos para que lo inviten a leer, a dar un taller o a colaborar (§19.8).
+
+Formalmente, el corpus disponible para investigación es
+
+$$
+\mathcal{C} = \{\, x \in \text{Huellas} \;:\; \textsf{investigación} \in \text{usos}(x) \,\}, \qquad
+\mathcal{C}_s = \{\, x \in \mathcal{C} \;:\; x \in s \ \wedge\ \text{acepta}(\text{titular}(s)) \,\},
+$$
+
+donde $\mathcal{C}$ es el corpus común y $\mathcal{C}_s$ el de un espacio institucional $s$.
+
+**Cuidado.** Si una universidad exige aprobación de un comité de ética para investigar con producciones de estudiantes, el Convivio no la reemplaza: aporta el registro de consentimiento de cada caso, que es lo que esos comités suelen pedir.
+
+---
+
+## 24. Escritos: el lugar de los pensamientos y los artículos
+
+> Ubicación: sección nueva, porque sirve a todos (alumnos, mentores, docentes, investigadores) y no solo a los espacios institucionales. No reemplaza a otros lugares que ya existen: la diferencia está en la tabla de §24.2.
+
+### 24.1 Qué es
+
+Un espacio donde mentores, docentes, investigadores y poetas publican lo que van pensando sobre la escritura, con su nombre. Tiene dos formas:
+
+- **Nota**: un pensamiento breve, una observación, un hallazgo de la semana. Unas pocas líneas.
+- **Artículo**: un texto largo, con desarrollo, referencias y casos citados del corpus.
+
+### 24.2 En qué se distingue de lo que ya existe
+
+| Lugar | Qué guarda | De quién |
+|---|---|---|
+| Cuaderno de un proyecto (§15.4) | la bitácora fechada de una prueba o una línea de investigación | del proyecto |
+| Wiki (§14.5) | respuestas acordadas a preguntas que se repiten | de la comunidad |
+| Biblioteca (§15.5) | documentos de trabajo: apuntes, fichas, consultas a IA | compartida |
+| Blog del sitio | lo que el Laboratorio publica hacia afuera | del Laboratorio |
+| **Escritos** | el pensamiento firmado de una persona | **de su autor** |
+
+### 24.3 Cómo funciona
+
+- **Comentarios anclados por párrafo**, con el mismo mecanismo que el poema: un artículo se lee y se discute como una Hoja.
+- **Versiones**: un artículo puede corregirse, y cada versión queda fechada.
+- **Casos citados**: un artículo enlaza casos del corpus (§23.9); el caso muestra a su vez en qué escritos se citó.
+- **Publicación retrospectiva o paralela**: el autor conserva todos los derechos. Puede publicar el texto en el Convivio antes de mandarlo a una revista, después de publicarlo en otro lugar (con el enlace a la publicación original), o en los dos a la vez. Elige la licencia: todos los derechos reservados, o Creative Commons sin uso comercial.
+- **Del Escrito al sitio**: un Escrito puede pasar, con permiso del autor, al blog del Laboratorio o a la wiki.
+- **Quién publica**: en el piloto, solo mentores y docentes; después, cualquiera desde la etapa «compartir» de la escalera (§16).
+
+---
+
+## 25. Mapa de los documentos
+
+> Ubicación: al final, porque describe todos los documentos, este incluido.
+
+La información se organiza en tres niveles, como un libro con su índice general y sus separatas:
+
+| Nivel | Documento | Para quién | Qué contiene |
+|---|---|---|---|
+| **Base** | `docs/modelo-conceptual.md` | Lisandro y quien construya la aplicación | toda la información: modelo, decisiones, justificaciones. Nada se borra de acá; se reubica |
+| **Manual** | `docs/manual-del-laboratorio.md` | Lisandro | cómo operar El Convivio: qué decidir, qué aprobar, qué revisar, en qué orden |
+| **Procedimiento** | `docs/piloto-procedimiento.md` | Lisandro | las etapas, del mostrar la maqueta a los espacios institucionales |
+| **Cuadernillos** | `docs/cuadernillo-alumnos.md` | alumnos | cómo se usa, en lenguaje simple |
+| | `docs/cuadernillo-docentes.md` | docentes e investigadores | qué ofrece un espacio, cómo se abre, qué se puede investigar y publicar |
+| | (más adelante) cuadernillo para mentores | mentores | panel, pauta, guiones, revisión a pedido |
+
+Regla: los cuadernillos y el manual **toman** de la base y nunca dicen algo que la base no diga. Si algo cambia, cambia primero en la base.
 

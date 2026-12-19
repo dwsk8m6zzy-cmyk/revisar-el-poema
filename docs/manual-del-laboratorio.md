@@ -1,0 +1,94 @@
+# El Convivio — manual del Laboratorio
+
+Manual de uso para Lisandro: qué hay que decidir, aprobar y revisar para que El Convivio funcione. Toma todo de la base (`docs/modelo-conceptual.md`); si algo cambia, cambia primero allá (§25).
+
+---
+
+## 1. Qué es, en tres líneas
+
+El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el poema es el objeto**: los comentarios se anclan a una palabra o a un verso, cada versión queda con su porqué (la Huella) y el poema va y vuelve de Revisar el poema sin descargar nada. Lo usan alumnos, mentores, docentes de otras instituciones e investigadores.
+
+## 2. Los documentos
+
+| Documento | Para qué lo abrís |
+|---|---|
+| `docs/modelo-conceptual.md` | la base: para consultar cualquier decisión y su justificación |
+| `docs/manual-del-laboratorio.md` | este manual: para operar el día a día |
+| `docs/piloto-procedimiento.md` | para seguir las etapas A a D |
+| `docs/cuadernillo-alumnos.md` | para mandar a tus alumnos |
+| `docs/cuadernillo-docentes.md` | para mandar a docentes e investigadores interesados |
+| `prototipo/index.html` y `prototipo/capturas/` | la maqueta navegable y sus capturas |
+
+## 3. Calendario
+
+| Cuándo | Qué | Dónde está |
+|---|---|---|
+| Primera semana de enero de 2027, durante el Desafío | mostrar la maqueta a los alumnos | procedimiento, etapa A |
+| Desde enero de 2027 | publicar el formulario «Abrir un espacio» como lista de espera | modelo, §23.8 |
+| Enero de 2027 | construir la versión mínima en sesiones con Claude | procedimiento, etapa B |
+| Febrero y marzo de 2027 | piloto con el grupo de poesía (6 a 10 personas) | procedimiento, etapa C |
+| Después del piloto | abrir los espacios institucionales | procedimiento, etapa D |
+
+## 4. Lo que tenés que hacer vos
+
+### 4.1 Antes de construir
+
+- [ ] Decidir dónde vive El Convivio: ruta `/convivio` dentro del sitio (preferida) o subdominio `convivio.laboratoriodelpoeta.com` (modelo, §22.1, decisiones 10 y 21).
+- [ ] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1: el texto está listo para copiar).
+- [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
+
+### 4.2 Aprobar un espacio institucional
+
+Cada pedido del formulario llega a tu correo. Aprobalo si se cumplen estas condiciones (modelo, §23):
+
+- [ ] Es una institución educativa, una biblioteca, un centro cultural, un proyecto de investigación o un curso **sin fines de lucro**.
+- [ ] El correo es institucional, o hay otra forma clara de verificar quién es.
+- [ ] Todos los participantes son **mayores de 18 años**.
+- [ ] Entra en los límites: hasta 40 alumnos, hasta 3 espacios por docente, período definido.
+- [ ] El propósito tiene que ver con la escritura, la lectura o la investigación de poesía (o de microficción y traducción, cuando se abran).
+
+Si es un **taller pago**, no entra en el espacio gratuito: respondé con la opción para talleristas. Si hay **menores**, dejalo en espera hasta que esté la revisión legal.
+
+### 4.3 Avalar coordinadores y mentores
+
+- La escalera (modelo, §16) se recorre sola hasta «compartir». Coordinador y mentor necesitan tu aval.
+- Avalá por algo concreto y visible en la Huella: devoluciones que el autor citó, enmiendas aceptadas, un poema llevado de la versión 1 a la final.
+- Los docentes de espacios institucionales son candidatos naturales a la Mesa de mentores.
+
+### 4.4 Usar un caso en promoción, clases o investigación
+
+Antes de mostrar un poema o una revisión fuera de su Hoja (modelo, §20):
+
+- [ ] El autor aceptó las condiciones al entrar.
+- [ ] Si es para promoción o una publicación abierta: el poema **no** está marcado como reservado (modelo, §20.4).
+- [ ] Va **anónimo**, salvo que sea la versión final entregada como tal y el autor haya pedido su nombre.
+- [ ] Quitaste los datos que identifiquen al autor (nombres propios, lugares, detalles muy personales).
+- [ ] Si viene de un espacio institucional: también lo aceptó el docente titular (doble consentimiento, §23.4).
+- [ ] Quedó anotado en el registro de usos: qué, dónde, cuándo.
+
+### 4.5 Escritos
+
+- En el piloto publican solo mentores y docentes (modelo, §24).
+- Si querés pasar un Escrito de otra persona al blog o a la wiki, pedile permiso al autor.
+- Tus propias notas y artículos pueden ir primero al Convivio y después a una revista, o al revés, con el enlace a la publicación original.
+
+### 4.6 Las acciones comerciales
+
+Mentorías, invitaciones a leer y talleres: siempre como enlace gris y discreto al pie, nunca como botón principal (modelo, §19.8).
+
+## 5. Criterios que no cambian
+
+1. **El poema es el centro.** El amarillo es solo para el poema; nada comercial compite con él.
+2. **Lo que se ve en pantalla es simple.** La notación formal es para la enseñanza y la investigación, no para los botones (modelo, §22.1, decisiones 18 y 19).
+3. **Las herramientas quedan abiertas a todos.** Solo El Convivio pide cuenta.
+4. **Todo es anónimo** salvo la versión final entregada como tal.
+5. **Nada se borra de la base.** Se reubica, o se justifica por qué no va.
+6. **La IA es una herramienta**, nunca un participante que comenta poemas.
+
+## 6. Cómo saber si funciona (piloto)
+
+Las métricas completas están en el procedimiento, etapa C. Las tres que más importan:
+
+- Alumnos que entran sin que se lo recuerdes: la mayoría, cada semana.
+- Comentarios que explican, no solo señalan: uno de cada tres, o más.
+- Poemas que llegan a una tercera versión: más de la mitad.
