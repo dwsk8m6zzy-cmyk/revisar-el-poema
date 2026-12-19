@@ -11,7 +11,7 @@ Por eso el camino tiene tres etapas:
 | Etapa | Qué se hace | Con qué | Duración |
 |---|---|---|---|
 | **A. Mostrar** | los alumnos recorren la maqueta y dan su opinión | la maqueta | primera semana de enero de 2027, durante el Desafío |
-| **B. Construir** | se hace la versión mínima que funciona de verdad | desarrollo en sesiones con Claude (Supabase, ingreso por enlace al correo, primero para celular) | enero de 2027 |
+| **B. Construir** | se hace la versión mínima que funciona de verdad | desarrollo en sesiones con Claude (Supabase, ingreso por enlace al correo, primero para celular), en la ruta /convivio del sitio | enero de 2027 |
 | **C. Piloto** | un grupo la usa en serio | la versión mínima | febrero y marzo de 2027 |
 | **D. Espacios institucionales** | docentes de otras instituciones abren espacios para sus alumnos (modelo conceptual §23) | formulario «Abrir un espacio» | lista de espera desde enero de 2027; apertura después del piloto |
 
@@ -58,7 +58,7 @@ Por eso el camino tiene tres etapas:
 
 Lo que tiene que funcionar para el piloto, y nada más:
 
-1. **Ingreso por enlace al correo**, sin contraseña. Si hay acceso al repositorio del sitio, como ruta del sitio con la misma cuenta del Campus; si no, en convivio.laboratoriodelpoeta.com.
+1. **Ingreso por enlace al correo**, sin contraseña, en **laboratoriodelpoeta.com/convivio** (ruta confirmada; el subdominio quedó descartado). Si el sitio lo permite, con la misma cuenta del Campus.
 2. **Canal del grupo** con el poema fijo arriba y comentarios anclados a palabra o verso.
 3. **Tres botones** (Funciona, No funciona, Interesante), **Pregunta** y **Explicar** (marca de recurso con el porqué).
 4. **Versiones y Huella** (una línea de por qué en cada versión).

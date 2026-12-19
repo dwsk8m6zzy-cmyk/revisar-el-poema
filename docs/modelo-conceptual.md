@@ -260,7 +260,11 @@ $$
 \textsf{vuelta} = u_{\text{Hoja}}\,\Vert\,(\texttt{version}=P',\ \texttt{marcas}=\{c_1,\dots,c_r\}).
 $$
 
-**Privacidad.** El sitio tiene Google Analytics, que registra las direcciones visitadas. Por eso el poema viaja siempre **después del signo #** (el fragmento no llega al servidor) y nunca en la parte con `?`. Si El Convivio vive en la misma dirección del sitio (`/convivio`), las dos aplicaciones comparten el navegador y el texto puede pasar sin ir en el enlace; esa es la opción preferida (§22.1, decisión 21).
+**Privacidad.** El sitio tiene Google Analytics, que registra las direcciones visitadas. Por eso el poema viaja siempre **después del signo #** (el fragmento no llega al servidor) y nunca en la parte con `?`. Si El Convivio vive en la misma dirección del sitio (`/convivio`), las dos aplicaciones comparten el navegador y el texto puede pasar sin ir en el enlace; es la opción confirmada (§22.1, decisión 21): la dirección de vuelta es `laboratoriodelpoeta.com/convivio`.
+
+**Estado al 19 de diciembre de 2026.** La ruta está confirmada. En el sitio en vivo todavía no existen ni la ruta `/convivio` ni el botón «Volver al Convivio» en Revisar el poema: se agregan cuando se construya la sala (etapa B del procedimiento).
+
+**Cómo se sirve `/convivio`.** El sitio lo hace Grok. Hay dos caminos para que la sala, construida en sesiones con Claude, quede en esa ruta: (a) que el sitio sirva la ruta `/convivio` desde la aplicación alojada aparte (redirección interna o proxy: el navegador sigue viendo laboratoriodelpoeta.com); (b) que Grok integre en el sitio el código que se le entregue. Como el poema viaja en el #, la ida y vuelta funciona en los dos casos. Falta preguntarle a Grok cuál de los dos admite el sitio.
 
 **Pedido para Grok** (el constructor del sitio), listo para copiar:
 
@@ -1484,7 +1488,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 7 | Piloto | Con el grupo de poesía, de 6 a 10 personas, en febrero y marzo de 2027. |
 | 8 | Presentación | Mostrar la maqueta en la primera semana de enero de 2027, durante el Desafío. |
 | 9 | Construcción | La construye Claude en sesiones de trabajo, sobre este repositorio. |
-| 10 | Ubicación | Si hay acceso al repositorio del sitio, como ruta del sitio; si no, en el subdominio convivio.laboratoriodelpoeta.com. |
+| 10 | Ubicación | Si hay acceso al repositorio del sitio, como ruta del sitio; si no, en el subdominio convivio.laboratoriodelpoeta.com. *Reemplazada por la decisión 21: el subdominio queda descartado.* |
 | 11 | Cuentas | Ingreso por enlace al correo (sin contraseña). |
 | 12 | Diseño | Primero para celular. |
 | 13 | Avisos | Por correo en el piloto; Telegram más adelante. |
@@ -1495,7 +1499,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 18 | Notación en pantalla | El símbolo Ω no aparece en la interfaz: el botón dice «Enmienda» (ver también la decisión 19). La notación formal queda para la enseñanza y la investigación. |
 | 19 | Operaciones en pantalla | Tampoco aparecen los símbolos de los operadores ($-,+,\mapsto,\leftrightarrow,\neg,/,\frown$): la pantalla dice Supresión, Adición, Sustitución, Permutación, Negación, Corte, Unión, con un enlace discreto «¿Qué hace cada una?» a la página de operadores del sitio. La notación sigue completa en este documento. |
 | 20 | Ida y vuelta con Revisar el poema | Por enlace, con el poema después del #, y botón «Volver al Convivio» (§5.1). Las herramientas quedan abiertas a todos, sin cuenta. |
-| 21 | Ubicación | Preferida: ruta `/convivio` dentro de laboratoriodelpoeta.com (comparte el navegador con /start y simplifica la ida y vuelta). Alternativa: el subdominio de la decisión 10. |
+| 21 | Ubicación | **Confirmada (19 de diciembre de 2026): ruta `/convivio` dentro de laboratoriodelpoeta.com**, no un subdominio. Es una sala del Laboratorio, como el Campus: misma puerta, mismo aspecto, misma cuenta. Quien va a Revisar el poema y vuelve no sale del sitio; la dirección de vuelta es laboratoriodelpoeta.com/convivio y el poema viaja solo después del #. Un subdominio sería otra casa: otro ingreso y la vuelta al poema se corta. |
 | 22 | Espacios institucionales | Se aprueba el modelo de §23: gratis para educación sin fines de lucro, con límites y aprobación previa. Se construye después del piloto; el formulario se publica desde enero de 2027 como lista de espera. |
 | 23 | Beneficios para docentes e investigadores | Se enumeran en §23.9: el Convivio es también un reservorio de casos de estudio autorizado. |
 | 24 | Escritos | Lugar propio para notas y artículos firmados, con publicación retrospectiva o paralela en otros lugares (§24). |
