@@ -9,7 +9,7 @@ Espacio de conversación donde el poema es el objeto: comentarios anclados a pal
 | Base | [docs/modelo-conceptual.md](docs/modelo-conceptual.md) | toda la información y las decisiones |
 | Manual | [docs/manual-del-laboratorio.md](docs/manual-del-laboratorio.md) | operar El Convivio |
 | Procedimiento | [docs/piloto-procedimiento.md](docs/piloto-procedimiento.md) | etapas, de la maqueta a los espacios institucionales |
-| Cuadernillo | [docs/cuadernillo-alumnos.md](docs/cuadernillo-alumnos.md) | alumnos |
+| Cuadernillo | [docs/cuadernillo-participantes.md](docs/cuadernillo-participantes.md) (y su PDF) | alumnos, miembros y todos los que participan |
 | Cuadernillo | [docs/cuadernillo-docentes.md](docs/cuadernillo-docentes.md) | docentes e investigadores |
 
 ## Maqueta

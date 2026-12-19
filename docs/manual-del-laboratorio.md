@@ -15,7 +15,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 | `docs/modelo-conceptual.md` | la base: para consultar cualquier decisión y su justificación |
 | `docs/manual-del-laboratorio.md` | este manual: para operar el día a día |
 | `docs/piloto-procedimiento.md` | para seguir las etapas A a D |
-| `docs/cuadernillo-alumnos.md` y `.pdf` | para mandar a tus alumnos (el PDF está listo para compartir) |
+| `docs/cuadernillo-participantes.md` y `.pdf` | para mandar a alumnos, miembros y cualquiera que participe (el PDF está listo para compartir) |
 | `docs/cuadernillo-docentes.md` | para mandar a docentes e investigadores interesados |
 | `prototipo/index.html` y `prototipo/capturas/` | la maqueta navegable y sus capturas |
 
@@ -28,7 +28,6 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 | Enero de 2027 | construir la versión mínima en sesiones con Claude | procedimiento, etapa B |
 | Febrero y marzo de 2027 | piloto con el grupo de poesía (6 a 10 personas) | procedimiento, etapa C |
 | Después del piloto | abrir los espacios institucionales | procedimiento, etapa D |
-| Después del piloto, antes de abrir a los miembros | convertir el cuadernillo para alumnos en cuadernillo para participantes (alumnos y miembros) | modelo, §25 |
 
 ## 4. Lo que tenés que hacer vos
 
@@ -83,7 +82,7 @@ Antes de mostrar un poema o una revisión fuera de su Hoja (modelo, §20):
 
 ### 4.6 Presentaciones y fotos
 
-- Invitá a cada alumno a completar su presentación en la primera semana (cuadernillo para alumnos, «Presentate»).
+- Invitá a cada alumno a completar su presentación en la primera semana (cuadernillo para participantes, «Presentate»).
 - Si llega una denuncia por una foto (no es de la persona, o es inapropiada), pedí que la cambie o quitala (modelo, §6.1).
 
 ### 4.7 Las acciones comerciales

@@ -1561,6 +1561,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 25 | Documentación | Una base (este documento), un manual para Lisandro y cuadernillos por tipo de usuario (§25). |
 | 26 | Portada, enlace y directorio | Cada espacio tiene portada pública, enlace que da acceso solo a ese espacio, y tres formas de entrar; el directorio «Explorar espacios» lista los visibles (§26). Se suman los grupos independientes sin fines de lucro. |
 | 27 | Presentación de cada persona | Foto opcional, frase (un verso o enunciado), microbiografía y qué espera del grupo; visible para quienes comparten grupo o espacio; tarjetas en «Quiénes somos» (§6.1). |
+| 28 | Un cuadernillo para todos | Un solo cuadernillo para participantes (alumnos, miembros y quienes llegan por un espacio), con las diferencias en recuadros (§25). El piloto sigue siendo con el grupo de poesía (decisión 7). |
 
 ### 22.2 Preguntas abiertas
 
@@ -1728,12 +1729,11 @@ La información se organiza en tres niveles, como un libro con su índice genera
 | **Base** | `docs/modelo-conceptual.md` | Lisandro y quien construya la aplicación | toda la información: modelo, decisiones, justificaciones. Nada se borra de acá; se reubica |
 | **Manual** | `docs/manual-del-laboratorio.md` | Lisandro | cómo operar El Convivio: qué decidir, qué aprobar, qué revisar, en qué orden |
 | **Procedimiento** | `docs/piloto-procedimiento.md` | Lisandro | las etapas, del mostrar la maqueta a los espacios institucionales |
-| **Cuadernillos** | `docs/cuadernillo-alumnos.md` (y su PDF) | alumnos | cómo se usa el piloto, en lenguaje simple |
-| | (después del piloto) cuadernillo para participantes | alumnos **y miembros de la membresía que no son alumnos** | el cuadernillo para alumnos generalizado: lo común en el cuerpo y las diferencias en recuadros («Si sos alumno de un taller» / «Si sos miembro»): cómo se entra, a qué Grupo, quién ve el progreso, plan de las primeras semanas |
+| **Cuadernillos** | `docs/cuadernillo-participantes.md` (y su PDF) | alumnos de los talleres, miembros de la membresía y todos los que participan | cómo se usa, en lenguaje simple: lo común en el cuerpo y las diferencias en recuadros («Si sos alumno de un taller», «Si sos miembro», «Si llegaste por el enlace de un espacio»). Reemplaza al cuadernillo para alumnos del piloto, que lo decía solo para alumnos |
 | | `docs/cuadernillo-docentes.md` | docentes e investigadores | qué ofrece un espacio, cómo se abre, qué se puede investigar y publicar |
 | | (más adelante) cuadernillo para mentores | mentores | panel, pauta, guiones, revisión a pedido |
 
-El cuadernillo para alumnos actual es **para el piloto**, que es solo con alumnos del grupo de poesía (decisión 7). Cuando El Convivio se abra a los miembros de la membresía, se convierte en el cuadernillo para participantes, antes de compartirlo con ellos.
+Hay **un solo cuadernillo para participantes** y no uno por tipo de usuario: un cuadernillo «para alumnos» le dice a un miembro que no es para él, aunque casi todo le sirva; y dos cuadernillos casi iguales terminan diciendo cosas distintas cuando se actualiza uno y el otro no. Se decidió el 19 de diciembre de 2026 (decisión 28).
 
 Regla: los cuadernillos y el manual **toman** de la base y nunca dicen algo que la base no diga. Si algo cambia, cambia primero en la base.
 
