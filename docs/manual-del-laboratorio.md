@@ -28,6 +28,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 | Enero de 2027 | construir la versión mínima en sesiones con Claude | procedimiento, etapa B |
 | Febrero y marzo de 2027 | piloto con el grupo de poesía (6 a 10 personas) | procedimiento, etapa C |
 | Después del piloto | abrir los espacios institucionales | procedimiento, etapa D |
+| Después del piloto, antes de abrir a los miembros | convertir el cuadernillo para alumnos en cuadernillo para participantes (alumnos y miembros) | modelo, §25 |
 
 ## 4. Lo que tenés que hacer vos
 

@@ -1729,8 +1729,11 @@ La información se organiza en tres niveles, como un libro con su índice genera
 | **Manual** | `docs/manual-del-laboratorio.md` | Lisandro | cómo operar El Convivio: qué decidir, qué aprobar, qué revisar, en qué orden |
 | **Procedimiento** | `docs/piloto-procedimiento.md` | Lisandro | las etapas, del mostrar la maqueta a los espacios institucionales |
 | **Cuadernillos** | `docs/cuadernillo-alumnos.md` (y su PDF) | alumnos | cómo se usa el piloto, en lenguaje simple |
+| | (después del piloto) cuadernillo para participantes | alumnos **y miembros de la membresía que no son alumnos** | el cuadernillo para alumnos generalizado: lo común en el cuerpo y las diferencias en recuadros («Si sos alumno de un taller» / «Si sos miembro»): cómo se entra, a qué Grupo, quién ve el progreso, plan de las primeras semanas |
 | | `docs/cuadernillo-docentes.md` | docentes e investigadores | qué ofrece un espacio, cómo se abre, qué se puede investigar y publicar |
 | | (más adelante) cuadernillo para mentores | mentores | panel, pauta, guiones, revisión a pedido |
+
+El cuadernillo para alumnos actual es **para el piloto**, que es solo con alumnos del grupo de poesía (decisión 7). Cuando El Convivio se abra a los miembros de la membresía, se convierte en el cuadernillo para participantes, antes de compartirlo con ellos.
 
 Regla: los cuadernillos y el manual **toman** de la base y nunca dicen algo que la base no diga. Si algo cambia, cambia primero en la base.
 
