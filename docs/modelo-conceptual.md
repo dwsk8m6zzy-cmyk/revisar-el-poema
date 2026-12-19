@@ -285,9 +285,54 @@ Del lado del Convivio, recibir la vuelta es el punto 5 de la etapa B del procedi
 - Autores favoritos y lecturas actuales.
 - Ejemplario personal: poemas ajenos anotados.
 - Mapa de oficio (§4).
-- **En el perfil del mentor**: «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller». Cada botón abre una solicitud con calendario (Calendly o el calendario del sitio) y queda como Mensaje directo.
+- **En el perfil del mentor**: «Contratar mentoría», «Invitar a leer», «Invitar a dar un taller», como enlaces discretos al pie y no como botones principales (§19.8). Cada uno abre una solicitud con calendario (Calendly o el calendario del sitio) y queda como Mensaje directo.
 
 Esto vuelve El Convivio un canal de ingresos del Laboratorio y de otros mentores que se sumen (modelo de *marketplace* moderado).
+
+### 6.1 La presentación: para conocernos todos
+
+> Ubicación: dentro de §6, porque es parte del perfil; vale para todos (docentes, alumnos, usuarios y visitantes con cuenta), no solo para los poetas con obra.
+
+Cada persona tiene una **presentación** con cuatro partes:
+
+| Parte | Qué es | Límite | Ejemplo |
+|---|---|---|---|
+| **Foto de identificación** | una foto propia, donde se vea la cara; opcional | — | (sin foto se muestra la inicial sobre gris) |
+| **Frase** | un verso, una frase o un enunciado poético que la caracterice | 120 caracteres | «Una tarde entera para no llamarte.» |
+| **Microbiografía** | quién es, en dos o tres líneas | 280 caracteres | Ingeniero. Escribo desde hace veinte años y casi nunca lo muestro. |
+| **Qué espera del grupo** | lo que viene a buscar | 200 caracteres | Que alguien me pregunte por qué elegí cada palabra. |
+
+Formalmente, la presentación de $u$ es
+
+$$
+\pi(u) = (\text{foto}^{?},\ \text{frase},\ \text{micro},\ \text{espera}), \qquad |\text{frase}| \le 120,\ \ |\text{micro}| \le 280,\ \ |\text{espera}| \le 200,
+$$
+
+y la ven exactamente los que comparten algún grupo o espacio con $u$:
+
+$$
+\text{ve}(v, \pi(u)) \iff \exists\, s : u \in M_s \,\wedge\, v \in M_s .
+$$
+
+La única excepción es el **coordinador**: su presentación aparece también en la portada pública de su espacio (§26.2).
+
+**Dónde aparece.**
+
+- En el perfil, con el botón «Editar tu presentación».
+- En **«Quiénes somos»**, dentro de cada grupo o espacio: una tarjeta por miembro, para conocerse antes de leerse.
+- La foto reemplaza a la inicial en los comentarios, las Hojas y los avisos.
+- Al entrar por primera vez, se invita a completarla (no es obligatoria).
+
+**Por qué.** La lectura de poemas es íntima: se lee mejor a alguien de quien se sabe algo. La frase es además un primer poema compartido: dice cómo escribe cada uno antes de que suba nada. Y «qué espera del grupo» le da al coordinador y a los lectores una pista de qué tipo de comentario sirve a cada persona.
+
+**Cuidados.**
+
+- La foto es **opcional** y tiene que ser **de la propia persona**: nada de imágenes de otros ni de contenido inapropiado. Se puede denunciar desde la tarjeta.
+- Mientras los espacios sean para mayores de 18 (§23.4), no hay fotos de menores.
+- La presentación no pide datos sensibles; cada uno cuenta lo que quiere.
+- Cada uno puede cambiarla o borrarla cuando quiera.
+
+En la maqueta: «Grupos › Quiénes somos» (captura 16) y «Mi perfil › Editar tu presentación» (captura 17).
 
 ---
 
@@ -1505,6 +1550,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 24 | Escritos | Lugar propio para notas y artículos firmados, con publicación retrospectiva o paralela en otros lugares (§24). |
 | 25 | Documentación | Una base (este documento), un manual para Lisandro y cuadernillos por tipo de usuario (§25). |
 | 26 | Portada, enlace y directorio | Cada espacio tiene portada pública, enlace que da acceso solo a ese espacio, y tres formas de entrar; el directorio «Explorar espacios» lista los visibles (§26). Se suman los grupos independientes sin fines de lucro. |
+| 27 | Presentación de cada persona | Foto opcional, frase (un verso o enunciado), microbiografía y qué espera del grupo; visible para quienes comparten grupo o espacio; tarjetas en «Quiénes somos» (§6.1). |
 
 ### 22.2 Preguntas abiertas
 

@@ -131,6 +131,20 @@
   .step .t{flex:1}.step .t b{display:block}.step .t small{color:var(--mute)}
   .bar{height:8px;background:var(--gray2);border-radius:4px;overflow:hidden;width:160px}.bar i{display:block;height:100%;background:var(--act)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  img.av{object-fit:cover;background:var(--gray2)}
+  .pres{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+  .pres .av{width:72px;height:72px;font-size:26px}
+  .pres .frase,.mcard .frase{font-family:Georgia,serif;font-style:italic;font-size:16px;margin:4px 0}
+  .pres .micro,.mcard .micro{font-size:14px}
+  .pres .espera,.mcard .espera{font-size:13px;color:var(--mute);margin-top:4px}
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .mcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+  .mcard .head{display:flex;gap:10px;align-items:center}
+  .mcard .av{width:44px;height:44px;font-size:17px}
+  .mcard .rol{font-size:12px;color:var(--mute)}
+  .filebtn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)!important;font-size:14px!important}
+  .filebtn:hover{border-color:var(--gray3)}
+  .count{font-size:12px;color:var(--mute);text-align:right}
   .box{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 16px}
   .box h3{font-size:14px;margin:0 0 8px}
   .hbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.hbar span:first-child{width:110px}
@@ -193,6 +207,7 @@
   <div class="sec">Grupos</div>
   <div class="nav on" data-go="poema" data-poem="lampara"># taller-jueves <span class="badge">3</span></div>
   <div class="nav" data-go="poema" data-poem="rio"># mentoría-grupal</div>
+  <div class="nav" data-go="miembros">Quiénes somos</div>
   <div class="sec">Encuentros</div>
   <div class="nav" data-go="encuentro">Ana + Luis · en vivo</div>
   <div class="sec">Fuente de poemas</div>
@@ -295,7 +310,7 @@ let state={view:"poema",poem:"lampara",ver:2,sel:null,kind:null,meetPh:-1};
 let pendingTool=null, timerInt=null, secs=900;
 const $=s=>document.querySelector(s);
 
-function av(w){const p=PEOPLE[w];return `<div class="av" style="background:${p.c}">${p.n[0]}</div>`}
+function av(w){const p=PEOPLE[w];const f=PRES[w]&&PRES[w].foto;return f?`<img class="av" src="${f}" alt="${p.n}">`:`<div class="av" style="background:${p.c}">${p.n[0]}</div>`}
 function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function words(line){return line.split(/\s+/).filter(Boolean)}
 function anchorText(P,v,a){if(!a)return"poema entero";const line=P.versions[v][a[0]]||"";return words(line).slice(a[1],a[2]+1).join(" ")}
@@ -308,6 +323,7 @@ function render(){
   if(state.view==="ficha")return renderFicha();
   if(state.view==="espacio")return renderEspacio();
   if(state.view==="explorar")return renderExplorar();
+  if(state.view==="miembros")return renderMiembros();
   if(state.view==="portada")return renderPortada();
   renderPoem();
 }
@@ -477,16 +493,34 @@ function renderPerfil(){
     ["Proponer","Enmiendas con operador, de a uno.","lock","Se abre cuando tus explicaciones sirvan a 5 autores"],
     ["Compartir","Biblioteca, prompts, Ejemplario, wiki.","lock",""],
     ["Acompañar","Encuentros uno a uno, revisión recíproca.","lock",""]];
-  let h=`<div class="pool"><div style="display:flex;gap:14px;align-items:center;margin-bottom:10px"><div class="av" style="width:56px;height:56px;font-size:22px;background:#48484a">A</div>
-   <div><h2 style="margin:0">Ana Ruiz</h2><div style="color:var(--mute)">Alumna · grupo de los jueves · escribe poesía y microficción</div></div></div>
+  const P_=PRES.ana;
+  let h=`<div class="pool"><div class="pres">${av("ana")}
+   <div style="flex:1"><h2 style="margin:0">Ana Ruiz</h2><div style="color:var(--mute)">Alumna · grupo de los jueves · escribe poesía y microficción</div>
+   <div class="frase">«${esc(P_.frase)}»</div><div class="micro">${esc(P_.micro)}</div><div class="espera"><b>Del grupo espero:</b> ${esc(P_.espera)}</div>
+   <button id="editPres" style="margin-top:8px">Editar tu presentación</button></div></div>
+   <div class="form" id="presForm">
+    <label>Foto de identificación (opcional): una foto tuya, donde se te vea la cara</label><div><label for="pfFoto" class="filebtn">Elegir foto</label> <span id="pfName" style="font-size:13px;color:var(--mute)">Sin foto: se muestra tu inicial</span><input type="file" id="pfFoto" accept="image/*" style="display:none"></div>
+    <label>Tu frase: un verso, una frase o un enunciado que te caracterice</label><input id="pfFrase" maxlength="120" value="${esc(P_.frase)}"><div class="count" id="cFrase"></div>
+    <label>Microbiografía: quién sos, en dos o tres líneas</label><textarea id="pfMicro" rows="2" maxlength="280">${esc(P_.micro)}</textarea><div class="count" id="cMicro"></div>
+    <label>Qué esperás del grupo</label><textarea id="pfEspera" rows="2" maxlength="200">${esc(P_.espera)}</textarea><div class="count" id="cEspera"></div>
+    <div style="font-size:13px;color:var(--mute)">Tu presentación la ven los miembros de tus grupos y espacios. Si coordinás un espacio, también aparece en su portada.</div>
+    <div><button class="primary" id="pfOk">Guardar</button> <button id="pfNo">Cancelar</button></div>
+   </div>
    <div class="grid2"><div><h3 style="font-size:15px;margin:14px 0 4px">Tu escalera</h3><div style="font-size:13px;color:var(--mute)">Privado: lo ven vos y tu mentor.</div><div class="stairs">`;
   steps.forEach((s,k)=>{h+=`<div class="step ${s[2]}"><span class="n">${s[2]==="done"?"✓":k+1}</span><div class="t"><b>${s[0]}</b><small>${s[1]}</small>${s[3]?`<small style="display:block;margin-top:4px">${s[3]}</small>`:""}</div>${s[2]==="now"?`<div class="bar"><i style="width:80%"></i></div>`:""}</div>`});
   h+=`</div></div><div><div class="box" style="margin-top:14px"><h3>Sellos</h3><span class="seal">Primer poema cerrado · «Lámpara»</span><span class="seal">Lectura que abrió · «El río de abajo»</span><div style="font-size:12px;color:var(--mute)">Los otorga un mentor; cada sello enlaza a lo que lo motivó.</div></div>
-   <div class="box" style="margin-top:12px"><h3>Espejo del lector</h3><div style="font-size:12px;color:var(--mute);margin-bottom:6px">Amarillo: lo que señalás en otros · gris: lo que usás en tus poemas</div>`;
+   <div class="box" style="margin-top:12px"><h3>Espejo del lector</h3><div style="font-size:12px;color:var(--mute);margin-bottom:6px">Gris oscuro: lo que señalás en otros · gris claro: lo que usás en tus poemas</div>`;
   [["imagen",90,70],["corte de verso",70,15],["gancho",40,35],["negación",10,5]].forEach(r=>{h+=`<div class="hbar"><span>${r[0]}</span><i style="width:${r[1]}px"></i><i style="width:${r[2]}px;background:var(--gray2)"></i></div>`});
   h+=`<div class="nota" style="font-size:13px;margin-bottom:0">Ves mucho el <b>corte de verso</b> en otros y casi no lo usás: puede ser tu próximo paso.</div></div>
    <div class="box" style="margin-top:12px"><h3>Autores favoritos y lecturas</h3><div style="font-size:14px">Olga Orozco · Juan Gelman · Wisława Szymborska</div><div style="font-size:13px;color:var(--mute)">Leyendo: <i>El arco y la lira</i>, Octavio Paz</div></div></div></div></div>`;
   $("#view").innerHTML=h;
+  const cnt=(id,c,m)=>{const f=()=>$(c).textContent=$(id).value.length+" / "+m;$(id).oninput=f;f()};
+  cnt("#pfFrase","#cFrase",120);cnt("#pfMicro","#cMicro",280);cnt("#pfEspera","#cEspera",200);
+  $("#editPres").onclick=()=>$("#presForm").classList.toggle("show");
+  $("#pfNo").onclick=()=>$("#presForm").classList.remove("show");
+  let foto=null;$("#pfFoto").onchange=e=>{const f=e.target.files[0];if(!f)return;$("#pfName").textContent=f.name;const r=new FileReader();r.onload=()=>{foto=r.result};r.readAsDataURL(f)};
+  $("#pfOk").onclick=()=>{PRES.ana.frase=$("#pfFrase").value.trim()||PRES.ana.frase;PRES.ana.micro=$("#pfMicro").value.trim();PRES.ana.espera=$("#pfEspera").value.trim();
+    if(foto)PRES.ana.foto=foto;toast("Presentación guardada. La ven tus grupos y espacios.");renderPerfil()};
 }
 
 /* Ficha pública del Ejemplario */
@@ -696,6 +730,25 @@ function renderPortada(){
     if(e.entrada==="abierto"){toast("Entraste a «"+e.nombre+"». Empezás en la etapa «leer».");return}
     if(!$("#pres").value.trim())return toast("Falta tu presentación.");
     toast("Pedido enviado a "+e.coord.n+". Te avisamos cuando responda.")};
+}
+
+/* Presentaciones: foto, frase, microbiografía y lo que cada uno espera del grupo */
+const PRES={
+ lis:{frase:"Escribir es decidir; revisar es saber por qué decidiste.",micro:"Poeta, mentor de poesía y profesor de filosofía. Coordina el Laboratorio del Poeta.",espera:"Que cada uno salga sabiendo defender sus poemas verso por verso.",rol:"coordinador"},
+ ana:{frase:"Brilla en mi habitación la lámpara de tu piel.",micro:"Escribo poesía y microficción. Trabajo en una biblioteca y leo de noche.",espera:"Lectores atentos que me digan dónde el poema se cae.",rol:"alumna"},
+ luis:{frase:"El río de abajo no tiene nombre.",micro:"Docente de literatura. Escribo poemas breves sobre lugares.",espera:"Aprender a cortar el verso y a escuchar cómo suena.",rol:"alumno"},
+ julia:{frase:"Los domingos tienen el color de la ropa tendida.",micro:"Estudio Letras. Empecé a escribir el año pasado.",espera:"Perderle el miedo a mostrar lo que escribo.",rol:"alumna"},
+ tomas:{frase:"Una tarde entera para no llamarte.",micro:"Ingeniero. Escribo desde hace veinte años y casi nunca lo muestro.",espera:"Que alguien me pregunte por qué elegí cada palabra.",rol:"alumno"}
+};
+PEOPLE.julia=PEOPLE.julia||{n:"Julia P.",c:"#6e6e73"};PEOPLE.tomas=PEOPLE.tomas||{n:"Tomás",c:"#8a8a8e"};
+function renderMiembros(){
+  $("#topTitle").textContent="Quiénes somos · # taller-jueves";
+  const orden=["lis","ana","luis","julia","tomas"];
+  let h=`<div class="pool" style="max-width:980px"><h2>Quiénes somos</h2><p class="lead">Cada uno con su foto, una frase que lo caracteriza, quién es y qué espera del grupo. Para conocernos antes de leernos.</p><div class="mgrid">`;
+  h+=orden.map(w=>{const p=PRES[w];return `<div class="mcard"><div class="head">${av(w)}<div><b>${PEOPLE[w].n}</b><div class="rol">${p.rol}</div></div></div>
+   <div class="frase">«${esc(p.frase)}»</div><div class="micro">${esc(p.micro)}</div><div class="espera"><b>Del grupo espera:</b> ${esc(p.espera)}</div></div>`}).join("");
+  $("#view").innerHTML=h+`</div><div class="quiet">¿Todavía no te presentaste? <a href="#" id="goPres">Completá tu presentación</a>.</div></div>`;
+  $("#goPres").onclick=e=>{e.preventDefault();state.view="perfil";render();document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("on",x.dataset.go==="perfil"));setTimeout(()=>$("#presForm").classList.add("show"),0)};
 }
 
 /* navegación */

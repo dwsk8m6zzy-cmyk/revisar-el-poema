@@ -29,13 +29,17 @@ Podés abrir un **espacio** propio dentro del Convivio e invitar a tus alumnos.
 
 Tu espacio tiene una **portada**: la primera página que ve quien llega. Incluye:
 
-- tu nombre, tu foto, **una frase** tuya y tu trayectoria en una o dos líneas;
+- tu nombre, tu foto, **una frase** tuya (un verso, un enunciado) y tu trayectoria en una o dos líneas, tomados de tu presentación;
 - el **propósito** del espacio y su **espíritu de trabajo**;
 - **qué poemas** se trabajan (por ejemplo: poemas de amor, verso libre, traducción);
 - **el grupo**: nivel, edades, quiénes participan, ritmo, idioma y cupo;
 - las **reglas** del espacio.
 
 La portada la ve cualquiera. Lo que pasa adentro (poemas, comentarios, versiones) lo ven solo los miembros.
+
+### Conocerse
+
+Cada miembro (vos y tus alumnos) tiene una **presentación**: foto opcional, una frase o un verso que lo caracterice, una microbiografía y qué espera del grupo. En **Quiénes somos** se ven todas, en tarjetas. Sirve para que el grupo se conozca antes de leerse, y a vos te dice qué tipo de comentario le sirve a cada uno.
 
 ### Compartir y recibir participantes
 

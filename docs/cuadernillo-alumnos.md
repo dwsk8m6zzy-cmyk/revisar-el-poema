@@ -29,6 +29,17 @@ El nombre viene del banquete: un lugar donde uno se sienta con otros a conversar
 
 Funciona en la computadora y en el celular. En el celular, guardá la página en la pantalla de inicio para abrirla como una aplicación.
 
+## Presentate
+
+Antes de leer, presentate. En **Mi perfil → Editar tu presentación** completás:
+
+- **una foto tuya** (opcional), donde se te vea la cara;
+- **tu frase**: un verso, una frase o algo que te caracterice;
+- **una microbiografía**: quién sos, en dos o tres líneas;
+- **qué esperás del grupo**.
+
+En **Quiénes somos** ves las presentaciones de todos. Las ven solo los miembros de tu Grupo.
+
 ## Lo básico en un minuto
 
 | Para… | Hacé esto |
@@ -46,9 +57,10 @@ Funciona en la computadora y en el celular. En el celular, guardá la página en
 
 ## Tu primera semana
 
-1. Leé tres poemas del Grupo.
-2. En cada uno, dejá **un** señalamiento anclado a una palabra o a un verso.
-3. Si algo te llamó la atención, preguntá.
+1. Completá tu presentación y leé las de los demás en **Quiénes somos**.
+2. Leé tres poemas del Grupo.
+3. En cada uno, dejá **un** señalamiento anclado a una palabra o a un verso.
+4. Si algo te llamó la atención, preguntá.
 
 Nada más. Lo que sigue se va sumando semana a semana:
 
