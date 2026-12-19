@@ -264,6 +264,16 @@ $$
 
 **Estado al 19 de diciembre de 2026.** La ruta está confirmada. En el sitio en vivo todavía no existen ni la ruta `/convivio` ni el botón «Volver al Convivio» en Revisar el poema: se agregan cuando se construya la sala (etapa B del procedimiento).
 
+**Lo que Grok informa que agregó (19 de diciembre de 2026).** En Revisar el poema:
+
+- **Entrada:** `/start#revisar&poema=TEXTO&volver=%2Fconvivio`. Los parámetros se leen solo del fragmento (#), nunca de la parte con `?`. Si no vienen, la herramienta se abre igual que antes.
+- **Vuelta:** el botón «Volver al Convivio» aparece solo si vino `volver`, visible (antes quedaba escondido detrás de «Más») y sin destacar. Abre la dirección de `volver` y agrega después del # `version` (el texto revisado) y `marcas` (verso, palabra, tipo y nota).
+- El resto de la herramienta no cambió y sigue abierta para todos, sin cuenta.
+
+**Verificación en el sitio publicado (19 de diciembre de 2026).** Con la dirección de entrada y un poema de prueba, `/start` se abrió en la portada de herramientas, sin cargar el poema ni mostrar el botón; en el código publicado del sitio no aparece todavía «Volver al Convivio». Lo más probable es que el cambio esté hecho en Grok pero no publicado. Hay que volver a probar después de publicarlo.
+
+**Un ajuste de seguridad pendiente.** El botón tiene que aceptar como `volver` **solo direcciones del propio sitio que empiecen con `/convivio`**. Si acepta cualquier dirección, alguien podría preparar un enlace con `volver` apuntando a otro sitio, y el poema revisado (que puede ser inédito) viajaría a ese sitio al tocar el botón. Además, `volver` va a llevar la Hoja concreta (por ejemplo `/convivio/h/123`), para que el poema vuelva a su lugar.
+
 **Cómo se sirve `/convivio`.** El sitio lo hace Grok. Hay dos caminos para que la sala, construida en sesiones con Claude, quede en esa ruta: (a) que el sitio sirva la ruta `/convivio` desde la aplicación alojada aparte (redirección interna o proxy: el navegador sigue viendo laboratoriodelpoeta.com); (b) que Grok integre en el sitio el código que se le entregue. Como el poema viaja en el #, la ida y vuelta funciona en los dos casos. Falta preguntarle a Grok cuál de los dos admite el sitio.
 
 **Pedido para Grok** (el constructor del sitio), listo para copiar:

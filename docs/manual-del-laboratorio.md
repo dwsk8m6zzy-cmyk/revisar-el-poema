@@ -37,7 +37,9 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [ ] Preguntarle a Grok cómo se sirve `/convivio`: desde una aplicación alojada aparte o integrando código en el sitio (modelo, §5.1). Texto para copiar:
 
   > Para la ruta /convivio: ¿el sitio puede servir esa ruta desde una aplicación alojada aparte (redirección interna o proxy, de modo que el navegador siga viendo laboratoriodelpoeta.com/convivio), o preferís que te entregue el código para integrarlo dentro del sitio? Si es lo segundo, ¿en qué forma lo necesitás (componentes React, una página HTML, otra)? ¿Y la sala puede usar la misma cuenta del Campus, o conviene un ingreso propio por enlace al correo?
-- [ ] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1: el texto está listo para copiar). Al 19 de diciembre de 2026, el botón todavía no está en el sitio.
+- [x] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1). Grok informa que lo agregó el 19 de diciembre de 2026.
+- [ ] Publicar el cambio en el sitio y volver a probarlo: al 19 de diciembre, en el sitio publicado todavía no aparece.
+- [ ] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (modelo, §5.1, «Un ajuste de seguridad pendiente»).
 - [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
 
 ### 4.2 Aprobar un espacio institucional
