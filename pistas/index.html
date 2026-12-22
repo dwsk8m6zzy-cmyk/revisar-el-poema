@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pistas del poema</title>
+<meta name="claude:search" content="Editor de poemas por pistas, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van la métrica, el sonido, las isotopías y la energía. Se edita un verso, se guardan variantes y se ve qué se movió en cada pista. Prototipo para revisar borradores en español.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="barra">
+  <h1 id="titulo"></h1>
+  <div class="grupo">
+    <button id="leer" class="fuerte"></button>
+    <label class="pulso">Pulso <input type="range" id="pulso" min="100" max="420" step="10"></label>
+  </div>
+  <div class="grupo">
+    <button id="deshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+    <button id="rehacer" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button>
+    <button id="lejos" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="cerca" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  </div>
+  <div class="grupo">
+    <button id="borrador">Borrador</button>
+    <button id="copiar">Copiar</button>
+  </div>
+</header>
+<main id="mesa" aria-label="Pistas"><div id="pistas"></div></main>
+<section id="panel" aria-label="Parámetros"></section>
+<div id="aviso" role="status"></div>
+<dialog id="dlg">
+  <form method="dialog" id="fdlg">
+    <h2>Tu borrador</h2>
+    <label>Título <input id="dTitulo" autocomplete="off"></label>
+    <label>Poema <textarea id="dTexto" rows="11" spellcheck="true"></textarea></label>
+    <p>Un verso por renglón; un renglón vacío separa estrofas. Lo que no cambies conserva sus isotopías y su energía.</p>
+    <div class="grupo"><button value="ok" class="fuerte">Llevar a las pistas</button><button value="no">Volver</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
