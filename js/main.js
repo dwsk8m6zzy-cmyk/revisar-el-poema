@@ -30,6 +30,7 @@ import { cargarPDF, nombrePDF, cargarLibreria } from './entregapdf.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
+import * as CV from './convivio.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -117,6 +118,7 @@ function labels() {
   const v = { orig: t('inicio'), both: t('losDos'), cur: t('final') };
   document.querySelectorAll('#views button').forEach((b) => { b.textContent = v[b.dataset.view]; });
   $('#save').textContent = t('guardar');
+  $('#alConvivio').innerHTML = `<span class="largo">${t('conv_volver')} </span>${t('conv_nombre')}`;
   $('#clase span').textContent = t('clase');
   $('#clase').title = t('claseAyuda');
   $('#devolucion span').textContent = t('devolucion');
@@ -142,7 +144,8 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = true;
+  document.body.classList.remove('con-convivio');
   cerrarClase();
   $('#title').textContent = t('biblioteca');
   document.title = t('app');
@@ -278,7 +281,7 @@ async function receive(e) {
       await store.put(d);
       open(d); toast(t('materialesActualizados'));
     } else { open(d); toast(t('yaEstaba')); }
-    return true;
+    return d;
   }
   const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio', materiales: e.materiales });
   await store.put(doc);
@@ -286,7 +289,41 @@ async function receive(e) {
   ui.tipo = doc.tipo;
   open(doc);
   toast(t('llegoPoema', { x: t('tp_' + doc.tipo) }));
+  return doc;
+}
+
+// ---------- El Convivio: entrada y vuelta por el # (js/convivio.js, docs/CONVIVIO.md) ----------
+// La dirección de vuelta se recuerda por pestaña junto con el poema que trajo, así sobrevive a recargar.
+const CONVIVIO = 'rp-convivio';
+const vueltaGuardada = () => { try { return JSON.parse(sessionStorage.getItem(CONVIVIO) || 'null'); } catch { return null; } };
+
+/** Si el # trae un poema del Convivio, lo abre y recuerda adónde volver. */
+async function desdeConvivio(hash) {
+  const e = CV.entradaConvivio(hash);
+  if (!e) return false;
+  const doc = await receive({ texto: e.texto, tipo: 'visitante', autor: e.autor, titulo: e.titulo });
+  if (doc && e.volver) { try { sessionStorage.setItem(CONVIVIO, JSON.stringify({ id: doc.id, volver: e.volver })); } catch { /* sin lugar */ } }
+  convivioUpdate();
   return true;
+}
+
+/** «Volver al Convivio»: solo con el poema que vino del Convivio y una vuelta segura. */
+function convivioUpdate() {
+  const v = vueltaGuardada();
+  const doc = hist && rootDoc();
+  const si = !!(doc && v && v.id === doc.id && CV.volverSeguro(v.volver));
+  $('#alConvivio').hidden = !si;
+  document.body.classList.toggle('con-convivio', si);
+}
+
+async function volverAlConvivio() {
+  const v = vueltaGuardada();
+  const doc = rootDoc();
+  if (!v || !doc || v.id !== doc.id) return;
+  const u = CV.vuelta(v.volver, doc);
+  if (!u) return;
+  await store.put(M.clone(doc)).catch(report);
+  location.assign(u);
 }
 
 /** Flechas ‹ › y tipo del poema abierto, en la barra de arriba. */
@@ -685,6 +722,7 @@ function open(doc) {
   drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
   draw();
   // el índice se pone al día antes de calcular el anterior y el siguiente
+  convivioUpdate();
   store.put(M.clone(doc)).then(navUpdate).catch(report);
 }
 
@@ -2111,7 +2149,12 @@ function wire() {
     apply(t('op_aplicarTachado'), (d) => M.aplicarTachado(d, b.dataset.aplicar));
     toast(t('tachadoAplicado'));
   });
-  addEventListener('hashchange', () => { const e = B.entrada(location.hash); if (e) receive(e).catch(report); });
+  addEventListener('hashchange', () => {
+    const e = B.entrada(location.hash);
+    if (e) receive(e).catch(report);
+    else desdeConvivio(location.hash).catch(report);
+  });
+  $('#alConvivio').onclick = () => volverAlConvivio().catch(report);
   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
   addEventListener('message', (ev) => {
     if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;
@@ -2326,6 +2369,7 @@ async function boot() {
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
   if (await receive(B.entrada(location.hash))) return;
+  if (await desdeConvivio(location.hash)) return;
   const id = decodeURIComponent((location.hash.match(/p=([^&]+)/) || [])[1] || '');
   const doc = id ? await store.load(id) : null;
   doc ? open(doc) : showStart();

@@ -735,3 +735,11 @@ body.enfoque .rail { display: none; }
 .ej-volver { margin-bottom: 4px; }
 .ej-acciones .btn { min-height: 32px; height: auto; padding: 4px 12px; font-size: 13px; }
 .ej-grupo + .ej-grupo { margin-top: 16px; }
+
+/* El Convivio: «Volver al Convivio», sin destacar; en el teléfono, solo «Convivio» */
+#alConvivio { font-size: 13px; white-space: nowrap; }
+@media (max-width: 640px) {
+  #alConvivio .largo { display: none; }
+  /* con un poema del Convivio, en el teléfono no hacen falta las flechas de la Biblioteca ni el estado de Drive */
+  .con-convivio .top .nav > .ib, .con-convivio .top .nav > .pos, .con-convivio #drive { display: none; }
+}

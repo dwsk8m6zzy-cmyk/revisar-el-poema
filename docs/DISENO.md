@@ -581,3 +581,7 @@ Decidido por la persona: por ahora las fichas las hace solo el mentor; el índic
 - El PDF de los avances ya no se arma en cada «Guardar» (congelaba la pantalla un segundo o más, y más con cada guardado): se arma al salir del poema, o tras un minuto sin tocar nada, y entre página y página deja respirar a la pantalla. Al entregar, se arma como antes.
 - El dibujo del lápiz recuerda la medida de cada palabra y no vuelve a interpretar la fuente: deshacer o rehacer con muchos trazos tarda un tercio menos.
 - Informe de rendimiento: la aplicación anota cuándo un dibujo tarda más de 120 ms o la pantalla se congela, con la última acción, la vista y el tamaño del poema (sin su texto). Se copia desde la Biblioteca, «Copiar informe de rendimiento».
+
+## El Convivio: entrada y vuelta por el # (25-12-2026)
+
+Contrato completo en `docs/CONVIVIO.md`. Recibe `#poema=…&volver=/convivio/…`, abre el poema en la Biblioteca sin cuenta y muestra «Volver al Convivio» solo si la vuelta es una ruta del sitio que empieza por `/convivio`. Devuelve `version` con las estrofas y la sangría intactas, y `marcas` en el formato de la vieja. La vuelta se recuerda por pestaña (sessionStorage) junto con el poema, así sobrevive a recargar. En el teléfono, mientras está abierto un poema del Convivio, se esconden las flechas de la Biblioteca y el estado de Drive para que entre la barra. Si se entra por una carpeta sin barra final (`/revisar`), la página se recarga con la barra para que las rutas relativas encuentren sus archivos.
