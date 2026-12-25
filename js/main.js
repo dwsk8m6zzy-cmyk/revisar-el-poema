@@ -2391,7 +2391,10 @@ async function boot() {
   if (Array.isArray(s.conceptosOrden)) ui.conceptosOrden = s.conceptosOrden;
   if (Array.isArray(s.conceptosQuitados)) ui.conceptosQuitados = s.conceptosQuitados;
   if (Array.isArray(s.capasOcultas)) ui.capasOcultas = s.capasOcultas.filter((c) => CA.CAPAS.includes(c));
+  // la primera vez en un navegador sin poemas (un alumno o un visitante que abre el enlace): Visitante;
+  // donde ya hay poemas (el mentor), queda Mentor, como siempre
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
+  else ui.tipo = (await store.list()).length ? B.TIPO_INICIAL : 'visitante';
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
   if (await receive(B.entrada(location.hash))) return;
