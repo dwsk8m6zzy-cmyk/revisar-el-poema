@@ -44,6 +44,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Publicar el sitio desde Grok y volver a probarlo (25 de diciembre de 2026: la ida, la vuelta y el cierre del botón funcionan en el sitio publicado).
 - [ ] Pedirle a Grok que la vuelta conserve el renglón en blanco entre estrofas (modelo, §5.1, verificación del 25 de diciembre).
 - [x] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (hecho en la copia de trabajo el 25 de diciembre de 2026; se activa al publicar) (modelo, §5.1, «Un ajuste de seguridad pendiente»).
+- [ ] Pasar el Convivio a la Revisar el poema nueva (modelo, decisión 30): en el chat de la nueva, pedir la entrada y la vuelta de §5.1 y que funcione sin cuenta de Google; pedirle a Grok que sirva `/revisar` con redirección interna; avisarle a Claude para probar; después, dejar la vieja como privada.
 - [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
 
 ### 4.2 Aprobar un espacio institucional
