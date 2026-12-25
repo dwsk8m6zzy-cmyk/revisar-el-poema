@@ -42,9 +42,11 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Pasarle a Claude la clave pública del proyecto (está en `supabase/conexion.md`). La clave secreta nunca se comparte.
 - [x] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1). Grok informa que lo agregó el 19 de diciembre de 2026.
 - [x] Publicar el sitio desde Grok y volver a probarlo (25 de diciembre de 2026: la ida, la vuelta y el cierre del botón funcionan en el sitio publicado).
-- [ ] Pedirle a Grok que la vuelta conserve el renglón en blanco entre estrofas (modelo, §5.1, verificación del 25 de diciembre).
+- [x] Las estrofas: la nueva las devuelve intactas. Ya no hace falta pedirle a Grok que lo corrija en la vieja.
 - [x] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (hecho en la copia de trabajo el 25 de diciembre de 2026; se activa al publicar) (modelo, §5.1, «Un ajuste de seguridad pendiente»).
-- [ ] Pasar el Convivio a la Revisar el poema nueva (modelo, decisión 30): en el chat de la nueva, pedir la entrada y la vuelta de §5.1 y que funcione sin cuenta de Google; pedirle a Grok que sirva `/revisar` con redirección interna; avisarle a Claude para probar; después, dejar la vieja como privada.
+- [x] Pasar el Convivio a la Revisar el poema nueva (modelo, decisión 30): servida por Grok en `/revisar/` y probada en el sitio real el 25 de diciembre de 2026.
+- [ ] Cuando quieras, dejar la vieja de `/start#revisar` como privada, para tu uso. El Convivio ya no depende de ella.
+- [ ] Opcional, en el chat de la nueva: que el ingreso de Google se cargue solo cuando el mentor usa Drive, no al abrirla un visitante.
 - [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
 
 ### 4.2 Aprobar un espacio institucional
