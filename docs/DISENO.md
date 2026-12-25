@@ -601,3 +601,7 @@ Como en la vieja, pero con el sentido que le da la persona: **saca palabras del 
 - Bajo el poema, mientras haya palabras en blanco: «N en blanco: fuera de la vista, siguen en el poema» y «Mostrar todo».
 - No cambia el texto: sigue en la versión que vuelve al Convivio, en el Registro y en todos los PDF. Se guarda con el poema (`doc.blancos`) y se deshace. `js/capas.js`.
 - (25-12-2026, a pedido de la persona) Con una palabra en blanco se oculta también todo lo que se apoya en ella: las marcas la pierden (el resto de la marca sigue), y el lápiz, los conceptos (titulillo, recuadro, conexión, nota) y los sellos que tocan alguna palabra en blanco no se dibujan. Solo en pantalla (`CA.vista(doc, ocultas, { blancos: true })`): el documento, el Registro y los PDF quedan enteros.
+
+## Teléfonos chicos (25-12-2026)
+
+Hasta 360 px de ancho (iPhone SE, Android chicos) la barra de arriba entra entera: se esconden las flechas de poema a poema (la Biblioteca está a un toque) y, con un poema del Convivio, también Devolución, que es del mentor.

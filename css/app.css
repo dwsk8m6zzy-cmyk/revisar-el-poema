@@ -221,7 +221,13 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 @media (max-width: 1000px) { .top .drive .wide { display: none; } }
 
 @media (max-width: 380px) { #toList .lbl { display: none; } }
-@media (max-width: 360px) { .top .seg button { padding-left: 8px; padding-right: 8px; } .top .nav .ib { min-width: 26px; } }
+@media (max-width: 360px) {
+  .top .seg button { padding-left: 8px; padding-right: 8px; }
+  /* teléfonos chicos: sin las flechas de poema a poema (la Biblioteca está a un toque) y, con un poema
+     del Convivio, sin Devolución (es del mentor): así «Guardar» entra entero */
+  .top .nav { display: none !important; }
+  .con-convivio #devolucion { display: none; }
+}
 @media print { .top, .rail, .tray { display: none; } }
 .app.norail { grid-template-columns: 1fr; }
 .app.norail .rail { display: none; }
