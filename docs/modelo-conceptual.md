@@ -318,7 +318,7 @@ $$
 - **Un caso menor, sin riesgo.** Si el mismo navegador ya tenía guardado ese poema con una vuelta válida, y después llega el mismo texto con una vuelta falsa, el botón aparece pero lleva a la Hoja válida anterior. El poema no sale del sitio.
 - **Una sugerencia, no bloqueante.** Al abrirse, la herramienta contacta a `accounts.google.com`, el ingreso de Google para Drive, aunque quien la usa sea un visitante. No envía el poema, porque va en el #. Convendría cargarlo solo cuando el mentor usa Drive.
 
-Con esto, el Convivio usa la versión nueva (decisión 30).
+Con esto, el Convivio usa la versión nueva (decisión 30). La sesión de la nueva la probó también en iPad y en computadora, con marcas reales, el mismo 25 de diciembre. La dirección que usa la aplicación está en `supabase/conexion.md`.
 
 **Un ajuste de seguridad (resuelto por Grok el 25 de diciembre de 2026, falta publicarlo).** El botón tiene que aceptar como `volver` **solo direcciones del propio sitio que empiecen con `/convivio`**. Si acepta cualquier dirección, alguien podría preparar un enlace con `volver` apuntando a otro sitio, y el poema revisado (que puede ser inédito) viajaría a ese sitio al tocar el botón. Además, `volver` va a llevar la Hoja concreta (por ejemplo `/convivio/h/123`), para que el poema vuelva a su lugar.
 

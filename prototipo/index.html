@@ -423,7 +423,7 @@ function bindPoem(){
   $("#txt").onkeydown=e=>{if(e.key==="Enter")send()};
   $("#qTool").onclick=()=>openDrawer("#drTools");
   const rt=$("#rmTool");if(rt)rt.onclick=e=>{e.preventDefault();pendingTool=null;render()};
-  $("#openRev").onclick=()=>{toast("Se abre «"+P.title+"» v"+(state.ver+1)+" en Revisar el poema. Al volver, sus marcas llegan como comentarios anclados.");
+  $("#openRev").onclick=()=>{toast("Se abre «"+P.title+"» v"+(state.ver+1)+" en Revisar el poema (laboratoriodelpoeta.com/revisar/). Al volver, sus marcas llegan como comentarios anclados.");
     setTimeout(()=>{P.msgs.push({who:"tool",v:state.ver,a:[0,0,0],kind:"mark",text:"Revisar el poema: figura en el verso 1; el verbo abre el poema en presente."});render();scrollEnd()},1400)};
   $("#pdf").onclick=pdf;
   document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>accept(+b.dataset.accept));
