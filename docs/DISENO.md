@@ -611,3 +611,12 @@ Hasta 360 px de ancho (iPhone SE, Android chicos) la barra de arriba entra enter
 Probado en laboratoriodelpoeta.com/revisar/ (iPad, computadora, iPhone 13 e iPhone SE): el poema llega, vuelve a /convivio con las estrofas intactas y sus marcas, y con un `volver` ajeno el botón no aparece. Ajustes:
 - Un poema de visitante (el alumno sin cuenta, el que llega del Convivio) ya no carga el programa de Google al abrirse: nada sale del navegador si no se toca Drive. Si se toca «Guardar en Drive» en un poema así, se prepara la conexión y se pide tocar de nuevo. Para el mentor (poemas de mentor o alumno, o Drive conectado) se sigue precargando.
 - iPad parado (hasta 900 px) con un poema del Convivio: sin las flechas de poema a poema y con «Convivio» corto, para que Drive entre en la barra.
+
+## PDF de la devolución: sin huecos (25-12-2026)
+
+Lo que el alumno recibe no muestra títulos sin contenido ni frases que anuncian algo que no viene:
+- «Revisión comparada» va solo si el poema cambió o hay notas explicativas; sin notas, no va la sección «Notas explicativas».
+- «Tu escritura en este poema» va solo si tiene algo más que su presentación.
+- «Tu próximo proceso»: solo los momentos con preguntas; la tabla de sugerencias, solo si hay sugerencias; «Tu proceso hasta acá», solo si hay trayectoria o ficha.
+- En la página del poema, el fondo de los rótulos de concepto va encima de las líneas de los recuadros, y un verso que no entra sigue con sangría francesa.
+La vista previa editable sigue mostrando los recuadros vacíos, para completarlos.

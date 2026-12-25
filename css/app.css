@@ -771,3 +771,5 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
   .con-convivio .top .nav > .ib, .con-convivio .top .nav > .pos { display: none; }
   .con-convivio #alConvivio .largo { display: none; }
 }
+/* PDF: si un verso largo no entra, el resto va con sangría francesa, para que no parezca un verso nuevo */
+.escena-pdf .line .ws { padding-left: 1.6em; text-indent: -1.6em; }

@@ -313,6 +313,9 @@ function columna(Z, c, versos, x, w, subr) {
   return c;
 }
 
+/** La página «Revisión comparada» va si el poema cambió o si hay notas que explicar. */
+export const revisionTieneAlgo = (E) => !!(E.notas.length || E.cierre || (E.antes || []).join('\n') !== (E.despues || []).join('\n'));
+
 /** Parte I, página 2: la plantilla «Revisión comparada» exacta. */
 function paginaRevision(Z, E) {
   const p = Z.nueva(I);
@@ -329,6 +332,10 @@ function paginaRevision(Z, E) {
   const ia = Z.paginas.indexOf(a.p), ib = Z.paginas.indexOf(b.p);
   c = ia > ib || (ia === ib && a.y < b.y) ? a : b;
 
+  if (!E.notas.length) {
+    if (E.cierre) { c.y -= 22; c = Z.parrafo(c, [{ t: E.cierre, f: 'lm', s: 11 }], { x: X, w: W, lh: 14, align: 'justify' }); }
+    return c;
+  }
   c.y -= 22;
   c = Z.lugar(c, 80);
   c = Z.parrafo(c, [{ t: 'Notas explicativas', f: 'lm', s: 14 }], { x: X, w: W, lh: 17, align: 'center' });
@@ -425,8 +432,12 @@ function campos(Z, d, cs, interior) {
   return h;
 }
 
+/** ¿La página «Tu escritura en este poema» tiene algo más que su presentación? */
+export const escrituraTieneAlgo = (E, P) => !!(P.fuerte || P.foco || P.abrir || P.objetivo || P.tarjetas.length || P.logro || E.lecturaModelo);
+
 /** Parte II, página 3: «Tu escritura en este poema». */
 function paginaEscritura(Z, E, P) {
+  if (!escrituraTieneAlgo(E, P)) return null;
   const p = Z.nueva(K, cabeceraKit(Z, E));
   let c = { p, y: p.y0 };
   c = encabezadoKit(Z, c, 'Para seguir', 'Tu escritura en este poema', 'Un poema muestra el texto y también a quien lo escribe. Esto es lo que este dejó ver de tu escritura, y por dónde seguir.');
@@ -505,8 +516,9 @@ function paginaProceso(Z, E, P) {
   c = encabezadoKit(Z, c, 'Toma de conciencia', 'Tu próximo proceso', 'No es una lista para el poema, sino para vos mientras escribís. Marcá lo que notaste; lo que no marques, miralo la próxima vez.');
   const conciencia = [[INTENCION, null], ...[P.foco, P.abrir?.bloque].filter((b, i, a) => b && a.indexOf(b) === i).map((b) => [concienciaDe(b, E), b])];
 
-  // tres momentos, con casillas
-  const g = 8, w = (KW - 2 * g) / 3;
+  // los momentos con preguntas (uno vacío no se muestra), con casillas
+  const ks = [0, 1, 2].filter((k) => conciencia.some(([qs]) => qs[k]));
+  const g = 8, w = (KW - (ks.length - 1) * g) / Math.max(1, ks.length);
   const momento = (k) => (d, i) => {
     let h = 13;
     if (d) { Z.parrafo(d, [{ t: MOMENTOS[k], f: 'o5', s: 10.5, c: COLOR.tinta }], { x: i.x, w: i.w, lh: 13, align: 'left' }); d.y -= 13; }
@@ -522,16 +534,18 @@ function paginaProceso(Z, E, P) {
     }
     return h;
   };
-  const h = Math.max(...[0, 1, 2].map((k) => momento(k)(null, { x: 0, w: w - 18 }))) + 14;
-  c = Z.lugar(c, h);
-  [0, 1, 2].forEach((k) => {
-    const xx = K.l + k * (w + g);
+  const h = Math.max(0, ...ks.map((k) => momento(k)(null, { x: 0, w: w - 18 }))) + 14;
+  if (ks.length) c = Z.lugar(c, h);
+  ks.forEach((k, j) => {
+    const xx = K.l + j * (w + g);
     Z.caja(c.p.page, xx, c.y, w, h, { r: 6, fondo: COLOR.blanco, borde: COLOR.linea });
     momento(k)({ p: c.p, y: c.y - 7 }, { x: xx + 9, w: w - 18 });
   });
-  c.y -= h;
+  if (ks.length) c.y -= h;
 
   const h2 = (t) => { c.y -= 14; c = Z.lugar(c, 50); c = Z.parrafo(c, [{ t, f: 'o5', s: 12, c: COLOR.tinta }], { x: K.l, w: KW, lh: 14, align: 'left' }); c.y -= 6; };
+  const t85 = (t, f = 'o4', col = COLOR.tinta) => [{ t, f, s: 8.5, c: col }];
+  if (E.notas.length) {
   h2('Qué hiciste con cada sugerencia');
   c = Z.parrafo(c, cuerpo('Traela con tu próximo avance. Adoptar, adaptar o rechazar valen lo mismo si sabés por qué.'), { x: K.l, w: Math.min(KW, 36 * 9.5), lh: 13.3, align: 'left' });
   c.y -= 10;
@@ -547,13 +561,20 @@ function paginaProceso(Z, E, P) {
     Z.raya(c.p.page, K.l, K.l + KW, c.y - hh, cab ? COLOR.tinta : COLOR.linea, cab ? 1 : 0.6);
     c.y -= hh;
   };
-  const t85 = (t, f = 'o4', col = COLOR.tinta) => [{ t, f, s: 8.5, c: col }];
   fila([t85('Sugerencia', 'o5'), t85('Decisión', 'o5'), t85('Razón', 'o5')], { cab: true });
   E.notas.forEach((x, i) => fila([t85(`${i + 1}. ${x.recurso}`), t85('adoptada · adaptada · rechazada', 'o4', COLOR.gris), null]));
   fila([rot('Lo que aprendí, en una oración')], { alto: 21 });
+  }
 
-  h2('Tu proceso hasta acá');
   const tray = E.trayectoria || [];
+  const R = P.rel;
+  const ficha = [
+    E.patron && ['Patrón que vuelve', [...cuerpo(E.patron.texto)], E.patron.formal ? formalPiezas(E.patron.formal, 10.5) : null],
+    E.recurso && ['Recurso incorporado', cuerpo(E.recurso)],
+    P.fuerte && ['Lo que no hay que perder', cuerpo(`${bloqueInfo(P.fuerte, E).capacidad}${R.conservar[0] ? `, como en «${R.conservar[0].cita}»` : ''}.`)],
+    P.despues.length && ['Para más adelante', cuerpo(P.despues.map((b) => rotuloBloque(b, E)).join('; '))],
+  ].filter(Boolean);
+  if (tray.length > 1 || ficha.length) h2('Tu proceso hasta acá');
   if (tray.length > 1) {
     // cajas T₀ → T₁ …, en filas si no entran
     const caja = (t, i) => {
@@ -593,13 +614,6 @@ function paginaProceso(Z, E, P) {
     c.y -= H + 4;
   }
   // ficha: dos columnas
-  const R = P.rel;
-  const ficha = [
-    E.patron && ['Patrón que vuelve', [...cuerpo(E.patron.texto)], E.patron.formal ? formalPiezas(E.patron.formal, 10.5) : null],
-    E.recurso && ['Recurso incorporado', cuerpo(E.recurso)],
-    P.fuerte && ['Lo que no hay que perder', cuerpo(`${bloqueInfo(P.fuerte, E).capacidad}${R.conservar[0] ? `, como en «${R.conservar[0].cita}»` : ''}.`)],
-    P.despues.length && ['Para más adelante', cuerpo(P.despues.map((b) => rotuloBloque(b, E)).join('; '))],
-  ].filter(Boolean);
   const fw = (KW - 14) / 2;
   for (let k = 0; k < ficha.length; k += 2) {
     const par = ficha.slice(k, k + 2);
@@ -647,7 +661,7 @@ export async function entregaPDF(E, { PDFLib, fontkit, fuentes }) {
   const Z = new Lienzo(PDFLib, pdf, F, caras, Number.isNaN(+fecha) ? new Date().getFullYear() : fecha.getFullYear());
   const P = plan(E);
   paginaDevolucion(Z, E, P);
-  paginaRevision(Z, E);
+  if (revisionTieneAlgo(E)) paginaRevision(Z, E);
   paginaEscritura(Z, E, P);
   paginaProceso(Z, E, P);
   return pdf.save();

@@ -48,3 +48,15 @@ test('una categoría propia como foco sale en el PDF', async () => {
   const G = { ...E, foco: { bloque: 13 } };
   assert.ok((await entregaPDF(G, { PDFLib, fontkit, fuentes })).length > 1000);
 });
+
+test('páginas sin contenido no van al PDF', async () => {
+  const { revisionTieneAlgo, escrituraTieneAlgo } = await import('../../js/entregapdf.js');
+  const base = { antes: ['uno', 'dos'], despues: ['uno', 'dos'], notas: [], cierre: '' };
+  assert.equal(revisionTieneAlgo(base), false, 'sin cambios ni notas: no va');
+  assert.equal(revisionTieneAlgo({ ...base, despues: ['uno', 'tres'] }), true, 'el poema cambió');
+  assert.equal(revisionTieneAlgo({ ...base, notas: [{ recurso: 'r', lugar: 'v. 1', texto: 't' }] }), true, 'hay notas');
+  const P0 = { tarjetas: [] };
+  assert.equal(escrituraTieneAlgo({}, P0), false);
+  assert.equal(escrituraTieneAlgo({}, { ...P0, foco: 'b1' }), true);
+  assert.equal(escrituraTieneAlgo({ lecturaModelo: { obra: 'x' } }, P0), true);
+});
