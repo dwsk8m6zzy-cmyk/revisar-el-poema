@@ -31,7 +31,8 @@ const hexDe = (c) => COLORS.find((x) => x.id === c)?.hex || '#999999';
 
 function palabra(doc, w, cls, opts) {
   const c = opts.capas?.get(w);
-  const e = h('span', { class: cls + (c ? ' marcada' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null, 'data-res': c?.res.length ? c.res.map(hexDe).join(',') : null });
+  // Blanco (js/capas.js): la palabra sigue ahí y ocupa su lugar, pero sale de la vista
+  const e = h('span', { class: cls + (c ? ' marcada' : '') + (opts.blancos?.has(w) ? ' blanco' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null, 'data-res': c?.res.length ? c.res.map(hexDe).join(',') : null });
   let dentro = document.createTextNode(text(doc, w));
   // data-res y data-sub: lo mismo que se pinta, dicho para el PDF de los avances (js/escena.js)
   if (c?.sub.length) { const sts = subrayados(c.sub, opts); for (let i = sts.length - 1; i >= 0; i--) dentro = h('span', { class: 'sub', style: sts[i], 'data-sub': `${c.sub[i].style}|${c.sub[i].color}` }, dentro); }

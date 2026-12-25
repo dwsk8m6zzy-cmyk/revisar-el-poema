@@ -151,6 +151,8 @@ export function normalize(doc) {
   d.schemas = limpiarEsquemas(d.schemas);
   // Concepto: titulillos, recuadros, conexiones y notas (js/conceptos.js)
   d.notes = limpiarNotas(d.notes);
+  // Blanco: palabras fuera de la vista, sin borrarlas (js/capas.js)
+  if ('blancos' in d) { d.blancos = Array.isArray(d.blancos) ? [...new Set(d.blancos.filter((w) => typeof w === 'string' && d.words?.[w]))] : []; if (!d.blancos.length) delete d.blancos; }
   // Lista para el alumno (js/lista.js)
   if ('lista' in d) { const l = limpiarLista(d.lista); if (l.length) d.lista = l; else delete d.lista; }
   // operadores confirmados y fundamentos de cada verso (js/fundamentos.js)

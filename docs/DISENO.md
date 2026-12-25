@@ -591,3 +591,12 @@ Contrato completo en `docs/CONVIVIO.md`. Recibe `#poema=…&volver=/convivio/…
 - **Puntero** (barra lateral en iPad y computadora; «Más» en el teléfono): una capa sobre el poema que dibuja una estela roja que se borra sola en menos de un segundo, para señalar en clase. No escribe nada en el poema ni selecciona. Con dos dedos desplaza; con el mouse o el lápiz la estela sigue también sin apretar (sirve con un proyector). La capa se recorta para no tapar nunca las barras. Escape o el mismo botón lo apagan. `js/puntero.js`.
 - **Devolución**: la línea bajo el título lleva alumno, modalidad, avance y fecha («Ana Pérez · Mentoría individual · avance 2 · 25 de diciembre de 2026»), como pedía la vieja (alumno, número de versión, fecha). El nombre del mentor sigue en la firma.
 - **Pantallas bajas** (alto hasta 900 px, fuera del teléfono): la barra lateral se compacta y los botones de uso ocasional (letra, Noche, Puntero, Restaurar) quedan con su ícono solo, para que Deshacer y Rehacer entren siempre.
+
+## Blanco (25-12-2026)
+
+Como en la vieja, pero con el sentido que le da la persona: **saca palabras del campo perceptivo, no del poema**. Sirve para releer el poema por fragmentos: lo que queda a la vista se lee junto, sin que lo demás distraiga la mirada.
+
+- En la barra de la selección: «Blanco» (pone o quita) y «Blanco al resto» (deja a la vista solo lo elegido; el título también queda en blanco).
+- La palabra conserva su lugar (el verso no se corre) y se puede volver a tocar: elegida, se ve su contorno, y «Blanco» la muestra de nuevo.
+- Bajo el poema, mientras haya palabras en blanco: «N en blanco: fuera de la vista, siguen en el poema» y «Mostrar todo».
+- No cambia el texto: sigue en la versión que vuelve al Convivio, en el Registro y en todos los PDF. Se guarda con el poema (`doc.blancos`) y se deshace. `js/capas.js`.

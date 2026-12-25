@@ -74,3 +74,43 @@ export function densidad(doc) {
   for (const n of doc.notes || []) sumar('conceptos', n);
   return out;
 }
+
+// ---------- Blanco ----------
+// Saca palabras del campo perceptivo sin borrarlas del poema: conservan su lugar, siguen en la
+// versión, en el Registro y en los PDF; solo dejan de verse en pantalla, para releer el poema por
+// fragmentos sin que distraigan. Vive en doc.blancos (identificadores de palabra) y se deshace.
+
+/** Palabras que se ven en el poema final: las del título y las de los versos. */
+const visibles = (doc) => [...(doc.tit?.ws || []), ...(doc.cur || []).flatMap((l) => (l.gap || l.slot ? [] : l.ws))];
+
+/** Pone en blanco unas palabras; si ya estaban todas en blanco, las vuelve a mostrar. Devuelve 'puesto', 'quitado' o null. */
+export function blanco(doc, ws) {
+  const pedidas = [...new Set(ws || [])].filter((w) => doc.words?.[w]);
+  if (!pedidas.length) return null;
+  const B = new Set(doc.blancos || []);
+  if (pedidas.every((w) => B.has(w))) { pedidas.forEach((w) => B.delete(w)); doc.blancos = [...B]; return 'quitado'; }
+  pedidas.forEach((w) => B.add(w));
+  doc.blancos = [...B];
+  return 'puesto';
+}
+
+/** Deja a la vista solo estas palabras: todo lo demás del poema queda en blanco. */
+export function blancoAlResto(doc, ws) {
+  const quedan = new Set(ws || []);
+  if (!quedan.size) return false;
+  doc.blancos = visibles(doc).filter((w) => !quedan.has(w));
+  return true;
+}
+
+/** Vuelve a mostrar todo. */
+export function quitarBlancos(doc) {
+  const habia = (doc.blancos || []).length > 0;
+  doc.blancos = [];
+  return habia;
+}
+
+/** Las palabras en blanco que siguen en el poema (las que se movieron a otra parte no cuentan). */
+export function blancosVigentes(doc) {
+  const v = new Set(visibles(doc));
+  return (doc.blancos || []).filter((w) => v.has(w));
+}

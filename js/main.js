@@ -994,18 +994,19 @@ function dibujar() {
   const home = homeLines(doc);
   const lg = legendOf(doc);
   const vd = CA.vista(doc, ui.capasOcultas); // las capas ocultas no se dibujan, pero siguen en el documento
-  const pOpts = { homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : ui.soloLeer, rotulos: rotulos(vd) };
+  const blancos = new Set(CA.blancosVigentes(doc));
+  const pOpts = { blancos, homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : ui.soloLeer, rotulos: rotulos(vd) };
   // el Registro dice el lápiz y las marcas, en el orden del poema
   const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg), ...CC.conceptosRegister(d, getLangSafe())].sort((a, b) => a.v - b.v); return r; };
   let content;
   if (ui.view === 'both') {
     content = h('div', {},
       h('div', { class: 'cols two' },
-        h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, encabezado: !inElab })),
+        h('section', { class: 'col' }, h('h2', { text: t('inicio') }), poem(doc, 'orig', { live, blancos, encabezado: !inElab })),
         h('section', { class: 'col' }, h('h2', { text: t('final') }), poem(doc, 'cur', pOpts), leyendaVista(enUso(vd), lg, { ...pOpts, nombrar: ui.view === 'orig' ? null : nombrarIsotopia }), notasVista(vd), cuaderno.ui.on ? null : fundamentosPanel(doc), tray(doc), elabZone(doc), cuaderno.ui.on ? null : registro(doc, registroDe), trayectoria(doc, TR))),
       h('section', { class: 'sheet', style: 'margin-top:36px' }, h('h2', { class: 'col', style: 'font:500 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)', text: t('versoAVerso') }), versoAVerso(doc)));
   } else if (ui.view === 'orig') {
-    content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, encabezado: !inElab }));
+    content = h('div', { class: 'sheet' }, poem(doc, 'orig', { live, blancos, encabezado: !inElab }));
   } else if (ui.lectura) {
     // Lectura (para clase o para mostrarle al alumno): el poema con sus marcas y, al lado, lo que se
     // lee con él. Sin herramientas, sin En espera ni Elaborar, sin Registro ni Trayectoria.
@@ -1033,6 +1034,7 @@ function dibujar() {
   if (ui.view !== 'orig') document.body.classList.remove('enfoque');
   $('#lecturaRail').setAttribute('aria-pressed', String(ui.lectura));
   main.classList.toggle('marcando', ui.mk.on || ui.cc.on);
+  avisoBlancos(doc, blancos);
   ubicarSelbar();
   plegables(main);
   superpuestos(doc, lg);
@@ -1102,6 +1104,24 @@ function elabBar() {
   return h('div', { class: 'elabbar' }, h('span', { text: t('componenteDe', { t: top.title }) + ' · ' + hist.doc.title }), back, b);
 }
 
+/** Las palabras de la selección (las de los versos elegidos, si se eligieron versos). */
+function palabrasDeSel() {
+  if (!ui.sel.lines.size) return [...ui.sel.words];
+  const d = hist.doc;
+  return [d.tit, ...d.cur].filter((l) => l && ui.sel.lines.has(l.id) && !l.gap).flatMap((l) => l.ws || []);
+}
+
+/** Bajo el poema, cuando hay palabras en blanco: cuántas y «Mostrar todo». */
+function avisoBlancos(doc, blancos) {
+  if (!blancos.size || ui.lectura) return;
+  const poema = main.querySelectorAll('.poem');
+  const ultimo = poema[poema.length - 1];
+  if (!ultimo) return;
+  const todo = h('button', { class: 'btn', text: t('mostrarTodo') });
+  todo.onclick = () => apply(t('op_mostrarTodo'), (d) => CA.quitarBlancos(d));
+  ultimo.after(h('div', { class: 'aviso-blancos' }, h('span', { text: t('enBlanco', { n: blancos.size }) }), todo));
+}
+
 /** Barra de la selección: lo mismo que los gestos, con botones, para quien no los conoce. */
 function selBar() {
   const n = ui.sel.lines.size || ui.sel.words.size;
@@ -1116,6 +1136,8 @@ function selBar() {
     !ui.sel.lines.size && ui.sel.words.size === 1 ? b(t('reescribir'), () => { const w = [...ui.sel.words][0]; done(); const span = curPoem()?.querySelector(`.w[data-w="${w}"]`); if (span) edit(span); }) : null,
     ui.sel.lines.size === 1 ? b(t('escribirEnVerso'), () => { const l = [...ui.sel.lines][0]; done(); escribirEnVerso(l); }) : null,
     ui.sel.lines.size ? b(t('probarVariante'), () => { apply(t('op_elaborar'), (d) => M.elaborate(d, sel, { variant: true }) !== null); done(); }) : null,
+    b(t('blanco'), () => { const ws = palabrasDeSel(); apply(t('op_blanco'), (d) => CA.blanco(d, ws) !== null); done(); }),
+    b(t('blancoAlResto'), () => { const ws = palabrasDeSel(); apply(t('op_blanco'), (d) => CA.blancoAlResto(d, ws)); done(); }),
     b(t('ej_alEjemplario'), async () => { const f = await ejemplario.nuevaFicha(hist.doc, { ws: [...ui.sel.words], lines: [...ui.sel.lines] }); if (f) done(); }),
     b(t('quitarSeleccion'), done));
 }

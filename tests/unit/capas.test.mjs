@@ -60,3 +60,25 @@ test('densidad: qué capas tocan cada verso', async () => {
   assert.deepEqual([...D.get(l2.id)].sort(), ['lapiz', 'subrayado']);
   assert.equal(D.has(d.cur[2].id), false);
 });
+
+test('blanco: saca palabras de la vista sin tocar el poema, y se vuelve a mostrar', async () => {
+  const { blanco, blancoAlResto, quitarBlancos, blancosVigentes } = await import('../../js/capas.js');
+  const d = M.createDoc('uno dos tres\ncuatro cinco', { title: 'Título' });
+  const antes = M.plain(d);
+  const [a, b] = d.cur[0].ws;
+  assert.equal(blanco(d, [a, b]), 'puesto');
+  assert.deepEqual(blancosVigentes(d), [a, b]);
+  assert.equal(M.plain(d), antes, 'el texto no cambia');
+  assert.equal(blanco(d, [a, b]), 'quitado');
+  assert.deepEqual(blancosVigentes(d), []);
+  assert.equal(blanco(d, ['nada']), null);
+  // fragmento: solo el segundo verso a la vista (el título también queda en blanco)
+  assert.ok(blancoAlResto(d, d.cur[1].ws));
+  assert.equal(blancosVigentes(d).length, 4);
+  assert.ok(d.tit.ws.every((w) => d.blancos.includes(w)));
+  // sobrevive a guardar y abrir; lo que no existe se limpia
+  const n = M.normalize(JSON.parse(JSON.stringify({ ...d, blancos: [...d.blancos, 'w-inexistente', 3] })));
+  assert.deepEqual(n.blancos, d.blancos);
+  assert.ok(quitarBlancos(d));
+  assert.equal(quitarBlancos(d), false);
+});
