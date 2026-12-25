@@ -47,7 +47,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Pasar el Convivio a la Revisar el poema nueva (modelo, decisión 30): servida por Grok en `/revisar/` y probada en el sitio real el 25 de diciembre de 2026.
 - [ ] Cuando quieras, dejar la vieja de `/start#revisar` como privada, para tu uso. El Convivio ya no depende de ella.
 - [ ] Opcional, en el chat de la nueva: que el ingreso de Google se cargue solo cuando el mentor usa Drive, no al abrirla un visitante.
-- [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
+- [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional
 
