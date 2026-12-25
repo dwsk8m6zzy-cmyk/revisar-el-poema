@@ -117,7 +117,8 @@ const CFG = {
   revisar: location.hostname === 'laboratoriodelpoeta.com' ? '/revisar/' : 'https://laboratoriodelpoeta.com/revisar/',
   condiciones: '2027-01',
 };
-const BASE = CFG.base;
+// La carpeta donde vive la aplicación: /convivio en el sitio; /revisar-el-poema/convivio en GitHub.
+const BASE = (location.pathname.match(/^(.*?\/convivio)(?:\/|$)/) || [, CFG.base])[1];
 const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('conv-demo') === '1';
 if (DEMO) sessionStorage.setItem('conv-demo', '1');
 
@@ -711,7 +712,7 @@ function ligarHoja() {
   $('#cEnviar').onclick = enviarComentario;
   $('#abrirRevisar').onclick = () => {
     sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
-    const volver = BASE + '/h/' + H.id;
+    const volver = CFG.base + '/h/' + H.id; // Revisar el poema solo vuelve a /convivio del sitio
     const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autorPerfil?.nombre || '');
     if (api.demo) { toast('En el modo de prueba no se abre Revisar el poema; se simula la vuelta.'); setTimeout(() => { H.vuelta = { version: V.texto.replace('cuando los cuerpos gritan?', 'cuando sale de los cuerpos?'), marcas: [{ verso: 1, palabra: versos(V.texto)[0]?.ws[0] || '', tipo: 'resaltar amarillo', nota: 'Imagen de luz' }, { verso: 2, palabra: '', tipo: 'nota', nota: 'El verso más visual' }], desde: V.numero }; repintar(); $('#vuelta').scrollIntoView({ block: 'center' }); }, 700); return; }
     location.href = url;
