@@ -82,3 +82,19 @@ test('blanco: saca palabras de la vista sin tocar el poema, y se vuelve a mostra
   assert.ok(quitarBlancos(d));
   assert.equal(quitarBlancos(d), false);
 });
+
+test('blanco: en pantalla se oculta lo que se apoya en las palabras en blanco; en el PDF, no', async () => {
+  const { blanco } = await import('../../js/capas.js');
+  const d = M.createDoc('uno dos tres\ncuatro cinco');
+  const [a, b, c] = d.cur[0].ws; const [x, y] = d.cur[1].ws;
+  d.marks = [{ id: 'm1', type: 'resaltado', color: 'amarillo', ws: [a, b] }, { id: 'm2', type: 'subrayado', color: 'azul', ws: [x] }];
+  d.strokes = [{ id: 's1', type: 'tachar', ws: [c] }, { id: 's2', type: 'conexion', a: { w: a }, b: { w: y } }, { id: 's3', type: 'tachar', ws: [x] }];
+  d.notes = [{ id: 'n1', kind: 'recuadro', ws: [a, b], concepto: 'imagen' }, { id: 'n2', kind: 'nota', ws: [x], texto: 'bien' }];
+  blanco(d, [b, y]);
+  const v = vista(d, [], { blancos: true });
+  assert.deepEqual(v.marks.map((m) => m.ws), [[a], [x]]);
+  assert.deepEqual(v.strokes.map((s) => s.id), ['s1', 's3']);
+  assert.deepEqual(v.notes.map((n) => n.id), ['n2']);
+  assert.equal(d.strokes.length, 3, 'el documento no cambia');
+  assert.equal(vista(d, []), d, 'sin la opción (PDF), nada se oculta');
+});

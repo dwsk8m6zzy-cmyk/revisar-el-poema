@@ -846,7 +846,7 @@ function mostrarVerso(clave) {
 function margenDelPoema(doc) {
   const poema = curPoem();
   if (!poema || ui.view === 'orig') return;
-  const dens = CA.densidad(CA.vista(doc, ui.capasOcultas));
+  const dens = CA.densidad(CA.vista(doc, ui.capasOcultas, { blancos: true }));
   const ops = new Map();
   for (const x of FU.filas(doc)) {
     const fila = filaDelVerso(x.clave);
@@ -993,7 +993,7 @@ function dibujar() {
   const live = M.liveWords(doc);
   const home = homeLines(doc);
   const lg = legendOf(doc);
-  const vd = CA.vista(doc, ui.capasOcultas); // las capas ocultas no se dibujan, pero siguen en el documento
+  const vd = CA.vista(doc, ui.capasOcultas, { blancos: true }); // las capas ocultas no se dibujan, pero siguen en el documento
   const blancos = new Set(CA.blancosVigentes(doc));
   const pOpts = { blancos, homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : ui.soloLeer, rotulos: rotulos(vd) };
   // el Registro dice el lápiz y las marcas, en el orden del poema
@@ -1596,7 +1596,7 @@ function pintarSel() {
 
 /** Lo que se dibuja encima del poema después de ubicar las palabras: lápiz, hilos y Concepto. */
 function superpuestos(doc, lg = legendOf(doc)) {
-  superponer(curPoem(), CA.vista(doc, ui.capasOcultas), lg, pencil, { tenue: ui.mk.on && !!ui.mk.solo });
+  superponer(curPoem(), CA.vista(doc, ui.capasOcultas, { blancos: true }), lg, pencil, { tenue: ui.mk.on && !!ui.mk.solo });
 }
 
 /** Lápiz, hilos y conceptos sobre un poema ya ubicado (el de la pantalla o el del PDF). */

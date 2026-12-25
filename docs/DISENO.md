@@ -600,3 +600,4 @@ Como en la vieja, pero con el sentido que le da la persona: **saca palabras del 
 - La palabra conserva su lugar (el verso no se corre) y se puede volver a tocar: elegida, se ve su contorno, y «Blanco» la muestra de nuevo.
 - Bajo el poema, mientras haya palabras en blanco: «N en blanco: fuera de la vista, siguen en el poema» y «Mostrar todo».
 - No cambia el texto: sigue en la versión que vuelve al Convivio, en el Registro y en todos los PDF. Se guarda con el poema (`doc.blancos`) y se deshace. `js/capas.js`.
+- (25-12-2026, a pedido de la persona) Con una palabra en blanco se oculta también todo lo que se apoya en ella: las marcas la pierden (el resto de la marca sigue), y el lápiz, los conceptos (titulillo, recuadro, conexión, nota) y los sellos que tocan alguna palabra en blanco no se dibujan. Solo en pantalla (`CA.vista(doc, ocultas, { blancos: true })`): el documento, el Registro y los PDF quedan enteros.

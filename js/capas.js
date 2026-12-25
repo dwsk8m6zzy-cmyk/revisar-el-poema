@@ -18,14 +18,26 @@ export function cuantas(doc) {
   };
 }
 
-/** Copia para dibujar, sin las capas ocultas. El documento no cambia. */
-export function vista(doc, ocultas) {
+/**
+ * Copia para dibujar, sin las capas ocultas. El documento no cambia.
+ * Con { blancos: true } (solo en pantalla), lo que se apoya en una palabra en blanco tampoco se dibuja:
+ * las marcas pierden esas palabras, y el lápiz, los conceptos y los sellos que tocan alguna se ocultan.
+ */
+export function vista(doc, ocultas, { blancos = false } = {}) {
   const o = new Set(ocultas || []);
-  if (!o.size) return doc;
+  const B = blancos ? new Set(blancosVigentes(doc)) : new Set();
+  if (!o.size && !B.size) return doc;
   const v = { ...doc };
   if (o.has('resaltado') || o.has('subrayado')) v.marks = (doc.marks || []).filter((m) => !o.has(m.type));
   if (o.has('lapiz')) v.strokes = [];
   if (o.has('conceptos')) v.notes = [];
+  if (B.size) {
+    const toca = (x) => [...palabrasDe(x, doc.words || {})].some((w) => B.has(w));
+    v.marks = (v.marks || []).map((m) => (m.ws?.some((w) => B.has(w)) ? { ...m, ws: m.ws.filter((w) => !B.has(w)) } : m)).filter((m) => !m.ws || m.ws.length);
+    v.strokes = (v.strokes || []).filter((s) => !toca(s));
+    v.notes = (v.notes || []).filter((n) => !toca(n));
+    v.stamps = (doc.stamps || []).filter((s) => !toca(s));
+  }
   return v;
 }
 
