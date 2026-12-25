@@ -65,6 +65,13 @@
   .chip.anc{background:var(--lav);border-color:transparent;cursor:pointer}
   .chip.up{color:var(--ok)} .chip.down{color:var(--no)} .chip.mark{color:var(--accent)}
   .chip.st{background:var(--gray)}
+  .acts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+  .acts button{background:none;border:0;color:var(--mute);font-size:13px;padding:6px 0;border-radius:0}
+  .acts button:hover,.acts button.on{color:var(--ink)} .acts button.on{font-weight:600}
+  .reps{margin-top:4px;padding-left:10px;border-left:2px solid var(--line)}
+  .rep{display:flex;gap:8px;padding:6px 0;font-size:14px} .rep .av{width:22px;height:22px;font-size:11px;flex:none}
+  .invite{background:var(--gray);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px}
+  .rbox{display:flex;gap:6px;margin-top:6px} .rbox input{flex:1;min-width:0}
   .tool-card{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;display:flex;gap:10px;align-items:center}
   .tool-card b{font-weight:600}
   .amend{margin-top:6px;border-left:4px solid var(--seal);padding:4px 10px;background:#fff;font-family:Georgia,serif}
@@ -118,7 +125,7 @@
   .pcard .excerpt{font-family:Georgia,serif;flex:1;white-space:pre-line}
   .pcard .side{width:220px;flex:none;font-size:13px;display:flex;flex-direction:column;gap:6px}
 
-  .toast{position:fixed;bottom:20px;right:20px;background:var(--act);color:#fff;padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;max-width:340px}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--act);color:#fff;padding:10px 14px;border-radius:10px;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;max-width:340px;pointer-events:none}
   .toast.show{opacity:1;transform:none}
 
   .stairs{display:flex;flex-direction:column;gap:6px;margin:10px 0 22px}
@@ -276,17 +283,21 @@ const POEMS={
     ],
     registro:["","«Melodía» no se filma. Una lámpara, sí.","Quería que el amor se moviera, no que hiciera ruido."],
     msgs:[
-      {who:"luis",v:0,a:[1,0,2],kind:"down",text:"«Mística melodía» no la veo. Es un adjetivo sobre un sonido.",st:"resuelto por supresión"},
+      {who:"luis",v:0,a:[1,0,2],kind:"down",text:"«Mística melodía» no la veo. Es un adjetivo sobre un sonido.",st:"resuelto por supresión",coin:["lis"],
+       rep:[{who:"ana",text:"Tenés razón: la quería musical, pero no se ve nada."}]},
       {who:"lis",v:0,a:[1,1,1],kind:"amend",op:"↦",from:"melodía",to:"lámpara",text:"Algo que se pueda filmar.",st:"aceptada en v2"},
       {who:"ana",v:1,a:null,kind:"tool",tool:"Imaginador",text:"Pasé «lámpara de tu piel» por el Imaginador: la piel como fuente de luz, no como objeto iluminado."},
       {who:"luis",v:1,a:[1,1,2],kind:"up",text:"Ahora se ve. La piel encendida."},
-      {who:"luis",v:1,a:[4,2,3],kind:"q",text:"¿Los cuerpos «gritan»? Me saca de la luz del principio.",st:"respondido por reescritura"},
-      {who:"luis",v:2,a:[4,1,1],kind:"mark",text:"«sale» hace del amor algo que se mueve: tiene dirección, como la luz."}
+      {who:"luis",v:1,a:[4,2,3],kind:"q",text:"¿Los cuerpos «gritan»? Me saca de la luz del principio.",st:"respondido por reescritura",
+       rep:[{who:"lis",text:"Fijate que «gritan» vuelve a traer sonido, como «melodía» en la primera versión."}]},
+      {who:"luis",v:2,a:[4,1,1],kind:"mark",text:"«sale» hace del amor algo que se mueve: tiene dirección, como la luz."},
+      {who:"luis",v:2,a:[0,0,0],kind:"up",text:"",why:["ana"]}
     ]},
   rio:{title:"El río de abajo",author:"luis",room:"# mentoría-grupal",
     versions:[["El río de abajo no tiene nombre,","lo nombran las piedras","cuando el agua se va.","","Yo bajo cada tarde","a escuchar cómo se olvida."]],
     registro:[""],
-    msgs:[{who:"ana",v:0,a:[1,0,3],kind:"mark",text:"Las piedras nombran: personificación sostenida. Funciona porque no la explicás."}]}
+    msgs:[{who:"ana",v:0,a:[1,0,3],kind:"mark",text:"Las piedras nombran: personificación sostenida. Funciona porque no la explicás."},
+      {who:"ana",v:0,a:[5,3,4],kind:"up",text:"Me gusta el final.",why:["luis"]}]}
 };
 
 const ASPECTS=["Imagen","Corte de verso","Ritmo y sonido","Puntuación","Primer verso","Último verso","Orden","Título","Narrar o evaluar","Idea fuerza"];
@@ -306,7 +317,7 @@ let NOTIFS=[
   {t:"Lisandro propuso ↦ en el verso 2 de «Lámpara»",s:"ayer",new:false}
 ];
 
-let state={view:"poema",poem:"lampara",ver:2,sel:null,kind:null,meetPh:-1};
+let state={view:"poema",poem:"lampara",ver:2,sel:null,kind:null,meetPh:-1,replyTo:null,tryRe:null};
 let pendingTool=null, timerInt=null, secs=900;
 const $=s=>document.querySelector(s);
 
@@ -342,7 +353,7 @@ function renderPoem(){
       html+=`<span class="w ${s?"sel":""}" data-i="${i}" data-j="${j}">${esc(w)}</span> `});
     html+=`</span></div>`});
   html+=`</div><div class="anchor-hint">${state.sel?`Ancla: verso ${verseNo(P,state.ver,state.sel[0])} · «${esc(anchorText(P,state.ver,state.sel))}» <button class="ghost" id="clearSel">quitar</button>`:"Tocá una palabra (y otra del mismo verso con Mayúsculas) o el número de un verso para anclar el comentario."}</div>`;
-  if(P.registro[state.ver])html+=`<div class="anchor-hint"><b>Huella v${state.ver}→v${state.ver+1}:</b> «${esc(P.registro[state.ver])}»</div>`;
+  if(P.registro[state.ver])html+=`<div class="anchor-hint"><b>Huella v${state.ver}→v${state.ver+1}:</b> ${esc(P.registro[state.ver])}</div>`;
   html+=`</div><div class="thread">`;
   P.msgs.forEach((m,idx)=>{html+=renderMsg(P,m,idx)});
   html+=`</div>`;
@@ -358,8 +369,28 @@ function renderMsg(P,m,idx){
   if(m.kind==="amend")body=`<div class="amend"><span class="op">${OPS[m.op]}:</span>«${esc(m.from||"")}»${m.op==="−"?" (se quita)":" → «"+esc(m.to||"")+"»"}</div>`+body+
     (P.author===ME&&!m.st?`<div style="margin-top:6px"><button class="primary" data-accept="${idx}">Aceptar y crear versión</button> <button data-reject="${idx}">Descartar</button></div>`:"");
   if(m.kind==="tool")body=`<div class="tool-card"><b>${esc(m.tool)}</b><span style="flex:1;color:var(--mute);font-size:13px">resultado compartido · se abre en el mismo estado</span><button data-opentool="${esc(m.tool)}">Abrir</button></div>`+body;
+  const re=m.re!=null&&P.msgs[m.re]?`<span class="chip">responde a ${PEOPLE[P.msgs[m.re].who].n}</span>`:"";
   return `<div class="msg">${av(m.who)}<div style="flex:1"><div><span class="who">${PEOPLE[m.who].n}</span> <span class="meta">${m.time||""}</span></div>
-    <div style="margin:2px 0">${lab[1]?`<span class="chip ${lab[0]}">${lab[1]}</span>`:""}${anc}${m.st?`<span class="chip st">${m.st}</span>`:""}</div>${body}</div></div>`;
+    <div style="margin:2px 0">${lab[1]?`<span class="chip ${lab[0]}">${lab[1]}</span>`:""}${anc}${re}${m.st?`<span class="chip st">${m.st}</span>`:""}</div>${body}${social(P,m,idx)}</div></div>`;
+}
+
+const nombres=ws=>ws.map(w=>w===ME?"vos":PEOPLE[w].n.split(" ")[0]).join(", ").replace(/, ([^,]*)$/," y $1");
+function social(P,m,idx){
+  if(m.who==="tool")return "";
+  const coin=m.coin||[],why=m.why||[],reps=m.rep||[],mine=m.who===ME;
+  const yaExplico=reps.some(r=>r.who===m.who);
+  let h="";
+  if(why.length&&!yaExplico&&!mine){const otros=why.filter(w=>w!==ME);
+    h+=`<div class="meta" style="margin-top:4px">${why.includes(ME)?"Pediste que explique"+(otros.length?" (también "+nombres(otros)+")":"")+".":nombres(otros)+(otros.length>1?" preguntan":" pregunta")+" por qué."}</div>`}
+  if(reps.length)h+=`<div class="reps">${reps.map(r=>`<div class="rep">${av(r.who)}<div><span class="who">${PEOPLE[r.who].n}</span> ${esc(r.text)}</div></div>`).join("")}</div>`;
+  if(mine&&why.length&&!yaExplico&&state.replyTo!==idx)h+=`<div class="invite">${nombres(why.filter(w=>w!==ME))} quiere saber por qué. Contalo en dos líneas: qué hace ese pasaje en vos como lector. <button class="ghost" data-reply="${idx}">Explicar</button></div>`;
+  if(state.replyTo===idx)h+=`<div class="rbox"><input id="rtxt" placeholder="${mine&&why.length?"Por qué funciona (o no), con tus palabras…":"Tu respuesta…"}"><button class="primary" data-rsend="${idx}">Enviar</button><button data-rcancel>Cancelar</button></div>`;
+  const pide=!mine&&["up","down","mark","text"].includes(m.kind);
+  h+=`<div class="acts"><button data-reply="${idx}">Responder</button>`+
+     (pide?`<button data-why="${idx}" class="${why.includes(ME)?"on":""}" title="Pedirle que desarrolle la idea">¿Por qué?</button>`:"")+
+     (!mine?`<button data-coin="${idx}" class="${coin.includes(ME)?"on":""}" title="Coincido con esta lectura">A mí también${coin.length?" · "+coin.length:""}</button>`:(coin.length?`<span class="meta" style="padding:6px 0">Coinciden: ${nombres(coin)}</span>`:""))+
+     (m.a&&m.kind!=="amend"?`<button data-try="${idx}" title="Responder con una enmienda concreta sobre este pasaje">Probalo</button>`:"")+`</div>`;
+  return h;
 }
 
 function composer(){
@@ -397,6 +428,17 @@ function bindPoem(){
   $("#pdf").onclick=pdf;
   document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>accept(+b.dataset.accept));
   document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>{P.msgs[+b.dataset.reject].st="descartada";render()});
+  document.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{state.replyTo=+b.dataset.reply;keep(render);const r=$("#rtxt");if(r)r.focus()});
+  document.querySelectorAll("[data-rcancel]").forEach(b=>b.onclick=()=>{state.replyTo=null;keep(render)});
+  document.querySelectorAll("[data-rsend]").forEach(b=>{const go=()=>{const t=$("#rtxt").value.trim();if(!t)return;const m=P.msgs[+b.dataset.rsend];
+    (m.rep=m.rep||[]).push({who:ME,text:t});state.replyTo=null;if(m.who!==ME)toast("Aviso enviado a "+PEOPLE[m.who].n+": «"+PEOPLE[ME].n+" respondió tu comentario»");keep(render)};
+    b.onclick=go;$("#rtxt").onkeydown=e=>{if(e.key==="Enter")go()}});
+  document.querySelectorAll("[data-why]").forEach(b=>b.onclick=()=>{const m=P.msgs[+b.dataset.why];m.why=m.why||[];
+    if(m.why.includes(ME)){m.why=m.why.filter(w=>w!==ME)}else{m.why.push(ME);toast("Aviso enviado a "+PEOPLE[m.who].n+": «"+PEOPLE[ME].n.split(" ")[0]+" quiere saber por qué»")}keep(render)});
+  document.querySelectorAll("[data-coin]").forEach(b=>b.onclick=()=>{const m=P.msgs[+b.dataset.coin];m.coin=m.coin||[];
+    m.coin=m.coin.includes(ME)?m.coin.filter(w=>w!==ME):m.coin.concat(ME);keep(render)});
+  document.querySelectorAll("[data-try]").forEach(b=>b.onclick=()=>{const k=+b.dataset.try,m=P.msgs[k];state.ver=m.v;state.sel=m.a.slice();state.kind="amend";state.tryRe=k;render();
+    toast("Escribí la enmienda sobre «"+anchorText(P,m.v,m.a)+"»: queda como respuesta a "+PEOPLE[m.who].n+".");const t=$("#to");if(t)t.focus()});
   document.querySelectorAll("[data-opentool]").forEach(b=>b.onclick=()=>toast("Se abriría «"+b.dataset.opentool+"» con el mismo poema y el mismo estado."));
 }
 function keep(fn){const v=$("#txt")?.value;fn();if(v&&$("#txt"))$("#txt").value=v}
@@ -409,6 +451,8 @@ function send(){
     if(!state.sel)return toast("Una enmienda necesita un ancla: tocá una palabra o un verso.");
     m.op=$("#op").value;m.from=anchorText(P,state.ver,state.sel);m.to=$("#to").value.trim();
   }
+  if(state.kind==="amend"&&state.tryRe!=null){m.re=state.tryRe}
+  state.tryRe=null;
   if(pendingTool){m.kind="tool";m.tool=pendingTool;pendingTool=null}
   if(!txt&&!["up","down","mark","amend","tool"].includes(m.kind))return;
   P.msgs.push(m);state.kind=null;

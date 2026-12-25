@@ -102,6 +102,21 @@ Un ejemplo, sobre el verso *«la lámpara de tu piel»*:
 | Preguntar | ¿La lámpara es la piel, o la ilumina? |
 | Explicar | «Lámpara» reemplaza a «melodía» de la versión anterior: pasa de algo que se dice a algo que se ve, y el verso gana imagen. |
 
+### Conversar sobre un comentario
+
+Debajo de cada comentario hay cuatro botones:
+
+| Botón | Para qué | Ejemplo |
+|---|---|---|
+| **Responder** | seguir la conversación sobre ese mismo verso | «Tenés razón: la quería musical, pero no se ve nada.» |
+| **¿Por qué?** | pedirle a quien comentó que desarrolle la idea | Luis puso «Funciona» sin decir más; tocás «¿Por qué?» y le llega una invitación a contarlo. |
+| **A mí también** | coincidir con una lectura sin repetirla | Tres personas tocan «A mí también» en «No funciona»: el autor sabe que ahí tropiezan varios. |
+| **Probalo** | responder con una propuesta concreta sobre ese pasaje | «Decís que sobra el adjetivo: mirá cómo queda sin él.» |
+
+Las respuestas son de un solo nivel: se responde al comentario, no a otra respuesta. Así la conversación queda junto al verso del que habla.
+
+Si alguien te pregunta «¿Por qué?», vas a ver una invitación junto a tu comentario. Contestala en dos líneas: qué hace ese pasaje en vos como lector. No hace falta usar términos técnicos.
+
 ## Cómo se aprovechan los comentarios que recibís
 
 1. Leelos todos antes de cambiar nada.

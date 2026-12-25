@@ -139,6 +139,32 @@ Eso es lo que hoy muestra el *Antes y después* de la portada, pero generado por
 
 ---
 
+### 1.7 La conversación sobre una intervención
+
+Una intervención se puede responder, y la respuesta sigue pegada al mismo pasaje del poema: es una nota al margen que otros completan, no un foro que se aleja del texto. Hay cuatro gestos, todos debajo de cada intervención.
+
+**Responder.** Una respuesta $r$ responde a una intervención $c$, nunca a otra respuesta, y hereda su ancla:
+
+$$
+\operatorname{resp}(r) = c,\qquad \operatorname{prof}(r) \le 1,\qquad \alpha(r) = \alpha(c).
+$$
+
+El límite de un nivel es deliberado. Un árbol de respuestas a respuestas lleva la conversación lejos del verso; con un nivel, todo lo que se dice sobre «la lámpara de tu piel» queda junto a «la lámpara de tu piel».
+
+**«¿Por qué?».** Es un inductor $e(c)$ que cualquier otro participante, el autor del poema incluido, dirige a quien escribió $c$. A esa persona le llega un aviso («Luis quiere saber por qué») y, junto a su intervención, una invitación a desarrollarla en dos líneas: qué hace ese pasaje en ella como lectora. La invitación desaparece cuando responde. Se ofrece en «Funciona», «No funciona», «Interesante» y en las lecturas libres, que son las que suelen quedar sin razón. En la Escalera es el paso de *señalar* a *explicar*:
+
+$$
+e(c)\colon\ \textit{señalar} \longrightarrow \textit{explicar},
+$$
+
+y lo propone la comunidad, no una corrección del mentor.
+
+**«A mí también».** Quien coincide con una lectura la suscribe sin repetirla. Sea $\kappa(c) \subseteq M$ el conjunto de quienes coinciden con $c$. El autor ve $|\kappa(c)|$ como un número discreto («tres lectores tropiezan en el verso 4»), que es un dato de lectura y no un «me gusta»: no hay ranking ni contador público de popularidad. Nadie coincide consigo mismo ni se pregunta «por qué» a sí mismo.
+
+**«Probalo».** Responde a una intervención con una enmienda concreta sobre el mismo pasaje: $e = (\omega, \alpha(c), x)$, que cita a $c$ sin anidarse. Pasa de la opinión a la prueba: «decís que sobra el adjetivo; mirá cómo queda sin él». Como toda enmienda, el autor la acepta, y genera versión y Huella, o la descarta.
+
+**Avisos.** Una respuesta le avisa a quien escribió la intervención; un «¿Por qué?», también. «A mí también» no genera aviso, para no convertir la coincidencia en ruido.
+
 ## 2. Espacios
 
 | Espacio | Qué contiene | Analogía |
@@ -398,7 +424,7 @@ El Convivio es, en una frase, **un pull request para poemas, dentro de una comun
 
 1. Un canal por grupo (invitación por enlace, como hoy el Campus).
 2. Hoja: publicar, versionar, intervenir anclado a palabra o verso.
-3. Tipos de intervención y enmiendas con operador.
+3. Tipos de intervención y enmiendas con operador; respuestas de un nivel, «¿Por qué?», «A mí también» y «Probalo» (§1.7).
 4. Transporte de anclas y Huella.
 5. Lectura a ciegas.
 6. Botón «Abrir en Revisar el poema» (ida y vuelta).
@@ -410,7 +436,7 @@ El Convivio es, en una frase, **un pull request para poemas, dentro de una comun
 - Mapa de oficio (se calcula después, cuando haya datos).
 - Marketplace con varios mentores.
 
-**Insertar en laboratoriodelpoeta.com:** una ruta propia (`/sala`) dentro del mismo sitio, que ya usa React; mejor que un `iframe`, porque comparte sesión, estilos y el modo noche.
+**Insertar en laboratoriodelpoeta.com:** una ruta propia dentro del mismo sitio, hoy `/convivio`, servida con redirección interna (decisiones 21 y 29).
 
 ---
 
@@ -1586,6 +1612,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 28 | Un cuadernillo para todos | Un solo cuadernillo para participantes (alumnos, miembros y quienes llegan por un espacio), con las diferencias en recuadros (§25). El piloto sigue siendo con el grupo de poesía (decisión 7). |
 | 29 | Cómo se sirve y cómo se entra | **Decidido con Grok (25 de diciembre de 2026).** La aplicación es una sola página alojada aparte; el sitio la sirve en `laboratoriodelpoeta.com/convivio` con una redirección interna, sin que cambie la dirección. Los datos viven en Supabase (base creada el 25 de diciembre). El ingreso es propio, por enlace al correo; no se usa la sesión del Campus, que es una puerta temporal y no una identidad. La lista de correos del Campus puede servir para saber quién está invitado. |
 | 30 | Qué Revisar el poema se conecta | **Cumplida el 25 de diciembre de 2026: el Convivio usa la nueva, en `/revisar/`, probada en el sitio real (§5.1).** Plan original: La definitiva es la versión nueva (rama `etapa-1`, hoy en `dwsk8m6zzy-cmyk.github.io/revisar-el-poema/`). Orden: la vieja de `/start#revisar` sigue conectada hasta que la nueva (1) se sirva dentro del sitio, en `/revisar`, con la misma redirección interna que `/convivio`, para que el poema no salga del dominio; (2) tenga la entrada y la vuelta de §5.1, con el cierre a `/convivio` y las estrofas intactas; (3) funcione para un alumno sin cuenta de Google; y (4) pase la prueba de ida y vuelta. Recién entonces el Convivio apunta a la nueva y la vieja queda privada, para uso de Lisandro. La nueva se trabaja en su propio chat; desde el del Convivio no se toca. |
+| 31 | Conversación sobre los comentarios | **25 de diciembre de 2026.** Cada intervención se puede responder, con un solo nivel de respuestas que heredan el ancla; se suman «¿Por qué?» (invita a explicar), «A mí también» (coincidencia discreta, sin ranking) y «Probalo» (responder con una enmienda). Está en la maqueta y en `supabase/02-conversacion.sql` (§1.7). |
 
 ### 22.2 Preguntas abiertas
 
