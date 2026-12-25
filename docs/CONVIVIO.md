@@ -37,4 +37,4 @@ El botón «Volver al Convivio» (en el teléfono, «Convivio») aparece solo co
 - Hay que servir la carpeta entera: `/revisar/` y todo lo que cuelga de ella (`/revisar/js/…`, `/revisar/css/…`, `/revisar/fonts/…`, `/revisar/img/…`).
 - Conviene enlazar con la barra final (`/revisar/`). Si se entra por `/revisar`, la página se recarga sola con la barra, conservando el `#`.
 - Al servirse en laboratoriodelpoeta.com, los poemas guardados en la dirección de GitHub no aparecen ahí (cada dirección tiene su propio almacenamiento del navegador): se pasan con «Copia de todo» en la Biblioteca o con Drive.
-- Drive solo funciona en una dirección autorizada en Google Cloud: para usarlo en laboratoriodelpoeta.com hay que agregar ese origen al identificador de cliente y a la restricción de la clave del selector.
+- Drive: desde el 25-12-2026, https://laboratoriodelpoeta.com está autorizada en Google Cloud (origen del identificador de cliente y restricción de la clave del selector), además de la dirección de GitHub.
