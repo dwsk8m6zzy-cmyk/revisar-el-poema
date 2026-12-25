@@ -34,15 +34,15 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 ### 4.1 Antes de construir
 
 - [x] Decidir dónde vive El Convivio: **ruta `/convivio`** dentro del sitio, confirmada el 19 de diciembre de 2026 (modelo, §22.1, decisión 21).
-- [ ] Preguntarle a Grok cómo se sirve `/convivio`: desde una aplicación alojada aparte o integrando código en el sitio (modelo, §5.1). Texto para copiar:
+- [x] Preguntarle a Grok cómo se sirve `/convivio` (respondió el 25 de diciembre de 2026: aplicación alojada aparte, servida en `/convivio` con redirección interna; ver modelo, §5.1 y decisión 29): desde una aplicación alojada aparte o integrando código en el sitio (modelo, §5.1). Texto para copiar:
 
   > Para la ruta /convivio: ¿el sitio puede servir esa ruta desde una aplicación alojada aparte (redirección interna o proxy, de modo que el navegador siga viendo laboratoriodelpoeta.com/convivio), o preferís que te entregue el código para integrarlo dentro del sitio? Si es lo segundo, ¿en qué forma lo necesitás (componentes React, una página HTML, otra)? ¿Y la sala puede usar la misma cuenta del Campus, o conviene un ingreso propio por enlace al correo?
 - [x] Crear el proyecto en Supabase, con ingreso por correo y la dirección del sitio `https://laboratoriodelpoeta.com/convivio`.
 - [x] Crear la base de datos: se pegó `supabase/01-esquema.sql` en el SQL Editor (25 de diciembre de 2026). Si hiciera falta repetirlo, se puede correr de nuevo sin perder datos.
 - [x] Pasarle a Claude la clave pública del proyecto (está en `supabase/conexion.md`). La clave secreta nunca se comparte.
 - [x] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1). Grok informa que lo agregó el 19 de diciembre de 2026.
-- [ ] Publicar el cambio en el sitio y volver a probarlo: al 19 de diciembre, en el sitio publicado todavía no aparece.
-- [ ] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (modelo, §5.1, «Un ajuste de seguridad pendiente»).
+- [ ] Publicar el sitio desde Grok (el cambio de Revisar el poema y el cierre del botón ya están en la copia de trabajo) y avisarle a Claude para volver a probarlo.
+- [x] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (hecho en la copia de trabajo el 25 de diciembre de 2026; se activa al publicar) (modelo, §5.1, «Un ajuste de seguridad pendiente»).
 - [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
 
 ### 4.2 Aprobar un espacio institucional
