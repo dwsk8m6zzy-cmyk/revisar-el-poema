@@ -41,7 +41,8 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Crear la base de datos: se pegó `supabase/01-esquema.sql` en el SQL Editor (25 de diciembre de 2026). Si hiciera falta repetirlo, se puede correr de nuevo sin perder datos.
 - [x] Pasarle a Claude la clave pública del proyecto (está en `supabase/conexion.md`). La clave secreta nunca se comparte.
 - [x] Pasarle a Grok el pedido para que Revisar el poema reciba y devuelva poemas (modelo, §5.1). Grok informa que lo agregó el 19 de diciembre de 2026.
-- [ ] Publicar el sitio desde Grok (el cambio de Revisar el poema y el cierre del botón ya están en la copia de trabajo) y avisarle a Claude para volver a probarlo.
+- [x] Publicar el sitio desde Grok y volver a probarlo (25 de diciembre de 2026: la ida, la vuelta y el cierre del botón funcionan en el sitio publicado).
+- [ ] Pedirle a Grok que la vuelta conserve el renglón en blanco entre estrofas (modelo, §5.1, verificación del 25 de diciembre).
 - [x] Pedirle a Grok que `volver` acepte solo direcciones que empiecen con `/convivio` (hecho en la copia de trabajo el 25 de diciembre de 2026; se activa al publicar) (modelo, §5.1, «Un ajuste de seguridad pendiente»).
 - [ ] Revisión legal breve de las condiciones de uso (modelo, §20 y §22.1, decisión 17).
 
