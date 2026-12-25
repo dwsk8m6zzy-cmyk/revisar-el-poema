@@ -86,12 +86,6 @@ export function capturar(cont) {
     const c = el.classList.contains('esfera') ? cs.getPropertyValue('--c').trim() : cs.backgroundColor;
     prims.push({ k: 'rect', ...R(el.getBoundingClientRect()), c, redondo: true, a: opacidad(el, cont) });
   }
-  for (const el of cont.querySelectorAll('.crot')) {
-    const cs = getComputedStyle(el);
-    if (!visible(cs)) continue;
-    const bg = cs.backgroundColor;
-    if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) prims.push({ k: 'rect', ...R(el.getBoundingClientRect()), c: '#ffffff' });
-  }
   // reglas: los bordes de arriba de la leyenda y de las isotopías
   for (const el of cont.querySelectorAll('.leyenda, .isotopias, .notas')) {
     const cs = getComputedStyle(el);
@@ -143,6 +137,14 @@ export function capturar(cont) {
       const r = R(el.getBoundingClientRect());
       prims.push({ k: 'text', x: r.x, base: r.y + r.h * 0.8, t: el.textContent, f: fuente(cs), s: r.h * 0.8, c: cs.fill, a: opacidad(el, cont) });
     }
+  }
+
+  // 3b. el fondo de los rótulos de concepto, encima de las líneas de los recuadros (como en pantalla), debajo de su texto
+  for (const el of cont.querySelectorAll('.crot')) {
+    const cs = getComputedStyle(el);
+    if (!visible(cs)) continue;
+    const bg = cs.backgroundColor;
+    if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) prims.push({ k: 'rect', ...R(el.getBoundingClientRect()), c: '#ffffff' });
   }
 
   // 4. texto: palabra por palabra, donde está y con su letra
