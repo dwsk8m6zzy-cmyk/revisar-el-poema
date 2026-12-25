@@ -247,6 +247,9 @@ function intencionHTML(i) {
  * @param {object} [o]
  * @param {string} [o.fuentes]  carpeta de las fuentes, relativa al HTML
  */
+/** La línea bajo el título: alumno, modalidad, avance y fecha (como pedía la vieja: alumno, versión, fecha). */
+export const subtitulo = (E) => [E.alumno, E.modalidad || 'Mentoría individual', E.avance, E.fechaTexto].filter(Boolean).join(' · ');
+
 export function entregaHTML(E, { fuentes = 'fonts/', editable = false } = {}) {
   EDITABLE = editable;
   EN_CURSO = E;
@@ -362,7 +365,7 @@ table.dec td.op{white-space:nowrap;color:var(--k-gris)}
 </style></head><body>
 
 <main class="hoja">
-<header><h1>Devolución de «${esc(E.titulo)}»</h1><p class="sub">${esc(E.modalidad || 'Mentoría individual')}${E.fechaTexto ? ` · ${esc(E.fechaTexto)}` : ''}</p></header>
+<header><h1>Devolución de «${esc(E.titulo)}»</h1><p class="sub">${esc(subtitulo(E))}</p></header>
 ${intencionHTML(E.intencion)}
 ${lectura || EDITABLE ? `<section class="bloque-i"><h2>Lectura devuelta</h2><p class="lectura">${lecturaHTML(E.lectura)}</p><p class="firma">${ed('mentor', E.mentor || '', 'Tu nombre')}</p></section>` : ''}
 ${R.conservar.length + R.explorar.length + R.reparar.length ? `<section class="bloque-i"><h2>Lo que se puso de relieve</h2><div class="cajas">${col('c', 'Conservar', R.conservar)}${col('e', 'Explorar', R.explorar)}${col('r', 'Reparar', R.reparar)}</div></section>` : ''}

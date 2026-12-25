@@ -585,3 +585,9 @@ Decidido por la persona: por ahora las fichas las hace solo el mentor; el índic
 ## El Convivio: entrada y vuelta por el # (25-12-2026)
 
 Contrato completo en `docs/CONVIVIO.md`. Recibe `#poema=…&volver=/convivio/…`, abre el poema en la Biblioteca sin cuenta y muestra «Volver al Convivio» solo si la vuelta es una ruta del sitio que empieza por `/convivio`. Devuelve `version` con las estrofas y la sangría intactas, y `marcas` en el formato de la vieja. La vuelta se recuerda por pestaña (sessionStorage) junto con el poema, así sobrevive a recargar. En el teléfono, mientras está abierto un poema del Convivio, se esconden las flechas de la Biblioteca y el estado de Drive para que entre la barra. Si se entra por una carpeta sin barra final (`/revisar`), la página se recarga con la barra para que las rutas relativas encuentren sus archivos.
+
+## Puntero con estela y datos de la devolución (25-12-2026)
+
+- **Puntero** (barra lateral en iPad y computadora; «Más» en el teléfono): una capa sobre el poema que dibuja una estela roja que se borra sola en menos de un segundo, para señalar en clase. No escribe nada en el poema ni selecciona. Con dos dedos desplaza; con el mouse o el lápiz la estela sigue también sin apretar (sirve con un proyector). La capa se recorta para no tapar nunca las barras. Escape o el mismo botón lo apagan. `js/puntero.js`.
+- **Devolución**: la línea bajo el título lleva alumno, modalidad, avance y fecha («Ana Pérez · Mentoría individual · avance 2 · 25 de diciembre de 2026»), como pedía la vieja (alumno, número de versión, fecha). El nombre del mentor sigue en la firma.
+- **Pantallas bajas** (alto hasta 900 px, fuera del teléfono): la barra lateral se compacta y los botones de uso ocasional (letra, Noche, Puntero, Restaurar) quedan con su ícono solo, para que Deshacer y Rehacer entren siempre.

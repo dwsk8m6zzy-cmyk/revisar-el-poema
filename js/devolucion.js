@@ -184,6 +184,7 @@ export function datosEntrega(doc, { mentor = '', fecha, previos = [], version = 
   const cambio = notasAuto.length > 0;
   return {
     titulo: doc.title || 'Sin título',
+    alumno: (doc.author || '').trim(),
     modalidad: ed.modalidad || 'Mentoría individual',
     fecha: hoy,
     fechaTexto: fechaLarga(hoy),

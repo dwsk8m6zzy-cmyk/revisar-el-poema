@@ -31,9 +31,11 @@ import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
 import * as CV from './convivio.js';
+import { crearPuntero } from './puntero.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
+const puntero = crearPuntero(main, { evitar: () => [$('#rail'), document.querySelector('.top')], alCambiar: (si) => $('#puntero').setAttribute('aria-pressed', String(si)) });
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
@@ -91,7 +93,7 @@ function menuMas() {
   const previo = document.querySelector('.rail-mas');
   const b = $('#masRail');
   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const items = [['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['restore', t('restaurar'), true]];
+  const items = [['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
     const orig = $('#' + id);
     const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));
@@ -124,7 +126,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -145,6 +147,7 @@ async function showStart(tipo = ui.tipo) {
   app.classList.add('norail');
   $('#rail').hidden = true;
   $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = true;
+  puntero.poner(false);
   document.body.classList.remove('con-convivio');
   cerrarClase();
   $('#title').textContent = t('biblioteca');
@@ -2220,6 +2223,7 @@ function wire() {
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!hist) return; if (dividida() !== !!main.querySelector('.final-dividida')) draw(); else { superpuestos(hist.doc); glosar(); ubicarSelbar(); } }, 120); });
   document.fonts?.ready.then(() => { if (hist) superpuestos(hist.doc); });
   $('#night').onclick = () => setNight(!ui.night);
+  $('#puntero').onclick = () => { const si = !puntero.activo(); puntero.poner(si); if (si) toast(t('punteroAyuda')); };
   $('#smaller').onclick = () => setSize(ui.size - 1);
   $('#bigger').onclick = () => setSize(ui.size + 1);
   // en el teléfono no entran trece botones: los de uso ocasional van en «Más», que se abre sobre la barra

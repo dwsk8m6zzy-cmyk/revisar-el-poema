@@ -8,7 +8,7 @@
 // Módulo puro: recibe pdf-lib, fontkit y los bytes de las fuentes, y devuelve los
 // bytes del PDF. En el navegador los carga cargarPDF(); en las pruebas, Node.
 
-import { plan, bloqueInfo, rotuloBloque, concienciaDe, MOMENTOS, INTENCION, AYUDA, DIR, SIGNO } from './entrega.js';
+import { subtitulo, plan, bloqueInfo, rotuloBloque, concienciaDe, MOMENTOS, INTENCION, AYUDA, DIR, SIGNO } from './entrega.js';
 
 const CM = 72 / 2.54;
 const A4 = [595.28, 841.89];
@@ -241,7 +241,7 @@ function paginaDevolucion(Z, E, P) {
   let c = { p, y: p.y0 };
   c = Z.parrafo(c, [{ t: `Devolución de «${E.titulo}»`, f: 'lm', s: 17 }], { x: X, w: W, lh: 21, align: 'center' });
   c.y -= 10;
-  c = Z.parrafo(c, [{ t: `${E.modalidad || 'Mentoría individual'}${E.fechaTexto ? ` · ${E.fechaTexto}` : ''}`, f: 'lm', s: 10 }], { x: X, w: W, lh: 13, align: 'center' });
+  c = Z.parrafo(c, [{ t: subtitulo(E), f: 'lm', s: 10 }], { x: X, w: W, lh: 13, align: 'center' });
   const h2 = (t) => { c.y -= 22; c = Z.lugar(c, 60); c = Z.parrafo(c, [{ t, f: 'lm', s: 14 }], { x: X, w: W, lh: 17, align: 'center' }); c.y -= 12; };
 
   let i = E.intencion;

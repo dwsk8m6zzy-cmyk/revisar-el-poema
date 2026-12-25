@@ -199,7 +199,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   #devolucion { min-width: 36px; padding: 0 6px; }
   .top .primary { padding: 0 10px; }
   /* la barra de abajo: lo de uso ocasional va en «Más» */
-  .rail #smaller, .rail #bigger, .rail #night, .rail #restore { display: none; }
+  .rail #smaller, .rail #bigger, .rail #night, .rail #puntero, .rail #restore { display: none; }
   .rail { justify-content: space-between; overflow: hidden; }
   .rail button { flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; }
   .rail .sep { width: 1px; height: 24px; margin: 0 1px; align-self: center; }
@@ -742,4 +742,15 @@ body.enfoque .rail { display: none; }
   #alConvivio .largo { display: none; }
   /* con un poema del Convivio, en el teléfono no hacen falta las flechas de la Biblioteca ni el estado de Drive */
   .con-convivio .top .nav > .ib, .con-convivio .top .nav > .pos, .con-convivio #drive { display: none; }
+}
+
+/* Puntero con estela (js/puntero.js): una capa sobre el poema que no escribe nada */
+canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: crosshair; }
+
+/* Pantallas bajas (iPad acostado, computadora de 768 px): la barra lateral entra entera.
+   Los botones de uso ocasional quedan con su ícono solo (el nombre sigue en title). */
+@media (min-width: 641px) and (max-height: 900px) {
+  .rail button { padding: 4px 0; }
+  .rail .sep { margin: 2px auto; }
+  .rail #smaller span, .rail #bigger span, .rail #night span, .rail #puntero span, .rail #restore span { display: none; }
 }
