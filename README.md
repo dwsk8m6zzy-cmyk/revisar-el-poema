@@ -11,6 +11,11 @@ Espacio de conversación donde el poema es el objeto: comentarios anclados a pal
 | Procedimiento | [docs/piloto-procedimiento.md](docs/piloto-procedimiento.md) | etapas, de la maqueta a los espacios institucionales |
 | Cuadernillo | [docs/cuadernillo-participantes.md](docs/cuadernillo-participantes.md) (y su PDF) | alumnos, miembros y todos los que participan |
 | Cuadernillo | [docs/cuadernillo-docentes.md](docs/cuadernillo-docentes.md) | docentes e investigadores |
+| Condiciones | [docs/condiciones.md](docs/condiciones.md) | quienes entran al Convivio |
+
+## La aplicación
+
+[convivio/index.html](convivio/index.html): la versión del piloto, una sola página servida en `laboratoriodelpoeta.com/convivio`. Datos en Supabase ([supabase/](supabase/): `01-esquema.sql`, `02-conversacion.sql`, `conexion.md`). Modo de prueba con datos inventados: `/convivio/?demo`. Pruebas en [convivio/pruebas](convivio/pruebas).
 
 ## Maqueta
 

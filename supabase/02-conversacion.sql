@@ -1,8 +1,13 @@
 -- =====================================================================
--- El Convivio · Conversación sobre los comentarios (modelo, §1.8)
--- Respuestas de un solo nivel, «¿Por qué?» y «A mí también».
+-- El Convivio · Segunda parte
+-- Conversación sobre los comentarios (modelo, §1.7): respuestas de un solo nivel,
+-- «¿Por qué?» y «A mí también». Códigos de invitación. Administradores por correo.
 -- Se corre después de 01-esquema.sql. Se puede volver a correr.
 -- =====================================================================
+
+-- Códigos de invitación: con gen_random_uuid(), que es del núcleo de PostgreSQL
+-- y no depende de los permisos de una extensión.
+alter table public.invitaciones alter column codigo set default replace(gen_random_uuid()::text, '-', '');
 
 -- Una respuesta responde a un comentario, no a otra respuesta (un solo nivel),
 -- y hereda el ancla del comentario.
@@ -103,4 +108,21 @@ begin
   return new;
 end $$;
 
-select 'El Convivio: conversación sobre los comentarios lista' as resultado;
+-- Administradores: quien se registre con un correo de esta lista entra como administrador.
+-- La tabla no se expone a la aplicación (sin reglas de lectura). Los correos se cargan
+-- desde el SQL Editor, nunca desde este archivo, que es público.
+create table if not exists public.administradores (email text primary key);
+alter table public.administradores enable row level security;
+revoke all on public.administradores from anon, authenticated;
+
+create or replace function public.crear_perfil() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into perfiles (id, nombre, es_admin)
+  values (new.id, coalesce(split_part(new.email, '@', 1), ''),
+          exists (select 1 from administradores where lower(email) = lower(new.email)))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+select 'El Convivio: segunda parte lista' as resultado;

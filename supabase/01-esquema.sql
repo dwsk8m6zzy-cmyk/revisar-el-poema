@@ -45,7 +45,7 @@ create table if not exists public.miembros (
 );
 
 create table if not exists public.invitaciones (
-  codigo      text primary key default encode(gen_random_bytes(9), 'hex'),
+  codigo      text primary key default replace(gen_random_uuid()::text, '-', ''),
   grupo_id    uuid not null references public.grupos(id) on delete cascade,
   vence       timestamptz,
   usos_max    int check (usos_max is null or usos_max > 0),

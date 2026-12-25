@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>El Convivio · Laboratorio del Poeta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6da4a'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='700' text-anchor='middle' fill='%233a3a3c'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#8a8a8e;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--g2);background:#fff;border-radius:10px;padding:8px 12px;min-height:40px}
+button.pri,a.btn{background:var(--act);border:1px solid var(--act);color:#fff;font-weight:500}
+a.btn{display:inline-flex;align-items:center;border-radius:10px;padding:8px 12px;min-height:40px;text-decoration:none}
+button.link{border:0;background:none;padding:6px 0;min-height:32px;color:var(--mute);font-size:14px}
+button.link:hover,button.link.on{color:var(--ink)} button.link.on{font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+input,textarea,select{width:100%;border:1px solid var(--g3);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:600}
+h2{font-size:20px;margin:18px 0 8px;font-weight:600}
+p{margin:6px 0}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.brand{font-weight:600;text-decoration:none;white-space:nowrap}
+.crumb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.crumb a{text-decoration:none}
+.bell{position:relative;border:0;background:none;padding:6px;min-height:40px}
+.bell b{position:absolute;top:2px;right:0;background:var(--act);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;min-width:17px;text-align:center}
+.av{width:34px;height:34px;border-radius:50%;background:var(--g4);color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:15px;flex:none;object-fit:cover;border:0;padding:0;min-height:0}
+.av.s{width:24px;height:24px;font-size:12px}
+.av.l{width:72px;height:72px;font-size:28px}
+main{padding:12px 0 40px}
+.muted{color:var(--mute)} .small{font-size:14px} .tiny{font-size:12px}
+.card{border:1px solid var(--g2);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+.list a.card{display:block;text-decoration:none}
+.list a.card:hover{border-color:var(--g3)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--g2);margin:6px 0 10px;overflow-x:auto}
+.tabs a{padding:10px 0;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-color:var(--act);font-weight:500}
+.chip{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin:0 4px 2px 0;border:1px solid var(--g2);background:#fff;white-space:nowrap}
+.chip.anc{background:var(--yel2);border-color:transparent;cursor:pointer}
+.chip.ok{color:var(--ok)} .chip.no{color:var(--no)} .chip.st{background:var(--g1)}
+.poem-head{background:#fff;border-bottom:1px solid var(--g2);padding:10px 16px 8px;margin:0 -16px}
+@media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:56px;z-index:5;max-height:52vh;overflow:auto}}
+.poem-head h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:24px;margin:2px 0}
+.vers{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.vers button{min-height:32px;padding:3px 10px;font-size:14px}
+.vers button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.poem{font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.7;margin:8px 0}
+.poem .ln{display:flex;gap:10px}
+.poem .gap{height:.8em}
+.poem .vn{width:22px;flex:none;text-align:right;color:var(--g4);font-family:Outfit,sans-serif;font-size:12px;padding-top:6px;cursor:pointer;user-select:none}
+.poem .w{cursor:pointer;border-radius:3px;padding:0 1px}
+.poem .w.c{text-decoration:underline dotted var(--g4);text-underline-offset:4px}
+.poem .w.sel{background:var(--yel)}
+.poem .w.hl{background:var(--yel2)}
+.hint{font-size:13px;color:var(--mute)}
+.huella{font-size:14px;background:var(--g1);border-radius:10px;padding:8px 10px;margin:6px 0}
+.cm{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed var(--g2)}
+.cm .who{font-weight:600}
+.cm .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.reps{margin-top:6px;padding-left:10px;border-left:2px solid var(--g2)}
+.rep{display:flex;gap:8px;padding:6px 0;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
+.invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
+.composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
+.types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+.types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
+.types button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{min-height:44px;max-height:30vh}
+.send button{flex:none}
+.panel{border:1px solid var(--g3);border-radius:14px;padding:14px;margin:12px 0;background:var(--g1)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--act);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.person{border:1px solid var(--g2);border-radius:14px;padding:14px}
+.person .frase{font-family:Georgia,serif;font-style:italic;margin:8px 0}
+.cnt{font-size:12px;color:var(--g4);text-align:right}
+.center{min-height:70vh;display:grid;place-items:center}
+.box{max-width:420px;width:100%}
+.legal{max-height:46vh;overflow:auto;border:1px solid var(--g2);border-radius:12px;padding:6px 14px;font-size:14px;background:var(--g1)}
+.legal h3{font-size:15px;margin:12px 0 4px}
+.demo{background:var(--yel2);font-size:13px;text-align:center;padding:4px 8px}
+pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:#fff;border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;color:var(--ink)}
+.check input{width:20px;height:20px;flex:none;margin-top:2px}
+@media (min-width:700px){.poem{font-size:20px}h1{font-size:32px}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><p class="muted">Cargando El Convivio…</p></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+{
+/* =====================================================================
+   El Convivio · versión del piloto
+   Modelo: docs/modelo-conceptual.md · Base de datos: supabase/*.sql
+   ===================================================================== */
+const CFG = {
+  url: 'https://qhcxzomleozlwpvozsnx.supabase.co',
+  key: 'sb_publishable_hjl48EeYR-aJPfqhwVZlvQ_b-n6j54-',
+  base: '/convivio',
+  revisar: location.hostname === 'laboratoriodelpoeta.com' ? '/revisar/' : 'https://laboratoriodelpoeta.com/revisar/',
+  condiciones: '2027-01',
+};
+const BASE = CFG.base;
+const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('conv-demo') === '1';
+if (DEMO) sessionStorage.setItem('conv-demo', '1');
+
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nombreCorto = (n) => String(n || 'Alguien').split(' ')[0];
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3200); }
+function cuando(iso) {
+  const d = new Date(iso), hoy = new Date();
+  const h = d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  const dias = Math.round((new Date(hoy.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (dias === 0) return 'hoy ' + h;
+  if (dias === 1) return 'ayer ' + h;
+  return d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
+}
+/** El texto del poema, línea por línea: los versos se numeran desde 1; las líneas en blanco separan estrofas. */
+function lineas(texto) {
+  let n = 0;
+  return String(texto || '').replace(/\r/g, '').split('\n').map((t) => t.trim() === '' ? { blanco: true } : { t, n: ++n, ws: t.split(/\s+/).filter(Boolean) });
+}
+const versos = (texto) => lineas(texto).filter((l) => !l.blanco);
+const norm = (w) => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+function textoAncla(texto, c) {
+  const v = versos(texto)[c.verso - 1]; if (!v) return '';
+  const d = c.palabra_desde || 1, h = c.palabra_hasta || v.ws.length;
+  return v.ws.slice(d - 1, h).join(' ');
+}
+const TIPOS = {
+  funciona: ['Funciona', 'ok'], no_funciona: ['No funciona', 'no'], interesante: ['Interesante', ''],
+  pregunta: ['Pregunta', ''], explicacion: ['Explicar', ''], marca_herramienta: ['Revisar el poema', ''],
+  enmienda: ['Probalo', ''], respuesta: ['', ''],
+};
+const PIDE_POR_QUE = ['funciona', 'no_funciona', 'interesante'];
+function avatar(p, cls = '') {
+  p = p || {};
+  if (p.foto_url) return `<img class="av ${cls}" src="${esc(p.foto_url)}" alt="">`;
+  return `<span class="av ${cls}" aria-hidden="true">${esc((p.nombre || '?').trim()[0] || '?').toUpperCase()}</span>`;
+}
+
+/* =====================================================================
+   Datos: Supabase (real) o demostración (en el navegador, sin tocar nada)
+   ===================================================================== */
+function apiSupabase() {
+  const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  let yo = null;
+  return {
+    demo: false,
+    async session() { const { data } = await sb.auth.getSession(); yo = data.session?.user || null; return yo; },
+    onAuth(cb) { sb.auth.onAuthStateChange((_e, s) => { yo = s?.user || null; cb(yo); }); },
+    async entrar(email) {
+      const redirect = location.origin + location.pathname;
+      ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } }));
+    },
+    async verificarCodigo(email, token) { ok(await sb.auth.verifyOtp({ email, token, type: 'email' })); return this.session(); },
+    async salir() { await sb.auth.signOut(); },
+    yo: () => yo,
+    async perfil() { return ok(await sb.from('perfiles').select('*').eq('id', yo.id).single()); },
+    async guardarPerfil(c) { ok(await sb.from('perfiles').update(c).eq('id', yo.id)); },
+    async subirFoto(blob) {
+      const path = `${yo.id}/foto.jpg`;
+      ok(await sb.storage.from('fotos').upload(path, blob, { upsert: true, contentType: 'image/jpeg' }));
+      return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+    },
+    async grupos() {
+      const d = ok(await sb.from('miembros').select('rol, grupos(id,nombre,descripcion)').eq('usuario_id', yo.id));
+      return d.filter((x) => x.grupos).map((x) => ({ ...x.grupos, rol: x.rol }));
+    },
+    async grupo(id) { return ok(await sb.from('grupos').select('*').eq('id', id).single()); },
+    async crearGrupo(nombre, descripcion) { return ok(await sb.rpc('crear_grupo', { p_nombre: nombre, p_descripcion: descripcion || null })); },
+    async miembros(g) { return ok(await sb.from('miembros').select('rol, unido_en, perfiles!miembros_usuario_id_fkey(id,nombre,foto_url,frase,micro,espera)').eq('grupo_id', g).order('unido_en')); },
+    async invitar(g) {
+      const vence = new Date(Date.now() + 30 * 864e5).toISOString();
+      return ok(await sb.from('invitaciones').insert({ grupo_id: g, creado_por: yo.id, vence }).select('codigo').single()).codigo;
+    },
+    async usarInvitacion(codigo) { return ok(await sb.rpc('usar_invitacion', { p_codigo: codigo })); },
+    async poemas(g) {
+      const d = ok(await sb.from('poemas').select('id,titulo,autor,creado_en,reservado, perfiles!poemas_autor_fkey(nombre,foto_url), versiones(numero,texto,creado_en), comentarios(count)').eq('grupo_id', g).order('creado_en', { ascending: false }));
+      return d.map((p) => {
+        const vs = (p.versiones || []).sort((a, b) => a.numero - b.numero);
+        return { ...p, autorPerfil: p.perfiles, nVersiones: vs.length, ultima: vs[vs.length - 1], nComentarios: p.comentarios?.[0]?.count || 0 };
+      });
+    },
+    async poema(id) {
+      const p = ok(await sb.from('poemas').select('*, perfiles!poemas_autor_fkey(id,nombre,foto_url)').eq('id', id).single());
+      const vs = ok(await sb.from('versiones').select('*').eq('poema_id', id).order('numero'));
+      const cs = ok(await sb.from('comentarios').select('*, perfiles!comentarios_autor_fkey(id,nombre,foto_url)').eq('poema_id', id).order('creado_en'));
+      const rs = cs.length ? ok(await sb.from('reacciones').select('*').in('comentario_id', cs.map((c) => c.id))) : [];
+      return { poema: { ...p, autorPerfil: p.perfiles }, versiones: vs, comentarios: cs.map((c) => ({ ...c, autorPerfil: c.perfiles })), reacciones: rs };
+    },
+    async subirPoema(g, titulo, texto, reservado) {
+      const p = ok(await sb.from('poemas').insert({ grupo_id: g, autor: yo.id, titulo, reservado }).select('id').single());
+      ok(await sb.from('versiones').insert({ poema_id: p.id, numero: 1, texto, origen: 'autor' }));
+      return p.id;
+    },
+    async nuevaVersion(poemaId, numero, texto, huella, origen) { ok(await sb.from('versiones').insert({ poema_id: poemaId, numero, texto, huella, origen })); },
+    async comentar(c) { return ok(await sb.from('comentarios').insert({ ...c, autor: yo.id }).select('id').single()).id; },
+    async comentarVarios(cs) { ok(await sb.from('comentarios').insert(cs.map((c) => ({ ...c, autor: yo.id })))); },
+    async estadoComentario(id, estado) { ok(await sb.from('comentarios').update({ estado }).eq('id', id)); },
+    async borrarComentario(id) { ok(await sb.from('comentarios').delete().eq('id', id)); },
+    async reaccionar(cid, tipo, on) {
+      if (on) ok(await sb.from('reacciones').insert({ comentario_id: cid, usuario_id: yo.id, tipo }));
+      else ok(await sb.from('reacciones').delete().match({ comentario_id: cid, usuario_id: yo.id, tipo }));
+    },
+    async borrarPoema(id) { ok(await sb.from('poemas').delete().eq('id', id)); },
+    async convites(g) {
+      return ok(await sb.from('convites').select('*, perfiles!convites_autor_fkey(id,nombre,foto_url), convite_respuestas(usuario_id,horarios, perfiles!convite_respuestas_usuario_id_fkey(nombre))').eq('grupo_id', g).order('creado_en', { ascending: false }))
+        .map((c) => ({ ...c, autorPerfil: c.perfiles, respuestas: c.convite_respuestas || [] }));
+    },
+    async crearConvite(c) { ok(await sb.from('convites').insert({ ...c, autor: yo.id })); },
+    async sumarse(cid, horarios) { ok(await sb.from('convite_respuestas').upsert({ convite_id: cid, usuario_id: yo.id, horarios })); },
+    async retirarse(cid) { ok(await sb.from('convite_respuestas').delete().match({ convite_id: cid, usuario_id: yo.id })); },
+    async estadoConvite(id, estado) { ok(await sb.from('convites').update({ estado }).eq('id', id)); },
+    async avisos() { return ok(await sb.from('avisos').select('*').eq('usuario_id', yo.id).order('creado_en', { ascending: false }).limit(50)); },
+    async leerAviso(id) { ok(await sb.from('avisos').update({ leido: true }).eq('id', id)); },
+    async leerTodos() { ok(await sb.from('avisos').update({ leido: true }).eq('usuario_id', yo.id).eq('leido', false)); },
+  };
+}
+
+function apiDemo() {
+  const KEY = 'conv-demo-datos';
+  const ahora = Date.now(), hace = (h) => new Date(ahora - h * 36e5).toISOString();
+  const id = () => Math.random().toString(36).slice(2, 10);
+  const semilla = () => ({
+    perfiles: [
+      { id: 'yo', nombre: 'Ana Ruiz', frase: 'Escribo de noche, cuando la casa calla.', micro: 'Profesora de música. Escribo poemas cortos desde hace dos años.', espera: 'Aprender a cortar el verso.', es_admin: false, condiciones_aceptadas: null },
+      { id: 'luis', nombre: 'Luis Ferrer', frase: 'El río no tiene nombre.', micro: 'Ingeniero. Leo a Juarroz y a Pizarnik.', espera: 'Lectores atentos.' },
+      { id: 'lis', nombre: 'Lisandro Gallardón', frase: 'El poema se discute antes de llegar a la Mesa.', micro: 'Poeta y mentor. Coordina el Laboratorio del Poeta.', espera: 'Que cada uno encuentre su próximo poema.' },
+    ],
+    grupos: [{ id: 'g1', nombre: 'Grupo de poesía (ejemplo)', descripcion: 'Un grupo de prueba con datos inventados.' }],
+    miembros: [{ grupo_id: 'g1', usuario_id: 'lis', rol: 'coordinador', unido_en: hace(300) }, { grupo_id: 'g1', usuario_id: 'luis', rol: 'participante', unido_en: hace(200) }, { grupo_id: 'g1', usuario_id: 'yo', rol: 'participante', unido_en: hace(100) }],
+    poemas: [
+      { id: 'p1', grupo_id: 'g1', autor: 'yo', titulo: 'Lámpara', reservado: false, creado_en: hace(70) },
+      { id: 'p2', grupo_id: 'g1', autor: 'luis', titulo: 'El río de abajo', reservado: false, creado_en: hace(30) },
+    ],
+    versiones: [
+      { id: 'v1', poema_id: 'p1', numero: 1, texto: 'Brillando en mi habitación\nMística melodía de tu piel\nAntorcha hecha caricia\n\n¿Hacia dónde va el amor\ncuando los cuerpos gritan?', huella: null, origen: 'autor', creado_en: hace(70) },
+      { id: 'v2', poema_id: 'p1', numero: 2, texto: 'Brilla en mi habitación,\nla lámpara de tu piel.\n\n¿Hacia dónde va el amor\ncuando los cuerpos gritan?', huella: '«Melodía» no se filma. Una lámpara, sí.', origen: 'autor', creado_en: hace(40) },
+      { id: 'v3', poema_id: 'p2', numero: 1, texto: 'El río de abajo no tiene nombre,\nlo nombran las piedras\ncuando el agua se va.\n\nYo bajo cada tarde\na escuchar cómo se olvida.', huella: null, origen: 'autor', creado_en: hace(30) },
+    ],
+    comentarios: [
+      { id: 'c1', poema_id: 'p1', version_num: 1, autor: 'luis', tipo: 'no_funciona', verso: 2, palabra_desde: 1, palabra_hasta: 2, cuerpo: '«Mística melodía» no la veo. Es un adjetivo sobre un sonido.', estado: 'resuelto', responde_a: null, creado_en: hace(60) },
+      { id: 'c2', poema_id: 'p1', version_num: 1, autor: 'yo', tipo: 'respuesta', verso: 2, palabra_desde: 1, palabra_hasta: 2, cuerpo: 'Tenés razón: la quería musical, pero no se ve nada.', estado: 'vivo', responde_a: 'c1', creado_en: hace(58) },
+      { id: 'c3', poema_id: 'p1', version_num: 2, autor: 'luis', tipo: 'funciona', verso: 2, palabra_desde: 2, palabra_hasta: 2, cuerpo: 'Ahora se ve. La piel encendida.', estado: 'vivo', responde_a: null, creado_en: hace(30) },
+      { id: 'c4', poema_id: 'p1', version_num: 2, autor: 'luis', tipo: 'pregunta', verso: 4, palabra_desde: 3, palabra_hasta: 4, cuerpo: '¿Los cuerpos «gritan»? Me saca de la luz del principio.', estado: 'vivo', responde_a: null, creado_en: hace(29) },
+      { id: 'c5', poema_id: 'p1', version_num: 2, autor: 'lis', tipo: 'funciona', verso: 1, palabra_desde: 1, palabra_hasta: 1, cuerpo: '', estado: 'vivo', responde_a: null, creado_en: hace(20) },
+      { id: 'c6', poema_id: 'p2', version_num: 1, autor: 'yo', tipo: 'funciona', verso: 5, palabra_desde: 3, palabra_hasta: 4, cuerpo: 'Me gusta el final.', estado: 'vivo', responde_a: null, creado_en: hace(10) },
+    ],
+    reacciones: [{ comentario_id: 'c1', usuario_id: 'lis', tipo: 'coincido' }, { comentario_id: 'c6', usuario_id: 'luis', tipo: 'por_que' }],
+    convites: [{ id: 'k1', grupo_id: 'g1', autor: 'luis', proposito: 'Revisión recíproca', descripcion: 'Leemos un poema de cada uno y nos devolvemos tres señales.', cupo: 2, modalidad: 'En vivo por video', frecuencia: 'Una sola vez', horarios: ['Martes 19 h', 'Jueves 20 h'], estado: 'abierto', creado_en: hace(5) }],
+    convite_respuestas: [],
+    avisos: [{ id: 'a1', usuario_id: 'yo', tipo: 'por_que', texto: 'Luis quiere saber por qué', enlace: BASE + '/h/p2', leido: false, creado_en: hace(9) }],
+    invitaciones: [],
+  });
+  let D; try { D = JSON.parse(localStorage.getItem(KEY)) || semilla(); } catch (e) { D = semilla(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  const pf = (u) => D.perfiles.find((p) => p.id === u);
+  const yoId = 'yo';
+  const avisar = (u, tipo, texto, enlace) => { if (u && u !== yoId) D.avisos.push({ id: id(), usuario_id: u, tipo, texto, enlace, leido: false, creado_en: new Date().toISOString() }); };
+  const t = (x) => Promise.resolve(JSON.parse(JSON.stringify(x)));
+  return {
+    demo: true,
+    reiniciar() { localStorage.removeItem(KEY); D = semilla(); },
+    async session() { return { id: yoId, email: 'ana@ejemplo.com' }; },
+    onAuth() {},
+    async entrar() {}, async verificarCodigo() { return { id: yoId }; },
+    async salir() { sessionStorage.removeItem('conv-demo'); },
+    yo: () => ({ id: yoId }),
+    perfil: () => t(pf(yoId)),
+    async guardarPerfil(c) { Object.assign(pf(yoId), c); save(); },
+    async subirFoto(blob) { return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
+    grupos: () => t(D.miembros.filter((m) => m.usuario_id === yoId).map((m) => ({ ...D.grupos.find((g) => g.id === m.grupo_id), rol: m.rol }))),
+    grupo: (g) => t(D.grupos.find((x) => x.id === g)),
+    async crearGrupo(nombre, descripcion) { const g = { id: id(), nombre, descripcion }; D.grupos.push(g); D.miembros.push({ grupo_id: g.id, usuario_id: yoId, rol: 'coordinador', unido_en: new Date().toISOString() }); save(); return g.id; },
+    miembros: (g) => t(D.miembros.filter((m) => m.grupo_id === g).map((m) => ({ rol: m.rol, unido_en: m.unido_en, perfiles: pf(m.usuario_id) }))),
+    async invitar(g) { const c = id() + id(); D.invitaciones.push({ codigo: c, grupo_id: g }); save(); return c; },
+    async usarInvitacion(c) { const i = D.invitaciones.find((x) => x.codigo === c); if (!i) throw new Error('El enlace no es válido'); return i.grupo_id; },
+    poemas: (g) => t(D.poemas.filter((p) => p.grupo_id === g).sort((a, b) => b.creado_en.localeCompare(a.creado_en)).map((p) => {
+      const vs = D.versiones.filter((v) => v.poema_id === p.id).sort((a, b) => a.numero - b.numero);
+      return { ...p, autorPerfil: pf(p.autor), nVersiones: vs.length, ultima: vs[vs.length - 1], nComentarios: D.comentarios.filter((c) => c.poema_id === p.id).length };
+    })),
+    poema(pid) {
+      const p = D.poemas.find((x) => x.id === pid); if (!p) return Promise.reject(new Error('No se encontró el poema'));
+      const cs = D.comentarios.filter((c) => c.poema_id === pid).sort((a, b) => a.creado_en.localeCompare(b.creado_en));
+      return t({ poema: { ...p, autorPerfil: pf(p.autor) }, versiones: D.versiones.filter((v) => v.poema_id === pid).sort((a, b) => a.numero - b.numero), comentarios: cs.map((c) => ({ ...c, autorPerfil: pf(c.autor) })), reacciones: D.reacciones.filter((r) => cs.some((c) => c.id === r.comentario_id)) });
+    },
+    async subirPoema(g, titulo, texto, reservado) { const p = { id: id(), grupo_id: g, autor: yoId, titulo, reservado, creado_en: new Date().toISOString() }; D.poemas.push(p); D.versiones.push({ id: id(), poema_id: p.id, numero: 1, texto, huella: null, origen: 'autor', creado_en: p.creado_en }); save(); return p.id; },
+    async nuevaVersion(pid, numero, texto, huella, origen) { D.versiones.push({ id: id(), poema_id: pid, numero, texto, huella, origen, creado_en: new Date().toISOString() }); save(); },
+    async comentar(c) {
+      const n = { id: id(), estado: 'vivo', responde_a: null, creado_en: new Date().toISOString(), ...c, autor: yoId };
+      if (n.responde_a) { const pa = D.comentarios.find((x) => x.id === n.responde_a); Object.assign(n, { version_num: pa.version_num, verso: pa.verso, palabra_desde: pa.palabra_desde, palabra_hasta: pa.palabra_hasta }); avisar(pa.autor, 'comentario', 'Respondieron tu comentario', BASE + '/h/' + n.poema_id); }
+      else avisar(D.poemas.find((p) => p.id === n.poema_id).autor, 'comentario', 'Nuevo comentario', BASE + '/h/' + n.poema_id);
+      D.comentarios.push(n); save(); return n.id;
+    },
+    async comentarVarios(cs) { for (const c of cs) await this.comentar(c); },
+    async estadoComentario(cid, estado) { D.comentarios.find((c) => c.id === cid).estado = estado; save(); },
+    async borrarComentario(cid) { D.comentarios = D.comentarios.filter((c) => c.id !== cid && c.responde_a !== cid); save(); },
+    async reaccionar(cid, tipo, on) {
+      D.reacciones = D.reacciones.filter((r) => !(r.comentario_id === cid && r.usuario_id === yoId && r.tipo === tipo));
+      if (on) { D.reacciones.push({ comentario_id: cid, usuario_id: yoId, tipo }); if (tipo === 'por_que') avisar(D.comentarios.find((c) => c.id === cid).autor, 'por_que', 'Ana quiere saber por qué', BASE + '/h/' + D.comentarios.find((c) => c.id === cid).poema_id); }
+      save();
+    },
+    async borrarPoema(pid) { D.poemas = D.poemas.filter((p) => p.id !== pid); save(); },
+    convites: (g) => t(D.convites.filter((c) => c.grupo_id === g).sort((a, b) => b.creado_en.localeCompare(a.creado_en)).map((c) => ({ ...c, autorPerfil: pf(c.autor), respuestas: D.convite_respuestas.filter((r) => r.convite_id === c.id).map((r) => ({ ...r, perfiles: pf(r.usuario_id) })) }))),
+    async crearConvite(c) { D.convites.push({ id: id(), estado: 'abierto', creado_en: new Date().toISOString(), ...c, autor: yoId }); save(); },
+    async sumarse(cid, horarios) { D.convite_respuestas = D.convite_respuestas.filter((r) => !(r.convite_id === cid && r.usuario_id === yoId)); D.convite_respuestas.push({ convite_id: cid, usuario_id: yoId, horarios }); save(); },
+    async retirarse(cid) { D.convite_respuestas = D.convite_respuestas.filter((r) => !(r.convite_id === cid && r.usuario_id === yoId)); save(); },
+    async estadoConvite(cid, estado) { D.convites.find((c) => c.id === cid).estado = estado; save(); },
+    avisos: () => t(D.avisos.filter((a) => a.usuario_id === yoId).sort((a, b) => b.creado_en.localeCompare(a.creado_en))),
+    async leerAviso(aid) { const a = D.avisos.find((x) => x.id === aid); if (a) a.leido = true; save(); },
+    async leerTodos() { D.avisos.forEach((a) => { if (a.usuario_id === yoId) a.leido = true; }); save(); },
+  };
+}
+
+let api;
+try { api = DEMO || !window.supabase ? apiDemo() : apiSupabase(); }
+catch (e) { api = apiDemo(); }
+if (!DEMO && !window.supabase) console.warn('No cargó la biblioteca de Supabase: modo de prueba.');
+
+/* =====================================================================
+   Estado y navegación
+   ===================================================================== */
+const S = { yo: null, perfil: null, grupos: [], avisos: [], h: null, cache: {} };
+const app = $('#app');
+function ruta() {
+  let p = location.pathname;
+  if (p.startsWith(BASE)) p = p.slice(BASE.length);
+  return p.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+}
+function ir(path, reemplazar) {
+  const url = BASE + (path ? '/' + path : '/') + (DEMO ? '?demo' : '');
+  if (reemplazar) history.replaceState(null, '', url); else history.pushState(null, '', url);
+  render();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-ir]');
+  if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); ir(a.dataset.ir);
+});
+addEventListener('popstate', () => render());
+const enlace = (path) => `href="${BASE}/${path}${DEMO ? '?demo' : ''}" data-ir="${path}"`;
+
+function marco(contenido, crumb = '') {
+  const sinLeer = S.avisos.filter((a) => !a.leido).length;
+  return `${api.demo ? `<div class="demo">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
+  <header class="top"><div class="wrap">
+    <a class="brand" ${enlace('')}>El Convivio</a>
+    <span class="crumb">${crumb}</span>
+    <button class="bell" id="bell" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
+    <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
+  </div></header>
+  <main class="wrap">${contenido}</main>`;
+}
+function ligarMarco() {
+  const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
+  const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
+  const rd = $('#reiniciarDemo'); if (rd) rd.onclick = (e) => { e.preventDefault(); api.reiniciar(); location.reload(); };
+}
+function error(e) { console.error(e); toast(e?.message ? 'No se pudo: ' + e.message : 'Algo no funcionó. Probá de nuevo.'); }
+
+/* =====================================================================
+   Pantallas
+   ===================================================================== */
+async function render() {
+  try {
+    if (!S.yo) { pantallaEntrar(); return; }
+    if (!S.perfil) S.perfil = await api.perfil();
+    if (!S.perfil.condiciones_aceptadas) { pantallaCondiciones(); return; }
+    const r = ruta();
+    if (r[0] === 'i' && r[1]) { await entrarConInvitacion(r[1]); return; }
+    const pend = localStorage.getItem('conv-invitacion');
+    if (pend) { localStorage.removeItem('conv-invitacion'); await entrarConInvitacion(pend); return; }
+    refrescarAvisos();
+    if (r[0] === 'h' && r[1]) return await pantallaHoja(r[1]);
+    if (r[0] === 'g' && r[1]) return await pantallaGrupo(r[1], r[2] || 'poemas');
+    if (r[0] === 'subir' && r[1]) return await pantallaSubir(r[1]);
+    if (r[0] === 'perfil') return await pantallaPerfil();
+    if (r[0] === 'avisos') return await pantallaAvisos();
+    if (r[0] === 'condiciones') return pantallaCondiciones(true);
+    return await pantallaInicio();
+  } catch (e) { error(e); app.innerHTML = marco(`<div class="card"><p>No se pudo cargar esta pantalla.</p><p class="small muted">${esc(e.message || e)}</p><p><a ${enlace('')}>Volver al inicio</a></p></div>`); ligarMarco(); }
+}
+async function refrescarAvisos() {
+  try { S.avisos = await api.avisos(); const b = $('#bell'); const n = S.avisos.filter((a) => !a.leido).length;
+    if (b) { b.querySelector('b')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<b>${n}</b>`); }
+  } catch (e) { /* sin avisos no se frena nada */ }
+}
+
+/* ---------- entrar ---------- */
+function pantallaEntrar() {
+  const r = ruta();
+  if (r[0] === 'i' && r[1]) localStorage.setItem('conv-invitacion', r[1]);
+  const conInv = !!localStorage.getItem('conv-invitacion');
+  app.innerHTML = `<div class="wrap center"><div class="box">
+    <p class="muted small">Laboratorio del Poeta</p>
+    <h1>El Convivio</h1>
+    <p>La conversación sobre el poema, verso a verso.</p>
+    ${conInv ? '<p class="card small">Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.</p>' : ''}
+    <form id="fEntrar">
+      <label for="email">Tu correo</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="nombre@correo.com">
+      <p><button class="pri" style="width:100%;margin-top:12px">Mandame el enlace</button></p>
+    </form>
+    <div id="enviado" hidden class="card">
+      <p><b>Revisá tu correo.</b> Te mandamos un enlace para entrar. Abrilo en este mismo navegador.</p>
+      <p class="small muted">Si no llega en unos minutos, mirá en «Spam» o «Promociones».</p>
+      <details><summary class="small">¿Te llegó un código de 6 cifras?</summary>
+        <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="margin-top:8px"><button style="margin-top:8px">Entrar con el código</button></form>
+      </details>
+    </div>
+    <p class="small muted" style="margin-top:18px">Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.</p>
+  </div></div>`;
+  $('#fEntrar').onsubmit = async (e) => {
+    e.preventDefault(); const em = $('#email').value.trim(); if (!em) return;
+    const b = e.submitter || $('#fEntrar button'); b.disabled = true;
+    try { await api.entrar(em); $('#enviado').hidden = false; $('#fEntrar').hidden = true; sessionStorage.setItem('conv-email', em); }
+    catch (er) { error(er); } finally { b.disabled = false; }
+  };
+  $('#fCodigo').onsubmit = async (e) => {
+    e.preventDefault();
+    try { S.yo = await api.verificarCodigo(sessionStorage.getItem('conv-email') || $('#email').value.trim(), $('#codigo').value.trim()); render(); }
+    catch (er) { error(er); }
+  };
+}
+
+/* ---------- condiciones ---------- */
+const CONDICIONES = `
+<h3>Tus poemas son tuyos</h3><p>Todo lo que escribís acá (poemas, versiones, comentarios) sigue siendo tuyo: no cedés ningún derecho de autor. Lo leen solo las personas de tu grupo; no es una publicación. Podés borrar lo tuyo cuando quieras.</p>
+<h3>Uso para enseñar, investigar y mostrar el método</h3><p>El Laboratorio puede usar fragmentos de poemas, versiones y comentarios para enseñar, investigar sobre procesos de escritura y mostrar cómo funciona el método. <b>Siempre anónimo</b>; con tu nombre solo si lo pedís, y solo en la versión final que marques como tal. Un poema <b>reservado</b> no se usa para nada fuera de tu grupo. Podés retirar tu permiso cuando quieras.</p>
+<h3>Cómo se conversa</h3><p>Se comenta el poema, no a la persona. Se señala con precisión y, cuando se puede, se dice por qué. El autor decide. No se copia ni se difunde fuera del grupo el poema de otra persona.</p>
+<h3>Tus datos</h3><p>Se guarda tu correo, tu nombre y, si querés, una foto y tu presentación, solo para que funcione El Convivio y para avisarte de lo que pasa en tus poemas. No se venden, no se ceden y no se usan para publicidad. Se alojan en Supabase. Podés pedir verlos, corregirlos o borrarlos, y darte de baja, escribiendo al Laboratorio. El órgano de control de la Ley 25.326 es la Agencia de Acceso a la Información Pública.</p>
+<h3>Es un piloto</h3><p>Puede tener errores o cambiar. Si algo no funciona, avisá.</p>`;
+function pantallaCondiciones(soloLeer) {
+  app.innerHTML = `<div class="wrap center"><div class="box" style="max-width:560px">
+    <h1>Antes de entrar</h1>
+    <p class="muted">Las condiciones de participación en El Convivio, en pocas líneas.</p>
+    <div class="legal">${CONDICIONES}</div>
+    ${soloLeer ? `<p><a ${enlace('')}>Volver</a></p>` : `
+    <form id="fCond">
+      <label for="nombre">Tu nombre, como querés que te vean en el grupo</label>
+      <input id="nombre" required maxlength="60" value="${esc(S.perfil?.nombre || '')}">
+      <label class="check"><input type="checkbox" id="acepto" required> <span>Leí y acepto las condiciones de participación.</span></label>
+      <button class="pri" style="width:100%">Entrar al Convivio</button>
+    </form>`}
+  </div></div>`;
+  if (soloLeer) return;
+  $('#fCond').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api.guardarPerfil({ nombre: $('#nombre').value.trim(), condiciones_aceptadas: new Date().toISOString() }); S.perfil = await api.perfil(); render(); }
+    catch (er) { error(er); }
+  };
+}
+
+async function entrarConInvitacion(codigo) {
+  try { const g = await api.usarInvitacion(codigo); S.grupos = []; toast('Ya sos parte del grupo.'); ir('g/' + g, true); }
+  catch (e) { error(e); ir('', true); }
+}
+
+/* ---------- inicio ---------- */
+async function pantallaInicio() {
+  S.grupos = await api.grupos();
+  if (S.grupos.length === 1 && !S.perfil.es_admin && !sessionStorage.getItem('conv-inicio')) { sessionStorage.setItem('conv-inicio', '1'); return ir('g/' + S.grupos[0].id, true); }
+  app.innerHTML = marco(`
+    <h1>Hola, ${esc(nombreCorto(S.perfil.nombre))}</h1>
+    ${S.grupos.length ? `<h2>Tus grupos</h2><div class="list">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}</a>`).join('')}</div>`
+      : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo.</p></div>`}
+    ${S.perfil.es_admin ? `<h2>Crear un grupo</h2><form id="fGrupo" class="card"><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200"><p><button class="pri" style="margin-top:12px">Crear el grupo</button></p></form>` : ''}
+  `);
+  ligarMarco();
+  const f = $('#fGrupo');
+  if (f) f.onsubmit = async (e) => { e.preventDefault(); try { const g = await api.crearGrupo($('#gn').value.trim(), $('#gd').value.trim()); ir('g/' + g); } catch (er) { error(er); } };
+}
+
+/* ---------- grupo ---------- */
+async function pantallaGrupo(gid, tab) {
+  const [g, ms] = await Promise.all([api.grupo(gid), api.miembros(gid)]);
+  const yoM = ms.find((m) => m.perfiles?.id === S.yo.id);
+  const coord = yoM && yoM.rol !== 'participante';
+  const tabs = [['poemas', 'Poemas'], ['convites', 'Convites'], ['personas', 'Quiénes somos']];
+  let cuerpo = '';
+  if (tab === 'poemas') {
+    const ps = await api.poemas(gid);
+    cuerpo = `<div class="row"><p class="muted small sp">${ps.length ? ps.length + (ps.length === 1 ? ' poema' : ' poemas') : 'Todavía no hay poemas.'}</p><a class="btn" ${enlace('subir/' + gid)}>Subir un poema</a></div>
+    <div class="list">${ps.map((p) => {
+      const pv = versos(p.ultima?.texto).slice(0, 2).map((v) => v.t).join(' / ');
+      return `<a class="card" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${esc(p.autorPerfil?.nombre)}</span><span class="sp"></span><span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
+        <p style="font-family:Georgia,serif;font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:Georgia,serif">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? ' …' : ''}</p>
+        <p class="tiny muted">${p.nVersiones > 1 ? p.nVersiones + ' versiones · ' : ''}${p.nComentarios} ${p.nComentarios === 1 ? 'comentario' : 'comentarios'}${p.reservado ? ' · reservado' : ''}</p></a>`;
+    }).join('')}</div>`;
+  } else if (tab === 'convites') {
+    cuerpo = await htmlConvites(gid);
+  } else {
+    cuerpo = `${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p><button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div></div>` : ''}
+    <div class="people">${ms.map((m) => { const p = m.perfiles || {}; return `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${m.rol === 'participante' ? '' : m.rol}</span></div></div>
+      ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}
+      ${p.id === S.yo.id && !p.frase && !p.micro ? `<p class="small"><a ${enlace('perfil')}>Completá tu presentación</a></p>` : ''}</div>`; }).join('')}</div>`;
+  }
+  app.innerHTML = marco(`<h1>${esc(g.nombre)}</h1>${g.descripcion ? `<p class="muted">${esc(g.descripcion)}</p>` : ''}
+    <nav class="tabs">${tabs.map(([k, t]) => `<a ${enlace('g/' + gid + (k === 'poemas' ? '' : '/' + k))} class="${tab === k ? 'on' : ''}">${t}</a>`).join('')}</nav>${cuerpo}`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
+  ligarMarco();
+  const inv = $('#invitar');
+  if (inv) inv.onclick = async () => {
+    try {
+      const c = await api.invitar(gid); const url = location.origin + BASE + '/i/' + c;
+      $('#invEnlace').innerHTML = `<p class="small" style="margin-top:10px;overflow-wrap:anywhere"><b>${esc(url)}</b></p><button id="copiarInv">Copiar el enlace</button>`;
+      $('#copiarInv').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado.'); } catch (e) { toast('Mantené apretado el enlace para copiarlo.'); } };
+    } catch (e) { error(e); }
+  };
+  if (tab === 'convites') ligarConvites(gid);
+}
+
+/* ---------- convites ---------- */
+async function htmlConvites(gid) {
+  const cs = await api.convites(gid);
+  return `<details class="panel"><summary><b>Proponer un convite</b></summary>
+    <form id="fConv"><label for="kp">Propósito</label><select id="kp"><option>Revisión recíproca</option><option>Leer en voz alta</option><option>Escribir juntos</option><option>Comentar un libro</option><option>Otro</option></select>
+    <label for="kd">Qué proponés</label><textarea id="kd" rows="2" maxlength="400" placeholder="Leemos un poema de cada uno y nos devolvemos tres señales."></textarea>
+    <div class="row"><div class="sp"><label for="kc">Cupo</label><input id="kc" type="number" min="1" max="8" value="2"></div><div class="sp"><label for="km">Modalidad</label><select id="km"><option>En vivo por video</option><option>Por escrito, acá</option><option>Presencial</option></select></div></div>
+    <label for="kh">Horarios posibles, uno por línea</label><textarea id="kh" rows="3" placeholder="Martes 19 h&#10;Jueves 20 h"></textarea>
+    <p><button class="pri" style="margin-top:12px">Publicar el convite</button></p></form></details>
+  ${cs.length ? cs.map((c) => {
+    const mio = c.autor === S.yo.id, yoR = c.respuestas.find((r) => r.usuario_id === S.yo.id), lleno = c.respuestas.length >= c.cupo;
+    return `<div class="card"><div class="row">${avatar(c.autorPerfil, 's')}<span class="small">${esc(c.autorPerfil?.nombre)}</span><span class="sp"></span><span class="chip st">${c.estado === 'abierto' ? (lleno ? 'cupo completo' : 'abierto') : c.estado}</span></div>
+      <p style="margin-top:8px"><b>${esc(c.proposito)}</b></p>${c.descripcion ? `<p>${esc(c.descripcion)}</p>` : ''}
+      <p class="small muted">${esc(c.modalidad)} · cupo ${c.cupo} · ${c.respuestas.length} ${c.respuestas.length === 1 ? 'se sumó' : 'se sumaron'}</p>
+      ${c.respuestas.length ? `<p class="small">${c.respuestas.map((r) => `${esc(r.perfiles?.nombre)}${r.horarios?.length ? ' (' + r.horarios.map(esc).join(', ') + ')' : ''}`).join(' · ')}</p>` : ''}
+      ${!mio && c.estado === 'abierto' ? (yoR ? `<button data-retirar="${c.id}">Ya no me sumo</button>` : (lleno ? '' : `<div class="row" style="margin-top:6px">${(c.horarios || []).map((h, i) => `<label class="check" style="margin:4px 8px 4px 0"><input type="checkbox" data-h="${c.id}" value="${esc(h)}"> ${esc(h)}</label>`).join('')}</div><button class="pri" data-sumar="${c.id}">Me sumo</button>`)) : ''}
+      ${mio && c.estado === 'abierto' ? `<div class="row" style="margin-top:6px"><button data-kest="${c.id}" data-v="cumplido">Marcar como cumplido</button><button class="link" data-kest="${c.id}" data-v="cerrado">Cerrar</button></div>` : ''}
+    </div>`;
+  }).join('') : '<p class="muted">No hay convites todavía. Un convite es una invitación a hacer algo juntos: revisar, leer, escribir.</p>'}`;
+}
+function ligarConvites(gid) {
+  const re = () => pantallaGrupo(gid, 'convites');
+  const f = $('#fConv');
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const horarios = $('#kh').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    try { await api.crearConvite({ grupo_id: gid, proposito: $('#kp').value, descripcion: $('#kd').value.trim(), cupo: Math.min(8, Math.max(1, +$('#kc').value || 1)), modalidad: $('#km').value, horarios }); toast('Convite publicado.'); re(); } catch (er) { error(er); }
+  };
+  $$('[data-sumar]').forEach((b) => b.onclick = async () => { const hs = $$(`[data-h="${b.dataset.sumar}"]:checked`).map((x) => x.value); try { await api.sumarse(b.dataset.sumar, hs); toast('Te sumaste.'); re(); } catch (e) { error(e); } });
+  $$('[data-retirar]').forEach((b) => b.onclick = async () => { try { await api.retirarse(b.dataset.retirar); re(); } catch (e) { error(e); } });
+  $$('[data-kest]').forEach((b) => b.onclick = async () => { try { await api.estadoConvite(b.dataset.kest, b.dataset.v); re(); } catch (e) { error(e); } });
+}
+
+/* ---------- subir un poema ---------- */
+async function pantallaSubir(gid) {
+  const g = await api.grupo(gid);
+  app.innerHTML = marco(`<h1>Subir un poema</h1><p class="muted">Lo leen solo las personas de ${esc(g.nombre)}.</p>
+    <form id="fSubir"><label for="st">Título</label><input id="st" required maxlength="120">
+    <label for="sx">El poema</label><textarea id="sx" rows="12" required style="font-family:Georgia,serif;font-size:18px" placeholder="Un verso por línea. Dejá una línea en blanco entre estrofas."></textarea>
+    <label class="check"><input type="checkbox" id="sr"> <span>Reservado: no se usa para nada fuera del grupo (ni anónimo).</span></label>
+    <div class="row"><button class="pri">Publicar</button><a ${enlace('g/' + gid)}>Cancelar</a></div></form>`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
+  ligarMarco();
+  $('#fSubir').onsubmit = async (e) => {
+    e.preventDefault(); const b = e.submitter; if (b) b.disabled = true;
+    try { const id = await api.subirPoema(gid, $('#st').value.trim(), $('#sx').value.replace(/\s+$/, ''), $('#sr').checked); toast('Poema publicado.'); ir('h/' + id); }
+    catch (er) { error(er); if (b) b.disabled = false; }
+  };
+}
+
+/* ---------- la Hoja ---------- */
+async function pantallaHoja(pid, conservar) {
+  const d = await api.poema(pid);
+  try { (await api.miembros(d.poema.grupo_id)).forEach((m) => { if (m.perfiles) S.cache['n-' + m.perfiles.id] = m.perfiles.nombre; }); } catch (e) {}
+  const prev = S.h && S.h.id === pid ? S.h : null;
+  const ultima = d.versiones[d.versiones.length - 1];
+  S.h = {
+    id: pid, ...d, g: d.poema.grupo_id,
+    ver: conservar && prev ? Math.min(prev.ver, ultima.numero) : ultima.numero,
+    sel: conservar && prev ? prev.sel : null, tipo: conservar && prev ? prev.tipo : null,
+    responder: null, editando: false, vuelta: prev?.vuelta || null, borrador: conservar && prev ? prev.borrador : '',
+  };
+  // Vuelta de Revisar el poema: #version=…&marcas=…
+  if (location.hash.length > 1) {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (q.has('version') || q.has('marcas')) {
+      let marcas = []; try { marcas = JSON.parse(q.get('marcas') || '[]'); } catch (e) { marcas = []; }
+      const desde = +sessionStorage.getItem('conv-revisar-' + pid) || ultima.numero;
+      S.h.vuelta = { version: q.get('version') || '', marcas: Array.isArray(marcas) ? marcas : [], desde };
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  pintarHoja();
+}
+function pintarHoja() {
+  const H = S.h, P = H.poema, esAutor = P.autor === S.yo.id;
+  const V = H.versiones.find((v) => v.numero === H.ver) || H.versiones[H.versiones.length - 1];
+  const ultima = H.versiones[H.versiones.length - 1];
+  const top = H.comentarios.filter((c) => !c.responde_a);
+  const conComent = new Set();
+  top.filter((c) => c.version_num === V.numero && c.verso).forEach((c) => { for (let w = (c.palabra_desde || 1); w <= (c.palabra_hasta || 99); w++) conComent.add(c.verso + ':' + w); });
+  let poema = '';
+  lineas(V.texto).forEach((l) => {
+    if (l.blanco) { poema += '<div class="gap"></div>'; return; }
+    poema += `<div class="ln"><span class="vn" data-vn="${l.n}" title="Anclar al verso ${l.n}">${l.n}</span><span>${l.ws.map((w, j) => {
+      const s = H.sel && H.sel.verso === l.n && j + 1 >= H.sel.d && j + 1 <= H.sel.h;
+      return `<span class="w${s ? ' sel' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
+    }).join(' ')}</span></div>`;
+  });
+  const vuelta = H.vuelta ? htmlVuelta(esAutor, ultima) : '';
+  const editor = H.editando ? `<div class="panel" id="editor"><b>Versión ${ultima.numero + 1}</b>
+      <textarea id="nvTexto" rows="10" style="font-family:Georgia,serif;font-size:18px;margin-top:8px">${esc(ultima.texto)}</textarea>
+      <label for="nvHuella">Huella: ¿qué cambiaste y por qué? Una línea.</label><input id="nvHuella" maxlength="240" required placeholder="«Melodía» no se filma. Una lámpara, sí.">
+      <div class="row" style="margin-top:10px"><button class="pri" id="nvPub">Publicar la versión ${ultima.numero + 1}</button><button class="link" id="nvCancel">Cancelar</button></div></div>` : '';
+  app.innerHTML = marco(`
+    <div class="poem-head" id="poemHead">
+      <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
+      <div class="row small muted">${avatar(P.autorPerfil, 's')} ${esc(P.autorPerfil?.nombre)}${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
+      <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
+        <button id="abrirRevisar">Abrir en Revisar el poema</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
+      <div class="poem" id="poema">${poema}</div>
+      ${V.huella ? `<div class="huella"><b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)}</div>` : ''}
+      <p class="hint" id="anclaHint">${H.sel ? `Ancla: verso ${H.sel.verso} · «${esc(textoAncla(V.texto, { verso: H.sel.verso, palabra_desde: H.sel.d, palabra_hasta: H.sel.h }))}» <button class="link" id="quitarAncla">quitar</button>` : 'Tocá una palabra para anclar tu comentario; otra del mismo verso amplía la selección. El número elige el verso entero.'}</p>
+    </div>
+    ${vuelta}${editor}
+    <section aria-label="Comentarios" id="hilo">${top.length ? top.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
+    ${htmlComposer()}
+  `, `<a ${enlace('g/' + H.g)}>Grupo</a> · ${esc(P.titulo)}`);
+  ligarMarco(); ligarHoja();
+}
+function htmlComentario(c, V) {
+  const H = S.h, yo = S.yo.id, mio = c.autor === yo, esAutorPoema = H.poema.autor === yo;
+  const reps = H.comentarios.filter((r) => r.responde_a === c.id);
+  const reac = H.reacciones.filter((r) => r.comentario_id === c.id);
+  const coin = reac.filter((r) => r.tipo === 'coincido'), pq = reac.filter((r) => r.tipo === 'por_que');
+  const yaExplico = reps.some((r) => r.autor === c.autor);
+  const verTexto = (H.versiones.find((v) => v.numero === c.version_num) || V).texto;
+  const t = TIPOS[c.tipo] || ['', ''];
+  const anc = c.verso ? `<span class="chip anc" data-anc="${c.id}" title="Ver en el poema">v${c.version_num} · verso ${c.verso} · «${esc(textoAncla(verTexto, c))}»</span>` : '';
+  const nombres = (rs) => rs.map((r) => nombreDe(r.usuario_id)).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  let h = `<article class="cm" id="c-${c.id}">${avatar(c.autorPerfil)}<div class="sp">
+    <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span> <span class="tiny muted">${cuando(c.creado_en)}</span></div>
+    <div style="margin:3px 0">${t[0] ? `<span class="chip ${t[1]}">${t[0]}</span>` : ''}${c.recurso ? `<span class="chip">${esc(c.recurso)}</span>` : ''}${anc}${c.estado === 'resuelto' ? '<span class="chip st">resuelto</span>' : ''}</div>
+    ${c.cuerpo ? `<div class="body">${esc(c.cuerpo)}</div>` : ''}`;
+  if (pq.length && !yaExplico && !mio) { const yoPregunte = pq.some((r) => r.usuario_id === yo); h += `<p class="tiny muted" style="margin-top:4px">${yoPregunte ? 'Pediste que explique.' : esc(nombres(pq)) + (pq.length > 1 ? ' preguntan' : ' pregunta') + ' por qué.'}</p>`; }
+  if (reps.length) h += `<div class="reps">${reps.map((r) => `<div class="rep">${avatar(r.autorPerfil, 's')}<div class="sp"><span class="who">${esc(r.autorPerfil?.nombre || 'Alguien')}</span> <span class="body">${esc(r.cuerpo)}</span>${r.autor === yo ? ` <button class="link" data-borrar="${r.id}">borrar</button>` : ''}</div></div>`).join('')}</div>`;
+  if (mio && pq.length && !yaExplico && H.responder !== c.id) h += `<div class="invite">${esc(nombres(pq))} ${pq.length > 1 ? 'quieren' : 'quiere'} saber por qué. Contalo en dos líneas: qué hace ese pasaje en vos como lector. <button class="link" data-responder="${c.id}" style="color:var(--ink);font-weight:600">Explicar</button></div>`;
+  if (H.responder === c.id) h += `<div class="send" style="margin-top:8px"><textarea id="rTexto" rows="2" placeholder="${mio && pq.length ? 'Por qué funciona (o no), con tus palabras…' : 'Tu respuesta…'}"></textarea><button class="pri" id="rEnviar" data-c="${c.id}">Enviar</button></div><button class="link" id="rCancel">Cancelar</button>`;
+  h += `<div class="acts"><button class="link" data-responder="${c.id}">Responder</button>`;
+  if (!mio && PIDE_POR_QUE.includes(c.tipo)) h += `<button class="link${pq.some((r) => r.usuario_id === yo) ? ' on' : ''}" data-reac="${c.id}" data-t="por_que" title="Pedirle que desarrolle la idea">¿Por qué?</button>`;
+  if (!mio && c.tipo !== 'marca_herramienta') h += `<button class="link${coin.some((r) => r.usuario_id === yo) ? ' on' : ''}" data-reac="${c.id}" data-t="coincido" title="Coincido con esta lectura">A mí también${coin.length ? ' · ' + coin.length : ''}</button>`;
+  else if (coin.length) h += `<span class="tiny muted" style="padding:8px 0">Coinciden: ${esc(nombres(coin))}</span>`;
+  if (esAutorPoema) h += `<button class="link" data-estado="${c.id}" data-v="${c.estado === 'resuelto' ? 'vivo' : 'resuelto'}">${c.estado === 'resuelto' ? 'Reabrir' : 'Resuelto'}</button>`;
+  if (mio) h += `<button class="link" data-borrar="${c.id}">Borrar</button>`;
+  return h + '</div></div></article>';
+}
+function nombreDe(uid) {
+  const c = S.h.comentarios.find((x) => x.autor === uid);
+  if (uid === S.yo.id) return 'vos';
+  return nombreCorto(S.cache['n-' + uid] || c?.autorPerfil?.nombre || 'Alguien');
+}
+function htmlComposer() {
+  const H = S.h, b = (k) => `<button type="button" data-tipo="${k}" class="${H.tipo === k ? 'on' : ''}" aria-pressed="${H.tipo === k}">${TIPOS[k][0]}</button>`;
+  return `<div class="composer" id="composer">
+    <div class="types">${b('funciona')}${b('no_funciona')}${b('interesante')}${b('pregunta')}${b('explicacion')}</div>
+    ${H.tipo === 'explicacion' ? `<input id="cRecurso" maxlength="60" placeholder="¿Qué recurso? (imagen, encabalgamiento, anáfora…)" style="margin-bottom:6px">` : ''}
+    <div class="send"><textarea id="cTexto" rows="1" placeholder="${H.tipo === 'explicacion' ? 'Por qué funciona así…' : H.tipo === 'pregunta' ? 'Tu pregunta al autor…' : 'Tu lectura (opcional)…'}">${esc(H.borrador || '')}</textarea><button class="pri" id="cEnviar">Enviar</button></div>
+  </div>`;
+}
+function htmlVuelta(esAutor, ultima) {
+  const v = S.h.vuelta, cambio = v.version && v.version.trim() !== ultima.texto.trim();
+  return `<div class="panel" id="vuelta"><b>Volvió de Revisar el poema</b>
+    ${cambio ? `<p class="small">Trae una versión con cambios:</p><pre class="vt">${esc(v.version)}</pre>
+      ${esAutor ? `<label for="vHuella">Huella: ¿qué cambiaste y por qué?</label><input id="vHuella" maxlength="240" placeholder="Una línea"><p><button class="pri" id="vPub" style="margin-top:8px">Publicar como versión ${ultima.numero + 1}</button></p>` : '<p class="small muted">Solo el autor publica versiones nuevas.</p>'}` : '<p class="small">El texto no cambió.</p>'}
+    ${v.marcas.length ? `<p class="small">${v.marcas.length} ${v.marcas.length === 1 ? 'marca' : 'marcas'} sobre la versión ${v.desde}.</p><button id="vMarcas">Agregarlas como comentarios</button>` : ''}
+    <button class="link" id="vDescartar">Descartar</button></div>`;
+}
+function ligarHoja() {
+  const H = S.h, V = H.versiones.find((v) => v.numero === H.ver);
+  const guardarBorrador = () => { const t = $('#cTexto'); if (t) H.borrador = t.value; };
+  const repintar = () => { guardarBorrador(); const y = window.scrollY; pintarHoja(); window.scrollTo(0, y); };
+  $$('[data-ver]').forEach((b) => b.onclick = () => { H.ver = +b.dataset.ver; H.sel = null; repintar(); });
+  $$('#poema .w').forEach((w) => w.onclick = () => {
+    const v = +w.dataset.v, j = +w.dataset.w;
+    if (H.sel && H.sel.verso === v && H.sel.d === H.sel.h && H.sel.d !== j) H.sel = { verso: v, d: Math.min(H.sel.d, j), h: Math.max(H.sel.d, j) };
+    else if (H.sel && H.sel.verso === v && H.sel.d === j && H.sel.h === j) H.sel = null;
+    else H.sel = { verso: v, d: j, h: j };
+    repintar();
+  });
+  $$('#poema .vn').forEach((n) => n.onclick = () => { const v = +n.dataset.vn; H.sel = { verso: v, d: 1, h: versos(V.texto)[v - 1].ws.length }; repintar(); });
+  const qa = $('#quitarAncla'); if (qa) qa.onclick = () => { H.sel = null; repintar(); };
+  $$('[data-anc]').forEach((ch) => ch.onclick = () => {
+    const c = H.comentarios.find((x) => x.id === ch.dataset.anc);
+    H.ver = c.version_num; H.sel = { verso: c.verso, d: c.palabra_desde || 1, h: c.palabra_hasta || versos((H.versiones.find((v) => v.numero === c.version_num) || V).texto)[c.verso - 1]?.ws.length || 1 };
+    repintar(); $('#poemHead').scrollIntoView({ block: 'start' });
+  });
+  $$('[data-tipo]').forEach((b) => b.onclick = () => { H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar(); const t = $('#cTexto'); if (t && H.tipo && H.tipo !== 'funciona') t.focus(); });
+  $('#cEnviar').onclick = enviarComentario;
+  $('#abrirRevisar').onclick = () => {
+    sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
+    const volver = BASE + '/h/' + H.id;
+    const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autorPerfil?.nombre || '');
+    if (api.demo) { toast('En el modo de prueba no se abre Revisar el poema; se simula la vuelta.'); setTimeout(() => { H.vuelta = { version: V.texto.replace('cuando los cuerpos gritan?', 'cuando sale de los cuerpos?'), marcas: [{ verso: 1, palabra: versos(V.texto)[0]?.ws[0] || '', tipo: 'resaltar amarillo', nota: 'Imagen de luz' }, { verso: 2, palabra: '', tipo: 'nota', nota: 'El verso más visual' }], desde: V.numero }; repintar(); $('#vuelta').scrollIntoView({ block: 'center' }); }, 700); return; }
+    location.href = url;
+  };
+  const nv = $('#nuevaVersion'); if (nv) nv.onclick = () => { H.editando = true; repintar(); $('#editor').scrollIntoView({ block: 'center' }); };
+  const nc = $('#nvCancel'); if (nc) nc.onclick = () => { H.editando = false; repintar(); };
+  const np = $('#nvPub'); if (np) np.onclick = () => publicarVersion($('#nvTexto').value, $('#nvHuella').value, 'autor', np);
+  const vp = $('#vPub'); if (vp) vp.onclick = () => publicarVersion(H.vuelta.version, $('#vHuella').value, 'revisar-el-poema', vp);
+  const vm = $('#vMarcas'); if (vm) vm.onclick = () => agregarMarcas(vm);
+  const vd = $('#vDescartar'); if (vd) vd.onclick = () => { H.vuelta = null; repintar(); };
+  $$('[data-responder]').forEach((b) => b.onclick = () => { H.responder = b.dataset.responder; repintar(); const t = $('#rTexto'); if (t) t.focus(); });
+  const rc = $('#rCancel'); if (rc) rc.onclick = () => { H.responder = null; repintar(); };
+  const re = $('#rEnviar'); if (re) re.onclick = async () => {
+    const txt = $('#rTexto').value.trim(); if (!txt) return; re.disabled = true;
+    const padre = H.comentarios.find((c) => c.id === re.dataset.c);
+    const tipo = padre.autor === S.yo.id && H.reacciones.some((r) => r.comentario_id === padre.id && r.tipo === 'por_que') ? 'explicacion' : 'respuesta';
+    try { await api.comentar({ poema_id: H.id, version_num: padre.version_num, tipo, cuerpo: txt, responde_a: padre.id }); H.responder = null; await recargar(); } catch (e) { error(e); re.disabled = false; }
+  };
+  $$('[data-reac]').forEach((b) => b.onclick = async () => {
+    const on = !b.classList.contains('on'), cid = b.dataset.reac, t = b.dataset.t;
+    try { await api.reaccionar(cid, t, on); if (on && t === 'por_que') toast('Le avisamos que querés saber por qué.'); await recargar(); } catch (e) { error(e); }
+  });
+  $$('[data-estado]').forEach((b) => b.onclick = async () => { try { await api.estadoComentario(b.dataset.estado, b.dataset.v); await recargar(); } catch (e) { error(e); } });
+  $$('[data-borrar]').forEach((b) => b.onclick = async () => { if (!confirmar('¿Borrar este comentario?')) return; try { await api.borrarComentario(b.dataset.borrar); await recargar(); } catch (e) { error(e); } });
+  const t = $('#cTexto'); if (t) { t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerHeight * 0.3) + 'px'; }; }
+}
+function confirmar(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
+async function recargar() { const y = window.scrollY; await pantallaHoja(S.h.id, true); window.scrollTo(0, y); }
+async function enviarComentario() {
+  const H = S.h, txt = ($('#cTexto')?.value || '').trim(), tipo = H.tipo;
+  if (!tipo) return toast('Elegí primero: Funciona, No funciona, Interesante, Pregunta o Explicar.');
+  if (['funciona', 'no_funciona', 'interesante'].includes(tipo) && !H.sel) return toast('Tocá en el poema la palabra o el verso al que se refiere.');
+  if (['pregunta', 'explicacion'].includes(tipo) && !txt) return toast(tipo === 'pregunta' ? 'Escribí la pregunta.' : 'Escribí por qué.');
+  const b = $('#cEnviar'); b.disabled = true;
+  try {
+    await api.comentar({ poema_id: H.id, version_num: H.ver, tipo, cuerpo: txt, verso: H.sel?.verso || null, palabra_desde: H.sel?.d || null, palabra_hasta: H.sel?.h || null, recurso: tipo === 'explicacion' ? ($('#cRecurso')?.value.trim() || null) : null });
+    H.tipo = null; H.sel = null; H.borrador = '';
+    await recargar();
+    const hilo = $('#hilo'); if (hilo && hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: 'center' });
+  } catch (e) { error(e); b.disabled = false; }
+}
+async function publicarVersion(texto, huella, origen, boton) {
+  const H = S.h, ultima = H.versiones[H.versiones.length - 1];
+  texto = String(texto || '').replace(/\s+$/, ''); huella = String(huella || '').trim();
+  if (!texto) return toast('La versión no puede estar vacía.');
+  if (texto === ultima.texto.replace(/\s+$/, '')) return toast('El texto es igual a la versión anterior.');
+  if (!huella) return toast('Escribí la Huella: una línea sobre qué cambiaste y por qué.');
+  boton.disabled = true;
+  try { await api.nuevaVersion(H.id, ultima.numero + 1, texto, huella, origen); H.editando = false; if (origen === 'revisar-el-poema') H.vuelta = { ...H.vuelta, version: '' }; if (H.vuelta && !H.vuelta.marcas.length) H.vuelta = null; await pantallaHoja(H.id); toast('Versión ' + (ultima.numero + 1) + ' publicada.'); }
+  catch (e) { error(e); boton.disabled = false; }
+}
+/** Las marcas de Revisar el poema ({verso, palabra, tipo, nota}) como comentarios anclados. */
+function marcasAComentarios(marcas, texto, poemaId, versionNum) {
+  const vs = versos(texto);
+  return marcas.filter((m) => m && Number.isInteger(+m.verso) && +m.verso >= 1 && +m.verso <= vs.length).map((m) => {
+    const v = vs[+m.verso - 1], pal = String(m.palabra || '').trim();
+    let d = null, h = null;
+    if (pal) {
+      const objetivo = pal.split(/\s+/).map(norm).filter(Boolean), ws = v.ws.map(norm);
+      for (let i = 0; i + objetivo.length <= ws.length && objetivo.length; i++) if (objetivo.every((o, k) => ws[i + k] === o)) { d = i + 1; h = i + objetivo.length; break; }
+    }
+    if (!d) { d = 1; h = v.ws.length; }
+    const tipo = String(m.tipo || 'marca').slice(0, 40), nota = String(m.nota || '').slice(0, 800);
+    return { poema_id: poemaId, version_num: versionNum, tipo: 'marca_herramienta', verso: +m.verso, palabra_desde: d, palabra_hasta: h, recurso: tipo, cuerpo: nota };
+  });
+}
+async function agregarMarcas(boton) {
+  const H = S.h, v = H.vuelta, ver = H.versiones.find((x) => x.numero === v.desde) || H.versiones[H.versiones.length - 1];
+  const cs = marcasAComentarios(v.marcas, ver.texto, H.id, ver.numero);
+  if (!cs.length) { toast('Las marcas no coinciden con los versos de esta versión.'); return; }
+  boton.disabled = true;
+  try { await api.comentarVarios(cs); H.vuelta = v.version && v.version.trim() !== H.versiones[H.versiones.length - 1].texto.trim() ? { ...v, marcas: [] } : null; await recargar(); toast(cs.length + (cs.length === 1 ? ' marca agregada.' : ' marcas agregadas.')); }
+  catch (e) { error(e); boton.disabled = false; }
+}
+
+/* ---------- perfil ---------- */
+async function pantallaPerfil() {
+  S.perfil = await api.perfil();
+  const p = S.perfil, cnt = (id, max) => `<div class="cnt"><span id="${id}N">${(p[id] || '').length}</span>/${max}</div>`;
+  app.innerHTML = marco(`<h1>Tu presentación</h1><p class="muted">La ven solo las personas que comparten un grupo con vos.</p>
+    <form id="fPerfil">
+      <div class="row" style="margin-top:12px">${avatar(p, 'l')}<div><label for="foto" class="link" style="margin:0;display:inline-block;padding:10px 0;color:var(--ink);text-decoration:underline;cursor:pointer">${p.foto_url ? 'Cambiar la foto' : 'Elegir una foto'}</label><input type="file" id="foto" accept="image/*" hidden><div class="tiny muted">Opcional</div></div></div>
+      <label for="nombre">Nombre</label><input id="nombre" maxlength="60" required value="${esc(p.nombre)}">
+      <label for="frase">Una frase o un verso que te represente</label><input id="frase" maxlength="120" value="${esc(p.frase)}">${cnt('frase', 120)}
+      <label for="micro">Microbiografía</label><textarea id="micro" maxlength="280" rows="3">${esc(p.micro)}</textarea>${cnt('micro', 280)}
+      <label for="espera">Qué esperás del grupo</label><textarea id="espera" maxlength="200" rows="2">${esc(p.espera)}</textarea>${cnt('espera', 200)}
+      <p><button class="pri" style="margin-top:8px">Guardar</button></p>
+    </form>
+    <h2>Cuenta</h2><p class="small"><a ${enlace('condiciones')}>Condiciones de participación</a></p>
+    <p><button id="salir">Salir</button></p>`, 'Tu perfil');
+  ligarMarco();
+  ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
+  $('#foto').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const blob = await achicar(f, 480); const url = await api.subirFoto(blob); await api.guardarPerfil({ foto_url: url }); S.perfil = await api.perfil(); toast('Foto actualizada.'); pantallaPerfil(); }
+    catch (er) { error(er); }
+  };
+  $('#fPerfil').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api.guardarPerfil({ nombre: $('#nombre').value.trim(), frase: $('#frase').value.trim() || null, micro: $('#micro').value.trim() || null, espera: $('#espera').value.trim() || null }); S.perfil = await api.perfil(); toast('Guardado.'); }
+    catch (er) { error(er); }
+  };
+  $('#salir').onclick = async () => { await api.salir(); S.yo = null; S.perfil = null; location.href = BASE + '/'; };
+}
+function achicar(file, lado) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, lado / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob((b) => b ? res(b) : rej(new Error('No se pudo leer la imagen')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => rej(new Error('No se pudo leer la imagen')); img.src = url;
+  });
+}
+
+/* ---------- avisos ---------- */
+async function pantallaAvisos() {
+  S.avisos = await api.avisos();
+  app.innerHTML = marco(`<div class="row"><h1 class="sp">Avisos</h1>${S.avisos.some((a) => !a.leido) ? '<button id="todos">Marcar todo como leído</button>' : ''}</div>
+    ${S.avisos.length ? S.avisos.map((a) => `<a class="card" style="display:block;text-decoration:none;${a.leido ? 'color:var(--mute)' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${a.leido ? '' : '<b>'}${esc(a.texto)}${a.leido ? '' : '</b>'}<div class="tiny muted">${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos.</p>'}`, 'Avisos');
+  ligarMarco();
+  const t = $('#todos'); if (t) t.onclick = async () => { await api.leerTodos(); pantallaAvisos(); };
+  $$('[data-aviso]').forEach((a) => a.onclick = async (e) => {
+    e.preventDefault(); try { await api.leerAviso(a.dataset.aviso); } catch (er) {}
+    const href = a.getAttribute('href') || '';
+    ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
+  });
+}
+
+/* =====================================================================
+   Arranque
+   ===================================================================== */
+(async () => {
+  try { S.yo = await api.session(); } catch (e) { S.yo = null; }
+  api.onAuth(async (u) => { const antes = S.yo?.id; S.yo = u; if (u && u.id !== antes) { S.perfil = null; render(); } if (!u && antes) render(); });
+  // Al volver a la pestaña, se actualiza lo que haya cambiado.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.yo) { refrescarAvisos(); if (S.h && ruta()[0] === 'h' && !S.h.editando && !S.h.responder && !($('#cTexto')?.value)) recargar(); } });
+  setInterval(() => { if (S.yo && document.visibilityState === 'visible') refrescarAvisos(); }, 60000);
+  render();
+})();
+}
+</script>
+</body>
+</html>

@@ -58,13 +58,13 @@ Por eso el camino tiene tres etapas:
 
 Lo que tiene que funcionar para el piloto, y nada más:
 
-1. **Ingreso por enlace al correo**, sin contraseña, en **laboratoriodelpoeta.com/convivio** (ruta confirmada; el subdominio quedó descartado). Si el sitio lo permite, con la misma cuenta del Campus.
+1. **Ingreso por enlace al correo**, sin contraseña, en **laboratoriodelpoeta.com/convivio** (ruta confirmada; el subdominio quedó descartado). Con ingreso propio, no la cuenta del Campus (modelo, decisión 29).
 2. **Canal del grupo** con el poema fijo arriba y comentarios anclados a palabra o verso.
 3. **Tres botones** (Funciona, No funciona, Interesante), **Pregunta** y **Explicar** (marca de recurso con el porqué).
 4. **Versiones y Huella** (una línea de por qué en cada versión).
 5. **Abrir en Revisar el poema** y volver con las marcas, por enlace y sin descargar nada (modelo conceptual §5.1, con el pedido para Grok listo para copiar).
 6. **Convites** básicos (propósito, cupo, horarios, «Me sumo»).
-7. **Avisos** por la aplicación y por correo (Telegram queda para después del piloto).
+7. **Avisos** por la aplicación; por correo, después de conectar el servicio de correo propio (Telegram queda para después del piloto).
 8. **Condiciones de participación** aceptadas al entrar (§20 del modelo conceptual).
 
 Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y reloj, Trébol, proyectos de experimentación e investigación, wiki, Ejemplario público, editoriales, certificado de proceso.
@@ -81,7 +81,7 @@ Queda fuera del piloto: enmiendas con operador, Fuente, Encuentros con guion y r
 
 ### Antes de empezar
 
-1. Revisá con un abogado las condiciones de participación (uso anónimo para promoción, docencia e investigación).
+1. Leé y aprobá las condiciones de participación (`docs/condiciones.md`), que la aplicación muestra al entrar (modelo, decisión 17).
 2. Creá la sala del grupo e invitá a los alumnos con el enlace.
 3. Subí vos el primer poema (uno tuyo o uno de ejemplo), para que nadie tenga que ser el primero.
 4. Mandá el cuadernillo para participantes: el PDF (`docs/cuadernillo-participantes.pdf`) para compartir, o el texto (`docs/cuadernillo-participantes.md`).

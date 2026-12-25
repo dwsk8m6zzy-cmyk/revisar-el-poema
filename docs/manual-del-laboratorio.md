@@ -47,6 +47,13 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Pasar el Convivio a la Revisar el poema nueva (modelo, decisión 30): servida por Grok en `/revisar/` y probada en el sitio real el 25 de diciembre de 2026.
 - [ ] Cuando quieras, dejar la vieja de `/start#revisar` como privada, para tu uso. El Convivio ya no depende de ella.
 - [ ] Opcional, en el chat de la nueva: que el ingreso de Google se cargue solo cuando el mentor usa Drive, no al abrirla un visitante.
+- [x] Versión real construida y probada (25 de diciembre de 2026): `convivio/index.html` (modelo, decisión 32).
+- [ ] Autorizar a Claude a ponerla en la página de GitHub del repositorio, para que Grok la sirva en `/convivio`.
+- [ ] Pedirle a Grok que sirva `/convivio` y todo lo que cuelga de ella (`/convivio/h/…`, `/convivio/i/…`) con la página de la aplicación, sin cambiar la dirección.
+- [ ] En Supabase, pegar la segunda parte de la base de datos con tu correo de administrador (página «El Convivio — crear la base de datos»).
+- [ ] En Supabase, *Authentication → URL Configuration → Redirect URLs*: agregar `https://laboratoriodelpoeta.com/convivio/**`.
+- [ ] Conectar un servicio de correo propio en Supabase (*Authentication → Emails → SMTP Settings*). Sin eso, el enlace de ingreso solo les llega a los miembros del equipo del proyecto de Supabase.
+- [ ] Entrar vos primero, crear el grupo y probar.
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional
