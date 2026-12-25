@@ -605,3 +605,9 @@ Como en la vieja, pero con el sentido que le da la persona: **saca palabras del 
 ## Teléfonos chicos (25-12-2026)
 
 Hasta 360 px de ancho (iPhone SE, Android chicos) la barra de arriba entra entera: se esconden las flechas de poema a poema (la Biblioteca está a un toque) y, con un poema del Convivio, también Devolución, que es del mentor.
+
+## Prueba en el sitio real y ajustes (25-12-2026)
+
+Probado en laboratoriodelpoeta.com/revisar/ (iPad, computadora, iPhone 13 e iPhone SE): el poema llega, vuelve a /convivio con las estrofas intactas y sus marcas, y con un `volver` ajeno el botón no aparece. Ajustes:
+- Un poema de visitante (el alumno sin cuenta, el que llega del Convivio) ya no carga el programa de Google al abrirse: nada sale del navegador si no se toca Drive. Si se toca «Guardar en Drive» en un poema así, se prepara la conexión y se pide tocar de nuevo. Para el mentor (poemas de mentor o alumno, o Drive conectado) se sigue precargando.
+- iPad parado (hasta 900 px) con un poema del Convivio: sin las flechas de poema a poema y con «Convivio» corto, para que Drive entre en la barra.

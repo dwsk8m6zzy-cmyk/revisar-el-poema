@@ -721,7 +721,9 @@ function open(doc) {
   $('#clase').hidden = $('#claseRail').hidden = !MAT.tiene(doc.materiales);
   if (!MAT.tiene(doc.materiales)) cerrarClase();
   ui.tipo = doc.tipo;
-  drive.cargar().catch(() => {});
+  // el programa de Google se precarga para el mentor; un visitante (el alumno sin cuenta, el poema
+  // que llega del Convivio) no contacta a Google si no toca Drive
+  if (drive.on || doc.tipo !== 'visitante') drive.cargar().catch(() => {});
   drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
   draw();
   // el índice se pone al día antes de calcular el anterior y el siguiente
@@ -2201,6 +2203,8 @@ function wire() {
     if (ui.stack.length) writeBack();
     const doc = M.clone(rootDoc());
     if (!drive.on) {
+      // sin el programa de Google cargado no se puede pedir el permiso dentro del toque: se carga y se vuelve a tocar
+      if (!window.google?.accounts?.oauth2) { drive.cargar().catch(() => {}); return toast(t('drivePreparando')); }
       const ida = drive.conectar(doc); // el permiso se pide ya, dentro del toque
       await store.flush(rootDoc());
       return ida.then(() => { draw(); toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) })); }).catch(driveError);

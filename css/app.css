@@ -766,3 +766,8 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 .w.blanco.sel { outline: 1px dashed var(--mute); outline-offset: 1px; }
 .aviso-blancos { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; font: 13px var(--sans); color: var(--mute); }
 .aviso-blancos .btn { flex: none; height: 30px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+/* iPad parado (hasta 900 px) con un poema del Convivio: sin las flechas de poema a poema y «Convivio» corto, así entra Drive */
+@media (max-width: 900px) {
+  .con-convivio .top .nav > .ib, .con-convivio .top .nav > .pos { display: none; }
+  .con-convivio #alConvivio .largo { display: none; }
+}
