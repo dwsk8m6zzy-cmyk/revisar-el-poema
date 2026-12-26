@@ -8,7 +8,7 @@
   --ink: light-dark(#1d1d1f, #ece6dd); --mute: light-dark(#66666b, #a89f94); --rule: light-dark(#ddd8ce, #3a342d);
   --boton: light-dark(#3a3a3c, #ece6dd); --sello: #f6da4a;
   --metrica: light-dark(#356aac, #7aa9e4); --sonido: light-dark(#317a4d, #74bd8d); --busco: light-dark(#77777c, #a89f94); --energia: light-dark(#c8443a, #ec7a70);
-  --sintaxis: light-dark(#8a5a1f, #d9a562); --historia: light-dark(#6d4f9c, #b196dd); --repe: light-dark(#1f7480, #6fc3cf); --rela: light-dark(#a03d63, #e58fb0);
+  --sintaxis: light-dark(#8a5a1f, #d9a562); --historia: light-dark(#6d4f9c, #b196dd); --fori: light-dark(#9a5b00, #f0b45c); --repe: light-dark(#1f7480, #6fc3cf); --rela: light-dark(#a03d63, #e58fb0);
   --cab: 184px; --sans: Outfit, system-ui, sans-serif; --serif: "Latin Modern Roman", Georgia, serif;
 }
 :root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
@@ -89,7 +89,7 @@ svg .fuera { fill: var(--energia); font-weight: 500 } svg .poe { font: 15px var(
 
 /* sorpresa y necesidad: la altura dice el grado */
 .cas span i { display: block; margin: 0 3px; border-radius: 4px 4px 0 0; background: currentColor } .cas.sorpresa { color: var(--rela) } .cas.necesidad { color: var(--metrica) }
-.cas[data-v=e] i, .cas[data-v=p] i { background: none; border: 2px dashed currentColor }
+.sorpresa[data-v=e] i, .necesidad[data-v=p] i { background: none; border: 2px dashed currentColor }
 .cruce { position: absolute; top: 0; bottom: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--mute); text-align: left }
 .cruce i { position: absolute; left: 2px; right: 2px; bottom: 0; background: currentColor; opacity: .3; border-radius: 4px 4px 0 0 } .cruce span { position: absolute; left: 8px; right: 4px; top: 6px; font-size: 13px; line-height: 1.25; color: var(--ink) } .lejos .cruce span { overflow: hidden; white-space: nowrap }
 .cruce.pico { color: var(--energia) } .cruce.pico span { font-weight: 500 }
@@ -107,6 +107,15 @@ svg .fuera { fill: var(--energia); font-weight: 500 } svg .poe { font: 15px var(
 .pf { overflow: hidden } .pt { cursor: grab; touch-action: none } .halo { paint-order: stroke; stroke: var(--carril); stroke-width: 4px; stroke-linejoin: round } .pt .poe { fill: var(--ink); font-size: 16px }
 .trama span::before { width: 26px; height: 14px; border: 1px solid var(--metrica); --r: repeating-linear-gradient(135deg, var(--metrica) 0 2px, transparent 2px 6px) } .tc::before { background: color-mix(in srgb, var(--metrica) 42%, transparent) !important } .ta::before { background: var(--r) !important } .ts::before { background: var(--r), color-mix(in srgb, var(--metrica) 25%, transparent) !important } .tn::before { background: none !important }
 #panel .doble { display: grid; min-height: 48px; text-align: left; line-height: 1.2; align-content: center } .doble small { font-size: 13px; opacity: .75 }
+
+/* atención y subtexto */
+.cas.foricidad { color: var(--fori) } .cas.relieve { color: var(--ink) } .cas.relieve span i { border-radius: 5px }
+.cas.subtexto span, .cas.figuracion span { margin-inline: 2px; border-radius: 5px; border: 2px solid var(--historia); line-height: 22px } .subtexto[data-v=s] span { border-style: dashed } .subtexto[data-v=c] span { border-style: dotted; color: var(--mute) } .subtexto[data-v=d] span { background: color-mix(in srgb, var(--historia) 26%, var(--carril)) }
+.cas.figuracion span { border-color: var(--repe) } .figuracion[data-v=f] span { background: color-mix(in srgb, var(--repe) 32%, var(--carril)) } .figuracion[data-v=d] span { background: linear-gradient(90deg, transparent 50%, color-mix(in srgb, var(--repe) 32%, var(--carril)) 50%) }
+.imp { position: absolute; top: 0; bottom: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none } .imp:hover { background: light-dark(#00000009, #ffffff0d) } .imp i { position: absolute; left: 25%; right: 25%; bottom: 14px; background: var(--sintaxis); border-radius: 4px 4px 0 0 } .imp span { position: absolute; inset-inline: 0; text-align: center; font-size: 13px; line-height: 16px }
+.pp { cursor: pointer } .pp .poe { fill: var(--ink); font-size: 16px }
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin-bottom: 10px } #panel .grilla label { display: grid; gap: 2px; font-size: 13px; color: var(--mute) } #panel .grilla select { width: 100%; color: var(--mute) } #panel .grilla select.puesto { color: var(--ink); border-color: var(--ink) }
+legend button { min-height: 28px; padding: 0 9px; margin-left: 6px; font-size: 13px }
 
 /* ---------- panel de abajo: adentro del verso, de la palabra o de la pista ---------- */
 #panel { border-top: 1px solid var(--rule); background: var(--paper); padding: 12px 16px 14px; max-height: 46vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 32px }

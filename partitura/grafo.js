@@ -32,11 +32,12 @@ export function repeticiones(versos) {
 
 // ---------- vínculos ----------
 
-export const CLASES = { relaciones: 'Relaciones', isos: 'Isotopías', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
+export const CLASES = { relaciones: 'Relaciones', foricidad: 'Foricidad', isos: 'Isotopías', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
   for (const r of c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
+  for (const [a, b] of Object.entries(c.doc.foria)) if (vivas.has(a) && vivas.has(b) && c.doc.fori[a]) out.push({ tipo: 'foricidad', nombre: c.doc.fori[a] === 'ad' ? 'anticipa' : 'retoma', id: 'fori' + a, ws: [a, b] });
   for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
   repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: `${r.clase} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
   const rg = new Map();
@@ -102,6 +103,9 @@ export const DONDE = {
   abre: 'primer verso de cada estrofa', cierra: 'último verso de cada estrofa', pausa: 'palabras antes de una pausa', acento: 'palabras con acento',
 };
 
+/** Relevancia de 1 a 10, en tres tramos. */
+export const gradoImp = (n) => (n == null ? null : n >= 7 ? 'alta' : n >= 4 ? 'media' : 'baja');
+
 /** Palabras que cumplen la posición y la condición. al: 'val:+' | 'iso:id' | 'vin:tipo' | ''. */
 export function filtrar(c, donde, que = '', alReves = false, vs = []) {
   const n = c.versos.length, [k, ...resto] = que.split(':'), valor = resto.join(':');
@@ -112,7 +116,7 @@ export function filtrar(c, donde, que = '', alReves = false, vs = []) {
     const plenas = f.ws.filter(plena), centro = plenas[Math.floor((plenas.length - 1) / 2)];
     f.ws.forEach((w, j) => {
       const lugar = { todo: true, primera: j === 0, ultima: j === u, extremos: j === 0 || j === u, centro: w === centro, abre, cierra, pausa: /[.,;:?!…—]/.test(w.post || ''), acento: f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)) }[donde];
-      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : c.doc[k]?.[w.id] === valor;
+      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : k === 'imp' ? gradoImp(c.doc.imp[w.id]) === valor : c.doc[k]?.[w.id] === valor;
       if ((lugar && cond) !== alReves) out.add(w.id);
     });
   });
@@ -125,7 +129,9 @@ const conj = (a) => [...new Set(a)].sort().join(',');
 const media = (o, ws) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 const marcas = (o, ws) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? conj(v) : null; };
 /** Hacia dónde se inclina el verso: 1, 0 o -1 según lo que predomina entre lo marcado. */
-const ESCALA = { '+': 1, 0: 0, '-': -1, c: -1, s: 0, a: 1 }, GRADO = { i: 1, a: 0, e: -1, n: 1, f: 0, p: -1 };
+const ESCALA = { '+': 1, 0: 0, '-': -1, c: -1, s: 0, a: 1 }, GRADO = { i: 1, a: 0, e: -1, n: 1, f: 0, p: -1 }, PLANO = { p: 1, m: 0, f: -1 }, FORI = { ad: 1, at: -1 }, SUB = { d: -1, s: 0, c: 1 }, FIG = { l: -1, d: 0, f: 1 };
+/** En las capas con número, cuánto tiene que variar el promedio del verso para contar como cambio. */
+const UMBRAL = { energia: 12, relevancia: 2 };
 const inclina = (o, ws, esc) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? Math.sign(v.reduce((s, x) => s + esc[x], 0)) : null; };
 /** Carriles hechos de elementos: cambian cuando aparece uno que el verso anterior no tenía. */
 const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos']);
@@ -134,6 +140,7 @@ const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'se
 export const QUE_CAMBIA = {
   metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
   densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 12 puntos o más', valencia: 'el signo que predomina',
+  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 puntos o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', figuracion: 'lo que predomina, literal o figurado',
 };
 
 /** Estado de cada carril en cada verso; null si ahí no hay dato. */
@@ -149,6 +156,7 @@ export function estados(c, carriles) {
     relaciones: (f, i) => conj(vs.filter((v) => v.tipo === 'relaciones' && f.ws.some((w) => v.ws.includes(w.id)) && !c.versos.slice(0, i).some((g) => g.ws.some((w) => v.ws.includes(w.id)))).map((v) => v.id)),
     densidad: (f) => inclina(c.doc.den, f.ws, ESCALA), sentidos: (f) => marcas(c.doc.sen, f.ws), sorpresa: (f) => inclina(c.doc.sor, f.ws, GRADO), necesidad: (f) => inclina(c.doc.nec, f.ws, GRADO), valencia: (f) => inclina(c.doc.val, f.ws, ESCALA),
     historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, f.ws),
+    foricidad: (f) => inclina(c.doc.fori, f.ws, FORI), relevancia: (f) => media(c.doc.imp, f.ws), relieve: (f) => inclina(c.doc.pla, f.ws, PLANO), subtexto: (f) => inclina(c.doc.sub, f.ws, SUB), figuracion: (f) => inclina(c.doc.fig, f.ws, FIG),
   };
   const out = {};
   for (const p of carriles) {
@@ -166,8 +174,8 @@ export function cambios(est) {
     let ant = null;
     out[p] = est[p].map((x) => {
       if (x == null) return null;
-      const r = ant == null ? null : p === 'energia' ? +(Math.abs(x - ant) >= 12) : POR_ELEMENTOS.has(p) ? +x.split(',').some((e) => e && !ant.split(',').includes(e)) : +(x !== ant);
-      if (p !== 'energia' || ant == null || r) ant = x; // una subida lenta también termina siendo un cambio
+      const r = ant == null ? null : UMBRAL[p] ? +(Math.abs(x - ant) >= UMBRAL[p]) : POR_ELEMENTOS.has(p) ? +x.split(',').some((e) => e && !ant.split(',').includes(e)) : +(x !== ant);
+      if (!UMBRAL[p] || ant == null || r) ant = x; // una subida lenta también termina siendo un cambio
       return r;
     });
   }

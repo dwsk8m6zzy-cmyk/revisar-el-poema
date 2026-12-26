@@ -21,6 +21,11 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Sorpresa | por palabra: inesperada, abierta, esperada |
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
+| Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta |
+| Relevancia | por palabra: del 1 al 10. Es independiente de la intensidad |
+| Relieve | por palabra: primer plano, plano medio, fondo (figura y fondo) |
+| Subtexto | por palabra: dicho, sugerido, callado |
+| Figuración | por palabra: literal, figurada, doble |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
@@ -36,6 +41,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - **Actividad, Cruces, Acoplamientos**: qué carril cambia más, dónde cambian varios y qué pares cambian juntos (índice de Jaccard sobre los versos con cambio) o se alternan.
 
 **Grafo** muestra las palabras en círculo, en el orden del texto. Qué cuenta como cambio en cada carril está en `QUE_CAMBIA` (`grafo.js`); los carriles sin marcas no entran en la cuenta.
+
+**Perfil** tiene dos modos. *Recorrido*: el texto en el eje horizontal. *Plano*: un parámetro en cada eje, por ejemplo intensidad y relevancia. Los dos aceptan los filtros de Explorar.
 
 ## Archivos
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { completar } from '../capas.js';
-import { deAltura, interpolar, lectura, puntos, tramos } from '../perfil.js';
+import { deAltura, interpolar, lectura, plano, puntos, tramos } from '../perfil.js';
 
 const pals = ['a', 'b', 'c', 'd'].map((w, i) => ({ w, x: i * 10, n: i < 2 ? 1 : 2 }));
 const doc = completar({ val: { a: '+', b: '-', d: '0' }, oigo: { a: 40, c: 80 }, den: { a: 'c', b: 'c', c: 'a' } });
@@ -20,4 +20,11 @@ test('sin signo, la curva es la intensidad; sin intensidad, la distancia es fija
 });
 test('arrastrar: de altura a valencia e intensidad', () => {
   assert.deepEqual(deAltura(70.4), { val: '+', fuerza: 70 }); assert.deepEqual(deAltura(-140), { val: '-', fuerza: 100 }); assert.equal(deAltura(3).val, '0');
+});
+
+test('plano: solo palabras con dato en los dos ejes, normalizadas', () => {
+  const d = completar({ oigo: { a: 0, d: 100 }, imp: { a: 1, d: 10 }, pla: { b: 'p' } });
+  assert.deepEqual(plano(d, pals, 'intensidad', 'relevancia').map((p) => [p.w, p.u, p.v]), [['a', 0, 0], ['d', 1, 1]]);
+  assert.deepEqual(plano(d, pals, 'lugar', 'relieve').map((p) => [p.w, p.v]), [['b', 1]]);
+  assert.deepEqual(plano(completar({}), pals, 'valencia', 'intensidad'), []);
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partitura</title>
-<meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, isotopías, relaciones de causa y efecto, historia, intensidad, valencia, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, un grafo y un perfil de valencia, intensidad y densidad. Para revisar borradores en español.">
+<meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, isotopías, relaciones de causa y efecto, historia, intensidad, valencia, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, un grafo y un plano donde se cruzan intensidad, relevancia y otros parámetros. Para revisar borradores en español.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -39,7 +39,7 @@
     <label>Título <input id="dTitulo" autocomplete="off"></label>
     <label>Poema <textarea id="dTexto" rows="11" spellcheck="true"></textarea></label>
     <p>Un verso por renglón; un renglón vacío separa estrofas. Lo que no cambies conserva sus isotopías y su energía.</p>
-    <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button></div>
+    <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button><button value="muestra">Poema de muestra</button></div>
   </form>
 </dialog>
 <dialog id="dlgP">
@@ -47,7 +47,7 @@
     <h2>Carriles de este poema</h2>
     <div id="listaP"></div>
     <p>Quitar un carril solo lo oculta: sus marcas se conservan.</p>
-    <button class="fuerte">Listo</button>
+    <div class="grupo"><button class="fuerte">Listo</button><button type="button" data-a="todos">Mostrar todos</button></div>
   </form>
 </dialog>
 <script type="module" src="app.js"></script>

@@ -47,6 +47,25 @@ export function lectura(ps) {
   return { alto: ps.reduce((m, p) => (p.y > m.y ? p : m)), bajo: ps.reduce((m, p) => (p.y < m.y ? p : m)), cruza: s.filter((x, i) => i && x !== s[i - 1]).length };
 }
 
+const GRADOS = {
+  valencia: ['val', { '-': 0, 0: 0.5, '+': 1 }], densidad: ['den', { c: 0, s: 0.5, a: 1 }], sorpresa: ['sor', { e: 0, a: 0.5, i: 1 }], necesidad: ['nec', { p: 0, f: 0.5, n: 1 }],
+  relieve: ['pla', { f: 0, m: 0.5, p: 1 }], subtexto: ['sub', { d: 0, s: 0.5, c: 1 }],
+};
+/** Palabras en el plano: { w, n, u, v } con u y v entre 0 y 1. Entran solo las que tienen dato en los dos ejes. */
+export function plano(doc, pals, ejeX, ejeY) {
+  const ms = pals.filter((p) => doc.oigo[p.w] != null).map((p) => ({ x: p.x, v: doc.oigo[p.w] })), fin = Math.max(1, ...pals.map((p) => p.x)), ini = Math.min(fin, ...pals.map((p) => p.x));
+  const valor = (e, p) => {
+    if (e === 'lugar') return fin > ini ? (p.x - ini) / (fin - ini) : 0.5;
+    if (e === 'intensidad') { const v = interpolar(ms, p.x); return v == null ? null : v / 100; }
+    if (e === 'relevancia') return doc.imp[p.w] == null ? null : (doc.imp[p.w] - 1) / 9;
+    return GRADOS[e][1][doc[GRADOS[e][0]][p.w]] ?? null;
+  };
+  return pals.map((p) => ({ w: p.w, n: p.n, u: valor(ejeX, p), v: valor(ejeY, p) })).filter((p) => p.u != null && p.v != null);
+}
+
+/** Zonas con nombre del cruce entre intensidad y relevancia. */
+export const ZONAS = { '00': 'acompañamiento', '10': 'intenso, pero dice poco', '01': 'tenue, pero decisivo', 11: 'centro del poema' };
+
 /** De una altura (-100…100) a valencia e intensidad: el camino inverso, para arrastrar un punto. */
 export function deAltura(y) {
   const f = Math.min(100, Math.round(Math.abs(y)));
