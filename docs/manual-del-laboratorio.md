@@ -53,7 +53,8 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Segunda parte de la base de datos corrida en Supabase, con el correo de administrador (26 de diciembre de 2026).
 - [x] Dirección de vuelta agregada en Supabase (*Authentication → URL Configuration*, 26 de diciembre de 2026). Enlace directo: `supabase.com/dashboard/project/<proyecto>/auth/url-configuration`.
 - [ ] Conectar un servicio de correo propio en Supabase (*Authentication → Emails → SMTP Settings*). Sin eso, el enlace de ingreso solo les llega a los miembros del equipo del proyecto de Supabase.
-- [ ] Entrar vos primero, crear el grupo y probar.
+- [x] Primer ingreso real del administrador en laboratoriodelpoeta.com/convivio (26 de diciembre de 2026): llegó el enlace, aceptó las condiciones y ve «Crear un grupo».
+- [ ] Crear el primer grupo y probar con un poema propio.
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional
