@@ -24,7 +24,7 @@ test('arrastrar: de altura a valencia e intensidad', () => {
 
 test('plano: solo palabras con dato en los dos ejes, normalizadas', () => {
   const d = completar({ oigo: { a: 0, d: 100 }, imp: { a: 1, d: 10 }, pla: { b: 'p' } });
-  assert.deepEqual(plano(d, pals, 'intensidad', 'relevancia').map((p) => [p.w, p.u, p.v]), [['a', 0, 0], ['d', 1, 1]]);
-  assert.deepEqual(plano(d, pals, 'lugar', 'relieve').map((p) => [p.w, p.v]), [['b', 1]]);
+  assert.deepEqual(plano(d, pals, 'intensidad', 'relevancia').map((p) => [p.w, p.u, p.v]), [['a', 0, 0.1], ['d', 1, 1]]);
+  assert.deepEqual(plano(d, pals, 'lugar', 'relieve').map((p) => [p.w, p.v]), [['b', 0.8]]);
   assert.deepEqual(plano(completar({}), pals, 'valencia', 'intensidad'), []);
 });

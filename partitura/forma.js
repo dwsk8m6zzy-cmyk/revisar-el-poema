@@ -57,5 +57,5 @@ export function extensiones(anchos) {
   return anchos.map((x) => (x < m * 0.8 ? 'breve' : x > m * 1.2 ? 'largo' : 'mediano'));
 }
 
-/** Suma de tensa (+1), sostiene (0) y relaja (−1): la altura de la línea en cada verso; null si falta la marca. */
-export function curvaTension(ts) { let y = 0; return ts.map((t) => (t == null ? null : (y += { sube: 1, igual: 0, baja: -1 }[t]))); }
+/** Suma de tensa (+), sostiene (0) y relaja (−), cada una por su grado (sin grado, medio): la altura de la línea; null si falta la marca. */
+export function curvaTension(ts, gs = []) { let y = 0; return ts.map((t, i) => (t == null ? null : (y += ({ sube: 1, igual: 0, baja: -1 }[t] * (gs[i] ?? 5)) / 5))); }

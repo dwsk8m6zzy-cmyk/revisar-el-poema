@@ -46,7 +46,7 @@ test('camino más corto, islas y puentes', () => {
 });
 
 test('actividad, cruces y acoplamientos', () => {
-  const cs = cambios({ voz: ['yo', 'yo', 'el', 'el'], historia: ['1', '1', '2', '3'], valencia: [null, '+', null, '-'], energia: [10, 18, 26, 27] });
+  const cs = cambios({ voz: ['yo', 'yo', 'el', 'el'], historia: ['1', '1', '2', '3'], valencia: [null, '+', null, '-'], energia: [10, 22, 34, 35] });
   assert.deepEqual(cs.voz, [null, 0, 1, 0]); assert.deepEqual(cs.valencia, [null, null, null, 1]); assert.deepEqual(cs.energia, [null, 0, 1, 0]);
   assert.deepEqual(cruces(cs, 4)[2], ['voz', 'historia', 'energia']);
   assert.equal(actividad(cs)[0].p, 'valencia');

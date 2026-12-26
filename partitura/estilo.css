@@ -204,3 +204,10 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
 #dlgM { width: min(720px, calc(100vw - 32px)) } #mVersos label { margin-bottom: 8px } #mVersos b { color: var(--ink); font-weight: 500 } #mVersos input { padding-block: 4px } #mVersos .blanco { height: 18px }
 @media (max-width: 760px) { .marca { flex-wrap: wrap; justify-content: space-between } .valores li { grid-template-columns: 122px minmax(0, 1fr) } .ausente .cab span { padding-left: 0 } #nivel { font-size: 13px; padding: 0 } }
 @media (max-width: 760px) { #pistas .capa .nombre { font-size: 14px; grid-template-columns: 14px 1fr; gap: 4px } #pistas .capa .nombre svg { width: 14px } .capa .nombre small { margin-left: 3px } .ausente .cab span { font-size: 13px } .capa .cab { padding-inline: 5px 2px } }
+
+/* grado: el mismo control y la misma raya para todo */
+#panel .grado { margin: 10px 0 8px; max-width: 460px; flex: 1 1 100% } .grado .fila { justify-content: space-between } .grado .rot { font-size: 14px; color: var(--mute) }
+.elegirescala { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--mute); font-size: 13px; cursor: pointer } #escalaP .elegirescala { border: 1px solid var(--rule); border-radius: 7px; color: var(--ink); font-size: 15px }
+.pasos { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden } #panel .pasos button { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0; border: 0; border-left: 1px solid var(--rule); border-radius: 0; font-size: 15px } #panel .pasos button:first-child { border-left: 0 } #panel .pasos button:focus-visible { outline-offset: -3px }
+.cas u, .subc u, .bloque u, .rolc u { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, currentColor var(--g), color-mix(in srgb, currentColor 18%, transparent) var(--g)); text-decoration: none; pointer-events: none } .cas { overflow: hidden } .cas u { bottom: 5px; left: 3px; right: 3px } .cas.escala, .rolc u { color: var(--metrica) } .rolc u { color: var(--p) } .bloque.voz u { color: var(--ink) }
+#panel output { display: inline-block; min-width: 3.4em; color: var(--ink); font-size: 14px }

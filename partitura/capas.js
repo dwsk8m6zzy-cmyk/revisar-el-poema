@@ -34,7 +34,7 @@ export const DICE = {
   isos: 'campos de sentido que vuelven', relaciones: 'causa y efecto, oposición, semejanza…', densidad: 'de lo concreto a lo abstracto', sentidos: 'vista, oído, tacto…',
   historia: 'orden y velocidad de lo narrado', enunciacion: 'quién habla en cada verso', energia: 'cuánto sube o baja la emoción', valencia: 'positiva, negativa o neutra',
   repeticion: 'lo que vuelve, igual o cambiado', sorpresa: '¿se veía venir?', necesidad: '¿qué se pierde si la saco?', cruces: 'dónde cambian varios carriles a la vez', perfil: 'varias capas en una sola figura',
-  foricidad: 'qué empuja hacia adelante y qué hacia atrás', relevancia: 'cuánto importa, del 1 al 10', relieve: 'qué se destaca y qué lo sostiene', estructura: 'qué hace cada verso en el recorrido', posicion: 'qué palabras se destacan por el lugar que ocupan', nexos: 'con qué se une una cosa con otra', recursos: 'metáfora, comparación, antítesis…', rima: 'qué finales se responden', cadencia: 'dónde la voz sube o baja', tension: 'qué queda pendiente y qué se resuelve', extension: 'el dibujo del margen, acostado', escala: 'lo inmenso y lo mínimo', ambito: 'afuera o adentro', subtexto: 'dicho, sugerido o callado', pausas: 'puntuación, cortes de verso y blancos', dinamica: 'describe o narra', actantes: 'quién hace qué en cada microrrelato', actos: 'qué hace el verso al decir', modalidad: 'saber, creer, querer, poder, deber', transiciones: 'qué pasa a qué entre un verso y el siguiente', intencion: 'para qué está cada verso', lector: 'qué siente y qué piensa quien lee', implicito: 'presuposiciones, implicaturas y alusiones', figuracion: 'literal, figurada o doble',
+  foricidad: 'qué empuja hacia adelante y qué hacia atrás', relevancia: 'cuánto importa', relieve: 'qué se destaca y qué lo sostiene', estructura: 'qué hace cada verso en el recorrido', posicion: 'qué palabras se destacan por el lugar que ocupan', nexos: 'con qué se une una cosa con otra', recursos: 'metáfora, comparación, antítesis…', rima: 'qué finales se responden', cadencia: 'dónde la voz sube o baja', tension: 'qué queda pendiente y qué se resuelve', extension: 'el dibujo del margen, acostado', escala: 'lo inmenso y lo mínimo', ambito: 'afuera o adentro', subtexto: 'dicho, sugerido o callado', pausas: 'puntuación, cortes de verso y blancos', dinamica: 'describe o narra', actantes: 'quién hace qué en cada microrrelato', actos: 'qué hace el verso al decir', modalidad: 'saber, creer, querer, poder, deber', transiciones: 'qué pasa a qué entre un verso y el siguiente', intencion: 'para qué está cada verso', lector: 'qué siente y qué piensa quien lee', implicito: 'presuposiciones, implicaturas y alusiones', figuracion: 'literal, figurada o doble',
 };
 export const TODAS = GRUPOS.flatMap((g) => g[1]);
 /** Cada nivel suma carriles a los del anterior. Los que faltan se siguen viendo, en gris. */
@@ -70,14 +70,14 @@ export const POR_PALABRA = {
   densidad: { campo: 'den', v: [['c', 'Concreta'], ['s', 'Saturación'], ['a', 'Abstracta']] },
   sorpresa: { campo: 'sor', v: [['i', 'Inesperada'], ['a', 'Abierta'], ['e', 'Esperada']] },
   necesidad: { campo: 'nec', v: [['n', 'Necesaria'], ['f', 'Favorece'], ['p', 'Prescindible']] },
-  foricidad: { campo: 'fori', v: [['ad', 'Anticipa'], ['at', 'Retoma']] },
+  foricidad: { campo: 'fori', v: [['ad', 'Anticipa'], ['at', 'Retoma'], ['0', 'Neutra']] },
   relieve: { campo: 'pla', v: [['p', 'Figura'], ['m', 'Plano medio'], ['f', 'Fondo']] },
-  dinamica: { campo: 'din', v: [['est', 'Describe'], ['din', 'Narra']] },
+  dinamica: { campo: 'din', v: [['est', 'Describe'], ['din', 'Narra'], ['0', 'Neutra']] },
   modalidad: { campo: 'mod', v: [['sabe', 'Saber'], ['cree', 'Creer'], ['quiere', 'Querer'], ['puede', 'Poder'], ['debe', 'Deber']] },
   subtexto: { campo: 'sub', v: [['d', 'Dicho'], ['s', 'Sugerido'], ['c', 'Callado']] },
   figuracion: { campo: 'fig', v: [['l', 'Literal'], ['f', 'Figurada'], ['d', 'Doble']] },
-  escala: { campo: 'esc', v: [['M', 'Macro'], ['m', 'Micro']] },
-  ambito: { campo: 'amb', v: [['ext', 'Exterior'], ['int', 'Interior']] },
+  escala: { campo: 'esc', v: [['M', 'Macro'], ['m', 'Micro'], ['0', 'Neutra']] },
+  ambito: { campo: 'amb', v: [['ext', 'Exterior'], ['int', 'Interior'], ['0', 'Neutra']] },
   recursos: { campo: 'rec', v: [['met', 'Metáfora'], ['com', 'Comparación'], ['mtn', 'Metonimia'], ['per', 'Personificación'], ['sin', 'Sinestesia'], ['ant', 'Antítesis'], ['hip', 'Hipérbole'], ['eli', 'Elipsis']] },
   sentidos: { campo: 'sen', v: [['vista', 'Vista'], ['oido', 'Oído'], ['tacto', 'Tacto'], ['olfato', 'Olfato'], ['gusto', 'Gusto'], ['mov', 'Movimiento']] },
 };
@@ -94,7 +94,7 @@ export const VOCES = [['yo', 'yo'], ['vos', 'vos, tú'], ['el', 'él, ella'], ['
 export function completar(d) {
   for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec']) d[k] ||= {};
   d.modo ||= 'revisar'; d.autor ||= '';
-  d.isos ||= []; d.rel ||= []; d.inf ||= []; d.micro ||= [];
+  d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.inf ||= []; d.micro ||= [];
   return d;
 }
 

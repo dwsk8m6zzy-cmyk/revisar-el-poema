@@ -11,7 +11,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Sonido | automática: ecos de consonantes y vocales tónicas, en pronunciación rioplatense |
 | Sintaxis | automática, según la puntuación: frases, pausas y versos donde la frase sigue |
 | Repetición | automática: palabras que vuelven iguales o variadas, y anáforas |
-| Isotopías | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza |
+| Isotopías | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza, con grado |
 | Relaciones | el poeta une dos palabras: causa y efecto, condición, finalidad, transformación, parte y todo, oposición, semejanza |
 | Historia | por verso: momento de la historia (orden) y velocidad (detenido, lento, a la par, acelerado) |
 | Voz | por verso: persona gramatical (se agrega) |
@@ -22,7 +22,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
 | Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta |
-| Relevancia | por palabra: del 1 al 10. Es independiente de la intensidad |
+| Relevancia | por palabra, con grado. Es independiente de la intensidad |
 | Figura y fondo | por palabra: figura, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
 | Implícito | fichas escritas por el analista y sostenidas por una palabra: ⟦ ⟧ presuposición (abajo), → implicatura y cf. alusión (arriba). Propone posibles inductores de presuposición. *Tres textos* lo muestra en columnas: ya estaba, dice, se desprende |
@@ -65,6 +65,14 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Orden.** Arriba, las palabras. Debajo, tres zonas y una síntesis: *Forma* (cómo está compuesto), *Existencia* (cómo suena y cómo se ve), *Valor* (qué significa y cuánto importa). Cada zona reúne capas; la capa, carriles; el carril por palabra se abre en subcarriles, uno por valor. El orden está en `ZONAS` (`capas.js`).
 
+**Escala única.** Una marca es una cualidad y un grado. El grado se guarda siempre de 0 a 10 y se dice de tres maneras, a elección: neutro, bajo, medio, alto; 0 a 3; 0 a 10. Tramos: 0 neutro; 1 a 3 bajo; 4 a 6 medio; 7 a 10 alto. Cambiar la manera de decirlo no cambia lo guardado.
+
+- *Escalones* (sorpresa, necesidad, figura y fondo, subtexto): sus tres nombres son bajo, medio y alto.
+- *Polos* (valencia, foricidad, dinámica, escala, ámbito, tensión): dos direcciones que se tocan en el 0.
+- *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, estructura…): cualquiera admite grado, sin 0, porque una metáfora en grado 0 no está.
+- Sin marcar (∅) no es 0: falta escuchar. Una cualidad sin grado cuenta como medio.
+- Lo que se cuenta (sílabas, versos, parecido en %) no usa esta escala.
+
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 33; Experto, 40. Lo que falta se ve en gris y se suma tocándolo.
 
 **Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
@@ -79,6 +87,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
+- `escala.js`: módulo puro con la escala única de grados.
 - `glosas.js`: las preguntas de cada carril y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
 - `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.

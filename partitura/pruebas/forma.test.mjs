@@ -22,6 +22,7 @@ test('entonación probable', () => {
 test('extensión y tensión', () => {
   assert.deepEqual(extensiones([10, 20, 30]), ['breve', 'mediano', 'largo']);
   assert.deepEqual(curvaTension(['sube', null, 'sube', 'baja', 'igual']), [1, null, 2, 1, 1]);
+  assert.deepEqual(curvaTension(['sube', 'baja'], [10, 5]), [2, 1]);
 });
 test('niveles: cada uno contiene al anterior y el último los tiene todos', () => {
   NIVELES.slice(1).forEach(([, , ps], i) => assert.ok(NIVELES[i][2].every((p) => ps.includes(p)) && ps.length > NIVELES[i][2].length));
