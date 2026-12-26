@@ -15,7 +15,7 @@ export const lugarDe = (g, modo) => (modo === 'diez' ? Math.max(0, Math.min(10, 
 export const decir = (g, modo) => (modo === 'palabras' ? PASOS[paso(g)] : String(lugarDe(g, modo)));
 
 /** Parámetros cuyos tres valores ya son bajo, medio y alto con nombre propio. */
-export const ESCALONES = { sor: ['e', 'a', 'i'], nec: ['p', 'f', 'n'], pla: ['f', 'm', 'p'], sub: ['d', 's', 'c'] };
+export const ESCALONES = { sor: ['e', 'a', 'i'], nec: ['p', 'f', 'n'], pla: ['f', 'm', 'p'], sub: ['d', 's', 'c'], des: ['n', 'd', 's'] };
 /** Parámetros con dos lados que se tocan en el cero: [hacia atrás, hacia adelante]. */
 export const POLOS = { val: ['-', '+'], fori: ['at', 'ad'], din: ['est', 'din'], esc: ['m', 'M'], amb: ['int', 'ext'] };
 
@@ -31,7 +31,7 @@ export function gradoPuesto(d, campo, w) {
 /** Como gradoPuesto, pero una cualidad sin grado cuenta como medio. */
 export const gradoDe = (d, campo, w) => (d[campo]?.[w] == null ? null : gradoPuesto(d, campo, w) ?? 5);
 /** Lugar en la recta: de -10 a 10 en los parámetros con polos; de 0 a 10 en los demás. */
-export const enRecta = (d, campo, w) => { const g = gradoDe(d, campo, w); return g == null ? null : POLOS[campo]?.[0] === d[campo][w] ? -g : g; };
+export const enRecta = (d, campo, w) => { const g = gradoDe(d, campo, w), P = POLOS[campo]; return g == null ? null : P && !P.includes(d[campo][w]) ? 0 : POLOS[campo]?.[0] === d[campo][w] ? -g : g; };
 
 /** Pone un grado. En los escalones cambia también el nombre; en los polos, 0 es neutro. false si primero falta elegir la cualidad. */
 export function ponerGrado(d, campo, w, g) {

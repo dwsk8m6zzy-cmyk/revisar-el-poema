@@ -20,3 +20,7 @@ test('tres textos: cada reposición queda en su verso y en el orden del texto', 
   const r = tresTextos(v, inf);
   assert.deepEqual(r.map((q) => [q.antes.map((x) => x.id), q.despues.map((x) => x.id)]), [[[], [2, 1]], [[3], []]]);
 });
+test('cada inductor dice su clase', () => {
+  const ks = (t) => inductores([palabras(t)]).map((q) => q.clase);
+  assert.deepEqual(ks('Volvió a llover'), ['iterativa']); assert.deepEqual(ks('Dejó de llover'), ['cambio']); assert.deepEqual(ks('Sé que llueve'), ['factiva']); assert.deepEqual(ks('Mi casa'), ['existencial']); assert.deepEqual(ks('También logré otro'), ['aditiva', 'implicativa', 'aditiva']);
+});

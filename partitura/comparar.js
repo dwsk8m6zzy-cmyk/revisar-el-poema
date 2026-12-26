@@ -2,9 +2,9 @@
 import { estados } from './grafo.js';
 
 /** Carriles cuya firma es un conjunto; el resto es un número o una sola clase. */
-const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'sentidos', 'modalidad', 'implicito', 'actantes', 'nexos', 'recursos']);
+const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'sentidos', 'modalidad', 'implicito', 'actantes', 'nexos', 'recursos', 'indeterminacion']);
 const RANGO = { energia: 100, relevancia: 10 };
-const SIN_FIRMA = new Set(['cruces', 'perfil', 'transiciones', 'repeticion', 'posicion']);
+const SIN_FIRMA = new Set(['cruces', 'perfil', 'transiciones', 'repeticion', 'posicion', 'hilo', 'fluidez']);
 const lista = (x) => [...new Set(x)].sort();
 
 /** Firma de cada verso en cada carril; null si no hay dato. Los nombres permiten comparar poemas distintos. */

@@ -21,7 +21,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Sorpresa | por palabra: inesperada, abierta, esperada |
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
-| Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta |
+| Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
 | Relevancia | por palabra, con grado. Es independiente de la intensidad |
 | Figura y fondo | por palabra: figura, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
@@ -46,6 +46,10 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Escala | por palabra: macro o micro |
 | Ámbito | por palabra: exterior o interior |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
+| Línea de lectura | se calcula con las isotopías y las relaciones: el hilo que salta de una isotopía a otra. Un salto con relación marcada entre los dos lados está integrado; los demás se muestran con ∅ y se tocan para unirlos |
+| Desvío | por palabra: norma, desvío, singular |
+| Indeterminación | por palabra: precisa, vaga, ambigua, enigma |
+| Fluidez | automática, entre dos versos: qué continúa y qué se corta en la frase, el sentido, el sonido, la página y el relato |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
 «Escuchar» toca la prosodia: golpe grave en los acentos, un tono por vocal, volumen según la intensidad, tercera mayor o menor según la valencia. No lee las palabras.
@@ -58,6 +62,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - **Caminos**: el más corto entre dos palabras, por búsqueda en anchura. Todos los pasos cuentan igual.
 - **Nudos e islas**: palabras con más vínculos, puentes (vértices de corte), componentes y palabras sueltas.
 - **Actividad, Cruces, Acoplamientos**: qué carril cambia más, dónde cambian varios y qué pares cambian juntos (índice de Jaccard sobre los versos con cambio) o se alternan.
+- **Formas**: cada carril como una sucesión de letras (abab, abba, aba), por estrofa, y qué pasa entre un verso y el siguiente: repetición, inversión, neutralización, aparición, aumentación, disminución, diversión. Señala los carriles que dibujan la misma forma y los valores sin usar.
+- **Refuerzo**: en cada verso con tensión marcada, si la extensión y las pausas interiores la refuerzan o le hacen contraste.
 
 **Grafo** muestra las palabras en círculo, en el orden del texto. Qué cuenta como cambio en cada carril está en `QUE_CAMBIA` (`grafo.js`); los carriles sin marcas no entran en la cuenta.
 
@@ -67,13 +73,13 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Escala única.** Una marca es una cualidad y un grado. El grado se guarda siempre de 0 a 10 y se dice de tres maneras, a elección: neutro, bajo, medio, alto; 0 a 3; 0 a 10. Tramos: 0 neutro; 1 a 3 bajo; 4 a 6 medio; 7 a 10 alto. Cambiar la manera de decirlo no cambia lo guardado.
 
-- *Escalones* (sorpresa, necesidad, figura y fondo, subtexto): sus tres nombres son bajo, medio y alto.
+- *Escalones* (sorpresa, necesidad, figura y fondo, subtexto, desvío): sus tres nombres son bajo, medio y alto.
 - *Polos* (valencia, foricidad, dinámica, escala, ámbito, tensión): dos direcciones que se tocan en el 0.
 - *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, estructura…): cualquiera admite grado, sin 0, porque una metáfora en grado 0 no está.
 - Sin marcar (∅) no es 0: falta escuchar. Una cualidad sin grado cuenta como medio.
 - Lo que se cuenta (sílabas, versos, parecido en %) no usa esta escala.
 
-**Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 33; Experto, 40. Lo que falta se ve en gris y se suma tocándolo.
+**Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 
 **Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
 
@@ -85,6 +91,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
+- `trama.js`: módulo puro con la línea de lectura, las cinco operaciones de orquestación, formas, esperas, fluidez, refuerzo y recorrido emocional.
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `escala.js`: módulo puro con la escala única de grados.
@@ -101,5 +108,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - Cadencia y nexos son indicios: la entonación sale de los signos y no distingue el «como» que compara del verbo.
 - El cómputo propone la lectura más común. Los hiatos expresivos y los acentos secundarios los decide quien lee: se toca la palabra y se corrige.
 - La sinalefa se une por defecto salvo tras pausa fuerte; no contempla dialefas de escuela ni sinéresis.
+- La línea de lectura cuenta como vínculo solo una relación marcada. Las operaciones de orquestación son aproximaciones: que una isotopía cambie de verdad el sentido de otra lo decide quien lee.
+- Los nombres de las formas valen para sucesiones breves; en un poema largo conviene mirarlos por estrofa.
 - La historia se marca por verso, no por palabra.
 - Las relaciones unen palabras sueltas, todavía no grupos de palabras.

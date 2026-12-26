@@ -49,7 +49,7 @@ export function lectura(ps) {
   return { alto: ps.reduce((m, p) => (p.y > m.y ? p : m)), bajo: ps.reduce((m, p) => (p.y < m.y ? p : m)), cruza: s.filter((x, i) => i && x !== s[i - 1]).length };
 }
 
-const CAMPO = { valencia: 'val', sorpresa: 'sor', necesidad: 'nec', relieve: 'pla', subtexto: 'sub' };
+const CAMPO = { valencia: 'val', sorpresa: 'sor', necesidad: 'nec', relieve: 'pla', subtexto: 'sub', desvio: 'des' };
 /** Palabras en el plano: { w, n, u, v } con u y v entre 0 y 1. Entran solo las que tienen dato en los dos ejes. */
 export function plano(doc, pals, ejeX, ejeY) {
   const ms = pals.filter((p) => doc.oigo[p.w] != null).map((p) => ({ x: p.x, v: doc.oigo[p.w] })), fin = Math.max(1, ...pals.map((p) => p.x)), ini = Math.min(fin, ...pals.map((p) => p.x));
