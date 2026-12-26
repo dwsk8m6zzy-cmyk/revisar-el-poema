@@ -42,7 +42,7 @@ await p.click('.invite [data-responder]');await p.fill('#rTexto','Porque el olvi
 await sh('d6');
 // convites
 await p.goto(B+'/g/g1/convites?demo');await p.waitForTimeout(500);await p.check('[data-h] >> nth=1');await p.click('[data-sumar="k1"]');await p.waitForTimeout(400);t=await txt();console.log('17 convite:',t.includes('Ana Ruiz (Jueves 20 h)'));
-await p.click('summary:has-text("Proponer")');await p.fill('#kd','Leer en voz alta tres poemas.');await p.fill('#kh','Sábado 11 h');await p.click('text=Publicar el convite');await p.waitForTimeout(400);console.log('18 nuevo convite:',(await txt()).includes('Leer en voz alta tres poemas.'));
+await p.click('summary:has-text("Proponer")');await p.fill('#kd','Leer en voz alta tres poemas.');await p.selectOption('#km','En vivo por video');await p.fill('#kh','Sábado 11 h');await p.click('text=Publicar el convite');await p.waitForTimeout(400);console.log('18 nuevo convite:',(await txt()).includes('Leer en voz alta tres poemas.'));
 await sh('d7');
 // personas e invitar
 await p.goto(B+'/g/g1/personas?demo');await p.waitForTimeout(500);t=await txt();console.log('19 personas:',t.includes('El río no tiene nombre.'));await sh('d8');

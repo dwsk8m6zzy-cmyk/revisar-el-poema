@@ -77,7 +77,7 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  await lis.click('#poema .w[data-v="4"][data-w="1"]');await lis.click('[data-tipo="interesante"]');await W(lis);await lis.click('[data-casp="último verso"]');await lis.click('#cEnviar');await W(lis);
  tp=await T(lis);console.log('15j comentario con aspecto:',tp.includes('último verso (1)'));
  // convites
- await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.fill('#kd','Leemos dos poemas.');await lis.fill('#kh','Martes 19 h\nJueves 20 h');await lis.click('text=Publicar el convite');await W(lis);
+ await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.fill('#kd','Leemos dos poemas.');await lis.selectOption('#km','En vivo por video');await lis.fill('#kh','Martes 19 h\nJueves 20 h');await lis.click('text=Publicar el convite');await W(lis);
  await ana.goto(B+'/g/'+gid+'/convites');await W(ana);await ana.check('[data-h] >> nth=0');await ana.click('[data-sumar]');await W(ana);console.log('16 convite:',(await T(ana)).includes('Ana Ruiz (Martes 19 h)'));
  // presentación
  await ana.goto(B+'/perfil');await W(ana);await ana.fill('#frase','Escribo de noche.');await ana.click('text=Guardar');await W(ana);
