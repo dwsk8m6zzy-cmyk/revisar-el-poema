@@ -659,6 +659,7 @@ async function pantallaGrupo(gid, tab) {
       ${p.id === S.yo.id && !p.frase && !p.micro ? `<p class="small"><a ${enlace('perfil')}>Completá tu presentación</a></p>` : ''}</div>`; }).join('')}</div>`;
   }
   app.innerHTML = marco(`<h1>${esc(g.nombre)}</h1>${g.descripcion ? `<p class="muted">${esc(g.descripcion)}</p>` : ''}
+    ${coord && tab !== 'personas' ? `<p><a class="btn" ${enlace('g/' + gid + '/personas')}>Invitar a alguien al grupo</a></p>` : ''}
     <nav class="tabs">${tabs.map(([k, t]) => `<a ${enlace('g/' + gid + (k === 'poemas' ? '' : '/' + k))} class="${tab === k ? 'on' : ''}">${t}</a>`).join('')}</nav>${cuerpo}`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
   const inv = $('#invitar');
