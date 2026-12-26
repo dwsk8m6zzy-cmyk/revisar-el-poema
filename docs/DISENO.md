@@ -620,3 +620,12 @@ Lo que el alumno recibe no muestra títulos sin contenido ni frases que anuncian
 - «Tu próximo proceso»: solo los momentos con preguntas; la tabla de sugerencias, solo si hay sugerencias; «Tu proceso hasta acá», solo si hay trayectoria o ficha.
 - En la página del poema, el fondo de los rótulos de concepto va encima de las líneas de los recuadros, y un verso que no entra sigue con sangría francesa.
 La vista previa editable sigue mostrando los recuadros vacíos, para completarlos.
+
+## Recuadros superpuestos: niveles, nombres y números de nota (26-12-2026)
+
+Una misma palabra puede estar en varios recuadros, cada uno con su concepto. Para que se vea dónde empieza y termina cada uno, se anidan como paréntesis (`js/conceptos.js`, `nivelesRecuadros`):
+- El recuadro de adentro es nivel 0; el que lo contiene o lo cruza, uno más (hasta tres niveles). Cada nivel va 5 px más arriba y más abajo.
+- Los bordes que empiezan o terminan en la misma palabra van 3 px uno afuera del otro, del de adentro al de afuera; la palabra deja ese aire a su lado (margen), así ningún borde cae sobre otro ni sobre la letra vecina.
+- El nombre de cada recuadro va sobre su propio borde, a la altura de su nivel; si choca con otro, primero se corre a la derecha sobre su borde y solo si no entra sube.
+- El número de nota va en un lugar que le deja la palabra (padding), dentro de sus recuadros: ningún borde lo toca.
+Sin color propio por concepto: el color ya dice el criterio de los resaltados, y en el PDF en blanco y negro se pierde.

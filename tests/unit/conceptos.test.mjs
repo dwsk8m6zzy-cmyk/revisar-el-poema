@@ -87,3 +87,18 @@ test('contornoEscalera: renglones iguales quedan en un rectángulo; los lejanos,
   assert.deepEqual(f.puntos, [[0, 0], [50, 0], [50, 60], [0, 60]]);
   assert.equal(C.contornoEscalera([{ l: 0, r: 50, t: 0, b: 20 }, { l: 0, r: 50, t: 140, b: 160 }], { salto: 30 }).length, 2);
 });
+
+test('recuadros que comparten palabras: niveles como paréntesis anidados', async () => {
+  const { nivelesRecuadros, NIVELES } = await import('../../js/conceptos.js');
+  const words = {}; const ws = 'la luz de la luna a través del tronco de los Pinos'.split(' ').map((t, i) => { words['w' + i] = { t }; return 'w' + i; });
+  const r = (id, a, z, at) => ({ id, at, kind: 'recuadro', concepto: 'isotopia', ws: ws.slice(a, z + 1) });
+  const doc = { words, cur: [{ id: 'l1', ws }], notes: [r('a', 0, 4, 1), r('b', 1, 3, 2), r('c', 4, 8, 3), r('d', 6, 7, 4), r('e', 8, 11, 5), r('f', 9, 11, 6), r('g', 0, 11, 7)] };
+  const { nivel, izq, der } = nivelesRecuadros(doc);
+  assert.equal(nivel.get('b'), 0, 'el de adentro');
+  assert.equal(nivel.get('a'), 1, 'el que lo contiene');
+  assert.equal(nivel.get('c'), 2, 'cruza a uno de nivel 1');
+  assert.equal(nivel.get('g'), NIVELES - 1, 'nunca más que el tope');
+  assert.deepEqual(izq.get('w0'), ['a', 'g'], 'en la misma palabra, de adentro hacia afuera');
+  assert.deepEqual(der.get('w11'), ['f', 'e', 'g']);
+  assert.equal(nivelesRecuadros({ words, cur: [{ id: 'l1', ws }], notes: [] }).nivel.size, 0);
+});

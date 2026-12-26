@@ -5,7 +5,7 @@ import { History } from './history.js';
 import { Store, pickBackend, askPersistence, watchTabs } from './store.js';
 import { t, getLang } from './i18n.js';
 const getLangSafe = () => (getLang() === 'en' ? 'en' : 'es');
-import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h, rotulos, conceptosVista, notasVista } from './render.js';
+import { poem, tray, elabZone, versoAVerso, homeLines, registro, trayectoria, leyendaVista, hilos, sups, h, rotulos, bordes, conceptosVista, notasVista } from './render.js';
 import * as CC from './conceptos.js';
 import * as CA from './capas.js';
 import { registroLatex, nombreTex } from './latex.js';
@@ -997,7 +997,7 @@ function dibujar() {
   const lg = legendOf(doc);
   const vd = CA.vista(doc, ui.capasOcultas, { blancos: true }); // las capas ocultas no se dibujan, pero siguen en el documento
   const blancos = new Set(CA.blancosVigentes(doc));
-  const pOpts = { blancos, homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : ui.soloLeer, rotulos: rotulos(vd) };
+  const pOpts = { blancos, homeLine: home, sel: ui.sel, encabezado: !inElab, capas: capas(vd), solo: ui.mk.on ? ui.mk.solo : ui.soloLeer, rotulos: rotulos(vd), bordes: bordes(vd) };
   // el Registro dice el lápiz y las marcas, en el orden del poema
   const registroDe = (d) => { const r = strokeRegister(d); r.lines = [...r.lines, ...marcasRegister(d, lg), ...CC.conceptosRegister(d, getLangSafe())].sort((a, b) => a.v - b.v); return r; };
   let content;
@@ -1628,7 +1628,7 @@ async function escenaDe(doc, ocultas = []) {
   const lg = legendOf(doc);
   docPDF = vd;
   const cont = h('div', { class: 'escena-pdf', 'aria-hidden': 'true' },
-    poem(vd, 'cur', { encabezado: true, capas: capas(vd), rotulos: rotulos(vd), sel: { lines: new Set(), words: new Set() } }),
+    poem(vd, 'cur', { encabezado: true, capas: capas(vd), rotulos: rotulos(vd), bordes: bordes(vd), sel: { lines: new Set(), words: new Set() } }),
     leyendaVista(enUso(vd), lg, {}), notasVista(vd));
   document.body.append(cont);
   try {

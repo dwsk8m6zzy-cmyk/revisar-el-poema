@@ -7,7 +7,14 @@ import { compare, OPERATORS } from './diff.js';
 import { t, getLang } from './i18n.js';
 import { fondo, subrayados, hondura } from './marcas.js';
 import { COLORS, colorLabel } from './legend.js';
-import { nombreConcepto, numerarNotas, contornoEscalera } from './conceptos.js';
+import { nombreConcepto, numerarNotas, contornoEscalera, nivelesRecuadros } from './conceptos.js';
+
+/** Lo que separa los bordes de recuadros que empiezan o terminan en la misma palabra, y cada nivel de anidado (px). */
+const PASO = 3;
+/** Cuánto más arriba y más abajo va cada nivel de anidado (px). */
+const PASO_V = 5;
+/** Lugar para el número de nota, dentro de la palabra (px por cifra, más el aire). */
+const numAncho = (n) => String(n).length * 7 + 2;
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -32,7 +39,11 @@ const hexDe = (c) => COLORS.find((x) => x.id === c)?.hex || '#999999';
 function palabra(doc, w, cls, opts) {
   const c = opts.capas?.get(w);
   // Blanco (js/capas.js): la palabra sigue ahí y ocupa su lugar, pero sale de la vista
-  const e = h('span', { class: cls + (c ? ' marcada' : '') + (opts.blancos?.has(w) ? ' blanco' : ''), 'data-w': w, style: c ? fondo(c.res, opts) || null : null, 'data-res': c?.res.length ? c.res.map(hexDe).join(',') : null });
+  // Concepto: aire para los bordes de los recuadros que empiezan o terminan acá, y para el número de nota
+  const b = opts.bordes;
+  const aire = b ? [b.izq.get(w)?.length && `margin-left:${b.izq.get(w).length * PASO}px`, b.der.get(w)?.length && `margin-right:${b.der.get(w).length * PASO}px`, b.notas.has(w) && `padding-right:${numAncho(b.notas.get(w))}px`].filter(Boolean).join(';') : '';
+  const estilo = [c ? fondo(c.res, opts) : '', aire].filter(Boolean).join(';');
+  const e = h('span', { class: cls + (c ? ' marcada' : '') + (opts.blancos?.has(w) ? ' blanco' : ''), 'data-w': w, style: estilo || null, 'data-res': c?.res.length ? c.res.map(hexDe).join(',') : null });
   let dentro = document.createTextNode(text(doc, w));
   // data-res y data-sub: lo mismo que se pinta, dicho para el PDF de los avances (js/escena.js)
   if (c?.sub.length) { const sts = subrayados(c.sub, opts); for (let i = sts.length - 1; i >= 0; i--) dentro = h('span', { class: 'sub', style: sts[i], 'data-sub': `${c.sub[i].style}|${c.sub[i].color}` }, dentro); }
@@ -184,6 +195,12 @@ export function hilos(poemEl, doc, legend) {
   poemEl.append(svg);
 }
 
+/** Para `poem` (opts.bordes): los bordes de recuadros de cada palabra y las palabras que llevan número de nota. */
+export function bordes(doc) {
+  const { izq, der } = nivelesRecuadros(doc);
+  return { izq, der, notas: new Map(numerarNotas(doc).map((x) => [x.ultima, x.n])) };
+}
+
 /** Palabras que llevan un nombre encima (titulillo o recuadro): su verso pide un poco más de aire. */
 export function rotulos(doc) {
   const s = new Set();
@@ -242,7 +259,10 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
   svg.setAttribute('height', poemEl.clientHeight);
   const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); svg.append(e); return e; };
   const capa = h('div', { class: 'conceptos' + (tenue ? ' tenue' : ''), 'aria-hidden': 'true' });
-  const rotulo = (n, x, y, cls, txt) => capa.append(h('span', { class: 'crot ' + cls, 'data-concepto': n.id, title: txt, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`, text: txt }));
+  const rotulo = (n, x, y, cls, txt) => { const e = h('span', { class: 'crot ' + cls, 'data-concepto': n.id, title: txt, style: `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`, text: txt }); capa.append(e); return e; };
+  // recuadros que comparten palabras: niveles, como paréntesis anidados (js/conceptos.js nivelesRecuadros)
+  const NV = nivelesRecuadros(doc);
+  const lado = (m, id) => { for (const ids of m.values()) { const i = ids.indexOf(id); if (i >= 0) return i; } return 0; };
   const num = new Map(numerarNotas(doc).map((x) => [x.id, x]));
   const obst = signosDelLapiz(poemEl).map((r) => ({ l: r.left - pr.left, r: r.right - pr.left, t: r.top - pr.top, b: r.bottom - pr.top }));
   // el recuadro abarca los signos del lápiz que están sobre sus palabras (no los corta con su borde)
@@ -268,14 +288,18 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
         const i = fila.indexOf(b.els[0]), j = fila.indexOf(b.els[b.els.length - 1]);
         return j - i + 1 === b.els.length;
       });
+      // cada borde, un paso más afuera que los de adentro; cada nivel, un paso más arriba y más abajo
+      const k = NV.nivel.get(n.id) || 0;
+      const pl = 4 + PASO * lado(NV.izq, n.id), pr2 = 4 + PASO * lado(NV.der, n.id), pv = PASO_V * k;
       if (seguidas) {
         const alto = Math.max(...g.map((b) => b.b - b.t));
-        const filas = g.map((b) => ({ l: b.l - 4, r: b.r + 4, t: techoCaja(b), b: b.b + 1 }));
+        const filas = g.map((b) => ({ l: b.l - pl, r: b.r + pr2, t: techoCaja(b) - pv, b: b.b + 1 + pv }));
         for (const f of contornoEscalera(filas, { salto: alto * 1.6 })) el('path', { class: 'crec', d: f.d });
       } else {
-        g.forEach((b) => { const top = techoCaja(b); el('rect', { class: 'crec', x: b.l - 4, y: top, width: b.r - b.l + 8, height: b.b - top + 1, rx: 3 }); });
+        g.forEach((b) => { const top = techoCaja(b) - pv; el('rect', { class: 'crec', x: b.l - pl, y: top, width: b.r - b.l + pl + pr2, height: b.b + 1 + pv - top, rx: 3 }); });
       }
-      rotulo(n, g[0].l - 4, techoCaja(g[0]), 'rec', nombre);
+      const lab = rotulo(n, g[0].l - pl, techoCaja(g[0]) - pv, 'rec', nombre);
+      lab.dataset.ancho = (g[0].r - g[0].l + pl + pr2).toFixed(1); // puede correrse sobre su borde, sin salir de él
     } else if (n.kind === 'conexion') {
       const g2 = grupos(n.ws2 || []);
       if (!g2.length) continue;
@@ -329,8 +353,9 @@ export function conceptosVista(poemEl, doc, { tenue, margen = 0 } = {}) {
       const x = num.get(n.id);
       const e = x && poemEl.querySelector(`.w[data-w="${x.ultima}"]`);
       if (!e) continue;
+      // el número va en el lugar que la palabra le dejó (bordes: padding-right), dentro de sus recuadros
       const r = e.getBoundingClientRect();
-      rotulo(n, r.right - pr.left + 1, r.top - pr.top, 'nota', String(x.n));
+      rotulo(n, r.right - pr.left - numAncho(x.n) + 1, r.top - pr.top, 'nota', String(x.n));
     }
   }
   if (svg.childNodes.length) capa.prepend(svg);
@@ -362,6 +387,20 @@ function despejar(poemEl, capa) {
     let r = lab.getBoundingClientRect();
     let sube = 0;
     const tit = lab.classList.contains('tit');
+    // el nombre de un recuadro primero se corre a la derecha sobre su propio borde: así queda con su recuadro
+    if (!tit && lab.dataset.ancho) {
+      const fin = r.left + parseFloat(lab.dataset.ancho);
+      let corre = 0;
+      for (let k = 0; k < 8; k++) {
+        const choca = [...obst, ...puestos].filter((o) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1);
+        if (!choca.length) break;
+        const d = Math.max(...choca.map((o) => o.right)) + 4 - r.left;
+        if (r.right + d > fin) { r = { ...r, left: r.left - corre, right: r.right - corre }; corre = 0; break; }
+        corre += d;
+        r = { left: r.left + d, right: r.right + d, top: r.top, bottom: r.bottom };
+      }
+      if (corre) lab.style.left = (parseFloat(lab.style.left) + corre).toFixed(1) + 'px';
+    }
     for (let k = 0; k < 8; k++) {
       const choca = [...obst, ...puestos, ...(tit ? bordes : [])].filter((o) => o.left < r.right - 1 && o.right > r.left + 1 && o.top < r.bottom - 1 && o.bottom > r.top + 1);
       if (!choca.length) break;

@@ -261,3 +261,36 @@ function caminoRedondeado(ps, radio) {
   }
   return d + 'Z';
 }
+
+/** Hasta cuántos niveles se anidan los recuadros que comparten palabras (más se leen mal). */
+export const NIVELES = 3;
+
+/**
+ * Recuadros que comparten palabras, como paréntesis anidados: el que está adentro, nivel 0; el que
+ * lo contiene o lo cruza, uno más (hasta NIVELES − 1). Y, en cada palabra, los bordes que empiezan
+ * (izq) o terminan (der) en ella, del más de adentro al más de afuera: cada uno, un poco más afuera,
+ * para que no se pisen. Solo con las palabras, sin medir la pantalla.
+ * @returns {{ nivel: Map<string, number>, izq: Map<string, string[]>, der: Map<string, string[]> }}
+ */
+export function nivelesRecuadros(doc) {
+  const { orden } = lugares(doc);
+  const recs = (doc.notes || []).map((n) => ({ n, ws: n.kind === 'recuadro' ? n.ws.filter((w) => orden.has(w)) : [] }))
+    .filter((x) => x.ws.length)
+    .sort((a, b) => a.ws.length - b.ws.length || (a.n.at || 0) - (b.n.at || 0));
+  const nivel = new Map(), puestos = [];
+  for (const x of recs) {
+    const s = new Set(x.ws);
+    const k = Math.min(NIVELES - 1, Math.max(-1, ...puestos.filter((p) => p.ws.some((w) => s.has(w))).map((p) => nivel.get(p.n.id))) + 1);
+    nivel.set(x.n.id, k);
+    puestos.push(x);
+  }
+  const izq = new Map(), der = new Map();
+  const poner = (m, w, id) => { if (!m.has(w)) m.set(w, []); m.get(w).push(id); };
+  for (const x of recs) {
+    const ord = [...x.ws].sort((a, b) => orden.get(a) - orden.get(b));
+    poner(izq, ord[0], x.n.id);
+    poner(der, ord.at(-1), x.n.id);
+  }
+  for (const m of [izq, der]) for (const ids of m.values()) ids.sort((a, b) => nivel.get(a) - nivel.get(b));
+  return { nivel, izq, der };
+}
