@@ -55,6 +55,7 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo o espacio.
 | **comparar poemas** | marcá lo de este poema, tocá **Comparar**, elegí otro poema del grupo y marcá ahí lo que querés poner al lado; escribí qué ves al compararlos. El comentario aparece en los dos poemas |
 | **sacar un micropoema** | tocá **Micropoema** y elegí en el poema las palabras que forman tu micropoema; si querés, tocá **Sortear 12 palabras** para jugar con el azar |
 | **traer un poema de otro autor** | al subirlo, marcá **Es de otro autor** y escribí su nombre (y, si querés, de dónde lo tomaste) |
+| **decir qué buscás con tu poema** | al subirlo, o con **Editar** arriba del poema: elegí en qué querés que se centren, escribí lo que más te preocupa y marcá lo que no se toca. Quien comenta ve **Lo que pide el autor** y elige a qué aspecto responde |
 | **marcar varias palabras** | tocá la primera y después la última con Mayúsculas (en el celular, mantené apretada la última) |
 | **preguntar** | tocá la palabra o el verso y **Pregunta** |
 | **explicar el porqué** | tocá la palabra o el verso, **Explicar**, elegí el recurso y escribí por qué produce ese efecto |

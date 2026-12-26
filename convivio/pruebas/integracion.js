@@ -70,6 +70,12 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  console.log('15f micropoema guardado:',await ana.locator('#hilo .micro').count()>0);
  await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.selectOption('#kp','Micropoemas');await lis.selectOption('#kpo',{index:1});await lis.fill('#kd','Juego.');await lis.click('text=Publicar el convite');await W(lis);
  const tc=await T(lis);console.log('15g convite con foco:',tc.includes('¿Qué poemas hay escondidos'),tc.includes('Ir al poema «'));
+ await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('#pidaEditar');await W(ana);await ana.click('[data-pauta="2"]');await ana.uncheck('#paConsejo');await ana.fill('#paNota','¿Cierra bien?');
+ await ana.click('#protMarcar');await W(ana);await ana.click('#poema .w[data-v="1"][data-w="1"]');await W(ana);await ana.click('#pidaGuardar');await W(ana);
+ await lis.goto(B+'/h/'+pid);await W(lis);let tp=await T(lis);console.log('15h Lisandro ve la pauta:',tp.includes('Lo que pide el autor'),tp.includes('«¿Cierra bien?»'));
+ await lis.click('#poema .w[data-v="1"][data-w="1"]');await lis.waitForTimeout(200);console.log('15i no deja marcar:',(await lis.textContent('#toast')).includes('no se toque'));
+ await lis.click('#poema .w[data-v="4"][data-w="1"]');await lis.click('[data-tipo="interesante"]');await W(lis);await lis.click('[data-casp="último verso"]');await lis.click('#cEnviar');await W(lis);
+ tp=await T(lis);console.log('15j comentario con aspecto:',tp.includes('último verso (1)'));
  // convites
  await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.fill('#kd','Leemos dos poemas.');await lis.fill('#kh','Martes 19 h\nJueves 20 h');await lis.click('text=Publicar el convite');await W(lis);
  await ana.goto(B+'/g/'+gid+'/convites');await W(ana);await ana.check('[data-h] >> nth=0');await ana.click('[data-sumar]');await W(ana);console.log('16 convite:',(await T(ana)).includes('Ana Ruiz (Martes 19 h)'));
