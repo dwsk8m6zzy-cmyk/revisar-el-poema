@@ -109,6 +109,8 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .box{max-width:420px;width:100%}
 .legal{max-height:46vh;overflow:auto;border:1px solid var(--g2);border-radius:12px;padding:6px 14px;font-size:14px;background:var(--g1)}
 .legal h3{font-size:15px;margin:12px 0 4px}
+.como{margin:8px 0;font-size:15px}.como dt{font-weight:600;margin-top:10px}.como dd{margin:2px 0 0;color:var(--ink)}
+.nota-gris{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .demo{background:var(--yel2);font-size:13px;text-align:center;padding:4px 8px}
 pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:#fff;border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;color:var(--ink)}
@@ -220,8 +222,8 @@ const FOCOS = [
   ['Básicos', [
     ['Revisión recíproca', 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?'],
     ['Leer a un autor', '¿Qué hace este poema que yo todavía no sé hacer?'],
-    ['Comienzos', '¿Qué promete el primer verso? Proponé tres comienzos posibles para un poema.'],
-    ['Cierres', '¿Cómo cierra este poema y qué deja abierto? Proponé otro final y comparalos.'],
+    ['Probar comienzos', '¿Qué promete el primer verso? Proponé tres comienzos posibles para un poema.'],
+    ['Probar cierres', '¿Cómo cierra este poema y qué deja abierto? Proponé otro final y comparalos.'],
     ['Leer en voz alta', '¿Dónde respira el poema? Leelo en voz alta y marcá dónde cambia el ritmo.'],
     ['Escribir juntos', 'Cada uno agrega un verso al anterior; al final, cada uno se queda con su versión.'],
   ]],
@@ -229,10 +231,10 @@ const FOCOS = [
     ['Extraer herramientas', '¿Qué recursos usa este poema y cómo los usaría yo en uno propio?'],
     ['Explorar un operador', '¿Dónde opera en este poema la sustitución (o la supresión, la permutación, el corte…) y qué produce?'],
     ['Explorar una estética', '¿Qué elige y qué rechaza esta estética? ¿En qué palabras se nota?'],
-    ['Micropoemas', '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».'],
-    ['A la manera de', 'Escribí un poema a la manera de este autor y después desviate: ¿dónde aparece tu voz?'],
+    ['Extraer micropoemas', '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».'],
+    ['Escribir a la manera de', 'Escribí un poema a la manera de este autor y después desviate: ¿dónde aparece tu voz?'],
     ['Responderle a un poema', 'Escribí un poema que le conteste a este: que lo continúe, lo discuta o lo mire desde otro lugar.'],
-    ['Variaciones con una regla', 'Reescribí el mismo poema con una sola regla: sin adjetivos, en un solo verso, en otro tiempo verbal…'],
+    ['Variar con una regla', 'Reescribí el mismo poema con una sola regla: sin adjetivos, en un solo verso, en otro tiempo verbal…'],
     ['Investigar juntos', '¿Qué queremos averiguar? Pegá en «Qué proponés» el enlace al cuaderno o la conversación donde investigamos.'],
   ]],
   ['', [['Otro', '']]],
@@ -417,7 +419,7 @@ function apiDemo() {
     ],
     comparados: [{ comentario_id: 'c7', poema_id: 'p2', version_num: 1, anclas: [[5, 1, 5]] }],
     reacciones: [{ comentario_id: 'c1', usuario_id: 'lis', tipo: 'coincido' }, { comentario_id: 'c6', usuario_id: 'luis', tipo: 'por_que' }],
-    convites: [{ id: 'k2', grupo_id: 'g1', autor: 'lis', proposito: 'Micropoemas', pregunta: '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».', poema_id: 'p3', descripcion: 'Cada uno saca un micropoema de «Arte poética» y después los comparamos.', cupo: 6, modalidad: 'Por escrito, acá', frecuencia: 'Una sola vez', horarios: [], estado: 'abierto', creado_en: hace(3) },
+    convites: [{ id: 'k2', grupo_id: 'g1', autor: 'lis', proposito: 'Extraer micropoemas', pregunta: '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».', poema_id: 'p3', descripcion: 'Cada uno saca un micropoema de «Arte poética» y después los comparamos.', cupo: 6, modalidad: 'Por escrito, acá', frecuencia: 'Una sola vez', horarios: [], estado: 'abierto', creado_en: hace(3) },
       { id: 'k1', grupo_id: 'g1', autor: 'luis', proposito: 'Revisión recíproca', pregunta: 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?', descripcion: 'Leemos un poema de cada uno y nos devolvemos tres señales.', cupo: 2, modalidad: 'En vivo por video', frecuencia: 'Una sola vez', horarios: ['Martes 19 h', 'Jueves 20 h'], estado: 'abierto', creado_en: hace(5) }],
     convite_respuestas: [],
     avisos: [{ id: 'a1', usuario_id: 'yo', tipo: 'por_que', texto: 'Luis quiere saber por qué', enlace: BASE + '/h/p2', leido: false, creado_en: hace(9) }],
@@ -558,6 +560,7 @@ async function render() {
     if (r[0] === 'perfil') return await pantallaPerfil();
     if (r[0] === 'avisos') return await pantallaAvisos();
     if (r[0] === 'condiciones') return pantallaCondiciones(true);
+    if (r[0] === 'como') return pantallaComo();
     return await pantallaInicio();
   } catch (e) { error(e); app.innerHTML = marco(`<div class="card"><p>No se pudo cargar esta pantalla.</p><p class="small muted">${esc(e.message || e)}</p><p><a ${enlace('')}>Volver al inicio</a></p></div>`); ligarMarco(); }
 }
@@ -576,6 +579,7 @@ function pantallaEntrar() {
     <p class="muted small">Laboratorio del Poeta</p>
     <h1>El Convivio</h1>
     <p>La conversación sobre el poema, verso a verso.</p>
+    <details style="margin:6px 0 10px"><summary class="small">¿Qué es El Convivio?</summary>${COMO}</details>
     ${conInv ? '<p class="card small">Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.</p>' : ''}
     <form id="fEntrar">
       <label for="email">Tu correo</label>
@@ -604,6 +608,22 @@ function pantallaEntrar() {
   };
 }
 
+/* ---------- cómo funciona ---------- */
+/** Lo mínimo para saber dónde se entra y qué significan las palabras. Se muestra al entrar por primera vez y desde «Cómo funciona». */
+const COMO = `<dl class="como">
+<dt>Grupo</dt><dd>Un círculo cerrado. Lo que se sube lo leen solo sus miembros; se entra por invitación.</dd>
+<dt>Poema y Hoja</dt><dd>Subís un poema y se abre su Hoja: el lugar donde se conversa sobre él.</dd>
+<dt>Señalar</dt><dd>Tocás palabras o versos y dejás una señal: <i>funciona</i>, <i>no funciona</i>, <i>interesante</i>, <i>pregunta</i>… Se comenta el poema, no a la persona; y, cuando se puede, se dice por qué.</dd>
+<dt>Qué buscás</dt><dd>El autor puede decir en qué quiere que se centren y qué no se toca.</dd>
+<dt>Versión y Huella</dt><dd>El autor decide y sube versiones nuevas. Cada versión lleva una Huella: una línea que cuenta por qué cambió.</dd>
+<dt>Convite</dt><dd>Una invitación a hacer algo juntos: revisar, leer a un autor, escribir, investigar. Lo propone cualquiera; quien quiere, se suma.</dd>
+<dt>Avisos</dt><dd>La campanita: te cuenta cuando alguien comenta tu poema o te responde.</dd>
+</dl>
+<p class="tiny muted">Para más detalle, el <a href="https://dwsk8m6zzy-cmyk.github.io/revisar-el-poema/convivio/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo para participantes (PDF)</a>.</p>`;
+function pantallaComo() {
+  app.innerHTML = marco(`<h1>Cómo funciona</h1><p class="muted">El Convivio es un lugar para conversar sobre poemas, verso a verso, en grupos pequeños.</p>${COMO}<p class="small"><a ${enlace('condiciones')}>Condiciones de participación</a></p>`, 'Cómo funciona');
+}
+
 /* ---------- condiciones ---------- */
 const CONDICIONES = `
 <h3>Tus poemas son tuyos</h3><p>Todo lo que escribís acá (poemas, versiones, comentarios) sigue siendo tuyo: no cedés ningún derecho de autor. Lo leen solo las personas de tu grupo; no es una publicación. Podés borrar lo tuyo cuando quieras.</p>
@@ -614,6 +634,7 @@ const CONDICIONES = `
 function pantallaCondiciones(soloLeer) {
   app.innerHTML = `<div class="wrap center"><div class="box" style="max-width:560px">
     <h1>Antes de entrar</h1>
+    ${soloLeer ? '' : `<p class="muted">El Convivio es un lugar para conversar sobre poemas, verso a verso, en grupos pequeños. Así funciona:</p>${COMO}<h2 style="margin-top:18px">Condiciones</h2>`}
     <p class="muted">Las condiciones de participación en El Convivio, en pocas líneas.</p>
     <div class="legal">${CONDICIONES}</div>
     ${soloLeer ? `<p><a ${enlace('')}>Volver</a></p>` : `
@@ -646,6 +667,7 @@ async function pantallaInicio() {
     ${S.grupos.length ? `<h2>Tus grupos</h2><div class="list">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}</a>`).join('')}</div>`
       : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo.</p></div>`}
     ${S.perfil.es_admin ? `<h2>Crear un grupo</h2><form id="fGrupo" class="card"><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200"><p><button class="pri" style="margin-top:12px">Crear el grupo</button></p></form>` : ''}
+    <p class="nota-gris" style="margin-top:24px"><a ${enlace('como')}>Cómo funciona El Convivio</a></p>
   `);
   ligarMarco();
   const f = $('#fGrupo');
@@ -696,7 +718,8 @@ async function htmlConvites(gid) {
   const cs = await api.convites(gid);
   let ps = []; try { ps = await api.poemas(gid); } catch (e) {}
   const tit = (id) => ps.find((p) => p.id === id)?.titulo;
-  return `<details class="panel"><summary><b>Proponer un convite</b></summary>
+  return `<p class="nota-gris">Un convite es una invitación a hacer algo juntos durante un tiempo: revisar, leer a un autor, escribir, investigar. Lo propone cualquiera del grupo; quien quiere, se suma.</p>
+  <details class="panel"><summary><b>Proponer un convite</b></summary>
     <form id="fConv"><label for="kp">Foco</label><select id="kp">${FOCOS.map(([g, fs]) => { const ops = fs.map(([f]) => `<option>${f}</option>`).join(''); return g ? `<optgroup label="${g}">${ops}</optgroup>` : ops; }).join('')}</select>
     <label for="kq">Pregunta orientadora</label><textarea id="kq" rows="2" maxlength="300">${esc(FOCOS_TODOS[0][1])}</textarea>
     <label for="kpo">Poema sobre el que se trabaja (opcional)</label><select id="kpo"><option value="">Ninguno</option>${ps.map((p) => `<option value="${p.id}">${esc(p.titulo)}${p.autor_externo ? ' · ' + esc(p.autor_externo) : ''}</option>`).join('')}</select>
@@ -716,7 +739,7 @@ async function htmlConvites(gid) {
       ${!mio && c.estado === 'abierto' ? (yoR ? `<button data-retirar="${c.id}">Ya no me sumo</button>` : (lleno ? '' : `<div class="row" style="margin-top:6px">${(c.horarios || []).map((h, i) => `<label class="check" style="margin:4px 8px 4px 0"><input type="checkbox" data-h="${c.id}" value="${esc(h)}"> ${esc(h)}</label>`).join('')}</div><button class="pri" data-sumar="${c.id}">Me sumo</button>`)) : ''}
       ${mio && c.estado === 'abierto' ? `<div class="row" style="margin-top:6px"><button data-kest="${c.id}" data-v="cumplido">Marcar como cumplido</button><button class="link" data-kest="${c.id}" data-v="cerrado">Cerrar</button></div>` : ''}
     </div>`;
-  }).join('') : '<p class="muted">No hay convites todavía. Un convite es una invitación a hacer algo juntos: revisar, leer, escribir.</p>'}`;
+  }).join('') : '<p class="muted">No hay convites todavía. ¿Proponés el primero?</p>'}`;
 }
 function ligarConvites(gid) {
   const re = () => pantallaGrupo(gid, 'convites');
@@ -1102,7 +1125,7 @@ async function pantallaPerfil() {
       <label for="espera">Qué esperás del grupo</label><textarea id="espera" maxlength="200" rows="2">${esc(p.espera)}</textarea>${cnt('espera', 200)}
       <p><button class="pri" style="margin-top:8px">Guardar</button></p>
     </form>
-    <h2>Cuenta</h2><p class="small"><a ${enlace('condiciones')}>Condiciones de participación</a></p>
+    <h2>Cuenta</h2><p class="small"><a ${enlace('como')}>Cómo funciona</a> · <a ${enlace('condiciones')}>Condiciones de participación</a></p>
     <p><button id="salir">Salir</button></p>`, 'Tu perfil');
   ligarMarco();
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });

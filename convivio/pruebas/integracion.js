@@ -68,7 +68,7 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('[data-tipo="micropoema"]');await W(ana);
  await ana.click('#poema .w[data-v="1"][data-w="1"]');await ana.click('#poema .w[data-v="2"][data-w="2"]');await ana.click('#cEnviar');await W(ana);await ana.reload();await W(ana);
  console.log('15f micropoema guardado:',await ana.locator('#hilo .micro').count()>0);
- await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.selectOption('#kp','Micropoemas');await lis.selectOption('#kpo',{index:1});await lis.fill('#kd','Juego.');await lis.click('text=Publicar el convite');await W(lis);
+ await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.selectOption('#kp','Extraer micropoemas');await lis.selectOption('#kpo',{index:1});await lis.fill('#kd','Juego.');await lis.click('text=Publicar el convite');await W(lis);
  const tc=await T(lis);console.log('15g convite con foco:',tc.includes('¿Qué poemas hay escondidos'),tc.includes('Ir al poema «'));
  await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('#pidaEditar');await W(ana);await ana.click('[data-pauta="2"]');await ana.uncheck('#paConsejo');await ana.fill('#paNota','¿Cierra bien?');
  await ana.click('#protMarcar');await W(ana);await ana.click('#poema .w[data-v="1"][data-w="1"]');await W(ana);await ana.click('#pidaGuardar');await W(ana);
