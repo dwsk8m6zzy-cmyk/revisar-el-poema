@@ -193,9 +193,10 @@ function apiSupabase() {
     async perfil() { return ok(await sb.from('perfiles').select('*').eq('id', yo.id).single()); },
     async guardarPerfil(c) { ok(await sb.from('perfiles').update(c).eq('id', yo.id)); },
     async subirFoto(blob) {
-      const path = `${yo.id}/foto.jpg`;
-      ok(await sb.storage.from('fotos').upload(path, blob, { upsert: true, contentType: 'image/jpeg' }));
-      return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
+      // Un archivo nuevo por foto: subir sin reemplazar solo necesita permiso de alta.
+      const path = `${yo.id}/foto-${Date.now()}.jpg`;
+      ok(await sb.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg' }));
+      return sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
     },
     async grupos() {
       const d = ok(await sb.from('miembros').select('rol, grupos(id,nombre,descripcion)').eq('usuario_id', yo.id));
@@ -818,8 +819,15 @@ async function pantallaPerfil() {
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
   $('#foto').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    try { const blob = await achicar(f, 480); const url = await api.subirFoto(blob); await api.guardarPerfil({ foto_url: url }); S.perfil = await api.perfil(); toast('Foto actualizada.'); pantallaPerfil(); }
-    catch (er) { error(er); }
+    const lab = $('label[for="foto"]'); const antes = lab.textContent; lab.textContent = 'Subiendo la foto…';
+    try {
+      const blob = await achicar(f, 480); const url = await api.subirFoto(blob); await api.guardarPerfil({ foto_url: url });
+      S.perfil.foto_url = url; // sin volver a dibujar la pantalla, para no perder lo que se esté escribiendo
+      const av = $('#fPerfil .av'); if (av) av.outerHTML = avatar(S.perfil, 'l');
+      lab.textContent = 'Cambiar la foto'; toast('Foto actualizada.');
+    }
+    catch (er) { lab.textContent = antes; error(er); }
+    e.target.value = '';
   };
   $('#fPerfil').onsubmit = async (e) => {
     e.preventDefault();
