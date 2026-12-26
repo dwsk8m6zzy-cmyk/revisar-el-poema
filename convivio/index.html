@@ -71,6 +71,9 @@ main{padding:12px 0 40px}
 .cmpPoema{font-size:16px;margin:6px 0}
 a.chip{text-decoration:none;color:inherit}
 .entr{background:var(--g1);border-radius:12px;padding:10px 12px;margin:10px 0}
+.micro{font-family:Georgia,serif;font-size:19px;line-height:1.5;margin:6px 0;padding-left:12px;border-left:3px solid var(--yel)}
+.pregunta{font-style:italic;margin:6px 0}
+.sug{background:var(--g1);border-radius:10px;padding:8px 10px;margin-top:6px}
 .hint{font-size:13px;color:var(--mute)}
 .huella{font-size:14px;background:var(--g1);border-radius:10px;padding:8px 10px;margin:6px 0}
 .cm{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed var(--g2)}
@@ -161,6 +164,27 @@ function lineas(texto) {
 }
 const versos = (texto) => lineas(texto).filter((l) => !l.blanco);
 const norm = (w) => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+/** Quién firma un poema: su autor, o el autor que alguien trajo al grupo. */
+function firma(p) {
+  return p.autor_externo ? `${esc(p.autor_externo)} <span class="tiny muted">· lo trajo ${esc(p.autorPerfil?.nombre || 'alguien')}</span>` : esc(p.autorPerfil?.nombre || '');
+}
+/** Las líneas de un micropoema: las palabras elegidas, en el orden del texto, un renglón por verso de origen. */
+function microLineas(texto, frs) {
+  const vs = versos(texto), por = new Map();
+  [...frs].sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach(([v, d, h]) => { const ws = (vs[v - 1]?.ws || []).slice(d - 1, h); if (!por.has(v)) por.set(v, []); por.get(v).push(...ws); });
+  return [...por.values()].map((ws) => ws.join(' '));
+}
+const FOCOS = [
+  ['Revisión recíproca', 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?'],
+  ['Leer a un autor', '¿Qué hace este poema que yo todavía no sé hacer?'],
+  ['Extraer herramientas', '¿Qué recursos usa este poema y cómo los usaría yo en uno propio?'],
+  ['Explorar un operador', '¿Dónde opera en este poema la sustitución (o la supresión, la permutación, el corte…) y qué produce?'],
+  ['Explorar una estética', '¿Qué elige y qué rechaza esta estética? ¿En qué palabras se nota?'],
+  ['Comienzos', '¿Qué promete el primer verso? Proponé tres comienzos posibles para un poema.'],
+  ['Cierres', '¿Cómo cierra este poema y qué deja abierto? Proponé otro final y comparalos.'],
+  ['Micropoemas', '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».'],
+  ['Leer en voz alta', ''], ['Escribir juntos', ''], ['Otro', ''],
+];
 /** El ancla de un comentario: una lista de tramos [verso, desde, hasta]. */
 function fragmentos(c) {
   if (Array.isArray(c.anclas) && c.anclas.length) return c.anclas;
@@ -188,7 +212,7 @@ function textoAncla(texto, frs) {
 const TIPOS = {
   funciona: ['Funciona', 'ok'], no_funciona: ['No funciona', 'no'], interesante: ['Interesante', ''],
   pregunta: ['Pregunta', ''], explicacion: ['Explicar', ''], marca_herramienta: ['Revisar el poema', ''],
-  enmienda: ['Probalo', ''], respuesta: ['', ''], comparacion: ['Comparar', ''],
+  enmienda: ['Probalo', ''], respuesta: ['', ''], comparacion: ['Comparar', ''], micropoema: ['Micropoema', ''],
 };
 const PIDE_POR_QUE = ['funciona', 'no_funciona', 'interesante', 'comparacion'];
 function avatar(p, cls = '') {
@@ -236,7 +260,7 @@ function apiSupabase() {
     },
     async usarInvitacion(codigo) { return ok(await sb.rpc('usar_invitacion', { p_codigo: codigo })); },
     async poemas(g) {
-      const d = ok(await sb.from('poemas').select('id,titulo,autor,creado_en,reservado, perfiles!poemas_autor_fkey(nombre,foto_url), versiones(numero,texto,creado_en), comentarios!comentarios_poema_id_fkey(count)').eq('grupo_id', g).order('creado_en', { ascending: false }));
+      const d = ok(await sb.from('poemas').select('*, perfiles!poemas_autor_fkey(nombre,foto_url), versiones(numero,texto,creado_en), comentarios!comentarios_poema_id_fkey(count)').eq('grupo_id', g).order('creado_en', { ascending: false }));
       return d.map((p) => {
         const vs = (p.versiones || []).sort((a, b) => a.numero - b.numero);
         return { ...p, autorPerfil: p.perfiles, nVersiones: vs.length, ultima: vs[vs.length - 1], nComentarios: p.comentarios?.[0]?.count || 0 };
@@ -262,8 +286,8 @@ function apiSupabase() {
         comentario: { ...x.comentarios, autorPerfil: x.comentarios.perfiles, casaTitulo: x.comentarios.poemas?.titulo || '', casaTexto: texto(x.comentarios.poemas, x.comentarios.version_num) } }));
       return { poema: { ...p, autorPerfil: p.perfiles }, versiones: vs, comentarios, reacciones: rs, entrantes };
     },
-    async subirPoema(g, titulo, texto, reservado) {
-      const p = ok(await sb.from('poemas').insert({ grupo_id: g, autor: yo.id, titulo, reservado }).select('id').single());
+    async subirPoema(g, titulo, texto, reservado, extra) {
+      const p = ok(await sb.from('poemas').insert({ grupo_id: g, autor: yo.id, titulo, reservado, ...(extra || {}) }).select('id').single());
       ok(await sb.from('versiones').insert({ poema_id: p.id, numero: 1, texto, origen: 'autor' }));
       return p.id;
     },
@@ -313,10 +337,12 @@ function apiDemo() {
     poemas: [
       { id: 'p1', grupo_id: 'g1', autor: 'yo', titulo: 'Lámpara', reservado: false, creado_en: hace(70) },
       { id: 'p2', grupo_id: 'g1', autor: 'luis', titulo: 'El río de abajo', reservado: false, creado_en: hace(30) },
+      { id: 'p3', grupo_id: 'g1', autor: 'lis', titulo: 'Arte poética', autor_externo: 'Vicente Huidobro', fuente: 'El espejo de agua, 1916', reservado: false, creado_en: hace(4) },
     ],
     versiones: [
       { id: 'v1', poema_id: 'p1', numero: 1, texto: 'Brillando en mi habitación\nMística melodía de tu piel\nAntorcha hecha caricia\n\n¿Hacia dónde va el amor\ncuando los cuerpos gritan?', huella: null, origen: 'autor', creado_en: hace(70) },
       { id: 'v2', poema_id: 'p1', numero: 2, texto: 'Brilla en mi habitación,\nla lámpara de tu piel.\n\n¿Hacia dónde va el amor\ncuando los cuerpos gritan?', huella: '«Melodía» no se filma. Una lámpara, sí.', origen: 'autor', creado_en: hace(40) },
+      { id: 'v4', poema_id: 'p3', numero: 1, texto: 'Que el verso sea como una llave\nQue abra mil puertas.\nUna hoja cae; algo pasa volando;\nCuanto miren los ojos creado sea,\nY el alma del oyente quede temblando.\n\nInventa mundos nuevos y cuida tu palabra;\nEl adjetivo, cuando no da vida, mata.', huella: null, origen: 'autor', creado_en: hace(4) },
       { id: 'v3', poema_id: 'p2', numero: 1, texto: 'El río de abajo no tiene nombre,\nlo nombran las piedras\ncuando el agua se va.\n\nYo bajo cada tarde\na escuchar cómo se olvida.', huella: null, origen: 'autor', creado_en: hace(30) },
     ],
     comentarios: [
@@ -326,11 +352,13 @@ function apiDemo() {
       { id: 'c4', poema_id: 'p1', version_num: 2, autor: 'luis', tipo: 'pregunta', verso: 4, palabra_desde: 3, palabra_hasta: 4, cuerpo: '¿Los cuerpos «gritan»? Me saca de la luz del principio.', estado: 'vivo', responde_a: null, creado_en: hace(29) },
       { id: 'c5', poema_id: 'p1', version_num: 2, autor: 'lis', tipo: 'funciona', verso: 1, palabra_desde: 1, palabra_hasta: 1, cuerpo: '', estado: 'vivo', responde_a: null, creado_en: hace(20) },
       { id: 'c7', poema_id: 'p1', version_num: 2, autor: 'lis', tipo: 'comparacion', verso: 3, palabra_desde: 1, palabra_hasta: 5, cuerpo: 'Las dos preguntan adónde se va algo: el amor, el agua. En «El río» la respuesta está en el verbo, «se olvida»; acá queda abierta.', estado: 'vivo', responde_a: null, creado_en: hace(15) },
+      { id: 'c8', poema_id: 'p3', version_num: 1, autor: 'luis', tipo: 'micropoema', verso: 1, palabra_desde: 6, palabra_hasta: 7, anclas: [[1, 6, 7], [2, 2, 4], [3, 1, 3]], cuerpo: 'Una llave que abre y una hoja que cae.', estado: 'vivo', responde_a: null, creado_en: hace(2) },
       { id: 'c6', poema_id: 'p2', version_num: 1, autor: 'yo', tipo: 'funciona', verso: 5, palabra_desde: 3, palabra_hasta: 4, cuerpo: 'Me gusta el final.', estado: 'vivo', responde_a: null, creado_en: hace(10) },
     ],
     comparados: [{ comentario_id: 'c7', poema_id: 'p2', version_num: 1, anclas: [[5, 1, 5]] }],
     reacciones: [{ comentario_id: 'c1', usuario_id: 'lis', tipo: 'coincido' }, { comentario_id: 'c6', usuario_id: 'luis', tipo: 'por_que' }],
-    convites: [{ id: 'k1', grupo_id: 'g1', autor: 'luis', proposito: 'Revisión recíproca', descripcion: 'Leemos un poema de cada uno y nos devolvemos tres señales.', cupo: 2, modalidad: 'En vivo por video', frecuencia: 'Una sola vez', horarios: ['Martes 19 h', 'Jueves 20 h'], estado: 'abierto', creado_en: hace(5) }],
+    convites: [{ id: 'k2', grupo_id: 'g1', autor: 'lis', proposito: 'Micropoemas', pregunta: '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».', poema_id: 'p3', descripcion: 'Cada uno saca un micropoema de «Arte poética» y después los comparamos.', cupo: 6, modalidad: 'Por escrito, acá', frecuencia: 'Una sola vez', horarios: [], estado: 'abierto', creado_en: hace(3) },
+      { id: 'k1', grupo_id: 'g1', autor: 'luis', proposito: 'Revisión recíproca', pregunta: 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?', descripcion: 'Leemos un poema de cada uno y nos devolvemos tres señales.', cupo: 2, modalidad: 'En vivo por video', frecuencia: 'Una sola vez', horarios: ['Martes 19 h', 'Jueves 20 h'], estado: 'abierto', creado_en: hace(5) }],
     convite_respuestas: [],
     avisos: [{ id: 'a1', usuario_id: 'yo', tipo: 'por_que', texto: 'Luis quiere saber por qué', enlace: BASE + '/h/p2', leido: false, creado_en: hace(9) }],
     invitaciones: [],
@@ -374,7 +402,7 @@ function apiDemo() {
         comentarios: cs.map((c) => ({ ...c, autorPerfil: pf(c.autor), comparados: vivos.filter((x) => x.comentario_id === c.id).map((x) => ({ ...x, titulo: tituloDe(x.poema_id), texto: textoDe(x.poema_id, x.version_num) })) })),
         reacciones: D.reacciones.filter((r) => cs.some((c) => c.id === r.comentario_id)), entrantes });
     },
-    async subirPoema(g, titulo, texto, reservado) { const p = { id: id(), grupo_id: g, autor: yoId, titulo, reservado, creado_en: new Date().toISOString() }; D.poemas.push(p); D.versiones.push({ id: id(), poema_id: p.id, numero: 1, texto, huella: null, origen: 'autor', creado_en: p.creado_en }); save(); return p.id; },
+    async subirPoema(g, titulo, texto, reservado, extra) { const p = { id: id(), grupo_id: g, autor: yoId, titulo, reservado, ...(extra || {}), creado_en: new Date().toISOString() }; D.poemas.push(p); D.versiones.push({ id: id(), poema_id: p.id, numero: 1, texto, huella: null, origen: 'autor', creado_en: p.creado_en }); save(); return p.id; },
     async nuevaVersion(pid, numero, texto, huella, origen) { D.versiones.push({ id: id(), poema_id: pid, numero, texto, huella, origen, creado_en: new Date().toISOString() }); save(); },
     async comentar(c, comparados) {
       const n = { id: id(), estado: 'vivo', responde_a: null, creado_en: new Date().toISOString(), ...c, autor: yoId };
@@ -575,7 +603,7 @@ async function pantallaGrupo(gid, tab) {
     cuerpo = `<div class="row"><p class="muted small sp">${ps.length ? ps.length + (ps.length === 1 ? ' poema' : ' poemas') : 'Todavía no hay poemas.'}</p><a class="btn" ${enlace('subir/' + gid)}>Subir un poema</a></div>
     <div class="list">${ps.map((p) => {
       const pv = versos(p.ultima?.texto).slice(0, 2).map((v) => v.t).join(' / ');
-      return `<a class="card" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${esc(p.autorPerfil?.nombre)}</span><span class="sp"></span><span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
+      return `<a class="card" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${firma(p)}</span><span class="sp"></span><span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
         <p style="font-family:Georgia,serif;font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:Georgia,serif">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? ' …' : ''}</p>
         <p class="tiny muted">${p.nVersiones > 1 ? p.nVersiones + ' versiones · ' : ''}${p.nComentarios} ${p.nComentarios === 1 ? 'comentario' : 'comentarios'}${p.reservado ? ' · reservado' : ''}</p></a>`;
     }).join('')}</div>`;
@@ -604,8 +632,13 @@ async function pantallaGrupo(gid, tab) {
 /* ---------- convites ---------- */
 async function htmlConvites(gid) {
   const cs = await api.convites(gid);
+  let ps = []; try { ps = await api.poemas(gid); } catch (e) {}
+  const tit = (id) => ps.find((p) => p.id === id)?.titulo;
   return `<details class="panel"><summary><b>Proponer un convite</b></summary>
-    <form id="fConv"><label for="kp">Propósito</label><select id="kp"><option>Revisión recíproca</option><option>Leer en voz alta</option><option>Escribir juntos</option><option>Comentar un libro</option><option>Otro</option></select>
+    <form id="fConv"><label for="kp">Foco</label><select id="kp">${FOCOS.map(([f]) => `<option>${f}</option>`).join('')}</select>
+    <label for="kq">Pregunta orientadora</label><textarea id="kq" rows="2" maxlength="300">${esc(FOCOS[0][1])}</textarea>
+    <label for="kpo">Poema sobre el que se trabaja (opcional)</label><select id="kpo"><option value="">Ninguno</option>${ps.map((p) => `<option value="${p.id}">${esc(p.titulo)}${p.autor_externo ? ' · ' + esc(p.autor_externo) : ''}</option>`).join('')}</select>
+    <p class="tiny muted">Para trabajar un poema de un autor consagrado, subilo primero al grupo con «Es de otro autor».</p>
     <label for="kd">Qué proponés</label><textarea id="kd" rows="2" maxlength="400" placeholder="Leemos un poema de cada uno y nos devolvemos tres señales."></textarea>
     <div class="row"><div class="sp"><label for="kc">Cupo</label><input id="kc" type="number" min="1" max="8" value="2"></div><div class="sp"><label for="km">Modalidad</label><select id="km"><option>En vivo por video</option><option>Por escrito, acá</option><option>Presencial</option></select></div></div>
     <label for="kh">Horarios posibles, uno por línea</label><textarea id="kh" rows="3" placeholder="Martes 19 h&#10;Jueves 20 h"></textarea>
@@ -613,7 +646,8 @@ async function htmlConvites(gid) {
   ${cs.length ? cs.map((c) => {
     const mio = c.autor === S.yo.id, yoR = c.respuestas.find((r) => r.usuario_id === S.yo.id), lleno = c.respuestas.length >= c.cupo;
     return `<div class="card"><div class="row">${avatar(c.autorPerfil, 's')}<span class="small">${esc(c.autorPerfil?.nombre)}</span><span class="sp"></span><span class="chip st">${c.estado === 'abierto' ? (lleno ? 'cupo completo' : 'abierto') : c.estado}</span></div>
-      <p style="margin-top:8px"><b>${esc(c.proposito)}</b></p>${c.descripcion ? `<p>${esc(c.descripcion)}</p>` : ''}
+      <p style="margin-top:8px"><b>${esc(c.proposito)}</b></p>${c.pregunta ? `<p class="pregunta">${esc(c.pregunta)}</p>` : ''}${c.descripcion ? `<p>${esc(c.descripcion)}</p>` : ''}
+      ${c.poema_id && tit(c.poema_id) ? `<p class="small"><a ${enlace('h/' + c.poema_id)}>Ir al poema «${esc(tit(c.poema_id))}»</a></p>` : ''}
       <p class="small muted">${esc(c.modalidad)} · cupo ${c.cupo} · ${c.respuestas.length} ${c.respuestas.length === 1 ? 'se sumó' : 'se sumaron'}</p>
       ${c.respuestas.length ? `<p class="small">${c.respuestas.map((r) => `${esc(r.perfiles?.nombre)}${r.horarios?.length ? ' (' + r.horarios.map(esc).join(', ') + ')' : ''}`).join(' · ')}</p>` : ''}
       ${!mio && c.estado === 'abierto' ? (yoR ? `<button data-retirar="${c.id}">Ya no me sumo</button>` : (lleno ? '' : `<div class="row" style="margin-top:6px">${(c.horarios || []).map((h, i) => `<label class="check" style="margin:4px 8px 4px 0"><input type="checkbox" data-h="${c.id}" value="${esc(h)}"> ${esc(h)}</label>`).join('')}</div><button class="pri" data-sumar="${c.id}">Me sumo</button>`)) : ''}
@@ -627,8 +661,11 @@ function ligarConvites(gid) {
   if (f) f.onsubmit = async (e) => {
     e.preventDefault();
     const horarios = $('#kh').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8);
-    try { await api.crearConvite({ grupo_id: gid, proposito: $('#kp').value, descripcion: $('#kd').value.trim(), cupo: Math.min(8, Math.max(1, +$('#kc').value || 1)), modalidad: $('#km').value, horarios }); toast('Convite publicado.'); re(); } catch (er) { error(er); }
+    const extra = {}; const q = $('#kq').value.trim(), po = $('#kpo').value; if (q) extra.pregunta = q; if (po) extra.poema_id = po;
+    try { await api.crearConvite({ grupo_id: gid, proposito: $('#kp').value, descripcion: $('#kd').value.trim(), cupo: Math.min(8, Math.max(1, +$('#kc').value || 1)), modalidad: $('#km').value, horarios, ...extra }); toast('Convite publicado.'); re(); } catch (er) { error(er); }
   };
+  const kp = $('#kp'), kq = $('#kq');
+  if (kp) { let tocada = false; kq.oninput = () => { tocada = true; }; kp.onchange = () => { if (!tocada || !kq.value.trim()) { kq.value = (FOCOS.find((f) => f[0] === kp.value) || [, ''])[1]; tocada = false; } }; }
   $$('[data-sumar]').forEach((b) => b.onclick = async () => { const hs = $$(`[data-h="${b.dataset.sumar}"]:checked`).map((x) => x.value); try { await api.sumarse(b.dataset.sumar, hs); toast('Te sumaste.'); re(); } catch (e) { error(e); } });
   $$('[data-retirar]').forEach((b) => b.onclick = async () => { try { await api.retirarse(b.dataset.retirar); re(); } catch (e) { error(e); } });
   $$('[data-kest]').forEach((b) => b.onclick = async () => { try { await api.estadoConvite(b.dataset.kest, b.dataset.v); re(); } catch (e) { error(e); } });
@@ -640,12 +677,19 @@ async function pantallaSubir(gid) {
   app.innerHTML = marco(`<h1>Subir un poema</h1><p class="muted">Lo leen solo las personas de ${esc(g.nombre)}.</p>
     <form id="fSubir"><label for="st">Título</label><input id="st" required maxlength="120">
     <label for="sx">El poema</label><textarea id="sx" rows="12" required style="font-family:Georgia,serif;font-size:18px" placeholder="Un verso por línea. Dejá una línea en blanco entre estrofas."></textarea>
+    <label class="check"><input type="checkbox" id="sext"> <span>Es de otro autor</span></label>
+    <div id="extCampos" hidden><label for="sa">Autor del poema</label><input id="sa" maxlength="120" placeholder="Vicente Huidobro">
+      <label for="sf">De dónde lo tomaste (opcional)</label><input id="sf" maxlength="200" placeholder="El espejo de agua, 1916">
+      <p class="tiny muted sug">Sugerencia: si podés, elegí poemas de dominio público o fragmentos. El poema queda dentro del grupo, para leerlo y trabajarlo juntos.</p></div>
     <label class="check"><input type="checkbox" id="sr"> <span>Reservado: no se usa para nada fuera del grupo (ni anónimo).</span></label>
     <div class="row"><button class="pri">Publicar</button><a ${enlace('g/' + gid)}>Cancelar</a></div></form>`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
+  $('#sext').onchange = () => { $('#extCampos').hidden = !$('#sext').checked; if ($('#sext').checked) $('#sa').focus(); };
   $('#fSubir').onsubmit = async (e) => {
-    e.preventDefault(); const b = e.submitter; if (b) b.disabled = true;
-    try { const id = await api.subirPoema(gid, $('#st').value.trim(), $('#sx').value.replace(/\s+$/, ''), $('#sr').checked); toast('Poema publicado.'); ir('h/' + id); }
+    e.preventDefault(); const b = e.submitter;
+    const extra = {}; if ($('#sext').checked) { const a = $('#sa').value.trim(), f = $('#sf').value.trim(); if (!a) { toast('Escribí el autor del poema.'); $('#sa').focus(); return; } extra.autor_externo = a; if (f) extra.fuente = f; }
+    if (b) b.disabled = true;
+    try { const id = await api.subirPoema(gid, $('#st').value.trim(), $('#sx').value.replace(/\s+$/, ''), $('#sr').checked, extra); toast('Poema publicado.'); ir('h/' + id); }
     catch (er) { error(er); if (b) b.disabled = false; }
   };
 }
@@ -695,8 +739,8 @@ function pintarHoja() {
   lineas(V.texto).forEach((l) => {
     if (l.blanco) { poema += '<div class="gap"></div>'; return; }
     poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span>${l.ws.map((w, j) => {
-      const s = H.sel && H.sel.has(l.n + ':' + (j + 1));
-      return `<span class="w${s ? ' sel' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
+      const s = H.sel && H.sel.has(l.n + ':' + (j + 1)), z = !s && H.tipo === 'micropoema' && H.azar?.has(l.n + ':' + (j + 1));
+      return `<span class="w${s ? ' sel' : ''}${z ? ' hl' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
     }).join(' ')}</span></div>`;
   });
   const vuelta = H.vuelta ? htmlVuelta(esAutor, ultima) : '';
@@ -707,7 +751,7 @@ function pintarHoja() {
   app.innerHTML = marco(`
     <div class="poem-head" id="poemHead">
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
-      <div class="row small muted">${avatar(P.autorPerfil, 's')} ${esc(P.autorPerfil?.nombre)}${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
+      <div class="row small muted">${avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
         <button id="abrirRevisar">Abrir en Revisar el poema</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
       <div class="poem" id="poema">${poema}</div>
@@ -715,7 +759,7 @@ function pintarHoja() {
       <p class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : 'Tocá las palabras que querés comentar, de uno o de varios versos; tocá de nuevo para quitar una. El número de la izquierda marca el verso entero.'}</p>
     </div>
     ${vuelta}${editor}
-    ${H.tipo === 'comparacion' ? htmlComparar() : ''}
+    ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
     ${H.entrantes?.length ? `<section aria-label="Comparaciones desde otros poemas"><p class="small muted" style="margin:14px 0 0">Otros poemas lo traen a la conversación:</p>${H.entrantes.map(htmlEntrante).join('')}</section>` : ''}
     <section aria-label="Comentarios" id="hilo">${top.length ? top.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
     ${htmlComposer()}
@@ -730,13 +774,14 @@ function htmlComentario(c, V) {
   const yaExplico = reps.some((r) => r.autor === c.autor);
   const verTexto = (H.versiones.find((v) => v.numero === c.version_num) || V).texto;
   const t = c.tipo === 'comparacion' ? ['Comparación', ''] : (TIPOS[c.tipo] || ['', '']);
+  const micro = c.tipo === 'micropoema' ? `<div class="micro">${microLineas(verTexto, fragmentos(c)).map(esc).join('<br>')}</div>` : '';
   const otros = (c.comparados || []).map((x) => `<a class="chip anc" ${enlace('h/' + x.poema_id)} title="Abrir ese poema">↔ «${esc(x.titulo)}» · ${textoAncla(x.texto, x.anclas || [])}</a>`).join('');
   const anc = c.verso ? `<span class="chip anc" data-anc="${c.id}" title="Ver en el poema">v${c.version_num} · ${textoAncla(verTexto, fragmentos(c))}</span>` : '';
   const nombres = (rs) => rs.map((r) => nombreDe(r.usuario_id)).join(', ').replace(/, ([^,]*)$/, ' y $1');
   let h = `<article class="cm" id="c-${c.id}">${avatar(c.autorPerfil)}<div class="sp">
     <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span> <span class="tiny muted">${cuando(c.creado_en)}</span></div>
     <div style="margin:3px 0">${t[0] ? `<span class="chip ${t[1]}">${t[0]}</span>` : ''}${c.recurso ? `<span class="chip">${esc(c.recurso)}</span>` : ''}${anc}${otros}${c.estado === 'resuelto' ? '<span class="chip st">resuelto</span>' : ''}</div>
-    ${c.cuerpo ? `<div class="body">${esc(c.cuerpo)}</div>` : ''}`;
+    ${micro}${c.cuerpo ? `<div class="body">${esc(c.cuerpo)}</div>` : ''}`;
   if (pq.length && !yaExplico && !mio) { const yoPregunte = pq.some((r) => r.usuario_id === yo); h += `<p class="tiny muted" style="margin-top:4px">${yoPregunte ? 'Pediste que explique.' : esc(nombres(pq)) + (pq.length > 1 ? ' preguntan' : ' pregunta') + ' por qué.'}</p>`; }
   if (reps.length) h += `<div class="reps">${reps.map((r) => `<div class="rep">${avatar(r.autorPerfil, 's')}<div class="sp"><span class="who">${esc(r.autorPerfil?.nombre || 'Alguien')}</span> <span class="body">${esc(r.cuerpo)}</span>${r.autor === yo ? ` <button class="link" data-borrar="${r.id}">borrar</button>` : ''}</div></div>`).join('')}</div>`;
   if (mio && pq.length && !yaExplico && H.responder !== c.id) h += `<div class="invite">${esc(nombres(pq))} ${pq.length > 1 ? 'quieren' : 'quiere'} saber por qué. Contalo en dos líneas: qué hace ese pasaje en vos como lector. <button class="link" data-responder="${c.id}" style="color:var(--ink);font-weight:600">Explicar</button></div>`;
@@ -764,6 +809,14 @@ function htmlEntrante(e, i) {
     <div class="acts"><a class="link" ${enlace('h/' + c.poema_id)}>Ver la conversación en «${esc(c.casaTitulo)}»</a></div>
   </div></article>`;
 }
+/** El panel del micropoema: cómo se arma, el sorteo y la vista previa. */
+function htmlMicro(V) {
+  const H = S.h, ls = H.sel?.size ? microLineas(V.texto, tramos(H.sel)) : [];
+  return `<div class="panel" id="micro"><b>Micropoema</b>
+    <p class="tiny muted">Tocá en el poema las palabras que forman tu micropoema. Quedan en el orden del texto, un renglón por cada verso de donde salen. Si querés jugar con el azar, sorteá palabras: se iluminan como pista y elegís entre ellas o entre cualquiera.</p>
+    <div class="row"><button type="button" id="sortear">Sortear 12 palabras</button>${H.azar ? '<button type="button" class="link" id="sinSorteo">Quitar el sorteo</button>' : ''}</div>
+    ${ls.length ? `<div class="micro">${ls.map(esc).join('<br>')}</div>` : '<p class="small muted">Todavía no elegiste palabras.</p>'}</div>`;
+}
 /** El panel para elegir los otros poemas y marcar en ellos. */
 function htmlComparar() {
   const H = S.h, yo = S.yo.id;
@@ -781,9 +834,9 @@ function htmlComparar() {
 function htmlComposer() {
   const H = S.h, b = (k) => `<button type="button" data-tipo="${k}" class="${H.tipo === k ? 'on' : ''}" aria-pressed="${H.tipo === k}">${TIPOS[k][0]}</button>`;
   return `<div class="composer" id="composer">
-    <div class="types">${b('funciona')}${b('no_funciona')}${b('interesante')}${b('pregunta')}${b('explicacion')}${b('comparacion')}</div>
+    <div class="types">${b('funciona')}${b('no_funciona')}${b('interesante')}${b('pregunta')}${b('explicacion')}${b('comparacion')}${b('micropoema')}</div>
     ${H.tipo === 'explicacion' ? `<input id="cRecurso" maxlength="60" placeholder="¿Qué recurso? (imagen, encabalgamiento, anáfora…)" style="margin-bottom:6px">` : ''}
-    <div class="send"><textarea id="cTexto" rows="1" placeholder="${H.tipo === 'explicacion' ? 'Por qué funciona así…' : H.tipo === 'pregunta' ? 'Tu pregunta al autor…' : H.tipo === 'comparacion' ? 'Qué ves al ponerlos al lado…' : 'Tu lectura (opcional)…'}">${esc(H.borrador || '')}</textarea><button class="pri" id="cEnviar">Enviar</button></div>
+    <div class="send"><textarea id="cTexto" rows="1" placeholder="${H.tipo === 'explicacion' ? 'Por qué funciona así…' : H.tipo === 'pregunta' ? 'Tu pregunta al autor…' : H.tipo === 'comparacion' ? 'Qué ves al ponerlos al lado…' : H.tipo === 'micropoema' ? 'Un título o una nota (opcional)…' : 'Tu lectura (opcional)…'}">${esc(H.borrador || '')}</textarea><button class="pri" id="cEnviar">Enviar</button></div>
   </div>`;
 }
 function htmlVuelta(esAutor, ultima) {
@@ -810,6 +863,12 @@ function ligarHoja() {
     repintar();
   });
   const qa = $('#quitarAncla'); if (qa) qa.onclick = () => { H.sel = null; repintar(); };
+  const so = $('#sortear'); if (so) so.onclick = () => {
+    const ks = []; versos(V.texto).forEach((l) => l.ws.forEach((_, j) => ks.push(l.n + ':' + (j + 1))));
+    for (let i = ks.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
+    H.azar = new Set(ks.slice(0, 12)); repintar();
+  };
+  const ss = $('#sinSorteo'); if (ss) ss.onclick = () => { H.azar = null; repintar(); };
   $$('[data-anc-ext]').forEach((ch) => ch.onclick = () => {
     const e = H.entrantes[+ch.dataset.ancExt]; H.ver = e.version_num;
     H.sel = seleccion((H.versiones.find((v) => v.numero === e.version_num) || V).texto, e.anclas || []);
@@ -839,7 +898,7 @@ function ligarHoja() {
   $('#abrirRevisar').onclick = () => {
     sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
     const volver = CFG.base + '/h/' + H.id; // Revisar el poema solo vuelve a /convivio del sitio
-    const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autorPerfil?.nombre || '');
+    const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autor_externo || H.poema.autorPerfil?.nombre || '');
     if (api.demo) { toast('En el modo de prueba no se abre Revisar el poema; se simula la vuelta.'); setTimeout(() => { H.vuelta = { version: V.texto.replace('cuando los cuerpos gritan?', 'cuando sale de los cuerpos?'), marcas: [{ verso: 1, palabra: versos(V.texto)[0]?.ws[0] || '', tipo: 'resaltar amarillo', nota: 'Imagen de luz' }, { verso: 2, palabra: '', tipo: 'nota', nota: 'El verso más visual' }], desde: V.numero }; repintar(); $('#vuelta').scrollIntoView({ block: 'center' }); }, 700); return; }
     location.href = url;
   };
@@ -869,8 +928,9 @@ function confirmar(msg) { try { return window.confirm(msg); } catch (e) { return
 async function recargar() { const y = window.scrollY; await pantallaHoja(S.h.id, true); window.scrollTo(0, y); }
 async function enviarComentario() {
   const H = S.h, txt = ($('#cTexto')?.value || '').trim(), tipo = H.tipo;
-  if (!tipo) return toast('Elegí primero: Funciona, No funciona, Interesante, Pregunta, Explicar o Comparar.');
+  if (!tipo) return toast('Elegí primero qué querés hacer: Funciona, No funciona, Interesante, Pregunta, Explicar, Comparar o Micropoema.');
   if (tipo === 'comparacion' && !H.cmps.length) return toast('Elegí el poema con el que lo comparás.');
+  if (tipo === 'micropoema' && (H.sel?.size || 0) < 2) return toast('Tocá en el poema al menos dos palabras para tu micropoema.');
   if (tipo === 'comparacion' && !txt) return toast('Escribí qué ves al compararlos.');
   if (['funciona', 'no_funciona', 'interesante'].includes(tipo) && !H.sel?.size) return toast('Tocá en el poema la palabra o el verso al que se refiere.');
   if (['pregunta', 'explicacion'].includes(tipo) && !txt) return toast(tipo === 'pregunta' ? 'Escribí la pregunta.' : 'Escribí por qué.');
@@ -878,7 +938,7 @@ async function enviarComentario() {
   try {
     const cmps = tipo === 'comparacion' ? H.cmps.map((c) => ({ poema_id: c.poema_id, version_num: c.version_num, anclas: c.sel.size ? tramos(c.sel) : null })) : null;
     await api.comentar({ poema_id: H.id, version_num: H.ver, tipo, cuerpo: txt, ...anclaParaGuardar(H.sel), recurso: tipo === 'explicacion' ? ($('#cRecurso')?.value.trim() || null) : null }, cmps);
-    H.tipo = null; H.sel = null; H.borrador = ''; H.cmps = [];
+    H.tipo = null; H.sel = null; H.borrador = ''; H.cmps = []; H.azar = null;
     await recargar();
     const hilo = $('#hilo'); if (hilo && hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: 'center' });
   } catch (e) { error(e); b.disabled = false; }
