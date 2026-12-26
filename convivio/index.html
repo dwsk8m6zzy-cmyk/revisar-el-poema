@@ -272,7 +272,12 @@ function apiSupabase() {
       const redirect = location.origin + location.pathname;
       ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } }));
     },
-    async verificarCodigo(email, token) { ok(await sb.auth.verifyOtp({ email, token, type: 'email' })); return this.session(); },
+    async verificarCodigo(email, token) {
+      // La primera vez, el código viene en el correo de alta («Confirm signup»): si no sirve como código de ingreso, se prueba como código de alta.
+      const r = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (r.error) ok(await sb.auth.verifyOtp({ email, token, type: 'signup' }));
+      return this.session();
+    },
     async salir() { await sb.auth.signOut(); },
     yo: () => yo,
     async perfil() { return ok(await sb.from('perfiles').select('*').eq('id', yo.id).single()); },
