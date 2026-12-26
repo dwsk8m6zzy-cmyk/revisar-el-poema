@@ -274,3 +274,44 @@ export function reescribir(base, nuevoTexto, otras = []) {
   });
   return n;
 }
+
+// ---------- frases ----------
+
+/**
+ * Frases entre pausas, según la puntuación. Devuelve { frases: [{ de, a, pausa }], sigue: [índice de verso] }.
+ * de y a son índices globales de sílaba; pausa: 'breve' (coma), 'larga' (punto y afines) o ''.
+ * sigue: versos que terminan sin puntuación, donde la frase pasa al verso siguiente (posible encabalgamiento).
+ */
+export function frases(versos) {
+  const out = [], sigue = [];
+  let g = 0, de = 0;
+  versos.forEach((v, n) => {
+    v.sil.forEach((s, i) => {
+      for (const p of s.partes) {
+        const pausa = /[.;:?!…]/.test(p.t) ? 'larga' : /[,—)]\s*[»”"]?$/.test(p.t) ? 'breve' : '';
+        if (pausa && g >= de) { out.push({ de, a: g, pausa }); de = g + 1; }
+      }
+      if (i === v.sil.length - 1 && de <= g && n < versos.length - 1) sigue.push(n);
+      g++;
+    });
+  });
+  if (de < g) out.push({ de, a: g - 1, pausa: '' });
+  return { frases: out, sigue };
+}
+
+// ---------- historia ----------
+
+/**
+ * Orden del texto frente al orden de la historia. ms: momento de la historia de cada verso (1, 2…) o null.
+ * pasos: por verso, 'abre' | 'sigue' | 'avanza' | 'salta' | 'retrocede' | null.
+ */
+export function historia(ms) {
+  const vistos = [], pasos = ms.map((m) => {
+    if (m == null) return null;
+    const a = vistos.at(-1); vistos.push(m);
+    return a == null ? 'abre' : m === a ? 'sigue' : m < a ? 'retrocede' : m === a + 1 ? 'avanza' : 'salta';
+  });
+  const sube = pasos.some((p) => p === 'avanza' || p === 'salta'), baja = pasos.includes('retrocede');
+  const orden = vistos.length < 2 ? '' : !sube && !baja ? 'detenida en un momento' : !baja ? 'orden lineal' : !sube ? 'orden invertido' : 'orden alterado';
+  return { pasos, orden };
+}
