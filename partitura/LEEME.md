@@ -8,7 +8,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 |---|---|
 | Palabras | el poema; cada verso guarda su original y sus variantes |
 | Métrica | automática (sílabas, sinalefas, acentos); el poeta corrige |
-| Sonido | automática: ecos de consonantes, vocales tónicas y rimas, en pronunciación rioplatense |
+| Sonido | automática: ecos de consonantes y vocales tónicas, en pronunciación rioplatense |
 | Sintaxis | automática, según la puntuación: frases, pausas y versos donde la frase sigue |
 | Repetición | automática: palabras que vuelven iguales o variadas, y anáforas |
 | Isotopías | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza |
@@ -23,7 +23,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
 | Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta |
 | Relevancia | por palabra: del 1 al 10. Es independiente de la intensidad |
-| Relieve | por palabra: primer plano, plano medio, fondo (figura y fondo) |
+| Figura y fondo | por palabra: figura, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
 | Implícito | fichas escritas por el analista y sostenidas por una palabra: ⟦ ⟧ presuposición (abajo), → implicatura y cf. alusión (arriba). Propone posibles inductores de presuposición. *Tres textos* lo muestra en columnas: ya estaba, dice, se desprende |
 | Pausas | se lee sola: puntuación, cortes de verso sin pausa y blancos |
@@ -35,6 +35,16 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Lector | por verso: estado y pensamiento de un lector posible |
 | Modalidad | por palabra: saber, creer, querer, poder, deber |
 | Figuración | por palabra: literal, figurada, doble |
+| Estructura | por verso: abre, avanza, acumula, contrasta, gira, culmina, cierra |
+| Posiciones fuertes | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
+| Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
+| Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
+| Rima | automática: finales que se responden, consonante o asonante |
+| Cadencia | automática, según la puntuación: la voz sube, baja o queda en el aire; final agudo, llano o esdrújulo |
+| Tensión | por verso: tensa, sostiene, relaja; la línea suma |
+| Extensión | automática: ancho del verso en la página. Es el margen derecho, girado |
+| Escala | por palabra: macro o micro |
+| Ámbito | por palabra: exterior o interior |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
@@ -53,7 +63,13 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Perfil** tiene dos modos. *Recorrido*: el texto en el eje horizontal. *Plano*: un parámetro en cada eje, por ejemplo intensidad y relevancia. Los dos aceptan los filtros de Explorar.
 
-**Tres niveles.** Los carriles se agrupan en capas que se abren y se cierran; los carriles por palabra se abren en subcarriles, uno por valor.
+**Orden.** Arriba, las palabras. Debajo, tres zonas y una síntesis: *Forma* (cómo está compuesto), *Existencia* (cómo suena y cómo se ve), *Valor* (qué significa y cuánto importa). Cada zona reúne capas; la capa, carriles; el carril por palabra se abre en subcarriles, uno por valor. El orden está en `ZONAS` (`capas.js`).
+
+**Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 33; Experto, 40. Lo que falta se ve en gris y se suma tocándolo.
+
+**Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
+
+**Página.** El poema de arriba hacia abajo, al lado de los carriles o solo; con *Silueta* queda el dibujo. Guarda la sangría.
 
 **Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
 
@@ -62,6 +78,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
+- `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
+- `glosas.js`: las preguntas de cada carril y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
 - `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.
 - `perfil.js`: módulo puro con los puntos, tramos y lectura del perfil.
@@ -71,7 +89,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 ## Límites conocidos
 
+- Cadencia y nexos son indicios: la entonación sale de los signos y no distingue el «como» que compara del verbo.
 - El cómputo propone la lectura más común. Los hiatos expresivos y los acentos secundarios los decide quien lee: se toca la palabra y se corrige.
 - La sinalefa se une por defecto salvo tras pausa fuerte; no contempla dialefas de escuela ni sinéresis.
-- La historia se marca por verso, no por palabra. Falta la capa de diseño gráfico.
+- La historia se marca por verso, no por palabra.
 - Las relaciones unen palabras sueltas, todavía no grupos de palabras.

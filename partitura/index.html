@@ -9,7 +9,7 @@
 </head>
 <body>
 <header id="barra">
-  <div class="marca"><span>Partitura</span><h1 id="titulo"></h1></div>
+  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><h1 id="titulo"></h1></div>
   <div class="grupo">
     <button id="leer" class="fuerte"></button>
     <label class="pulso">Pulso <input type="range" id="pulso" min="100" max="420" step="10"></label>
@@ -21,25 +21,36 @@
     <button id="cerca" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   </div>
   <div class="grupo">
+    <button id="verpagina">Página</button>
     <button id="explorar">Explorar</button>
     <button id="verperfil">Perfil</button>
     <button id="vercomparar">Comparar</button>
     <button id="vergrafo">Grafo</button>
-    <button id="verpistas">Carriles</button>
     <button id="verpanel">Panel</button>
     <button id="borrador">Borrador</button>
   </div>
 </header>
 <main id="mesa" aria-label="Carriles"><div id="pistas"></div></main>
+<aside id="pagina" aria-label="El poema en la página" hidden></aside>
 <section id="panel" aria-label="Parámetros"></section>
 <div id="aviso" role="status"></div>
 <dialog id="dlg">
   <form method="dialog" id="fdlg">
-    <h2>Tu borrador</h2>
-    <label>Título <input id="dTitulo" autocomplete="off"></label>
+    <h2>El poema</h2>
+    <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
+    <div class="dos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label></div>
     <label>Poema <textarea id="dTexto" rows="11" spellcheck="true"></textarea></label>
-    <p>Un verso por renglón; un renglón vacío separa estrofas. Lo que no cambies conserva sus isotopías y su energía.</p>
+    <p>Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Lo que no cambies conserva sus isotopías y su energía.</p>
     <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button><button value="muestra">Poema de muestra</button><button type="button" id="copiar">Copiar con sus capas</button></div>
+  </form>
+</dialog>
+<dialog id="dlgM">
+  <form method="dialog">
+    <h2 id="mDe"></h2>
+    <p>Cada renglón dice qué forma tiene el verso del modelo; las palabras son tuyas. No hace falta cumplirla: cuando te apartes, que sea una decisión.</p>
+    <label>Título <input id="mTitulo" autocomplete="off"></label>
+    <div id="mVersos"></div>
+    <div class="grupo"><button value="ok" class="fuerte">Comparar con el modelo</button><button value="no">Volver</button></div>
   </form>
 </dialog>
 <dialog id="dlgP">

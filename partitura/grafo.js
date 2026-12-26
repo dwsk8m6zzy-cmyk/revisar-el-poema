@@ -4,6 +4,7 @@
 // que puede reunir a dos o más: { tipo, nombre, id, ws: [id de palabra] }.
 
 import { acentosDe } from './motor.js';
+import { nexo, tonemas } from './forma.js';
 
 const plano = (t) => t.toLowerCase().normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^a-zñ0-9]/g, '');
 /** Raíz aproximada, para reconocer «casa» y «casas», «sola» y «solos». */
@@ -136,10 +137,11 @@ const ESCALA = { '+': 1, 0: 0, '-': -1, c: -1, s: 0, a: 1 }, GRADO = { i: 1, a: 
 const UMBRAL = { energia: 12, relevancia: 2 };
 const inclina = (o, ws, esc) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? Math.sign(v.reduce((s, x) => s + esc[x], 0)) : null; };
 /** Carriles hechos de elementos: cambian cuando aparece uno que el verso anterior no tenía. */
-const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos', 'implicito', 'modalidad', 'actantes']);
+const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos', 'implicito', 'modalidad', 'actantes', 'nexos', 'recursos']);
 
 /** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
 export const QUE_CAMBIA = {
+  estructura: 'lo que hace el verso en el recorrido', nexos: 'el modo de unir, porque entra una clase de nexo nueva', recursos: 'el recurso, porque entra uno nuevo', rima: 'la clase de rima', cadencia: 'el tono final', tension: 'la dirección de la tensión', extension: 'la extensión: breve, mediano o largo', escala: 'lo que predomina, macro o micro', ambito: 'lo que predomina, afuera o adentro',
   metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
   densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 12 puntos o más', valencia: 'el signo que predomina',
   foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 puntos o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', pausas: 'cuántas pausas hay dentro del verso', dinamica: 'lo que predomina, describir o narrar', actantes: 'los microrrelatos, porque entra uno nuevo', actos: 'el acto de habla', modalidad: 'la modalidad, porque entra una nueva', intencion: 'la intención del verso', lector: 'el estado de quien lee', implicito: 'lo implícito, porque entra una clase que no estaba en el verso anterior', figuracion: 'lo que predomina, literal o figurado',
@@ -149,7 +151,12 @@ export const QUE_CAMBIA = {
 export function estados(c, carriles) {
   const vs = vinculos(c), silDe = []; let g = 0;
   for (const f of c.versos) { silDe.push([g, g + f.v.sil.length]); g += f.v.sil.length; }
+  const tono = tonemas(c.frases.frases, c.versos), hayRima = c.rimas.some((r) => r.grupo != null);
   const de = {
+    estructura: (f) => f.fun || null, tension: (f) => f.ten || null, extension: (f) => f.ext || null,
+    nexos: (f) => conj(f.ws.map((w) => nexo(w.t)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, f.ws),
+    rima: (f, i) => (hayRima ? c.rimas[i].clase : null), cadencia: (f, i) => { const g = silDe[i][1] - 1, t = tono.find((x) => x.de <= g && x.a >= g); return !t ? null : t.a > g ? 'sigue' : t.tono; },
+    escala: (f) => inclina(c.doc.esc, f.ws, { M: 1, m: -1 }), ambito: (f) => inclina(c.doc.amb, f.ws, { ext: 1, int: -1 }),
     metrica: (f) => f.v.medida,
     sonido: (f, i) => conj(c.ecos.filter((e) => e.en.some((x) => x >= silDe[i][0] && x < silDe[i][1])).map((e) => e.f)),
     sintaxis: (f) => { const fin = f.ws.at(-1)?.post || '', cierre = /[.;:?!…]/.test(fin) ? 'larga' : /[,—)]/.test(fin) ? 'breve' : 'sigue'; return cierre; },

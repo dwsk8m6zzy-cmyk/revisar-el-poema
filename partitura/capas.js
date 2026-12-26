@@ -1,33 +1,57 @@
 // Catálogo de capas y sus parámetros. Módulo puro.
 // Los signos son los de la notación del Laboratorio: valor ⊕ ⊖, densidad ○ ⊙ ●.
 
-export const GRUPOS = [
-  ['Conjunto', ['perfil', 'cruces']],
-  ['Forma', ['metrica', 'sonido', 'sintaxis', 'pausas', 'repeticion']],
-  ['Semántica', ['isos', 'relaciones', 'densidad', 'dinamica', 'sentidos']],
-  ['Semántica profunda', ['subtexto', 'implicito', 'figuracion']],
-  ['Relato', ['historia', 'actantes']],
-  ['Enunciación', ['enunciacion', 'actos', 'modalidad']],
-  ['Afecto', ['energia', 'valencia']],
-  ['Atención', ['foricidad', 'relevancia', 'relieve', 'sorpresa', 'necesidad']],
-  ['Efecto', ['transiciones', 'intencion', 'lector']],
+/** Tres zonas, de arriba hacia abajo, y una síntesis: [nombre, qué reúne, [[capa, carriles]]]. */
+export const ZONAS = [
+  ['Forma', 'cómo está compuesto', [
+    ['Composición', ['estructura', 'relieve', 'posicion', 'relaciones', 'transiciones']],
+    ['Construcción', ['sintaxis', 'nexos', 'repeticion', 'recursos']],
+  ]],
+  ['Existencia', 'cómo suena y cómo se ve', [
+    ['Musicalidad', ['metrica', 'sonido', 'rima', 'cadencia', 'tension', 'pausas']],
+    ['Página', ['extension']],
+  ]],
+  ['Valor', 'qué significa y cuánto importa', [
+    ['Semántica', ['isos', 'densidad', 'dinamica', 'escala', 'ambito', 'sentidos']],
+    ['Semántica profunda', ['subtexto', 'implicito', 'figuracion']],
+    ['Relato', ['historia', 'actantes']],
+    ['Enunciación', ['enunciacion', 'actos', 'modalidad']],
+    ['Afecto', ['energia', 'valencia']],
+    ['Atención', ['relevancia', 'foricidad', 'sorpresa', 'necesidad']],
+    ['Efecto', ['intencion', 'lector']],
+  ]],
+  ['Síntesis', 'todo junto', [['Conjunto', ['perfil', 'cruces']]]],
 ];
+export const GRUPOS = ZONAS.flatMap((z) => z[2]);
 export const NOMBRES = {
   metrica: 'Métrica', sonido: 'Sonido', sintaxis: 'Sintaxis', isos: 'Isotopías', relaciones: 'Relaciones', densidad: 'Densidad',
   sentidos: 'Sentidos', historia: 'Historia', enunciacion: 'Voz', energia: 'Intensidad', valencia: 'Valencia',
   repeticion: 'Repetición', sorpresa: 'Sorpresa', necesidad: 'Necesidad', cruces: 'Cruces', perfil: 'Perfil',
-  foricidad: 'Foricidad', relevancia: 'Relevancia', relieve: 'Relieve', subtexto: 'Subtexto', implicito: 'Implícito', pausas: 'Pausas', dinamica: 'Dinámica', actantes: 'Actantes', actos: 'Acto de habla', modalidad: 'Modalidad', transiciones: 'Transiciones', intencion: 'Intención', lector: 'Lector', figuracion: 'Figuración',
+  foricidad: 'Foricidad', relevancia: 'Relevancia', relieve: 'Figura y fondo', estructura: 'Estructura', posicion: 'Posiciones fuertes', nexos: 'Nexos', recursos: 'Recursos', rima: 'Rima', cadencia: 'Cadencia', tension: 'Tensión', extension: 'Extensión', escala: 'Escala', ambito: 'Ámbito', subtexto: 'Subtexto', implicito: 'Implícito', pausas: 'Pausas', dinamica: 'Dinámica', actantes: 'Actantes', actos: 'Acto de habla', modalidad: 'Modalidad', transiciones: 'Transiciones', intencion: 'Intención', lector: 'Lector', figuracion: 'Figuración',
 };
 export const DICE = {
-  metrica: 'sílabas y acentos', sonido: 'ecos, vocales y rima', sintaxis: 'frases, pausas y encabalgamientos',
+  metrica: 'sílabas y acentos', sonido: 'ecos y vocales', sintaxis: 'frases, pausas y encabalgamientos',
   isos: 'campos de sentido que vuelven', relaciones: 'causa y efecto, oposición, semejanza…', densidad: 'de lo concreto a lo abstracto', sentidos: 'vista, oído, tacto…',
   historia: 'orden y velocidad de lo narrado', enunciacion: 'quién habla en cada verso', energia: 'cuánto sube o baja la emoción', valencia: 'positiva, negativa o neutra',
   repeticion: 'lo que vuelve, igual o cambiado', sorpresa: '¿se veía venir?', necesidad: '¿qué se pierde si la saco?', cruces: 'dónde cambian varios carriles a la vez', perfil: 'varias capas en una sola figura',
-  foricidad: 'qué empuja hacia adelante y qué hacia atrás', relevancia: 'cuánto importa, del 1 al 10', relieve: 'figura y fondo: qué se destaca', subtexto: 'dicho, sugerido o callado', pausas: 'puntuación, cortes de verso y blancos', dinamica: 'describe o narra', actantes: 'quién hace qué en cada microrrelato', actos: 'qué hace el verso al decir', modalidad: 'saber, creer, querer, poder, deber', transiciones: 'qué pasa a qué entre un verso y el siguiente', intencion: 'para qué está cada verso', lector: 'qué siente y qué piensa quien lee', implicito: 'presuposiciones, implicaturas y alusiones', figuracion: 'literal, figurada o doble',
+  foricidad: 'qué empuja hacia adelante y qué hacia atrás', relevancia: 'cuánto importa, del 1 al 10', relieve: 'qué se destaca y qué lo sostiene', estructura: 'qué hace cada verso en el recorrido', posicion: 'qué palabras se destacan por el lugar que ocupan', nexos: 'con qué se une una cosa con otra', recursos: 'metáfora, comparación, antítesis…', rima: 'qué finales se responden', cadencia: 'dónde la voz sube o baja', tension: 'qué queda pendiente y qué se resuelve', extension: 'el dibujo del margen, acostado', escala: 'lo inmenso y lo mínimo', ambito: 'afuera o adentro', subtexto: 'dicho, sugerido o callado', pausas: 'puntuación, cortes de verso y blancos', dinamica: 'describe o narra', actantes: 'quién hace qué en cada microrrelato', actos: 'qué hace el verso al decir', modalidad: 'saber, creer, querer, poder, deber', transiciones: 'qué pasa a qué entre un verso y el siguiente', intencion: 'para qué está cada verso', lector: 'qué siente y qué piensa quien lee', implicito: 'presuposiciones, implicaturas y alusiones', figuracion: 'literal, figurada o doble',
 };
 export const TODAS = GRUPOS.flatMap((g) => g[1]);
-/** Con qué carriles abre un poema; las demás se agregan. */
-export const INICIO = ['perfil', 'cruces', 'metrica', 'sonido', 'sintaxis', 'repeticion', 'isos', 'relaciones', 'historia', 'energia', 'valencia', 'densidad', 'sorpresa', 'necesidad', 'foricidad', 'relevancia', 'relieve', 'subtexto', 'implicito', 'figuracion', 'transiciones', 'intencion', 'lector', 'modalidad', 'pausas', 'dinamica', 'actantes', 'actos'];
+/** Cada nivel suma carriles a los del anterior. Los que faltan se siguen viendo, en gris. */
+const SUMA = [
+  ['inicial', 'Inicial', ['estructura', 'relieve', 'metrica', 'sonido', 'extension', 'isos', 'energia', 'valencia']],
+  ['intermedio', 'Intermedio', ['posicion', 'relaciones', 'sintaxis', 'repeticion', 'rima', 'pausas', 'densidad', 'sentidos', 'enunciacion', 'relevancia', 'perfil']],
+  ['avanzado', 'Avanzado', ['transiciones', 'nexos', 'recursos', 'cadencia', 'tension', 'dinamica', 'escala', 'subtexto', 'implicito', 'historia', 'actantes', 'intencion', 'lector', 'cruces']],
+  ['experto', 'Experto', TODAS],
+];
+export const NIVELES = SUMA.map(([k, n], i) => { const hay = new Set(SUMA.slice(0, i + 1).flatMap((q) => q[2])); return [k, n, TODAS.filter((p) => hay.has(p))]; });
+/** Qué nivel es exactamente este conjunto de carriles; '' si el usuario eligió otro. */
+export const nivelDe = (orden) => NIVELES.find(([, , ps]) => ps.length === orden.length && ps.every((p) => orden.includes(p)))?.[0] || '';
+export const INICIO = NIVELES[0][2];
+
+/** Lugar del verso en el recorrido del poema, y lo que hace con la tensión. */
+export const ESTRUCTURA = [['abre', 'Abre'], ['avanza', 'Avanza'], ['acumula', 'Acumula'], ['contrasta', 'Contrasta'], ['gira', 'Gira'], ['culmina', 'Culmina'], ['cierra', 'Cierra']];
+export const TENSION = [['sube', '↑ Tensa'], ['igual', 'Sostiene'], ['baja', '↓ Relaja']];
 
 /** Relaciones entre dos palabras. Con dirección: de a hacia b. */
 export const TIPOS = {
@@ -47,11 +71,14 @@ export const POR_PALABRA = {
   sorpresa: { campo: 'sor', v: [['i', 'Inesperada'], ['a', 'Abierta'], ['e', 'Esperada']] },
   necesidad: { campo: 'nec', v: [['n', 'Necesaria'], ['f', 'Favorece'], ['p', 'Prescindible']] },
   foricidad: { campo: 'fori', v: [['ad', 'Anticipa'], ['at', 'Retoma']] },
-  relieve: { campo: 'pla', v: [['p', 'Primer plano'], ['m', 'Plano medio'], ['f', 'Fondo']] },
+  relieve: { campo: 'pla', v: [['p', 'Figura'], ['m', 'Plano medio'], ['f', 'Fondo']] },
   dinamica: { campo: 'din', v: [['est', 'Describe'], ['din', 'Narra']] },
   modalidad: { campo: 'mod', v: [['sabe', 'Saber'], ['cree', 'Creer'], ['quiere', 'Querer'], ['puede', 'Poder'], ['debe', 'Deber']] },
   subtexto: { campo: 'sub', v: [['d', 'Dicho'], ['s', 'Sugerido'], ['c', 'Callado']] },
   figuracion: { campo: 'fig', v: [['l', 'Literal'], ['f', 'Figurada'], ['d', 'Doble']] },
+  escala: { campo: 'esc', v: [['M', 'Macro'], ['m', 'Micro']] },
+  ambito: { campo: 'amb', v: [['ext', 'Exterior'], ['int', 'Interior']] },
+  recursos: { campo: 'rec', v: [['met', 'Metáfora'], ['com', 'Comparación'], ['mtn', 'Metonimia'], ['per', 'Personificación'], ['sin', 'Sinestesia'], ['ant', 'Antítesis'], ['hip', 'Hipérbole'], ['eli', 'Elipsis']] },
   sentidos: { campo: 'sen', v: [['vista', 'Vista'], ['oido', 'Oído'], ['tacto', 'Tacto'], ['olfato', 'Olfato'], ['gusto', 'Gusto'], ['mov', 'Movimiento']] },
 };
 /** Parámetros de un verso entero. */
@@ -65,7 +92,8 @@ export const VOCES = [['yo', 'yo'], ['vos', 'vos, tú'], ['el', 'él, ella'], ['
 
 /** Un documento guardado con una versión anterior recibe los campos que le faltan. */
 export function completar(d) {
-  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din']) d[k] ||= {};
+  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec']) d[k] ||= {};
+  d.modo ||= 'revisar'; d.autor ||= '';
   d.isos ||= []; d.rel ||= []; d.inf ||= []; d.micro ||= [];
   return d;
 }
@@ -73,13 +101,13 @@ export function completar(d) {
 /** Capas que puede reunir el perfil, y qué parte del dibujo ocupa cada una. */
 export const PERFIL = [
   ['signo', 'Valencia', 'lado del eje'], ['distancia', 'Intensidad', 'distancia al cero'], ['trama', 'Densidad', 'sombreado o rayado'], ['tam', 'Relevancia', 'tamaño del punto'],
-  ['causa', 'Causa y efecto', 'arcos por arriba'], ['fori', 'Foricidad', 'flechas por abajo'], ['plano', 'Relieve', 'nitidez del punto'], ['punto', 'Sorpresa', 'corona del punto'],
+  ['causa', 'Causa y efecto', 'arcos por arriba'], ['fori', 'Foricidad', 'flechas por abajo'], ['plano', 'Figura y fondo', 'nitidez del punto'], ['punto', 'Sorpresa', 'corona del punto'],
   ['sub', 'Subtexto', 'borde del punto'], ['inf', 'Implícito', 'raíces y brotes en el eje'], ['color', 'Isotopías', 'color del punto'], ['otras', 'Otras relaciones', 'arcos cortados'], ['busco', 'Lo que busco', 'línea cortada'],
 ];
 /** Parámetros que pueden ser eje del plano: [clave, nombre, extremo bajo, extremo alto]. */
 export const EJES = [
   ['intensidad', 'Intensidad', 'tenue', 'intenso'], ['relevancia', 'Relevancia', 'poco relevante', 'muy relevante'], ['valencia', 'Valencia', 'negativa', 'positiva'], ['densidad', 'Densidad', 'concreto', 'abstracto'],
-  ['sorpresa', 'Sorpresa', 'esperado', 'inesperado'], ['necesidad', 'Necesidad', 'prescindible', 'necesario'], ['relieve', 'Relieve', 'fondo', 'primer plano'], ['subtexto', 'Subtexto', 'dicho', 'callado'], ['lugar', 'Lugar en el poema', 'comienzo', 'final'],
+  ['sorpresa', 'Sorpresa', 'esperado', 'inesperado'], ['necesidad', 'Necesidad', 'prescindible', 'necesario'], ['relieve', 'Figura y fondo', 'fondo', 'figura'], ['subtexto', 'Subtexto', 'dicho', 'callado'], ['lugar', 'Lugar en el poema', 'comienzo', 'final'],
 ];
 
 /** Reparte tramos en renglones sin que se pisen. ts: [{ x0, x1 }] → renglón de cada uno. */
