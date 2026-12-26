@@ -2,23 +2,26 @@
 // Los signos son los de la notación del Laboratorio: valor ⊕ ⊖, densidad ○ ⊙ ●.
 
 export const GRUPOS = [
-  ['Forma', ['metrica', 'sonido', 'sintaxis']],
-  ['Sentido', ['isos', 'relaciones', 'densidad', 'sentidos']],
+  ['Forma', ['metrica', 'sonido', 'sintaxis', 'repeticion']],
+  ['Sentido', ['isos', 'relaciones', 'densidad', 'sentidos', 'sorpresa', 'necesidad']],
   ['Relato', ['historia', 'enunciacion']],
   ['Afecto', ['energia', 'valencia']],
+  ['Conjunto', ['cruces']],
 ];
 export const NOMBRES = {
   metrica: 'Métrica', sonido: 'Sonido', sintaxis: 'Sintaxis', isos: 'Isotopías', relaciones: 'Relaciones', densidad: 'Densidad',
   sentidos: 'Sentidos', historia: 'Historia', enunciacion: 'Voz', energia: 'Intensidad', valencia: 'Valencia',
+  repeticion: 'Repetición', sorpresa: 'Sorpresa', necesidad: 'Necesidad', cruces: 'Cruces',
 };
 export const DICE = {
   metrica: 'sílabas y acentos', sonido: 'ecos, vocales y rima', sintaxis: 'frases, pausas y encabalgamientos',
   isos: 'campos de sentido que vuelven', relaciones: 'causa y efecto, oposición, semejanza…', densidad: 'de lo concreto a lo abstracto', sentidos: 'vista, oído, tacto…',
   historia: 'orden y velocidad de lo narrado', enunciacion: 'quién habla en cada verso', energia: 'cuánto sube o baja la emoción', valencia: 'positiva, negativa o neutra',
+  repeticion: 'lo que vuelve, igual o cambiado', sorpresa: '¿se veía venir?', necesidad: '¿qué se pierde si la saco?', cruces: 'dónde cambian varios carriles a la vez',
 };
 export const TODAS = GRUPOS.flatMap((g) => g[1]);
-/** Con qué pistas abre un poema; las demás se agregan. */
-export const INICIO = ['metrica', 'sonido', 'sintaxis', 'isos', 'relaciones', 'historia', 'energia', 'valencia', 'densidad'];
+/** Con qué carriles abre un poema; las demás se agregan. */
+export const INICIO = ['cruces', 'metrica', 'sonido', 'sintaxis', 'repeticion', 'isos', 'relaciones', 'historia', 'energia', 'valencia', 'densidad', 'sorpresa', 'necesidad'];
 
 /** Relaciones entre dos palabras. Con dirección: de a hacia b. */
 export const TIPOS = {
@@ -35,6 +38,8 @@ export const TIPOS = {
 export const POR_PALABRA = {
   valencia: { campo: 'val', v: [['+', 'Positiva'], ['-', 'Negativa'], ['0', 'Neutra']] },
   densidad: { campo: 'den', v: [['c', 'Concreta'], ['s', 'Saturación'], ['a', 'Abstracta']] },
+  sorpresa: { campo: 'sor', v: [['i', 'Inesperada'], ['a', 'Abierta'], ['e', 'Esperada']] },
+  necesidad: { campo: 'nec', v: [['n', 'Necesaria'], ['f', 'Favorece'], ['p', 'Prescindible']] },
   sentidos: { campo: 'sen', v: [['vista', 'Vista'], ['oido', 'Oído'], ['tacto', 'Tacto'], ['olfato', 'Olfato'], ['gusto', 'Gusto'], ['mov', 'Movimiento']] },
 };
 /** Parámetros de un verso entero. */
@@ -43,7 +48,7 @@ export const VOCES = [['yo', 'yo'], ['vos', 'vos, tú'], ['el', 'él, ella'], ['
 
 /** Un documento guardado con una versión anterior recibe los campos que le faltan. */
 export function completar(d) {
-  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen']) d[k] ||= {};
+  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec']) d[k] ||= {};
   d.isos ||= []; d.rel ||= [];
   return d;
 }

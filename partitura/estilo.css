@@ -8,7 +8,7 @@
   --ink: light-dark(#1d1d1f, #ece6dd); --mute: light-dark(#66666b, #a89f94); --rule: light-dark(#ddd8ce, #3a342d);
   --boton: light-dark(#3a3a3c, #ece6dd); --sello: #f6da4a;
   --metrica: light-dark(#356aac, #7aa9e4); --sonido: light-dark(#317a4d, #74bd8d); --busco: light-dark(#77777c, #a89f94); --energia: light-dark(#c8443a, #ec7a70);
-  --sintaxis: light-dark(#8a5a1f, #d9a562); --historia: light-dark(#6d4f9c, #b196dd); --rela: light-dark(#a03d63, #e58fb0);
+  --sintaxis: light-dark(#8a5a1f, #d9a562); --historia: light-dark(#6d4f9c, #b196dd); --repe: light-dark(#1f7480, #6fc3cf); --rela: light-dark(#a03d63, #e58fb0);
   --cab: 184px; --sans: Outfit, system-ui, sans-serif; --serif: "Latin Modern Roman", Georgia, serif;
 }
 :root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
@@ -87,6 +87,22 @@ svg text { font: 13px var(--sans); fill: var(--mute) }
 svg .fuera { fill: var(--energia); font-weight: 500 } svg .poe { font: 15px var(--serif) }
 #cursor { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--energia); z-index: 7; pointer-events: none; visibility: hidden }
 
+/* sorpresa y necesidad: la altura dice el grado */
+.cas span i { display: block; margin: 0 3px; border-radius: 4px 4px 0 0; background: currentColor } .cas.sorpresa { color: var(--rela) } .cas.necesidad { color: var(--metrica) }
+.cas[data-v=e] i, .cas[data-v=p] i { background: none; border: 2px dashed currentColor }
+.cruce { position: absolute; top: 0; bottom: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--mute); text-align: left }
+.cruce i { position: absolute; left: 2px; right: 2px; bottom: 0; background: currentColor; opacity: .3; border-radius: 4px 4px 0 0 } .cruce span { position: absolute; left: 8px; right: 4px; top: 6px; font-size: 13px; line-height: 1.25; color: var(--ink) } .lejos .cruce span { overflow: hidden; white-space: nowrap }
+.cruce.pico { color: var(--energia) } .cruce.pico span { font-weight: 500 }
+/* explorar: lo que la pregunta no ilumina queda velado */
+.velo { position: absolute; top: 0; bottom: 0; z-index: 3; background: var(--carril); opacity: .8; pointer-events: none } .s.apagada { background: var(--carril); color: var(--mute); opacity: .75 }
+.lista { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px } .lista.dos { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px } .ancho { grid-column: 1 / -1 }
+#panel .lista button { position: relative; width: 100%; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 34px; overflow: hidden; background: var(--bg); color: var(--ink); border-color: var(--rule) } #panel .lista button[aria-pressed=true] { border-color: var(--ink); outline: 1px solid var(--ink) }
+.lista button span { z-index: 1 } .lista button span + span { color: var(--mute); font-size: 14px; white-space: nowrap } .lista button i { position: absolute; left: 0; bottom: 0; top: 0; background: var(--historia); opacity: .2 }
+#panel p { margin: 0 0 8px } .leido { font: 20px/1.4 var(--serif) } .leido span { display: block } .ruta { font: 20px/1.9 var(--serif) } .ruta b { font-weight: 400; background: var(--sello); color: #1d1d1f; padding: 3px 8px; border-radius: 6px } .ruta em { font: 14px var(--sans); color: var(--mute); margin: 0 4px }
+#panel select { max-width: 100% }
+.grafo { position: relative; display: grid; justify-items: center; padding: 8px } .gn { cursor: pointer } .gn circle { fill: var(--ink) } .gn text { fill: var(--ink); font-size: 16px } .gn.suelta circle { fill: var(--rule) } .gn.suelta text { fill: var(--mute) }
+.clave { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0 12px 12px; font-size: 14px } .clave span::before { content: ''; display: inline-block; width: 18px; height: 3px; margin-right: 7px; vertical-align: middle; background: var(--c) }
+
 /* ---------- panel de abajo: adentro del verso, de la palabra o de la pista ---------- */
 #panel { border-top: 1px solid var(--rule); background: var(--paper); padding: 12px 16px 14px; max-height: 46vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 32px }
 #panel h2 { font-size: 16px; font-weight: 500; margin: 0 }
@@ -112,5 +128,6 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
   :root { --cab: 104px }
   #barra { padding: 8px 12px; gap: 6px 10px } .marca { flex: 1 1 100%; display: flex; gap: 10px; align-items: baseline } #barra h1 { font-size: 21px } .pulso { font-size: 0; gap: 0 } .pulso input { width: 64px } #barra button { padding: 0 10px; font-size: 15px } #barra button:has(svg) { width: 36px }
   .cab { padding-inline: 8px 4px } .cab .nombre { font-size: 15px } .mandos .des { display: none } .mandos button { padding: 0 7px }
+  #barra .grupo:last-child { flex-wrap: nowrap; overflow-x: auto; width: 100% } #barra .grupo:last-child button { flex: none }
   #panel { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; max-height: 44vh } #campo { font-size: 20px }
 }

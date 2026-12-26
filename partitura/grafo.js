@@ -1,0 +1,193 @@
+// Preguntas al poema como estructura. Módulo puro (sin DOM).
+// Recibe un contexto: { doc, versos: [{ ws, v, estrofa, hist, voz }], ecos, rimas, frases }.
+// Las palabras son vértices; lo que las une (relación, isotopía, repetición, rima, eco) es un vínculo
+// que puede reunir a dos o más: { tipo, nombre, id, ws: [id de palabra] }.
+
+import { acentosDe } from './motor.js';
+
+const plano = (t) => t.toLowerCase().normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^a-zñ0-9]/g, '');
+/** Raíz aproximada, para reconocer «casa» y «casas», «sola» y «solos». */
+const raiz = (t) => { const p = plano(t); const r = p.replace(/(?:es|s)$/, '').replace(/[aeio]$/, ''); return r.length >= 3 ? r : p; };
+export const plena = (w) => acentosDe(w.t).length > 0;
+
+// ---------- repetición ----------
+
+/**
+ * Lo que vuelve: palabras plenas repetidas, iguales o variadas, y anáforas (versos seguidos que
+ * empiezan igual). Devuelve [{ nombre, clase: 'repetición' | 'variación' | 'anáfora', ws: [id] }].
+ */
+export function repeticiones(versos) {
+  const por = new Map(), out = [];
+  for (const { ws } of versos) for (const w of ws) if (plena(w) && !/^un[oa]?s?$/.test(plano(w.t))) { const r = raiz(w.t); if (!por.has(r)) por.set(r, []); por.get(r).push(w); }
+  for (const l of por.values()) if (l.length > 1) out.push({ nombre: l[0].t.toLowerCase(), clase: new Set(l.map((w) => plano(w.t))).size > 1 ? 'variación' : 'repetición', ws: l.map((w) => w.id) });
+  const ini = new Map();
+  versos.forEach(({ ws }, i) => {
+    if (!ws.length) return;
+    const p = plano(ws[0].t), g = ini.get(p);
+    if (g && i - g.i === 1) { g.l.push(ws[0]); g.i = i; } else { const n = { i, l: [ws[0]] }; ini.set(p, n); (ini.todos ||= []).push(n); }
+  });
+  for (const g of ini.todos || []) if (g.l.length > 1 && !out.some((o) => o.ws.length === g.l.length && g.l.every((w) => o.ws.includes(w.id)))) out.push({ nombre: g.l[0].t.toLowerCase(), clase: 'anáfora', ws: g.l.map((w) => w.id) });
+  return out;
+}
+
+// ---------- vínculos ----------
+
+export const CLASES = { relaciones: 'Relaciones', isos: 'Isotopías', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
+
+export function vinculos(c, nombreRel = (r) => r.tipo) {
+  const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
+  for (const r of c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
+  for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
+  repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: `${r.clase} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
+  const rg = new Map();
+  c.rimas.forEach((r, i) => { if (r.grupo == null || !c.versos[i].ws.length) return; if (!rg.has(r.grupo)) rg.set(r.grupo, []); rg.get(r.grupo).push(c.versos[i].ws.at(-1).id); });
+  for (const [g, ws] of rg) if (ws.length > 1) out.push({ tipo: 'rima', nombre: 'rima', id: 'rima' + g, ws });
+  // ecos: cada racha de una consonante es un vínculo aparte
+  const sil = c.versos.flatMap((f) => f.v.sil);
+  for (const e of c.ecos) {
+    let racha = [], ant = null;
+    const cerrar = () => { const ws = [...new Set(racha)]; if (ws.length > 1) out.push({ tipo: 'eco', nombre: `eco de ${e.f === 'll' ? 'y' : e.f}`, id: `eco${e.f}${ws[0]}`, ws }); };
+    for (const g of e.en) {
+      if (ant != null && g - ant > 7) { cerrar(); racha = []; }
+      sil[g].datos.filter((d) => d.plena && (d.inicio || d.fuerte) && d.f[0] === e.f).forEach((d) => racha.push(d.w)); ant = g;
+    }
+    cerrar();
+  }
+  return out;
+}
+
+/** Camino más corto entre dos palabras (búsqueda en anchura). → [{ w }, { w, por }, …] o null. */
+export function camino(vs, a, b) {
+  if (a === b) return [{ w: a }];
+  const desde = new Map([[a, null]]), usados = new Set(), cola = [a];
+  while (cola.length) {
+    const x = cola.shift();
+    for (const v of vs) {
+      if (usados.has(v) || !v.ws.includes(x)) continue;
+      usados.add(v);
+      for (const y of v.ws) if (!desde.has(y)) { desde.set(y, { w: x, por: v }); cola.push(y); }
+    }
+    if (desde.has(b)) break;
+  }
+  if (!desde.has(b)) return null;
+  const out = [];
+  for (let w = b; w; w = desde.get(w)?.w) out.unshift({ w, por: desde.get(w)?.por });
+  return out;
+}
+
+/** Islas: grupos de palabras unidas entre sí por algún camino, de mayor a menor. */
+export function islas(vs, sin) {
+  const p = new Map(), r = (x) => { while (p.get(x) !== x) x = p.get(x); return x; };
+  for (const v of vs) { const ws = v.ws.filter((w) => w !== sin); ws.forEach((w) => { if (!p.has(w)) p.set(w, w); p.set(r(w), r(ws[0])); }); }
+  const g = new Map();
+  for (const w of p.keys()) { const k = r(w); if (!g.has(k)) g.set(k, []); g.get(k).push(w); }
+  return [...g.values()].sort((a, b) => b.length - a.length);
+}
+
+/** Por palabra: cuántos vínculos la sostienen, y si es puente (al quitarla, su isla se parte). */
+export function nudos(vs) {
+  const n = new Map(), base = islas(vs).length;
+  for (const v of vs) for (const w of v.ws) n.set(w, (n.get(w) || 0) + 1);
+  return [...n].map(([w, grado]) => {
+    // las que quedan sin nadie al quitarla también cuentan como parte separada
+    const queda = islas(vs, w).length;
+    return { w, grado, puente: grado > 1 && queda > base };
+  }).sort((a, b) => b.grado - a.grado || b.puente - a.puente);
+}
+
+// ---------- filtros ----------
+
+export const DONDE = {
+  todo: 'todo el poema', primera: 'primera palabra de cada verso', ultima: 'última palabra de cada verso', extremos: 'extremos de cada verso', centro: 'palabra central de cada verso',
+  abre: 'primer verso de cada estrofa', cierra: 'último verso de cada estrofa', pausa: 'palabras antes de una pausa', acento: 'palabras con acento',
+};
+
+/** Palabras que cumplen la posición y la condición. al: 'val:+' | 'iso:id' | 'vin:tipo' | ''. */
+export function filtrar(c, donde, que = '', alReves = false, vs = []) {
+  const n = c.versos.length, [k, ...resto] = que.split(':'), valor = resto.join(':');
+  const enVinculo = k === 'vin' ? new Set(vs.filter((v) => v.tipo === valor).flatMap((v) => v.ws)) : null;
+  const out = new Set();
+  c.versos.forEach((f, i) => {
+    const u = f.ws.length - 1, abre = i === 0 || c.versos[i - 1].estrofa !== f.estrofa, cierra = i === n - 1 || c.versos[i + 1].estrofa !== f.estrofa;
+    const plenas = f.ws.filter(plena), centro = plenas[Math.floor((plenas.length - 1) / 2)];
+    f.ws.forEach((w, j) => {
+      const lugar = { todo: true, primera: j === 0, ultima: j === u, extremos: j === 0 || j === u, centro: w === centro, abre, cierra, pausa: /[.,;:?!…—]/.test(w.post || ''), acento: f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)) }[donde];
+      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : c.doc[k]?.[w.id] === valor;
+      if ((lugar && cond) !== alReves) out.add(w.id);
+    });
+  });
+  return out;
+}
+
+// ---------- actividad, cruces, acoplamientos ----------
+
+const conj = (a) => [...new Set(a)].sort().join(',');
+const media = (o, ws) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const marcas = (o, ws) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? conj(v) : null; };
+/** Hacia dónde se inclina el verso: 1, 0 o -1 según lo que predomina entre lo marcado. */
+const ESCALA = { '+': 1, 0: 0, '-': -1, c: -1, s: 0, a: 1 }, GRADO = { i: 1, a: 0, e: -1, n: 1, f: 0, p: -1 };
+const inclina = (o, ws, esc) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? Math.sign(v.reduce((s, x) => s + esc[x], 0)) : null; };
+/** Carriles hechos de elementos: cambian cuando aparece uno que el verso anterior no tenía. */
+const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos']);
+
+/** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
+export const QUE_CAMBIA = {
+  metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
+  densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 12 puntos o más', valencia: 'el signo que predomina',
+};
+
+/** Estado de cada carril en cada verso; null si ahí no hay dato. */
+export function estados(c, carriles) {
+  const vs = vinculos(c), silDe = []; let g = 0;
+  for (const f of c.versos) { silDe.push([g, g + f.v.sil.length]); g += f.v.sil.length; }
+  const de = {
+    metrica: (f) => f.v.medida,
+    sonido: (f, i) => conj(c.ecos.filter((e) => e.en.some((x) => x >= silDe[i][0] && x < silDe[i][1])).map((e) => e.f)),
+    sintaxis: (f) => { const fin = f.ws.at(-1)?.post || '', cierre = /[.;:?!…]/.test(fin) ? 'larga' : /[,—)]/.test(fin) ? 'breve' : 'sigue'; return cierre; },
+    repeticion: (f) => conj(vs.filter((v) => v.tipo === 'repeticion' && f.ws.some((w) => v.ws.includes(w.id))).map((v) => v.id)),
+    isos: (f) => conj(f.ws.flatMap((w) => c.doc.iso[w.id] || [])),
+    relaciones: (f, i) => conj(vs.filter((v) => v.tipo === 'relaciones' && f.ws.some((w) => v.ws.includes(w.id)) && !c.versos.slice(0, i).some((g) => g.ws.some((w) => v.ws.includes(w.id)))).map((v) => v.id)),
+    densidad: (f) => inclina(c.doc.den, f.ws, ESCALA), sentidos: (f) => marcas(c.doc.sen, f.ws), sorpresa: (f) => inclina(c.doc.sor, f.ws, GRADO), necesidad: (f) => inclina(c.doc.nec, f.ws, GRADO), valencia: (f) => inclina(c.doc.val, f.ws, ESCALA),
+    historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, f.ws),
+  };
+  const out = {};
+  for (const p of carriles) {
+    if (!de[p]) continue;
+    const e = c.versos.map(de[p]);
+    if (e.some((x) => x != null && x !== '')) out[p] = e; // sin ninguna marca no entra en la cuenta
+  }
+  return out;
+}
+
+/** Cambios por carril: 1 si cambia respecto del último verso con dato, 0 si no, null si no se puede saber. */
+export function cambios(est) {
+  const out = {};
+  for (const p in est) {
+    let ant = null;
+    out[p] = est[p].map((x) => {
+      if (x == null) return null;
+      const r = ant == null ? null : p === 'energia' ? +(Math.abs(x - ant) >= 12) : POR_ELEMENTOS.has(p) ? +x.split(',').some((e) => e && !ant.split(',').includes(e)) : +(x !== ant);
+      if (p !== 'energia' || ant == null || r) ant = x; // una subida lenta también termina siendo un cambio
+      return r;
+    });
+  }
+  return out;
+}
+
+/** De más a menos movimiento: { p, n: cambios, de: pasos con dato }. */
+export const actividad = (cs) => Object.entries(cs).map(([p, v]) => ({ p, n: v.filter((x) => x === 1).length, de: v.filter((x) => x != null).length })).filter((x) => x.de).sort((a, b) => b.n / b.de - a.n / a.de || b.n - a.n);
+
+/** K por verso: qué carriles cambian al entrar en él. */
+export const cruces = (cs, n) => Array.from({ length: n }, (_, i) => Object.keys(cs).filter((p) => cs[p][i] === 1));
+
+/** Pares de carriles: juntos = versos donde cambian los dos; alguno = donde cambia al menos uno. */
+export function acoples(cs) {
+  const ps = Object.keys(cs), out = [];
+  ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => {
+    const pares = cs[a].map((x, k) => [x, cs[b][k], k]).filter(([x, y]) => x != null && y != null);
+    const en = pares.filter(([x, y]) => x && y).map((q) => q[2]), alguno = pares.filter(([x, y]) => x || y).length;
+    const na = pares.filter((q) => q[0]).length, nb = pares.filter((q) => q[1]).length;
+    if (na && nb) out.push({ a, b, juntos: en.length, alguno, en, r: en.length / alguno, na, nb });
+  }));
+  return out.sort((x, y) => y.r - x.r || y.juntos - x.juntos);
+}

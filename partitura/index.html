@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partitura</title>
-<meta name="claude:search" content="Partitura poética: editor de poemas por pistas, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, isotopías, relaciones de causa y efecto, historia, intensidad, valencia y densidad. Se edita un verso, se guardan variantes y se ve qué se movió en cada capa. Para revisar borradores en español.">
+<meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, isotopías, relaciones de causa y efecto, historia, intensidad, valencia, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras y un grafo. Para revisar borradores en español.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -21,13 +21,15 @@
     <button id="cerca" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   </div>
   <div class="grupo">
-    <button id="verpistas">Pistas</button>
+    <button id="explorar">Explorar</button>
+    <button id="vergrafo">Grafo</button>
+    <button id="verpistas">Carriles</button>
     <button id="verpanel">Panel</button>
     <button id="borrador">Borrador</button>
     <button id="copiar">Copiar</button>
   </div>
 </header>
-<main id="mesa" aria-label="Pistas"><div id="pistas"></div></main>
+<main id="mesa" aria-label="Carriles"><div id="pistas"></div></main>
 <section id="panel" aria-label="Parámetros"></section>
 <div id="aviso" role="status"></div>
 <dialog id="dlg">
@@ -36,14 +38,14 @@
     <label>Título <input id="dTitulo" autocomplete="off"></label>
     <label>Poema <textarea id="dTexto" rows="11" spellcheck="true"></textarea></label>
     <p>Un verso por renglón; un renglón vacío separa estrofas. Lo que no cambies conserva sus isotopías y su energía.</p>
-    <div class="grupo"><button value="ok" class="fuerte">Llevar a las pistas</button><button value="no">Volver</button></div>
+    <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button></div>
   </form>
 </dialog>
 <dialog id="dlgP">
   <form method="dialog">
-    <h2>Pistas de este poema</h2>
+    <h2>Carriles de este poema</h2>
     <div id="listaP"></div>
-    <p>Quitar una pista solo la oculta: sus marcas se conservan.</p>
+    <p>Quitar un carril solo lo oculta: sus marcas se conservan.</p>
     <button class="fuerte">Listo</button>
   </form>
 </dialog>
