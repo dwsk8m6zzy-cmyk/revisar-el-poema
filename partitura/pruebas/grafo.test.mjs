@@ -78,3 +78,18 @@ test('foricidad y relevancia: vínculo, filtro y cambio', () => {
   assert.equal(c.leer(filtrar(c, 'primera', 'fori:ad')), 'Cuando');
   assert.deepEqual(cambios(estados(c, ['relevancia'])).relevancia, [null, 0, 1]);
 });
+
+test('implícito: filtro y cambio', () => {
+  const c = poema([['sol', 'mar', 'red']]);
+  c.doc.inf = [{ id: 'q', w: c.id('sol'), tipo: 'pre', t: 'x' }, { id: 'r', w: c.id('red'), tipo: 'imp', t: 'x' }];
+  assert.equal(c.leer(filtrar(c, 'todo', 'inf:pre')), 'sol');
+  assert.deepEqual(cambios(estados(c, ['implicito'])).implicito, [null, 0, 1]);
+});
+
+test('filtros por oración, estrofa y marcas de verso', () => {
+  const c = poema([['Vino. Luego nada', 'volvió'], ['Sol']]);
+  assert.equal(c.leer(filtrar(c, 'oraIni')), 'Vino Luego');
+  assert.equal(c.leer(filtrar(c, 'oraFin')), 'Vino Sol');
+  assert.equal(c.leer(filtrar(c, 'estIni')), 'Vino Sol'); assert.equal(c.leer(filtrar(c, 'estFin')), 'volvió Sol');
+  c.versos[1].mot = 'narrar'; assert.equal(c.leer(filtrar(c, 'todo', 'mot:narrar')), 'volvió');
+});

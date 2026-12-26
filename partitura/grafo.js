@@ -100,6 +100,7 @@ export function nudos(vs) {
 
 export const DONDE = {
   todo: 'todo el poema', primera: 'primera palabra de cada verso', ultima: 'última palabra de cada verso', extremos: 'extremos de cada verso', centro: 'palabra central de cada verso',
+  oraIni: 'primera palabra de cada oración', oraFin: 'última palabra de cada oración', estIni: 'primera palabra de cada estrofa', estFin: 'última palabra de cada estrofa',
   abre: 'primer verso de cada estrofa', cierra: 'último verso de cada estrofa', pausa: 'palabras antes de una pausa', acento: 'palabras con acento',
 };
 
@@ -115,8 +116,9 @@ export function filtrar(c, donde, que = '', alReves = false, vs = []) {
     const u = f.ws.length - 1, abre = i === 0 || c.versos[i - 1].estrofa !== f.estrofa, cierra = i === n - 1 || c.versos[i + 1].estrofa !== f.estrofa;
     const plenas = f.ws.filter(plena), centro = plenas[Math.floor((plenas.length - 1) / 2)];
     f.ws.forEach((w, j) => {
-      const lugar = { todo: true, primera: j === 0, ultima: j === u, extremos: j === 0 || j === u, centro: w === centro, abre, cierra, pausa: /[.,;:?!…—]/.test(w.post || ''), acento: f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)) }[donde];
-      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : k === 'imp' ? gradoImp(c.doc.imp[w.id]) === valor : c.doc[k]?.[w.id] === valor;
+      const cierraOra = (x) => /[.?!…]/.test(x?.post || ''), previa = j ? f.ws[j - 1] : c.versos[i - 1]?.ws.at(-1), ultimaDeTodas = i === n - 1 && j === u;
+      const lugar = { oraIni: !previa || cierraOra(previa), oraFin: cierraOra(w) || ultimaDeTodas, estIni: abre && j === 0, estFin: cierra && j === u, todo: true, primera: j === 0, ultima: j === u, extremos: j === 0 || j === u, centro: w === centro, abre, cierra, pausa: /[.,;:?!…—]/.test(w.post || ''), acento: f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)) }[donde];
+      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : k === 'rol' ? c.doc.micro.some((m) => m.roles[w.id] === valor) : ['mot', 'lec', 'voz', 'acto'].includes(k) ? f[k] === valor : k === 'inf' ? c.doc.inf.some((q) => q.w === w.id && q.tipo === valor) : k === 'imp' ? gradoImp(c.doc.imp[w.id]) === valor : c.doc[k]?.[w.id] === valor;
       if ((lugar && cond) !== alReves) out.add(w.id);
     });
   });
@@ -134,13 +136,13 @@ const ESCALA = { '+': 1, 0: 0, '-': -1, c: -1, s: 0, a: 1 }, GRADO = { i: 1, a: 
 const UMBRAL = { energia: 12, relevancia: 2 };
 const inclina = (o, ws, esc) => { const v = ws.map((w) => o[w.id]).filter((x) => x != null); return v.length ? Math.sign(v.reduce((s, x) => s + esc[x], 0)) : null; };
 /** Carriles hechos de elementos: cambian cuando aparece uno que el verso anterior no tenía. */
-const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos']);
+const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos', 'implicito', 'modalidad', 'actantes']);
 
 /** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
 export const QUE_CAMBIA = {
   metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
   densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 12 puntos o más', valencia: 'el signo que predomina',
-  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 puntos o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', figuracion: 'lo que predomina, literal o figurado',
+  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 puntos o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', pausas: 'cuántas pausas hay dentro del verso', dinamica: 'lo que predomina, describir o narrar', actantes: 'los microrrelatos, porque entra uno nuevo', actos: 'el acto de habla', modalidad: 'la modalidad, porque entra una nueva', intencion: 'la intención del verso', lector: 'el estado de quien lee', implicito: 'lo implícito, porque entra una clase que no estaba en el verso anterior', figuracion: 'lo que predomina, literal o figurado',
 };
 
 /** Estado de cada carril en cada verso; null si ahí no hay dato. */
@@ -156,7 +158,7 @@ export function estados(c, carriles) {
     relaciones: (f, i) => conj(vs.filter((v) => v.tipo === 'relaciones' && f.ws.some((w) => v.ws.includes(w.id)) && !c.versos.slice(0, i).some((g) => g.ws.some((w) => v.ws.includes(w.id)))).map((v) => v.id)),
     densidad: (f) => inclina(c.doc.den, f.ws, ESCALA), sentidos: (f) => marcas(c.doc.sen, f.ws), sorpresa: (f) => inclina(c.doc.sor, f.ws, GRADO), necesidad: (f) => inclina(c.doc.nec, f.ws, GRADO), valencia: (f) => inclina(c.doc.val, f.ws, ESCALA),
     historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, f.ws),
-    foricidad: (f) => inclina(c.doc.fori, f.ws, FORI), relevancia: (f) => media(c.doc.imp, f.ws), relieve: (f) => inclina(c.doc.pla, f.ws, PLANO), subtexto: (f) => inclina(c.doc.sub, f.ws, SUB), figuracion: (f) => inclina(c.doc.fig, f.ws, FIG),
+    foricidad: (f) => inclina(c.doc.fori, f.ws, FORI), relevancia: (f) => media(c.doc.imp, f.ws), relieve: (f) => inclina(c.doc.pla, f.ws, PLANO), pausas: (f) => String(f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length), dinamica: (f) => inclina(c.doc.din, f.ws, { est: -1, din: 1 }), actantes: (f) => conj(c.doc.micro.filter((m) => f.ws.some((w) => m.roles[w.id])).map((m) => m.id)), actos: (f) => f.acto || null, modalidad: (f) => marcas(c.doc.mod, f.ws), intencion: (f) => f.mot || null, lector: (f) => f.lec || null, implicito: (f) => conj(c.doc.inf.filter((q) => f.ws.some((w) => w.id === q.w)).map((q) => q.tipo)), subtexto: (f) => inclina(c.doc.sub, f.ws, SUB), figuracion: (f) => inclina(c.doc.fig, f.ws, FIG),
   };
   const out = {};
   for (const p of carriles) {

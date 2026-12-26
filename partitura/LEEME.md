@@ -25,6 +25,15 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Relevancia | por palabra: del 1 al 10. Es independiente de la intensidad |
 | Relieve | por palabra: primer plano, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
+| Implícito | fichas escritas por el analista y sostenidas por una palabra: ⟦ ⟧ presuposición (abajo), → implicatura y cf. alusión (arriba). Propone posibles inductores de presuposición. *Tres textos* lo muestra en columnas: ya estaba, dice, se desprende |
+| Pausas | se lee sola: puntuación, cortes de verso sin pausa y blancos |
+| Dinámica | por palabra: describe o narra |
+| Actantes | microrrelatos con sus papeles (Greimas); una palabra puede tener uno distinto en cada microrrelato |
+| Acto de habla | por verso, en dos subcapas: la forma de la oración, que se lee sola, y el acto |
+| Transiciones | entre dos versos, a ⇀ b. Propone pares según las marcas de otros carriles |
+| Intención | por verso: mostrar, establecer problema, descargar afecto… |
+| Lector | por verso: estado y pensamiento de un lector posible |
+| Modalidad | por palabra: saber, creer, querer, poder, deber |
 | Figuración | por palabra: literal, figurada, doble |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
@@ -44,10 +53,17 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Perfil** tiene dos modos. *Recorrido*: el texto en el eje horizontal. *Plano*: un parámetro en cada eje, por ejemplo intensidad y relevancia. Los dos aceptan los filtros de Explorar.
 
+**Tres niveles.** Los carriles se agrupan en capas que se abren y se cierran; los carriles por palabra se abren en subcarriles, uno por valor.
+
+**Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
+
 ## Archivos
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
+- `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
+- `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
+- `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.
 - `perfil.js`: módulo puro con los puntos, tramos y lectura del perfil.
 - `capas.js`: catálogo de capas y parámetros. Para sumar una capa se empieza acá.
 - `app.js`, `estilo.css`, `index.html`: la mesa de carriles. Sin paso de compilación; hay que servirla (`python3 -m http.server`).
