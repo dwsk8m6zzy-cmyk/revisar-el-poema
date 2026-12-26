@@ -217,16 +217,28 @@ function leerFormPauta() {
   return aspectos.length || nota || !consejo ? { aspectos, nota, consejo } : null;
 }
 const FOCOS = [
-  ['Revisión recíproca', 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?'],
-  ['Leer a un autor', '¿Qué hace este poema que yo todavía no sé hacer?'],
-  ['Extraer herramientas', '¿Qué recursos usa este poema y cómo los usaría yo en uno propio?'],
-  ['Explorar un operador', '¿Dónde opera en este poema la sustitución (o la supresión, la permutación, el corte…) y qué produce?'],
-  ['Explorar una estética', '¿Qué elige y qué rechaza esta estética? ¿En qué palabras se nota?'],
-  ['Comienzos', '¿Qué promete el primer verso? Proponé tres comienzos posibles para un poema.'],
-  ['Cierres', '¿Cómo cierra este poema y qué deja abierto? Proponé otro final y comparalos.'],
-  ['Micropoemas', '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».'],
-  ['Leer en voz alta', ''], ['Escribir juntos', ''], ['Otro', ''],
+  ['Básicos', [
+    ['Revisión recíproca', 'Leemos un poema de cada uno: ¿qué funciona, qué no y por qué?'],
+    ['Leer a un autor', '¿Qué hace este poema que yo todavía no sé hacer?'],
+    ['Comienzos', '¿Qué promete el primer verso? Proponé tres comienzos posibles para un poema.'],
+    ['Cierres', '¿Cómo cierra este poema y qué deja abierto? Proponé otro final y comparalos.'],
+    ['Leer en voz alta', '¿Dónde respira el poema? Leelo en voz alta y marcá dónde cambia el ritmo.'],
+    ['Escribir juntos', 'Cada uno agrega un verso al anterior; al final, cada uno se queda con su versión.'],
+  ]],
+  ['Para ir más lejos', [
+    ['Extraer herramientas', '¿Qué recursos usa este poema y cómo los usaría yo en uno propio?'],
+    ['Explorar un operador', '¿Dónde opera en este poema la sustitución (o la supresión, la permutación, el corte…) y qué produce?'],
+    ['Explorar una estética', '¿Qué elige y qué rechaza esta estética? ¿En qué palabras se nota?'],
+    ['Micropoemas', '¿Qué poemas hay escondidos dentro de este? Extraé el tuyo con «Micropoema».'],
+    ['A la manera de', 'Escribí un poema a la manera de este autor y después desviate: ¿dónde aparece tu voz?'],
+    ['Responderle a un poema', 'Escribí un poema que le conteste a este: que lo continúe, lo discuta o lo mire desde otro lugar.'],
+    ['Variaciones con una regla', 'Reescribí el mismo poema con una sola regla: sin adjetivos, en un solo verso, en otro tiempo verbal…'],
+    ['Investigar juntos', '¿Qué queremos averiguar? Pegá en «Qué proponés» el enlace al cuaderno o la conversación donde investigamos.'],
+  ]],
+  ['', [['Otro', '']]],
 ];
+/** Todos los focos en una sola lista: [nombre, pregunta]. */
+const FOCOS_TODOS = FOCOS.flatMap(([, fs]) => fs);
 /** El ancla de un comentario: una lista de tramos [verso, desde, hasta]. */
 function fragmentos(c) {
   if (Array.isArray(c.anclas) && c.anclas.length) return c.anclas;
@@ -685,13 +697,14 @@ async function htmlConvites(gid) {
   let ps = []; try { ps = await api.poemas(gid); } catch (e) {}
   const tit = (id) => ps.find((p) => p.id === id)?.titulo;
   return `<details class="panel"><summary><b>Proponer un convite</b></summary>
-    <form id="fConv"><label for="kp">Foco</label><select id="kp">${FOCOS.map(([f]) => `<option>${f}</option>`).join('')}</select>
-    <label for="kq">Pregunta orientadora</label><textarea id="kq" rows="2" maxlength="300">${esc(FOCOS[0][1])}</textarea>
+    <form id="fConv"><label for="kp">Foco</label><select id="kp">${FOCOS.map(([g, fs]) => { const ops = fs.map(([f]) => `<option>${f}</option>`).join(''); return g ? `<optgroup label="${g}">${ops}</optgroup>` : ops; }).join('')}</select>
+    <label for="kq">Pregunta orientadora</label><textarea id="kq" rows="2" maxlength="300">${esc(FOCOS_TODOS[0][1])}</textarea>
     <label for="kpo">Poema sobre el que se trabaja (opcional)</label><select id="kpo"><option value="">Ninguno</option>${ps.map((p) => `<option value="${p.id}">${esc(p.titulo)}${p.autor_externo ? ' · ' + esc(p.autor_externo) : ''}</option>`).join('')}</select>
     <p class="tiny muted">Para trabajar un poema de un autor consagrado, subilo primero al grupo con «Es de otro autor».</p>
     <label for="kd">Qué proponés</label><textarea id="kd" rows="2" maxlength="400" placeholder="Leemos un poema de cada uno y nos devolvemos tres señales."></textarea>
-    <div class="row"><div class="sp"><label for="kc">Cupo</label><input id="kc" type="number" min="1" max="8" value="2"></div><div class="sp"><label for="km">Modalidad</label><select id="km"><option>En vivo por video</option><option>Por escrito, acá</option><option>Presencial</option></select></div></div>
-    <label for="kh">Horarios posibles, uno por línea</label><textarea id="kh" rows="3" placeholder="Martes 19 h&#10;Jueves 20 h"></textarea>
+    <div class="row"><div class="sp"><label for="kc">Cupo</label><input id="kc" type="number" min="1" max="8" value="2"></div><div class="sp"><label for="km">Modalidad</label><select id="km"><option>Por escrito, acá</option><option>En vivo por video</option><option>Presencial</option></select></div></div>
+    <div id="khBox" hidden><label for="kh">Horarios posibles, uno por línea</label><textarea id="kh" rows="3" placeholder="Martes 19 h&#10;Jueves 20 h"></textarea></div>
+    <p class="tiny muted" id="khNota">Por escrito no hace falta horario: cada uno participa cuando puede, acá en el Convivio.</p>
     <p><button class="pri" style="margin-top:12px">Publicar el convite</button></p></form></details>
   ${cs.length ? cs.map((c) => {
     const mio = c.autor === S.yo.id, yoR = c.respuestas.find((r) => r.usuario_id === S.yo.id), lleno = c.respuestas.length >= c.cupo;
@@ -710,12 +723,13 @@ function ligarConvites(gid) {
   const f = $('#fConv');
   if (f) f.onsubmit = async (e) => {
     e.preventDefault();
-    const horarios = $('#kh').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    const horarios = $('#km').value.startsWith('Por escrito') ? [] : $('#kh').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8);
     const extra = {}; const q = $('#kq').value.trim(), po = $('#kpo').value; if (q) extra.pregunta = q; if (po) extra.poema_id = po;
     try { await api.crearConvite({ grupo_id: gid, proposito: $('#kp').value, descripcion: $('#kd').value.trim(), cupo: Math.min(8, Math.max(1, +$('#kc').value || 1)), modalidad: $('#km').value, horarios, ...extra }); toast('Convite publicado.'); re(); } catch (er) { error(er); }
   };
+  const km = $('#km'); if (km) km.onchange = () => { const esc_ = km.value.startsWith('Por escrito'); $('#khBox').hidden = esc_; $('#khNota').hidden = !esc_; };
   const kp = $('#kp'), kq = $('#kq');
-  if (kp) { let tocada = false; kq.oninput = () => { tocada = true; }; kp.onchange = () => { if (!tocada || !kq.value.trim()) { kq.value = (FOCOS.find((f) => f[0] === kp.value) || [, ''])[1]; tocada = false; } }; }
+  if (kp) { let tocada = false; kq.oninput = () => { tocada = true; }; kp.onchange = () => { if (!tocada || !kq.value.trim()) { kq.value = (FOCOS_TODOS.find((f) => f[0] === kp.value) || [, ''])[1]; tocada = false; } }; }
   $$('[data-sumar]').forEach((b) => b.onclick = async () => { const hs = $$(`[data-h="${b.dataset.sumar}"]:checked`).map((x) => x.value); try { await api.sumarse(b.dataset.sumar, hs); toast('Te sumaste.'); re(); } catch (e) { error(e); } });
   $$('[data-retirar]').forEach((b) => b.onclick = async () => { try { await api.retirarse(b.dataset.retirar); re(); } catch (e) { error(e); } });
   $$('[data-kest]').forEach((b) => b.onclick = async () => { try { await api.estadoConvite(b.dataset.kest, b.dataset.v); re(); } catch (e) { error(e); } });
