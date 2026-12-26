@@ -56,7 +56,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Primer ingreso real del administrador en laboratoriodelpoeta.com/convivio (26 de diciembre de 2026): llegó el enlace, aceptó las condiciones y ve «Crear un grupo».
 - [ ] Crear el primer grupo y probar con un poema propio.
 - [x] Tercera parte de la base de datos corrida en Supabase (26 de diciembre de 2026): anclas de varios versos, comparación de poemas, micropoemas, poemas de otros autores y convites con foco.
-- [ ] En Supabase, pegar la cuarta parte de la base de datos («Qué buscás con este poema»; página «El Convivio — crear la base de datos»).
+- [x] Cuarta parte de la base de datos corrida en Supabase (26 de diciembre de 2026): «Qué buscás con este poema».
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional
