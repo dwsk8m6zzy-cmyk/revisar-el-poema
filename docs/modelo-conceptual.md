@@ -46,6 +46,14 @@ $$
 
 o sea, las palabras $j_1$ a $j_2$ del verso $i$ en la versión $k$. Casos particulares: la palabra ($j_1 = j_2$), el verso entero, la estrofa (un tramo de versos) y el poema entero ($\alpha = \top$).
 
+**Ancla compuesta** (decisión 33). Un comentario puede referirse a varios tramos a la vez, de versos distintos: el ancla es una unión finita de tramos de la misma versión,
+
+$$
+\alpha = \bigl(k,\; \{\tau_1, \dots, \tau_m\}\bigr), \qquad \tau_r = (i_r,\; j_{1,r},\; j_{2,r}),
+$$
+
+y su lectura es el conjunto de posiciones $\operatorname{pal}(\alpha) = \bigcup_{r} \{(i_r, j) : j_{1,r} \le j \le j_{2,r}\}$. En la interfaz se elige palabra por palabra: tocar una palabra es la diferencia simétrica $S \mapsto S \,\triangle\, \{(i,j)\}$ (la agrega o la quita), y tocar el número de un verso agrega el verso entero, o lo quita si ya estaba completo. Los tramos se obtienen agrupando las palabras contiguas de cada verso. Ejemplo: en *Lámpara*, el comentario «Del brillo al grito» se ancla a $\{(1,1,2),\,(4,4,4)\}$, es decir «Brilla en» … «gritan?»: el arco entre el primer y el último verso, que un tramo único no puede nombrar.
+
 ### 1.3 Las operaciones: los siete operadores del Laboratorio
 
 La gramática de las propuestas ya existe: son los siete movimientos de *Recursos*:
@@ -1614,6 +1622,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 30 | Qué Revisar el poema se conecta | **Cumplida el 25 de diciembre de 2026: el Convivio usa la nueva, en `/revisar/`, probada en el sitio real (§5.1).** Plan original: La definitiva es la versión nueva (rama `etapa-1`, hoy en `dwsk8m6zzy-cmyk.github.io/revisar-el-poema/`). Orden: la vieja de `/start#revisar` sigue conectada hasta que la nueva (1) se sirva dentro del sitio, en `/revisar`, con la misma redirección interna que `/convivio`, para que el poema no salga del dominio; (2) tenga la entrada y la vuelta de §5.1, con el cierre a `/convivio` y las estrofas intactas; (3) funcione para un alumno sin cuenta de Google; y (4) pase la prueba de ida y vuelta. Recién entonces el Convivio apunta a la nueva y la vieja queda privada, para uso de Lisandro. La nueva se trabaja en su propio chat; desde el del Convivio no se toca. |
 | 31 | Conversación sobre los comentarios | **25 de diciembre de 2026.** Cada intervención se puede responder, con un solo nivel de respuestas que heredan el ancla; se suman «¿Por qué?» (invita a explicar), «A mí también» (coincidencia discreta, sin ranking) y «Probalo» (responder con una enmienda). Está en la maqueta y en `supabase/02-conversacion.sql` (§1.7). |
 | 32 | Versión real del piloto | **25 de diciembre de 2026.** Construida en `convivio/index.html`: una sola página, como pidió Grok. Incluye el ingreso por enlace al correo (y por código de seis cifras), las condiciones al entrar (`docs/condiciones.md`), los grupos con invitación por enlace, la Hoja con anclas, los cinco tipos de comentario, respuestas, «¿Por qué?», «A mí también», las versiones con Huella, la ida y vuelta con Revisar el poema (las marcas vuelven como comentarios anclados), los convites, las presentaciones con foto y los avisos dentro de la aplicación. Tiene un modo de prueba con datos inventados (`/convivio/?demo`). Quedan para después: «Probalo», los avisos por correo y el transporte de anclas entre versiones. Probada de punta a punta (`convivio/pruebas/`). |
+| 33 | Anclas de varios tramos | **26 de diciembre de 2026, a pedido de Lisandro.** Un comentario puede marcar palabras de varios versos a la vez (§1.2, ancla compuesta). Tocar una palabra la agrega o la quita; el número del verso, en letra chica y subrayado, marca el verso entero. Base de datos: columna `anclas` (`supabase/03-anclas.sql`); el primer tramo sigue en `verso`, `palabra_desde`, `palabra_hasta`, y las respuestas heredan el ancla completa. |
 
 ### 22.2 Preguntas abiertas
 

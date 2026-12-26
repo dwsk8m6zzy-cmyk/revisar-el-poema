@@ -40,6 +40,10 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  await lis.goto(B+'/h/'+pid);await W(lis);await lis.click('#poema .w[data-v="2"][data-w="2"]');await lis.click('[data-tipo="funciona"]');await lis.click('#cEnviar');await W(lis);
  await lis.click('#poema .w[data-v="4"][data-w="3"]');await lis.click('#poema .w[data-v="4"][data-w="4"]');await lis.click('[data-tipo="pregunta"]');await lis.fill('#cTexto','¿Los cuerpos gritan?');await lis.click('#cEnviar');await W(lis);
  console.log('7 comentarios de Lisandro:',(await T(lis)).includes('¿Los cuerpos gritan?'));
+ await lis.click('#poema .w[data-v="1"][data-w="1"]');await lis.click('#poema .w[data-v="1"][data-w="2"]');await lis.click('#poema .w[data-v="4"][data-w="4"]');
+ console.log('7b ancla en dos versos:',await lis.textContent('#anclaHint'));
+ await lis.click('[data-tipo="interesante"]');await lis.fill('#cTexto','Del brillo al grito.');await lis.click('#cEnviar');await W(lis);
+ await lis.reload();await W(lis);console.log('7c guardado y releído:',(await T(lis)).includes('versos 1, 4 · «Brilla en» … «gritan?»'));
  // Ana: aviso, ¿Por qué?, respuesta, coincido
  await ana.goto(B+'/avisos');await W(ana);console.log('8 aviso a Ana:',(await T(ana)).includes('Nuevo comentario en «Lámpara»'));
  await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('article:has-text("Funciona") [data-t="por_que"]');await W(ana);console.log('9 por qué:',(await T(ana)).includes('Pediste que explique.'));
