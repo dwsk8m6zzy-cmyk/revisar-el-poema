@@ -20,4 +20,4 @@ Hace falta:
 - PostgREST 13 en el puerto 3000, con `jwt-secret` igual al de la prueba;
 - `supabase.js` (UMD de `@supabase/supabase-js` 2.120.0) en esta carpeta, o su ruta en `SUPABASE_UMD`.
 
-Resultado del 26 de diciembre de 2026: 20 de 20 pasos (más el ancla de dos versos), sin errores. Esta prueba encontró dos fallas antes del piloto: los códigos de invitación dependían de un permiso de extensión, y las consultas de comentarios y convites tenían dos relaciones posibles con los perfiles.
+Resultado del 26 de diciembre de 2026: 20 de 20 pasos (más el ancla de dos versos y la comparación entre dos poemas, con su aviso), sin errores. Esta prueba encontró dos fallas antes del piloto: los códigos de invitación dependían de un permiso de extensión, y las consultas de comentarios y convites tenían dos relaciones posibles con los perfiles.

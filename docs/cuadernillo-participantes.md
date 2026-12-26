@@ -52,6 +52,7 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo o espacio.
 |---|---|
 | **leer un poema** | elegilo en tu Grupo; queda fijo arriba mientras bajás por los comentarios |
 | **señalar algo** | tocá las palabras que querés comentar, aunque estén en versos distintos (tocá de nuevo para quitar una; el número de la izquierda marca el verso entero) y después **Funciona**, **No funciona** o **Interesante** |
+| **comparar poemas** | marcá lo de este poema, tocá **Comparar**, elegí otro poema del grupo y marcá ahí lo que querés poner al lado; escribí qué ves al compararlos. El comentario aparece en los dos poemas |
 | **marcar varias palabras** | tocá la primera y después la última con Mayúsculas (en el celular, mantené apretada la última) |
 | **preguntar** | tocá la palabra o el verso y **Pregunta** |
 | **explicar el porqué** | tocá la palabra o el verso, **Explicar**, elegí el recurso y escribí por qué produce ese efecto |

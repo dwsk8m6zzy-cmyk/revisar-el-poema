@@ -54,6 +54,14 @@ $$
 
 y su lectura es el conjunto de posiciones $\operatorname{pal}(\alpha) = \bigcup_{r} \{(i_r, j) : j_{1,r} \le j \le j_{2,r}\}$. En la interfaz se elige palabra por palabra: tocar una palabra es la diferencia simétrica $S \mapsto S \,\triangle\, \{(i,j)\}$ (la agrega o la quita), y tocar el número de un verso agrega el verso entero, o lo quita si ya estaba completo. Los tramos se obtienen agrupando las palabras contiguas de cada verso. Ejemplo: en *Lámpara*, el comentario «Del brillo al grito» se ancla a $\{(1,1,2),\,(4,4,4)\}$, es decir «Brilla en» … «gritan?»: el arco entre el primer y el último verso, que un tramo único no puede nombrar.
 
+**Ancla de comparación** (decisión 34). Un comentario puede poner al lado tramos de varios poemas del mismo grupo. El ancla deja de vivir en un solo poema y pasa a ser una familia de anclas, una por poema:
+
+$$
+\alpha = \{(p_r,\; k_r,\; T_r)\}_{r=1}^{m}, \qquad m \ge 2, \quad p_r \ne p_s \ \text{si}\ r \ne s,
+$$
+
+donde $T_r$ es un conjunto de tramos del poema $p_r$ en su versión $k_r$, y $T_r = \varnothing$ quiere decir el poema entero. El comentario tiene una casa, $p_1$, donde vive la conversación (respuestas, «¿Por qué?», «A mí también»), y aparece también en la Hoja de cada $p_r$ con $r \ge 2$, con un enlace a la casa. Restricciones: todos los $p_r$ son del mismo grupo, y un poema reservado solo entra si quien compara es su autor. Ejemplo: «El río de abajo», verso 5, «a escuchar cómo se olvida» $\leftrightarrow$ «Lámpara», verso 3, «¿Hacia dónde va el amor»: dos preguntas por el destino de algo que se va, una que se responde con un verbo y otra que queda abierta.
+
 ### 1.3 Las operaciones: los siete operadores del Laboratorio
 
 La gramática de las propuestas ya existe: son los siete movimientos de *Recursos*:
@@ -1623,6 +1631,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 31 | Conversación sobre los comentarios | **25 de diciembre de 2026.** Cada intervención se puede responder, con un solo nivel de respuestas que heredan el ancla; se suman «¿Por qué?» (invita a explicar), «A mí también» (coincidencia discreta, sin ranking) y «Probalo» (responder con una enmienda). Está en la maqueta y en `supabase/02-conversacion.sql` (§1.7). |
 | 32 | Versión real del piloto | **25 de diciembre de 2026.** Construida en `convivio/index.html`: una sola página, como pidió Grok. Incluye el ingreso por enlace al correo (y por código de seis cifras), las condiciones al entrar (`docs/condiciones.md`), los grupos con invitación por enlace, la Hoja con anclas, los cinco tipos de comentario, respuestas, «¿Por qué?», «A mí también», las versiones con Huella, la ida y vuelta con Revisar el poema (las marcas vuelven como comentarios anclados), los convites, las presentaciones con foto y los avisos dentro de la aplicación. Tiene un modo de prueba con datos inventados (`/convivio/?demo`). Quedan para después: «Probalo», los avisos por correo y el transporte de anclas entre versiones. Probada de punta a punta (`convivio/pruebas/`). |
 | 33 | Anclas de varios tramos | **26 de diciembre de 2026, a pedido de Lisandro.** Un comentario puede marcar palabras de varios versos a la vez (§1.2, ancla compuesta). Tocar una palabra la agrega o la quita; el número del verso, en letra chica y subrayado, marca el verso entero. Base de datos: columna `anclas` (`supabase/03-anclas.sql`); el primer tramo sigue en `verso`, `palabra_desde`, `palabra_hasta`, y las respuestas heredan el ancla completa. |
+| 34 | Comparar poemas | **26 de diciembre de 2026, a pedido de Lisandro.** Tipo de comentario **Comparar**: se marca lo de este poema, se suman uno o más poemas del grupo y se marca en cada uno (§1.2, ancla de comparación). El comentario vive en el poema donde se escribe y aparece en todos los comparados; el autor de cada poema comparado recibe un aviso. No se comparan poemas de otro grupo ni poemas reservados ajenos. Base de datos: tabla `comparados` (`supabase/03-anclas.sql`). |
 
 ### 22.2 Preguntas abiertas
 
