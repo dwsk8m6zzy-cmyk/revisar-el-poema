@@ -50,7 +50,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Versión real construida y probada (25 de diciembre de 2026): `convivio/index.html` (modelo, decisión 32).
 - [x] Publicada en la página de GitHub (carpeta `convivio/` de la rama `etapa-1`, 25 de diciembre de 2026): `https://dwsk8m6zzy-cmyk.github.io/revisar-el-poema/convivio/`. La fuente sigue en esta rama; allá va una copia.
 - [x] Grok sirve `/convivio` y sus rutas internas con la aplicación (26 de diciembre de 2026). Probado en el sitio real, en un celular simulado: la entrada conecta con Supabase, las rutas internas y la recarga funcionan, y la ida a `/revisar/` y la vuelta a la Hoja llegan con el panel de la vuelta.
-- [ ] En Supabase, pegar la segunda parte de la base de datos con tu correo de administrador (página «El Convivio — crear la base de datos»).
+- [x] Segunda parte de la base de datos corrida en Supabase, con el correo de administrador (26 de diciembre de 2026).
 - [ ] En Supabase, *Authentication → URL Configuration → Redirect URLs*: agregar `https://laboratoriodelpoeta.com/convivio/**`.
 - [ ] Conectar un servicio de correo propio en Supabase (*Authentication → Emails → SMTP Settings*). Sin eso, el enlace de ingreso solo les llega a los miembros del equipo del proyecto de Supabase.
 - [ ] Entrar vos primero, crear el grupo y probar.
