@@ -554,7 +554,7 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 .conceptos .crot.rec { transform: translate(0, -60%); }
 .conceptos .crot.con { transform: translate(-50%, -50%); }
 .conceptos .crot.con.lado { transform: translate(0, -50%); background: transparent; text-shadow: 0 0 2px var(--bg), 0 0 2px var(--bg); }
-.conceptos .crot.nota { font: 600 11px/1 var(--sans); font-variant: normal; padding: 0 1px; background: transparent; }
+.conceptos .crot.nota { font: 600 11px/1 var(--sans); font-variant: normal; padding: 0 1px; } /* con fondo: la línea de un recuadro no lo tapa, lo interrumpe */
 .notas { margin: 8px 0 0; padding: 8px 0 0 calc(2.6 * var(--poem-size)); list-style: none; border-top: 1px solid var(--rule); font: 14px/1.5 var(--sans); color: var(--ink); }
 .notas li { cursor: pointer; margin: 2px 0; }
 .notas .nn { display: inline-block; min-width: 1.4em; font-weight: 600; color: var(--concepto); }
