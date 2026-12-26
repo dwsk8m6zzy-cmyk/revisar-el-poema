@@ -41,7 +41,7 @@ await p.goto(B+'/h/p2?demo');await p.waitForTimeout(600);t=await txt();console.l
 await p.click('.invite [data-responder]');await p.fill('#rTexto','Porque el olvido se escucha.');await p.click('#rEnviar');await p.waitForTimeout(500);t=await txt();console.log('16 explicó:',!t.includes('quiere saber por qué'),t.includes('Explicar'));
 await sh('d6');
 // convites
-await p.goto(B+'/g/g1/convites?demo');await p.waitForTimeout(500);await p.check('[data-h] >> nth=1');await p.click('[data-sumar]');await p.waitForTimeout(400);t=await txt();console.log('17 convite:',t.includes('Ana Ruiz (Jueves 20 h)'));
+await p.goto(B+'/g/g1/convites?demo');await p.waitForTimeout(500);await p.check('[data-h] >> nth=1');await p.click('[data-sumar="k1"]');await p.waitForTimeout(400);t=await txt();console.log('17 convite:',t.includes('Ana Ruiz (Jueves 20 h)'));
 await p.click('summary:has-text("Proponer")');await p.fill('#kd','Leer en voz alta tres poemas.');await p.fill('#kh','Sábado 11 h');await p.click('text=Publicar el convite');await p.waitForTimeout(400);console.log('18 nuevo convite:',(await txt()).includes('Leer en voz alta tres poemas.'));
 await sh('d7');
 // personas e invitar

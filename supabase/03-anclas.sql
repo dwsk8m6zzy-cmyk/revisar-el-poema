@@ -1,4 +1,4 @@
--- El Convivio · Tercera parte
+-- El Convivio · Tercera parte (se puede correr más de una vez)
 -- 1. Anclas de varios fragmentos (modelo, §1.2): un comentario puede referirse a
 -- partes de distintos versos a la vez. El ancla es una unión finita de tramos
 -- [verso, palabra_desde, palabra_hasta]. Las columnas verso, palabra_desde y
@@ -33,7 +33,7 @@ end $$;
 -- comparado es una fila de «comparados»; anclas nulas quieren decir el poema entero.
 alter table public.comentarios drop constraint if exists comentarios_tipo_check;
 alter table public.comentarios add constraint comentarios_tipo_check check (tipo in
-  ('funciona','no_funciona','interesante','pregunta','explicacion','marca_herramienta','respuesta','enmienda','comparacion'));
+  ('funciona','no_funciona','interesante','pregunta','explicacion','marca_herramienta','respuesta','enmienda','comparacion','micropoema'));
 
 create table if not exists public.comparados (
   comentario_id  uuid not null references public.comentarios(id) on delete cascade,
@@ -92,5 +92,27 @@ end $$;
 drop trigger if exists al_comparar on public.comparados;
 create trigger al_comparar after insert on public.comparados
   for each row execute function public.avisar_comparacion();
+
+-- 3. Poemas de otros autores (decisión 35): quien sube un poema ajeno anota de quién
+-- es y, si quiere, de dónde lo tomó. Es un dato, no una restricción.
+alter table public.poemas add column if not exists autor_externo text check (autor_externo is null or length(autor_externo) <= 120);
+alter table public.poemas add column if not exists fuente        text check (fuente is null or length(fuente) <= 200);
+
+-- 4. Convites con foco (decisión 35): una pregunta orientadora y, si se quiere, un poema
+-- del grupo sobre el que se trabaja.
+alter table public.convites add column if not exists pregunta text check (pregunta is null or length(pregunta) <= 300);
+alter table public.convites add column if not exists poema_id uuid references public.poemas(id) on delete set null;
+
+create or replace function public.convite_poema_del_grupo() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.poema_id is not null and grupo_de_poema(new.poema_id) is distinct from new.grupo_id then
+    raise exception 'El poema del convite tiene que ser del mismo grupo';
+  end if;
+  return new;
+end $$;
+drop trigger if exists al_proponer_convite on public.convites;
+create trigger al_proponer_convite before insert or update on public.convites
+  for each row execute function public.convite_poema_del_grupo();
 
 select 'El Convivio: tercera parte lista' as resultado;

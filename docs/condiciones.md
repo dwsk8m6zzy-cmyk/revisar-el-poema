@@ -11,6 +11,7 @@ El Convivio es un espacio del Laboratorio del Poeta para conversar sobre poemas:
 - Todo lo que escribís en El Convivio (poemas, versiones, comentarios) sigue siendo tuyo. Al participar no cedés ningún derecho de autor.
 - Lo que subís lo leen solo las personas de tu grupo. No es una publicación.
 - Podés borrar tus poemas y tus comentarios cuando quieras.
+- Podés traer poemas de otros autores para leerlos y trabajarlos en el grupo: anotá de quién son y, si querés, de dónde los tomaste. Sugerencia, no obligación: cuando se pueda, preferí poemas de dominio público o fragmentos.
 
 ## 3. Uso para enseñar, investigar y mostrar el método
 
@@ -19,6 +20,7 @@ El Laboratorio puede usar fragmentos de poemas, versiones y comentarios del Conv
 - **Siempre anónimo.** Sin tu nombre ni datos que te identifiquen.
 - **Tu nombre, solo si lo pedís**, y solo en la versión final de un poema que vos marques como tal.
 - **Podés reservar un poema.** Si lo marcás como reservado, no se usa para nada fuera de tu grupo.
+- **Los poemas de otros autores** que alguien trae al grupo no se usan para estos fines, salvo citas breves con su autor.
 - **Podés retirar tu permiso** cuando quieras, escribiendo al Laboratorio. Desde ese momento no se vuelve a usar lo tuyo; lo que ya se haya usado de forma anónima no se puede recuperar.
 
 ## 4. Cómo se conversa

@@ -62,6 +62,14 @@ $$
 
 donde $T_r$ es un conjunto de tramos del poema $p_r$ en su versión $k_r$, y $T_r = \varnothing$ quiere decir el poema entero. El comentario tiene una casa, $p_1$, donde vive la conversación (respuestas, «¿Por qué?», «A mí también»), y aparece también en la Hoja de cada $p_r$ con $r \ge 2$, con un enlace a la casa. Restricciones: todos los $p_r$ son del mismo grupo, y un poema reservado solo entra si quien compara es su autor. Ejemplo: «El río de abajo», verso 5, «a escuchar cómo se olvida» $\leftrightarrow$ «Lámpara», verso 3, «¿Hacia dónde va el amor»: dos preguntas por el destino de algo que se va, una que se responde con un verbo y otra que queda abierta.
 
+**Micropoema** (decisión 35). Un micropoema es un poema escondido dentro de otro: una subsucesión de sus palabras, en el orden del texto,
+
+$$
+\mu = (w_{i_1}, w_{i_2}, \dots, w_{i_n}), \qquad i_1 < i_2 < \dots < i_n, \quad n \ge 2,
+$$
+
+y su ancla es exactamente un ancla compuesta: el conjunto de posiciones elegidas. El renglón del micropoema es el verso de origen: las palabras que vienen del mismo verso quedan en la misma línea. Con *Arte poética* de Huidobro, la elección $\{(1,6,7),\,(2,2,4),\,(3,1,3)\}$ da «una llave / abra mil puertas. / Una hoja cae;». El **sorteo** ofrece doce posiciones al azar como pista ($Z \subset \operatorname{pal}(P)$, $\lvert Z \rvert = 12$): se iluminan, y cada uno elige entre ellas o entre cualquiera. Un convite de micropoemas sobre un mismo poema produce una familia $\{\mu_u\}$, una por participante, que después se compara.
+
 ### 1.3 Las operaciones: los siete operadores del Laboratorio
 
 La gramática de las propuestas ya existe: son los siete movimientos de *Recursos*:
@@ -1632,6 +1640,7 @@ Se ve en la tarjeta del poema en la Fuente y arriba del poema en la sala: una ba
 | 32 | Versión real del piloto | **25 de diciembre de 2026.** Construida en `convivio/index.html`: una sola página, como pidió Grok. Incluye el ingreso por enlace al correo (y por código de seis cifras), las condiciones al entrar (`docs/condiciones.md`), los grupos con invitación por enlace, la Hoja con anclas, los cinco tipos de comentario, respuestas, «¿Por qué?», «A mí también», las versiones con Huella, la ida y vuelta con Revisar el poema (las marcas vuelven como comentarios anclados), los convites, las presentaciones con foto y los avisos dentro de la aplicación. Tiene un modo de prueba con datos inventados (`/convivio/?demo`). Quedan para después: «Probalo», los avisos por correo y el transporte de anclas entre versiones. Probada de punta a punta (`convivio/pruebas/`). |
 | 33 | Anclas de varios tramos | **26 de diciembre de 2026, a pedido de Lisandro.** Un comentario puede marcar palabras de varios versos a la vez (§1.2, ancla compuesta). Tocar una palabra la agrega o la quita; el número del verso, en letra chica y subrayado, marca el verso entero. Base de datos: columna `anclas` (`supabase/03-anclas.sql`); el primer tramo sigue en `verso`, `palabra_desde`, `palabra_hasta`, y las respuestas heredan el ancla completa. |
 | 34 | Comparar poemas | **26 de diciembre de 2026, a pedido de Lisandro.** Tipo de comentario **Comparar**: se marca lo de este poema, se suman uno o más poemas del grupo y se marca en cada uno (§1.2, ancla de comparación). El comentario vive en el poema donde se escribe y aparece en todos los comparados; el autor de cada poema comparado recibe un aviso. No se comparan poemas de otro grupo ni poemas reservados ajenos. Base de datos: tabla `comparados` (`supabase/03-anclas.sql`). |
+| 35 | Convites con foco, micropoemas y poemas de otros autores | **26 de diciembre de 2026, a pedido de Lisandro.** (a) El convite elige un **foco** de un menú (revisión recíproca, leer a un autor, extraer herramientas, explorar un operador, explorar una estética, comienzos, cierres, micropoemas, leer en voz alta, escribir juntos, otro), con una **pregunta orientadora** que se completa sola y se puede editar, y opcionalmente un poema del grupo sobre el que se trabaja. (b) Tipo de comentario **Micropoema**, con sorteo de doce palabras como pista (§1.2). (c) Al subir un poema se puede indicar que **es de otro autor**, con su nombre y, si se quiere, la fuente; se muestra «lo trajo» quien lo subió. Se sugiere preferir dominio público o fragmentos, sin prohibirlo: el poema queda dentro del grupo, para estudiarlo (§17.3, condiciones). Base de datos: `supabase/03-anclas.sql`. |
 
 ### 22.2 Preguntas abiertas
 

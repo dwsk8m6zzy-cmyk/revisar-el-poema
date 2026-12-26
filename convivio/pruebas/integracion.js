@@ -58,12 +58,18 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  await ana.goto(B+'/h/'+pid+'#'+vuelta.toString());await W(ana);console.log('14 vuelta:',(await T(ana)).includes('Volvió de Revisar el poema'),!ana.url().includes('#'));
  await ana.click('#vMarcas');await W(ana);await ana.fill('#vHuella','«Adónde», más corto.');await ana.click('#vPub');await W(ana);const t=await T(ana);console.log('15 marcas y v3:',t.includes('resaltar amarillo'),t.includes('Huella v2→v3'));
  // comparación entre poemas
- await lis.goto(B+'/g/'+gid);await W(lis);await lis.click('text=Subir un poema');await W(lis);await lis.fill('#st','Agua');await lis.fill('#sx','El agua no pregunta\nadónde se va.');await lis.click('text=Publicar');await lis.waitForTimeout(1200);
+ await lis.goto(B+'/g/'+gid);await W(lis);await lis.click('text=Subir un poema');await W(lis);await lis.fill('#st','Agua');await lis.fill('#sx','El agua no pregunta\nadónde se va.');await lis.check('#sext');await lis.fill('#sa','Autor de prueba');await lis.fill('#sf','Libro de prueba');await lis.click('text=Publicar');await lis.waitForTimeout(1200);
  await lis.click('[data-tipo="comparacion"]');await lis.waitForTimeout(1200);await lis.selectOption('#cmpElegir',{index:1});await W(lis);
  await lis.click('#poema .w[data-v="2"][data-w="1"]');await lis.click('.cmpPoema .w[data-v="3"][data-w="1"]');
  await lis.fill('#cTexto','Una pregunta y su negación.');await lis.click('#cEnviar');await W(lis);console.log('15b comparación guardada:',(await T(lis)).includes('↔ «Lámpara»'));
  await ana.goto(B+'/h/'+pid);await W(ana);console.log('15c Ana la ve en Lámpara:',(await T(ana)).includes('Una pregunta y su negación.'));
  await ana.goto(B+'/avisos');await W(ana);console.log('15d aviso a Ana:',(await T(ana)).includes('comparó «Lámpara» con «Agua»'));
+ console.log('15e autor externo:',(await T(lis)).includes('Autor de prueba · lo trajo Lisandro'));
+ await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('[data-tipo="micropoema"]');await W(ana);
+ await ana.click('#poema .w[data-v="1"][data-w="1"]');await ana.click('#poema .w[data-v="2"][data-w="2"]');await ana.click('#cEnviar');await W(ana);await ana.reload();await W(ana);
+ console.log('15f micropoema guardado:',await ana.locator('#hilo .micro').count()>0);
+ await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.selectOption('#kp','Micropoemas');await lis.selectOption('#kpo',{index:1});await lis.fill('#kd','Juego.');await lis.click('text=Publicar el convite');await W(lis);
+ const tc=await T(lis);console.log('15g convite con foco:',tc.includes('¿Qué poemas hay escondidos'),tc.includes('Ir al poema «'));
  // convites
  await lis.goto(B+'/g/'+gid+'/convites');await W(lis);await lis.click('summary:has-text("Proponer")');await lis.fill('#kd','Leemos dos poemas.');await lis.fill('#kh','Martes 19 h\nJueves 20 h');await lis.click('text=Publicar el convite');await W(lis);
  await ana.goto(B+'/g/'+gid+'/convites');await W(ana);await ana.check('[data-h] >> nth=0');await ana.click('[data-sumar]');await W(ana);console.log('16 convite:',(await T(ana)).includes('Ana Ruiz (Martes 19 h)'));
