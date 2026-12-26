@@ -21,6 +21,7 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Sorpresa | por palabra: inesperada, abierta, esperada |
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
+| Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
 «Escuchar» toca la prosodia: golpe grave en los acentos, un tono por vocal, volumen según la intensidad, tercera mayor o menor según la valencia. No lee las palabras.
@@ -40,6 +41,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
+- `perfil.js`: módulo puro con los puntos, tramos y lectura del perfil.
 - `capas.js`: catálogo de capas y parámetros. Para sumar una capa se empieza acá.
 - `app.js`, `estilo.css`, `index.html`: la mesa de carriles. Sin paso de compilación; hay que servirla (`python3 -m http.server`).
 - El borrador queda solo en el navegador (`localStorage`), sin enviarse a ningún lado.

@@ -1,0 +1,54 @@
+// Perfil: varias capas en una sola figura. Módulo puro (sin DOM).
+// Eje horizontal: el texto. Lado del eje: valencia. Distancia al cero: intensidad. Trama: densidad.
+
+/** Intensidad en x, interpolada entre las palabras marcadas; null si no hay ninguna. ms: [{ x, v }] en orden. */
+export function interpolar(ms, x) {
+  if (!ms.length) return null;
+  if (x <= ms[0].x) return ms[0].v;
+  const i = ms.findIndex((m) => m.x >= x);
+  if (i < 0) return ms.at(-1).v;
+  const a = ms[i - 1], b = ms[i];
+  return a.v + ((b.v - a.v) * (x - a.x)) / (b.x - a.x);
+}
+
+const SIGNO = { '+': 1, 0: 0, '-': -1 };
+
+/**
+ * Puntos de la curva. pals: [{ w, x, n: verso }] en el orden del texto. pf: qué capas entran.
+ * → [{ w, x, n, y: -100…100, trama: 'c' | 's' | 'a' | null }]
+ * Con signo, hay un punto por palabra con valencia; sin signo, uno por palabra con intensidad.
+ * La trama es la de la palabra; si no está marcada, la que predomina en su verso.
+ */
+export function puntos(doc, pals, pf, curva = 'oigo') {
+  const ms = pals.filter((p) => doc[curva][p.w] != null).map((p) => ({ x: p.x, v: doc[curva][p.w] }));
+  const verso = new Map();
+  for (const p of pals) { const d = doc.den[p.w]; if (d) { const q = verso.get(p.n) || { c: 0, s: 0, a: 0 }; q[d]++; verso.set(p.n, q); } }
+  const delVerso = (n) => { const q = verso.get(n); return !q ? null : q.c > q.a + q.s ? 'c' : q.a > q.c + q.s ? 'a' : 's'; };
+  return pals.filter((p) => (pf.signo ? doc.val[p.w] != null : doc[curva][p.w] != null)).map((p) => {
+    const f = pf.distancia ? interpolar(ms, p.x) ?? 50 : 60;
+    return { ...p, y: (pf.signo ? SIGNO[doc.val[p.w]] : 1) * f, trama: doc.den[p.w] || delVerso(p.n) };
+  });
+}
+
+/** Tramos contiguos con la misma trama; cada punto manda hasta la mitad del camino al vecino. */
+export function tramos(ps) {
+  const out = [];
+  ps.forEach((p, i) => {
+    const a = i ? (ps[i - 1].x + p.x) / 2 : p.x, b = i < ps.length - 1 ? (p.x + ps[i + 1].x) / 2 : p.x, u = out.at(-1);
+    if (u && u.trama === p.trama) u.b = b; else out.push({ a, b, trama: p.trama });
+  });
+  return out;
+}
+
+/** Lo que se lee de un golpe de vista: extremos y veces que la curva pasa de un lado al otro. */
+export function lectura(ps) {
+  if (!ps.length) return null;
+  const s = ps.map((p) => Math.sign(p.y)).filter(Boolean);
+  return { alto: ps.reduce((m, p) => (p.y > m.y ? p : m)), bajo: ps.reduce((m, p) => (p.y < m.y ? p : m)), cruza: s.filter((x, i) => i && x !== s[i - 1]).length };
+}
+
+/** De una altura (-100…100) a valencia e intensidad: el camino inverso, para arrastrar un punto. */
+export function deAltura(y) {
+  const f = Math.min(100, Math.round(Math.abs(y)));
+  return f < 6 ? { val: '0', fuerza: null } : { val: y > 0 ? '+' : '-', fuerza: f };
+}

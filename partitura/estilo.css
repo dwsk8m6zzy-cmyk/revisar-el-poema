@@ -103,6 +103,11 @@ svg .fuera { fill: var(--energia); font-weight: 500 } svg .poe { font: 15px var(
 .grafo { position: relative; display: grid; justify-items: center; padding: 8px } .gn { cursor: pointer } .gn circle { fill: var(--ink) } .gn text { fill: var(--ink); font-size: 16px } .gn.suelta circle { fill: var(--rule) } .gn.suelta text { fill: var(--mute) }
 .clave { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0 12px 12px; font-size: 14px } .clave span::before { content: ''; display: inline-block; width: 18px; height: 3px; margin-right: 7px; vertical-align: middle; background: var(--c) }
 
+/* perfil */
+.pf { overflow: hidden } .pt { cursor: grab; touch-action: none } .halo { paint-order: stroke; stroke: var(--carril); stroke-width: 4px; stroke-linejoin: round } .pt .poe { fill: var(--ink); font-size: 16px }
+.trama span::before { width: 26px; height: 14px; border: 1px solid var(--metrica); --r: repeating-linear-gradient(135deg, var(--metrica) 0 2px, transparent 2px 6px) } .tc::before { background: color-mix(in srgb, var(--metrica) 42%, transparent) !important } .ta::before { background: var(--r) !important } .ts::before { background: var(--r), color-mix(in srgb, var(--metrica) 25%, transparent) !important } .tn::before { background: none !important }
+#panel .doble { display: grid; min-height: 48px; text-align: left; line-height: 1.2; align-content: center } .doble small { font-size: 13px; opacity: .75 }
+
 /* ---------- panel de abajo: adentro del verso, de la palabra o de la pista ---------- */
 #panel { border-top: 1px solid var(--rule); background: var(--paper); padding: 12px 16px 14px; max-height: 46vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px 32px }
 #panel h2 { font-size: 16px; font-weight: 500; margin: 0 }
