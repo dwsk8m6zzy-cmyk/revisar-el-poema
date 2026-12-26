@@ -61,6 +61,8 @@ main{padding:12px 0 40px}
 .poem .ln{display:flex;gap:10px}
 .poem .gap{height:.8em}
 .poem .vn{width:22px;flex:none;text-align:right;color:var(--g4);font-family:Outfit,sans-serif;font-size:12px;padding-top:6px;cursor:pointer;user-select:none}
+.poem .vn{text-decoration:underline dotted;text-underline-offset:3px;min-width:28px;padding-right:4px}
+.poem .vn.on{color:var(--ink);font-weight:600}
 .poem .w{cursor:pointer;border-radius:3px;padding:0 1px}
 .poem .w.c{text-decoration:underline dotted var(--g4);text-underline-offset:4px}
 .poem .w.sel{background:var(--yel)}
@@ -155,10 +157,28 @@ function lineas(texto) {
 }
 const versos = (texto) => lineas(texto).filter((l) => !l.blanco);
 const norm = (w) => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
-function textoAncla(texto, c) {
-  const v = versos(texto)[c.verso - 1]; if (!v) return '';
-  const d = c.palabra_desde || 1, h = c.palabra_hasta || v.ws.length;
-  return v.ws.slice(d - 1, h).join(' ');
+/** El ancla de un comentario: una lista de tramos [verso, desde, hasta]. */
+function fragmentos(c) {
+  if (Array.isArray(c.anclas) && c.anclas.length) return c.anclas;
+  return c.verso ? [[c.verso, c.palabra_desde || 1, c.palabra_hasta || 999]] : [];
+}
+/** Las palabras elegidas (claves «verso:palabra») como tramos contiguos, en orden. */
+function tramos(sel) {
+  const ks = [...sel].map((k) => k.split(':').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]), out = [];
+  ks.forEach(([v, w]) => { const u = out[out.length - 1]; if (u && u[0] === v && u[2] === w - 1) u[2] = w; else out.push([v, w, w]); });
+  return out;
+}
+function seleccion(texto, frs) {
+  const vs = versos(texto), sel = new Set();
+  frs.forEach(([v, d, h]) => { const n = vs[v - 1]?.ws.length || 0; for (let w = d; w <= Math.min(h, n); w++) sel.add(v + ':' + w); });
+  return sel;
+}
+/** «verso 2 · «tu piel»» o «versos 1, 5 · «Brilla en» … «tu piel»». */
+function textoAncla(texto, frs) {
+  const vs = versos(texto);
+  const partes = frs.map(([v, d, h]) => (vs[v - 1]?.ws || []).slice(d - 1, h).join(' ')).filter(Boolean);
+  const nums = [...new Set(frs.map((f) => f[0]))];
+  return (nums.length > 1 ? 'versos ' + nums.join(', ') : 'verso ' + nums[0]) + ' · ' + partes.map((t) => '«' + esc(t) + '»').join(' … ');
 }
 const TIPOS = {
   funciona: ['Funciona', 'ok'], no_funciona: ['No funciona', 'no'], interesante: ['Interesante', ''],
@@ -324,7 +344,7 @@ function apiDemo() {
     async nuevaVersion(pid, numero, texto, huella, origen) { D.versiones.push({ id: id(), poema_id: pid, numero, texto, huella, origen, creado_en: new Date().toISOString() }); save(); },
     async comentar(c) {
       const n = { id: id(), estado: 'vivo', responde_a: null, creado_en: new Date().toISOString(), ...c, autor: yoId };
-      if (n.responde_a) { const pa = D.comentarios.find((x) => x.id === n.responde_a); Object.assign(n, { version_num: pa.version_num, verso: pa.verso, palabra_desde: pa.palabra_desde, palabra_hasta: pa.palabra_hasta }); avisar(pa.autor, 'comentario', 'Respondieron tu comentario', BASE + '/h/' + n.poema_id); }
+      if (n.responde_a) { const pa = D.comentarios.find((x) => x.id === n.responde_a); Object.assign(n, { version_num: pa.version_num, verso: pa.verso, palabra_desde: pa.palabra_desde, palabra_hasta: pa.palabra_hasta, anclas: pa.anclas || null }); avisar(pa.autor, 'comentario', 'Respondieron tu comentario', BASE + '/h/' + n.poema_id); }
       else avisar(D.poemas.find((p) => p.id === n.poema_id).autor, 'comentario', 'Nuevo comentario', BASE + '/h/' + n.poema_id);
       D.comentarios.push(n); save(); return n.id;
     },
@@ -618,18 +638,26 @@ async function pantallaHoja(pid, conservar) {
   }
   pintarHoja();
 }
+/** Columnas del ancla: el primer tramo en verso/palabra_desde/palabra_hasta; si hay más de uno, todos en «anclas». */
+function anclaParaGuardar(sel) {
+  const t = sel?.size ? tramos(sel) : [];
+  if (!t.length) return { verso: null, palabra_desde: null, palabra_hasta: null };
+  const a = { verso: t[0][0], palabra_desde: t[0][1], palabra_hasta: t[0][2] };
+  if (t.length > 1) a.anclas = t;
+  return a;
+}
 function pintarHoja() {
   const H = S.h, P = H.poema, esAutor = P.autor === S.yo.id;
   const V = H.versiones.find((v) => v.numero === H.ver) || H.versiones[H.versiones.length - 1];
   const ultima = H.versiones[H.versiones.length - 1];
   const top = H.comentarios.filter((c) => !c.responde_a);
   const conComent = new Set();
-  top.filter((c) => c.version_num === V.numero && c.verso).forEach((c) => { for (let w = (c.palabra_desde || 1); w <= (c.palabra_hasta || 99); w++) conComent.add(c.verso + ':' + w); });
+  top.filter((c) => c.version_num === V.numero).forEach((c) => seleccion(V.texto, fragmentos(c)).forEach((k) => conComent.add(k)));
   let poema = '';
   lineas(V.texto).forEach((l) => {
     if (l.blanco) { poema += '<div class="gap"></div>'; return; }
-    poema += `<div class="ln"><span class="vn" data-vn="${l.n}" title="Anclar al verso ${l.n}">${l.n}</span><span>${l.ws.map((w, j) => {
-      const s = H.sel && H.sel.verso === l.n && j + 1 >= H.sel.d && j + 1 <= H.sel.h;
+    poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span>${l.ws.map((w, j) => {
+      const s = H.sel && H.sel.has(l.n + ':' + (j + 1));
       return `<span class="w${s ? ' sel' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
     }).join(' ')}</span></div>`;
   });
@@ -646,7 +674,7 @@ function pintarHoja() {
         <button id="abrirRevisar">Abrir en Revisar el poema</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
       <div class="poem" id="poema">${poema}</div>
       ${V.huella ? `<div class="huella"><b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)}</div>` : ''}
-      <p class="hint" id="anclaHint">${H.sel ? `Ancla: verso ${H.sel.verso} · «${esc(textoAncla(V.texto, { verso: H.sel.verso, palabra_desde: H.sel.d, palabra_hasta: H.sel.h }))}» <button class="link" id="quitarAncla">quitar</button>` : 'Tocá una palabra para anclar tu comentario; otra del mismo verso amplía la selección. El número elige el verso entero.'}</p>
+      <p class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : 'Tocá las palabras que querés comentar, de uno o de varios versos; tocá de nuevo para quitar una. El número de la izquierda marca el verso entero.'}</p>
     </div>
     ${vuelta}${editor}
     <section aria-label="Comentarios" id="hilo">${top.length ? top.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
@@ -662,7 +690,7 @@ function htmlComentario(c, V) {
   const yaExplico = reps.some((r) => r.autor === c.autor);
   const verTexto = (H.versiones.find((v) => v.numero === c.version_num) || V).texto;
   const t = TIPOS[c.tipo] || ['', ''];
-  const anc = c.verso ? `<span class="chip anc" data-anc="${c.id}" title="Ver en el poema">v${c.version_num} · verso ${c.verso} · «${esc(textoAncla(verTexto, c))}»</span>` : '';
+  const anc = c.verso ? `<span class="chip anc" data-anc="${c.id}" title="Ver en el poema">v${c.version_num} · ${textoAncla(verTexto, fragmentos(c))}</span>` : '';
   const nombres = (rs) => rs.map((r) => nombreDe(r.usuario_id)).join(', ').replace(/, ([^,]*)$/, ' y $1');
   let h = `<article class="cm" id="c-${c.id}">${avatar(c.autorPerfil)}<div class="sp">
     <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span> <span class="tiny muted">${cuando(c.creado_en)}</span></div>
@@ -707,17 +735,19 @@ function ligarHoja() {
   const repintar = () => { guardarBorrador(); const y = window.scrollY; pintarHoja(); window.scrollTo(0, y); };
   $$('[data-ver]').forEach((b) => b.onclick = () => { H.ver = +b.dataset.ver; H.sel = null; repintar(); });
   $$('#poema .w').forEach((w) => w.onclick = () => {
-    const v = +w.dataset.v, j = +w.dataset.w;
-    if (H.sel && H.sel.verso === v && H.sel.d === H.sel.h && H.sel.d !== j) H.sel = { verso: v, d: Math.min(H.sel.d, j), h: Math.max(H.sel.d, j) };
-    else if (H.sel && H.sel.verso === v && H.sel.d === j && H.sel.h === j) H.sel = null;
-    else H.sel = { verso: v, d: j, h: j };
+    const k = w.dataset.v + ':' + w.dataset.w; H.sel = H.sel || new Set();
+    if (H.sel.has(k)) H.sel.delete(k); else H.sel.add(k);
     repintar();
   });
-  $$('#poema .vn').forEach((n) => n.onclick = () => { const v = +n.dataset.vn; H.sel = { verso: v, d: 1, h: versos(V.texto)[v - 1].ws.length }; repintar(); });
+  $$('#poema .vn').forEach((n) => n.onclick = () => {
+    const v = +n.dataset.vn, ks = versos(V.texto)[v - 1].ws.map((_, j) => v + ':' + (j + 1)); H.sel = H.sel || new Set();
+    if (ks.every((k) => H.sel.has(k))) ks.forEach((k) => H.sel.delete(k)); else ks.forEach((k) => H.sel.add(k));
+    repintar();
+  });
   const qa = $('#quitarAncla'); if (qa) qa.onclick = () => { H.sel = null; repintar(); };
   $$('[data-anc]').forEach((ch) => ch.onclick = () => {
     const c = H.comentarios.find((x) => x.id === ch.dataset.anc);
-    H.ver = c.version_num; H.sel = { verso: c.verso, d: c.palabra_desde || 1, h: c.palabra_hasta || versos((H.versiones.find((v) => v.numero === c.version_num) || V).texto)[c.verso - 1]?.ws.length || 1 };
+    H.ver = c.version_num; H.sel = seleccion((H.versiones.find((v) => v.numero === c.version_num) || V).texto, fragmentos(c));
     repintar(); $('#poemHead').scrollIntoView({ block: 'start' });
   });
   $$('[data-tipo]').forEach((b) => b.onclick = () => { H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar(); const t = $('#cTexto'); if (t && H.tipo && H.tipo !== 'funciona') t.focus(); });
@@ -756,11 +786,11 @@ async function recargar() { const y = window.scrollY; await pantallaHoja(S.h.id,
 async function enviarComentario() {
   const H = S.h, txt = ($('#cTexto')?.value || '').trim(), tipo = H.tipo;
   if (!tipo) return toast('Elegí primero: Funciona, No funciona, Interesante, Pregunta o Explicar.');
-  if (['funciona', 'no_funciona', 'interesante'].includes(tipo) && !H.sel) return toast('Tocá en el poema la palabra o el verso al que se refiere.');
+  if (['funciona', 'no_funciona', 'interesante'].includes(tipo) && !H.sel?.size) return toast('Tocá en el poema la palabra o el verso al que se refiere.');
   if (['pregunta', 'explicacion'].includes(tipo) && !txt) return toast(tipo === 'pregunta' ? 'Escribí la pregunta.' : 'Escribí por qué.');
   const b = $('#cEnviar'); b.disabled = true;
   try {
-    await api.comentar({ poema_id: H.id, version_num: H.ver, tipo, cuerpo: txt, verso: H.sel?.verso || null, palabra_desde: H.sel?.d || null, palabra_hasta: H.sel?.h || null, recurso: tipo === 'explicacion' ? ($('#cRecurso')?.value.trim() || null) : null });
+    await api.comentar({ poema_id: H.id, version_num: H.ver, tipo, cuerpo: txt, ...anclaParaGuardar(H.sel), recurso: tipo === 'explicacion' ? ($('#cRecurso')?.value.trim() || null) : null });
     H.tipo = null; H.sel = null; H.borrador = '';
     await recargar();
     const hilo = $('#hilo'); if (hilo && hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: 'center' });
