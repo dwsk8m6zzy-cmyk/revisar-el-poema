@@ -74,6 +74,7 @@ a.chip{text-decoration:none;color:inherit}
 .micro{font-family:Georgia,serif;font-size:19px;line-height:1.5;margin:6px 0;padding-left:12px;border-left:3px solid var(--yel)}
 .pregunta{font-style:italic;margin:6px 0}
 .sug{background:var(--g1);border-radius:10px;padding:8px 10px;margin-top:6px}
+a.ext{overflow-wrap:anywhere;word-break:break-word}
 .btn.suave{background:var(--yel2);border-color:var(--yel2);color:var(--ink);font-weight:400;font-size:14px;min-height:34px;padding:4px 12px}
 .poem .w.prot{color:var(--g4);text-decoration:line-through dotted var(--g4);cursor:not-allowed}
 .pide{border:1px solid var(--g2);border-radius:12px;padding:10px 12px;margin:10px 0}
@@ -154,6 +155,10 @@ if (DEMO) sessionStorage.setItem('conv-demo', '1');
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Como esc, pero con los enlaces (https://…) tocables; se abren aparte. Un punto o una coma final no forman parte del enlace. */
+const escEnlaces = (x) => esc(x).replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<])+/g, (u) => {
+  const m = u.match(/^(.*?)((?:[.,;:!?)]|&#39;)*)$/); return `<a href="${m[1]}" target="_blank" rel="noopener noreferrer" class="ext">${m[1]}</a>${m[2]}`;
+});
 const nombreCorto = (n) => String(n || 'Alguien').split(' ')[0];
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 3200); }
 function cuando(iso) {
@@ -659,7 +664,7 @@ async function pantallaGrupo(gid, tab) {
       ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}
       ${p.id === S.yo.id && !p.frase && !p.micro ? `<p class="small"><a ${enlace('perfil')}>Completá tu presentación</a></p>` : ''}</div>`; }).join('')}</div>`;
   }
-  app.innerHTML = marco(`<h1>${esc(g.nombre)}</h1>${g.descripcion ? `<p class="muted">${esc(g.descripcion)}</p>` : ''}
+  app.innerHTML = marco(`<h1>${esc(g.nombre)}</h1>${g.descripcion ? `<p class="muted">${escEnlaces(g.descripcion)}</p>` : ''}
     ${coord && tab !== 'personas' ? `<p><a class="btn suave" ${enlace('g/' + gid + '/personas')}>Invitar a alguien al grupo</a></p>` : ''}
     <nav class="tabs">${tabs.map(([k, t]) => `<a ${enlace('g/' + gid + (k === 'poemas' ? '' : '/' + k))} class="${tab === k ? 'on' : ''}">${t}</a>`).join('')}</nav>${cuerpo}`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
@@ -691,7 +696,7 @@ async function htmlConvites(gid) {
   ${cs.length ? cs.map((c) => {
     const mio = c.autor === S.yo.id, yoR = c.respuestas.find((r) => r.usuario_id === S.yo.id), lleno = c.respuestas.length >= c.cupo;
     return `<div class="card"><div class="row">${avatar(c.autorPerfil, 's')}<span class="small">${esc(c.autorPerfil?.nombre)}</span><span class="sp"></span><span class="chip st">${c.estado === 'abierto' ? (lleno ? 'cupo completo' : 'abierto') : c.estado}</span></div>
-      <p style="margin-top:8px"><b>${esc(c.proposito)}</b></p>${c.pregunta ? `<p class="pregunta">${esc(c.pregunta)}</p>` : ''}${c.descripcion ? `<p>${esc(c.descripcion)}</p>` : ''}
+      <p style="margin-top:8px"><b>${esc(c.proposito)}</b></p>${c.pregunta ? `<p class="pregunta">${esc(c.pregunta)}</p>` : ''}${c.descripcion ? `<p>${escEnlaces(c.descripcion)}</p>` : ''}
       ${c.poema_id && tit(c.poema_id) ? `<p class="small"><a ${enlace('h/' + c.poema_id)}>Ir al poema «${esc(tit(c.poema_id))}»</a></p>` : ''}
       <p class="small muted">${esc(c.modalidad)} · cupo ${c.cupo} · ${c.respuestas.length} ${c.respuestas.length === 1 ? 'se sumó' : 'se sumaron'}</p>
       ${c.respuestas.length ? `<p class="small">${c.respuestas.map((r) => `${esc(r.perfiles?.nombre)}${r.horarios?.length ? ' (' + r.horarios.map(esc).join(', ') + ')' : ''}`).join(' · ')}</p>` : ''}
@@ -833,9 +838,9 @@ function htmlComentario(c, V) {
   let h = `<article class="cm" id="c-${c.id}">${avatar(c.autorPerfil)}<div class="sp">
     <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span> <span class="tiny muted">${cuando(c.creado_en)}</span></div>
     <div style="margin:3px 0">${t[0] ? `<span class="chip ${t[1]}">${t[0]}</span>` : ''}${c.recurso ? `<span class="chip">${esc(c.recurso)}</span>` : ''}${c.aspecto ? `<span class="chip st">${esc(c.aspecto)}</span>` : ''}${anc}${otros}${c.estado === 'resuelto' ? '<span class="chip st">resuelto</span>' : ''}</div>
-    ${micro}${c.cuerpo ? `<div class="body">${esc(c.cuerpo)}</div>` : ''}`;
+    ${micro}${c.cuerpo ? `<div class="body">${escEnlaces(c.cuerpo)}</div>` : ''}`;
   if (pq.length && !yaExplico && !mio) { const yoPregunte = pq.some((r) => r.usuario_id === yo); h += `<p class="tiny muted" style="margin-top:4px">${yoPregunte ? 'Pediste que explique.' : esc(nombres(pq)) + (pq.length > 1 ? ' preguntan' : ' pregunta') + ' por qué.'}</p>`; }
-  if (reps.length) h += `<div class="reps">${reps.map((r) => `<div class="rep">${avatar(r.autorPerfil, 's')}<div class="sp"><span class="who">${esc(r.autorPerfil?.nombre || 'Alguien')}</span> <span class="body">${esc(r.cuerpo)}</span>${r.autor === yo ? ` <button class="link" data-borrar="${r.id}">borrar</button>` : ''}</div></div>`).join('')}</div>`;
+  if (reps.length) h += `<div class="reps">${reps.map((r) => `<div class="rep">${avatar(r.autorPerfil, 's')}<div class="sp"><span class="who">${esc(r.autorPerfil?.nombre || 'Alguien')}</span> <span class="body">${escEnlaces(r.cuerpo)}</span>${r.autor === yo ? ` <button class="link" data-borrar="${r.id}">borrar</button>` : ''}</div></div>`).join('')}</div>`;
   if (mio && pq.length && !yaExplico && H.responder !== c.id) h += `<div class="invite">${esc(nombres(pq))} ${pq.length > 1 ? 'quieren' : 'quiere'} saber por qué. Contalo en dos líneas: qué hace ese pasaje en vos como lector. <button class="link" data-responder="${c.id}" style="color:var(--ink);font-weight:600">Explicar</button></div>`;
   if (H.responder === c.id) h += `<div class="send" style="margin-top:8px"><textarea id="rTexto" rows="2" placeholder="${mio && pq.length ? 'Por qué funciona (o no), con tus palabras…' : 'Tu respuesta…'}"></textarea><button class="pri" id="rEnviar" data-c="${c.id}">Enviar</button></div><button class="link" id="rCancel">Cancelar</button>`;
   h += `<div class="acts"><button class="link" data-responder="${c.id}">Responder</button>`;
@@ -857,7 +862,7 @@ function htmlEntrante(e, i) {
   return `<article class="cm entr">${avatar(c.autorPerfil)}<div class="sp">
     <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span> <span class="tiny muted">${cuando(c.creado_en)}</span></div>
     <div style="margin:3px 0"><span class="chip">Comparación</span><span class="chip anc" data-anc-ext="${i}" title="Ver en el poema">v${e.version_num} · ${textoAncla(vt, e.anclas || [])}</span><a class="chip anc" ${enlace('h/' + c.poema_id)}>↔ «${esc(c.casaTitulo)}» · ${textoAncla(c.casaTexto, fragmentos(c))}</a></div>
-    ${c.cuerpo ? `<div class="body">${esc(c.cuerpo)}</div>` : ''}
+    ${c.cuerpo ? `<div class="body">${escEnlaces(c.cuerpo)}</div>` : ''}
     <div class="acts"><a class="link" ${enlace('h/' + c.poema_id)}>Ver la conversación en «${esc(c.casaTitulo)}»</a></div>
   </div></article>`;
 }
