@@ -46,13 +46,22 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Escala | por palabra: macro o micro |
 | Ámbito | por palabra: exterior o interior |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
-| Línea de lectura | se calcula con las isotopías y las relaciones: el hilo que salta de una isotopía a otra. Un salto con relación marcada entre los dos lados está integrado; los demás se muestran con ∅ y se tocan para unirlos |
+| Línea de lectura | se calcula con las isotopías y las relaciones: el hilo que salta de una isotopía a otra. Un salto con relación marcada entre los dos lados está integrado; los demás se muestran con un signo de pregunta y se tocan para unirlos |
 | Desvío | por palabra: norma, desvío, singular |
 | Indeterminación | por palabra: precisa, vaga, ambigua, enigma |
 | Fluidez | automática, entre dos versos: qué continúa y qué se corta en la frase, el sentido, el sonido, la página y el relato |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
 «Escuchar» toca la prosodia: golpe grave en los acentos, un tono por vocal, volumen según la intensidad, tercera mayor o menor según la valencia. No lee las palabras.
+
+## Mover los carriles
+
+Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mueve a cualquier lugar: se arrastra desde su cabecera (en el teléfono, desde los puntos de la izquierda), se usan las flechas, o en su panel se elige **Comparar con…** y el otro viene a quedar debajo.
+
+- Al mover el primero, lo que está a la vista pasa a ser un orden propio, con nombre y sin las divisiones por capas. Puede haber varios. Se guardan y valen para todos los poemas.
+- **Volver al orden de lectura** repone el orden de siempre: forma, existencia, valor. El propio queda en la lista de arriba.
+- Entre un carril y el siguiente, una franja muestra en qué versos cambian los dos y en cuáles uno solo. Al tocarla se ven los dos verso por verso.
+- La palabra elegida se marca de arriba abajo en todos los carriles.
 
 ## Explorar
 
@@ -91,6 +100,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
+- `mesa.js`: módulo puro con el orden de los carriles y la comparación entre dos que quedan juntos.
 - `trama.js`: módulo puro con la línea de lectura, las cinco operaciones de orquestación, formas, esperas, fluidez, refuerzo y recorrido emocional.
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
@@ -108,6 +118,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - Cadencia y nexos son indicios: la entonación sale de los signos y no distingue el «como» que compara del verbo.
 - El cómputo propone la lectura más común. Los hiatos expresivos y los acentos secundarios los decide quien lee: se toca la palabra y se corrige.
 - La sinalefa se une por defecto salvo tras pausa fuerte; no contempla dialefas de escuela ni sinéresis.
+- La franja entre dos carriles compara verso con verso. Lo que pasa dentro de un verso se mira en los carriles, palabra por palabra.
 - La línea de lectura cuenta como vínculo solo una relación marcada. Las operaciones de orquestación son aproximaciones: que una isotopía cambie de verdad el sentido de otra lo decide quien lee.
 - Los nombres de las formas valen para sucesiones breves; en un poema largo conviene mirarlos por estrofa.
 - La historia se marca por verso, no por palabra.
