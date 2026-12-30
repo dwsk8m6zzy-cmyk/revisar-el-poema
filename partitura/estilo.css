@@ -49,9 +49,8 @@ input[type=range] { accent-color: var(--boton); height: 40px } .pulso input { wi
 .numv { position: absolute; top: 0; height: 24px; min-height: 0; padding: 0 2px; border: 0; background: none; color: var(--mute); font-size: 13px; white-space: nowrap }
 .s { position: absolute; inset-block: 0; border: 0; border-radius: 0; background: none; padding: 0; min-height: 0; text-align: center; white-space: nowrap; color: inherit; font: inherit }
 .s.ini { border-left: 1px solid #1d1d1f22 } .s.sel { background: #1d1d1f; color: var(--sello) }
-.s.t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px }
-.lejos .s { font-size: 0 }
-.lejos .verso::after { content: attr(data-t); position: absolute; inset: 0; padding: 14px 6px; font-size: 14px; white-space: nowrap; pointer-events: none }
+.s.t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em }
+.s > span { display: inline-block; transform-origin: center; margin-inline: -40px }
 .i { position: absolute; border: 1px solid transparent; border-radius: 5px; min-height: 0; padding: 0; background: none }
 .i:hover { border-color: var(--mute) } .i.on { background: var(--c); opacity: var(--o) }
 .i.on.neg { background: repeating-linear-gradient(135deg, var(--c) 0 5px, transparent 5px 9px); border-color: var(--c) }

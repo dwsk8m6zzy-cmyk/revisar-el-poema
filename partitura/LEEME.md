@@ -65,6 +65,8 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 - Entre un carril y el siguiente, una franja muestra en qué versos cambian los dos y en cuáles uno solo. Al tocarla se ven los dos verso por verso.
 - La palabra elegida se marca de arriba abajo en todos los carriles.
 
+**Zoom.** La letra, su casilla y el recuadro de la palabra elegida cambian juntos. De cerca se lee por sílabas; de lejos, por palabras enteras. Una palabra que no entra se angosta un poco en vez de salirse.
+
 ## Explorar
 
 El poema como grafo: las palabras son vértices; relaciones, isotopías, repeticiones, rimas y ecos son vínculos.

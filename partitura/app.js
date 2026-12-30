@@ -103,6 +103,7 @@ if (guardado?.ui && (guardado.ui.capas || 1) < 3) { // venía de una versión co
   const nuevos = guardado.ui.capas === 2 ? ['repeticion', 'sorpresa', 'necesidad'] : INICIO.filter((p) => p !== 'cruces');
   ui.orden = ['cruces', ...ui.orden, ...nuevos.filter((p) => !ui.orden.includes(p) && p !== 'perfil')];
 }
+ui.U = Math.max(22, Math.min(72, ui.U));
 const antes = guardado?.ui ? guardado.ui.capas || 1 : 8;
 if (antes < 4) ui.orden.unshift('perfil');
 if (antes < 5) {
@@ -718,11 +719,24 @@ function pista(p, i, cuantas) {
   return `<div class="pista ${p} ${callada(p) ? 'muda' : ''} ${p === 'energia' && ui.trazo ? 'traza' : ''}" data-pista="${p}"><div class="cab"><span class="asa" title="Arrastrar para mover" aria-hidden="true"></span>${p === 'isos' ? `<div class="mandos">${cab}</div>${doc.isos.length ? cuerpo : ''}${mandos}` : `${cab}${nota ? `<small>${nota}</small>` : ''}${lapiz}${mandos}`}</div><div class="carril" style="width:${M.ancho}px;min-height:${p === 'isos' ? h + 20 : h}px">${html}</div></div>`;
 }
 
+const LEJOS = 32, ZOOM = [22, 72]; // por debajo de LEJOS se lee por palabras enteras; por encima, por sílabas
+/** El cuerpo de la letra sigue al zoom, igual que la casilla que la contiene. */
+const cuerpo = () => (ui.U < LEJOS ? Math.max(12, Math.min(15, ui.U * 0.62)) : Math.min(30, (ui.U * 19) / 44));
+const pincel = document.createElement('canvas').getContext('2d');
+/** Un texto que no entra en su casilla se angosta: nunca sale de ella. */
+function calzar(t, ancho) {
+  const px = cuerpo(); pincel.font = `${px}px "Latin Modern Roman", Georgia, serif`;
+  const k = (ancho - 2) / Math.max(1, pincel.measureText(t).width);
+  return k < 1 ? `<span style="transform:scaleX(${k.toFixed(3)})">${esc(t)}</span>` : esc(t);
+}
 function voz() {
-  const U = ui.U;
-  const html = M.versos.map((f) => `<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}</button><div class="verso ${ui.sel.l === f.l.id ? 'elegido' : ''}" data-t="${esc(texto(palabrasDe(f.l)))}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px">${f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
+  const U = ui.U, lejos = U < LEJOS;
+  const casilla = (f, w, t, x, an, ini, fuerte) => `<button class="s ${ini ? 'ini' : ''} ${fuerte ? 't' : ''} ${ui.sel.w === w && !M.luz ? 'sel' : ''} ${M.luz && !M.luz.has(w) ? 'apagada' : ''}" tabindex="${ini ? 0 : -1}" data-l="${f.l.id}" data-w="${w}" style="left:${x}px;width:${an}px">${calzar(t, an)}</button>`;
+  /** De lejos, cada palabra entera en el lugar que ocupan sus sílabas. */
+  const enteras = (f) => { const t = new Map(); for (const s of f.v.sil) for (const p of s.partes) t.set(p.w, (t.get(p.w) || '') + p.t); return [...t].map(([w, q]) => { const [a, b] = M.caja.get(w); return casilla(f, w, q, a - f.x, b - a, true, false); }).join(''); };
+  const html = M.versos.map((f) => `<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}</button><div class="verso ${ui.sel.l === f.l.id ? 'elegido' : ''}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px;font-size:${cuerpo().toFixed(1)}px">${lejos ? enteras(f) : f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
     const u = U / a.length;
-    return `<button class="s ${p.k === 0 ? 'ini' : ''} ${s.datos[k].fuerte ? 't' : ''} ${ui.sel.w === p.w && !M.luz ? 'sel' : ''} ${M.luz && !M.luz.has(p.w) ? 'apagada' : ''}" tabindex="${p.k ? -1 : 0}" data-l="${f.l.id}" data-w="${p.w}" style="left:${i * U + k * u}px;width:${u}px">${esc(p.t)}</button>`;
+    return casilla(f, p.w, p.t, i * U + k * u, u, p.k === 0, s.datos[k].fuerte);
   }).join('')).join('')}</div>`).join('');
   return `<div class="pista fija"><div class="cab"><button class="nombre" data-a="borrador">Palabras</button>${ui.mesas.length ? `<select id="orden" aria-label="Orden de los carriles"><option value="">De lectura</option>${ui.mesas.map((m) => `<option value="${m.id}" ${m.id === ui.mesa ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select>` : ''}<select id="nivel" aria-label="Nivel">${NIVELES.map(([k, n]) => `<option value="${k}" ${nivelDe(ui.orden) === k ? 'selected' : ''}>${n}</option>`).join('')}${nivelDe(ui.orden) ? '' : '<option value="" selected>A medida</option>'}</select></div><div class="carril" style="width:${M.ancho}px;height:78px">${html}</div></div>`;
 }
@@ -1114,7 +1128,6 @@ function dibujarPistas() {
   medir();
   $('titulo').textContent = doc.titulo || 'Sin título';
   document.body.classList.toggle('sinpanel', !ui.panel); $('verpanel').setAttribute('aria-pressed', ui.panel); document.body.classList.toggle('enlazando', !!enlace);
-  $('mesa').classList.toggle('lejos', ui.U < 32);
   for (const [b, v] of [['vergrafo', 'grafo'], ['verperfil', 'perfil'], ['vercomparar', 'comparar']]) $(b).setAttribute('aria-pressed', ui.grafo === v); $('explorar').setAttribute('aria-pressed', ui.foco === 'explorar');
   $('pistas').innerHTML = ui.grafo === 'pagina' ? `<div class="sola">${hoja(Math.min(720, $('mesa').clientWidth - 90), 26)}</div>` : ui.grafo === 'perfil' ? perfilEntero() : ui.grafo === 'comparar' ? vistaComparar() : ui.grafo === 'invisible' ? textoInvisible() : ui.grafo ? grafo() : voz() + carriles() + velos() + columna() + '<div class="pista mas"><div class="cab"><button data-a="pistas">Elegir carriles</button></div></div><div id="cursor"></div>';
   dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
@@ -1456,7 +1469,13 @@ window.addEventListener('pointercancel', () => { gesto = null; });
 
 $('deshacer').onclick = () => mover(atras, adelante);
 $('rehacer').onclick = () => mover(adelante, atras);
-const acercar = (k) => { const m = $('mesa'), r = m.scrollLeft / M.ancho; ui.U = Math.max(14, Math.min(72, Math.round(ui.U * k))); dibujar(); m.scrollLeft = r * M.ancho; };
+/** Acerca o aleja. Si la palabra elegida está a la vista, se queda en su lugar de la pantalla. */
+const acercar = (k) => {
+  const m = $('mesa'), r = m.scrollLeft / M.ancho, medio = () => { const b = M.caja.get(ui.sel.w); return b && (b[0] + b[1]) / 2; };
+  const c = medio(), lugar = c == null ? -1 : c - m.scrollLeft, ve = lugar > 0 && lugar < m.clientWidth - m.querySelector('.cab').offsetWidth;
+  ui.U = Math.max(ZOOM[0], Math.min(ZOOM[1], Math.round(ui.U * k))); dibujar();
+  m.scrollLeft = ve ? medio() - lugar : r * M.ancho;
+};
 $('cerca').onclick = () => acercar(1.25); $('lejos').onclick = () => acercar(0.8);
 $('pulso').value = ui.pulso; $('pulso').oninput = (e) => { ui.pulso = +e.target.value; guardar(); };
 
