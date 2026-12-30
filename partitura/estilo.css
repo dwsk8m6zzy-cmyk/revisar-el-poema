@@ -52,7 +52,7 @@ input[type=range] { accent-color: var(--boton); height: 40px } .pulso input { wi
 .s.t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em }
 .s > span { display: inline-block; transform-origin: center; margin-inline: -40px }
 .i { position: absolute; border: 1px solid transparent; border-radius: 5px; min-height: 0; padding: 0; background: none }
-.i:hover { border-color: var(--mute) } .i.on { background: var(--c); opacity: var(--o) }
+.i:hover { border-color: var(--mute) } .i.tomada { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink) } .i.on { background: var(--c); opacity: var(--o) }
 .i.on.neg { background: repeating-linear-gradient(135deg, var(--c) 0 5px, transparent 5px 9px); border-color: var(--c) }
 .iname { position: absolute; left: 0 }
 .iso { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 0; height: 28px; padding: 0; border: 0; background: none; text-align: left; font-size: 14px; white-space: nowrap; overflow: hidden }

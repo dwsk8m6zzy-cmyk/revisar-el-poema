@@ -428,7 +428,7 @@ const lateral = {
     const bloque = (t, top) => { const F = FUNCION[t.q?.f]; return `<button class="bloque estructura ${F ? `f-${F.fam} ${F.k}` : 'vacio'} ${ficha?.u === extremos(t.ws) ? 'sel' : ''} ${t.x1 - t.x0 < 70 ? 'corta' : ''}" data-i="${versoCon(t.ws[0]).id}" data-u="${extremos(t.ws)}" ${t.q ? `data-q="${t.q.id}" data-f="${F.fam}"` : ''} aria-label="${esc(decirU(t.ws))}: ${F ? F.n : $t('sin función')}" style="left:${t.x0 + 1}px;width:${t.x1 - t.x0 - 2}px;top:${top}px;height:${P - 6}px"><span>${F ? F.n : '+'}</span>${F ? raya(t.q.g ?? null) : ''}</button>`; };
     const html = M.versos.map((f, i) => (f.v.sil.length ? fams : []).map((q, r) => { const z = q ? deV[i].find((x) => x.fam === q.k) : deV[i][0], F = FUNCION[z?.f], u = extremos(palabrasDe(f.l).map((w) => w.id)); return `<button class="bloque voz estructura ${F ? `f-${F.fam} ${F.k}` : `vacio ${q ? 'libre' : ''}`} ${elegido().l === f.l.id ? 'sel' : ''}" data-a="ververso" data-p="estructura" data-i="${f.l.id}" data-u="${u}" ${z?.q ? `data-q="${z.q.id}"` : ''} ${F || q ? `data-f="${F?.fam || q.k}"` : ''} aria-label="${$t`Verso ${i + 1}`}: ${F ? F.n : $t('sin marcar')}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * ui.U}px;top:${y + r * R}px;height:${abre ? R - 4 : 34}px"><span>${F ? F.n : q ? q.n : $t('sin marcar')}</span>${F ? raya(z.g) : ''}</button>`; }).join('')).join('');
     const pie = y + alto + (nb ? 6 : 0) + nb * P + 8, fl = flechas(M.laz.filter((q) => q.c === 'fun').map((r) => { const F = FUNCION[r.tipo]; return { r, dir: true, cls: `lazo ${F ? `f-${F.fam}` : ''}`, t: (der) => (!F ? '…' : der ? `${F.n.toLowerCase()} → ${FUNCION[F.par].n.toLowerCase()}` : `${FUNCION[F.par].n.toLowerCase()} ← ${F.n.toLowerCase()}`) }; }), pie), sale = salida('estructura', pie + fl.alto + 14);
-    return { h: pie + fl.alto + (sale ? 34 : 8), html: A.map((t, i) => bloque(t, 14 + (na - 1 - fa[i]) * P)).join('') + html + B.map((t, i) => bloque(t, y + alto + 6 + fb[i] * P)).join('') + fl.html + sale, nota: $t('tocá para marcar; deslizá para unir dos partes') };
+    return { h: pie + fl.alto + (sale ? 34 : 8), html: A.map((t, i) => bloque(t, 14 + (na - 1 - fa[i]) * P)).join('') + html + B.map((t, i) => bloque(t, y + alto + 6 + fb[i] * P)).join('') + fl.html + sale, nota: $t('tocá para marcar; sostené y llevá para unir') };
   },
   /** Altura: cuánto se destaca la palabra solo por su lugar. */
   posicion() {
@@ -653,7 +653,7 @@ const lateral = {
     const sueltas = [...M.caja.keys()].filter((w) => ({ ad: 1, at: 1 })[doc.fori[w]] && !lz.some(({ r }) => r.a === w && haciaAdelante(r) === (doc.fori[w] === 'ad'))).map((w) => ({ r: { As: [w], Bs: [] }, w, sin: doc.fori[w] === 'ad' ? 1 : -1, dir: true, cls: 'lazo', raya: '4 5', t: () => $t('abierta') }));
     const fl = flechas([...lz, ...sueltas], 38), ad = fl.rs.filter((q) => q.der).length, h = Math.max(96, 38 + fl.alto + 14), sale = salida('foricidad', h + 6);
     const base = casillas('foricidad', h, () => 6, (v) => `<svg viewBox="0 0 24 24"><path d="${v === '0' ? 'M7 12h10' : v === 'ex' ? 'M10 5H4v15h15v-6M13 4h7v7M20 4l-9 9' : v === 'ad' ? 'M4 12h15M13 6l6 6-6 6' : 'M20 12H5M11 6l-6 6 6 6'}"/></svg>`).html;
-    return { h: h + (sale ? 24 : 0), html: base + fl.html + sale, nota: fl.rs.length ? $t`${ad} hacia adelante, ${fl.rs.length - ad} hacia atrás` : $t('deslizá de una palabra a otra') };
+    return { h: h + (sale ? 24 : 0), html: base + fl.html + sale, nota: fl.rs.length ? $t`${ad} hacia adelante, ${fl.rs.length - ad} hacia atrás` : $t('sostené una palabra y llevala a otra') };
   },
   /** Una columna por palabra, de 0 a 10. Se toca a la altura del número. */
   relevancia() {
@@ -1935,7 +1935,7 @@ const ACC = {
   valor: (d) => cambiar(() => { (doc.isos.find((x) => x.id === ui.iso) || doc.isos[0]).valor = +d.n; }),
   grado: (d) => cambiar(() => { if (d.k !== 'rel') return escribirGrado(d.k, +d.g); const era = ui.rel, v = relDe(era), saca = v.g != null && lugarDe(v.g, ui.escala) === lugarDe(+d.g, ui.escala); for (const i of tanda()) { if (saca) delete relDe(i).g; else relDe(i).g = +d.g; } }),
   glosas: () => { ui.explica = !ui.explica; if (!ui.explica) cerrarFicha(); avisar(ui.explica ? $t('Tocá una palabra o un signo y una ventanita lo explica.') : $t('Sin ventanitas: tocar una casilla la marca directamente.')); },
-  sinficha: () => { ancla = rehace = null; cerrarFicha(); }, enlafila: () => { cerrarFicha(); avisar($t('Tocá o deslizá sobre la fila hasta la parte donde llega la flecha.')); },
+  sinficha: () => { ancla = rehace = null; cerrarFicha(); }, enlafila: () => { cerrarFicha(); avisar($t('Tocá en la fila la parte donde llega la flecha.')); },
   desde: (d, e) => anclar(d.u ? deExtremos(d.u) : unidadDe(d.w), e, d.c), hasta: (d) => sumarParte(desdeHasta(d.w, d.w, ficha.m), d.w, ficha.m, true),
   vercarril: (d) => { cerrarFicha(); ui.foco = d.p; ui.panel = true; ui.grafo = false; if (!ui.orden.includes(d.p)) ACC.sumar(d); setTimeout(() => document.querySelector(`.pista[data-pista="${d.p}"]`)?.scrollIntoView({ block: 'nearest', behavior: QUIETO.matches ? 'auto' : 'smooth' })); },
   subir: (d) => cambiar(() => { const c = campoDe(d.p), ws = sube(d.p); if (!ws) return; const k = llave(ui.sel.w, c, true), g = doc.gra[c]?.[ws[0]]; doc[c][k] = doc[c][ws[0]]; if (g != null) (doc.gra[c] ||= {})[k] = g; for (const w of ws) { sinGrado(doc, c, w); delete doc[c][w]; } }),
@@ -2181,10 +2181,11 @@ function soltarValor(si) {
 window.addEventListener('pointerup', (e) => { if (e.pointerId === valor?.id) soltarValor(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === valor?.id) soltarValor(false); });
 
 // ---------- trazar una flecha ----------
-// En los carriles con flechas se apoya donde empieza y se suelta donde llega, hacia adelante o hacia atrás. A lo largo se elige dónde
-// cae; subiendo o bajando la mano, cuánto abarca ahí: palabra, grupo, frase, verso, estrofa. En vertical, desde el comienzo, no se
-// traza: se recorre, o se sube el valor que está debajo. Al soltar se elige el nombre.
-let trazada = null; const PASO = 32;
+// Con dedo o lápiz son dos gestos: deslizar enseguida recorre la mesa; apoyar, quedarse quieto un cuarto de segundo y recién ahí mover
+// dibuja la flecha. Un toque sigue abriendo la glosa. Con mouse, que recorre con la rueda, se dibuja sin esperar.
+// Se suelta donde llega, hacia adelante o hacia atrás. A lo largo se elige dónde cae; subiendo o bajando la mano, cuánto abarca ahí:
+// palabra, grupo, frase, verso, estrofa. Al soltar se elige el nombre.
+let trazada = null; const PASO = 32, QUIETA = 250;
 const xEnFila = (x) => x - document.querySelector('.pista.fija > .carril').getBoundingClientRect().left, cerca = (z, us) => { const lejos = (ws) => { const [a, b] = cajaDe(ws); return Math.max(a - z, z - b, 0); }; return us.reduce((m, g) => (lejos(g) < lejos(m) ? g : m)); };
 /** La palabra que está en esa altura de la línea, o la más cercana. */
 const palabraEn = (x) => cerca(xEnFila(x), [...M.caja.keys()].map((w) => [w]))[0];
@@ -2193,14 +2194,21 @@ const unidadEn = (x, m = ui.medida) => cerca(xEnFila(x), m === ui.medida ? M.uni
 $('pistas').addEventListener('pointerdown', (e) => {
   const c = e.target.closest(conFlechas.map((q) => `.${q} > .carril`).join()); if (!c || trazada || e.button || !e.isPrimary || ui.grafo || !conMenu() || c.querySelector('.subc')) return;
   const p = c.parentElement.dataset.pista, b = e.target.closest('.bloque[data-u]'), sale = ancla && anclaP === p; if (p !== 'relaciones' && !sale && !e.target.closest('.bloque, .cas, .rel')) return; // en el espacio libre se recorre
-  const de = sale ? ancla : b ? deExtremos(b.dataset.u) : unidadEn(e.clientX), i0 = MEDIDAS.findIndex(([k]) => k === medidaInicial(de)); trazada = { id: e.pointerId, p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, de, recorre: e.pointerType !== 'mouse' || p !== 'relaciones', dedo: e.pointerType !== 'mouse', c, i0, k: i0 };
+  const de = sale ? ancla : b ? deExtremos(b.dataset.u) : unidadEn(e.clientX), i0 = MEDIDAS.findIndex(([k]) => k === medidaInicial(de)); const z = trazada = { id: e.pointerId, p, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, de, recorre: p !== 'relaciones', dedo: e.pointerType !== 'mouse', c, i0, k: i0 };
+  if (z.dedo) z.t = setTimeout(() => { if (trazada !== z) return; pan = valor = null; navigator.vibrate?.(8); prender(z); verFlecha(z); }, QUIETA);
 });
+/** La flecha ya se puede llevar: se ve de dónde sale. */
+function prender(z) {
+  z.lista = true; document.body.classList.add('trazando'); z.c.insertAdjacentHTML('beforeend', '<svg class="trazo" width="100%" height="100%"></svg>'); z.svg = z.c.lastElementChild;
+  z.bandas = [0, 1].map(() => $('pistas').appendChild(Object.assign(document.createElement('div'), { className: 'columna banda' })));
+}
+function apagar(z) { clearTimeout(z.t); if (!z.lista) return; document.body.classList.remove('trazando'); $('globo').hidden = true; z.svg.remove(); z.bandas.forEach((d) => d.remove()); }
 function verFlecha(z = trazada) {
   const r = z.c.getBoundingClientRect(), [a, b] = cajaDe(z.de), s = Math.sign(z.x - r.left - (a + b) / 2) || 1, x0 = z.de.length > 1 ? (s > 0 ? b : a) : (a + b) / 2, y0 = z.p === 'relaciones' || z.y0 == null ? z.c.offsetHeight - 22 : Math.max(8, Math.min(z.c.offsetHeight - 8, z.y0 - r.top)), x1 = z.x - r.left, y1 = Math.max(6, Math.min(z.c.offsetHeight - 4, z.y - r.top));
   if (z.i0 != null) z.k = Math.max(0, Math.min(MEDIDAS.length - 1, z.i0 + Math.round((z.y0 - z.y) / PASO))); z.m = MEDIDAS[z.k ?? 0][0];
   z.a = z.i0 != null ? unidadEn(z.x, z.m) : unidadEn(z.x); z.w = palabraEn(z.x); const suya = extremos(z.a) === extremos(z.de), va = extremos(z.a); if (z.va !== va) { if (z.va) navigator.vibrate?.(4); z.va = va; }
   const ang = Math.atan2(y1 - y0, x1 - x0), p = (d) => `${x1 - 13 * Math.cos(ang + d)} ${y1 - 13 * Math.sin(ang + d)}`;
-  z.svg.innerHTML = `<path d="M${x0} ${y0}L${x1} ${y1}M${p(0.5)}L${x1} ${y1}L${p(-0.5)}"/><circle cx="${x0}" cy="${y0}" r="5"/>`;
+  z.svg.innerHTML = `${Math.hypot(x1 - x0, y1 - y0) > 18 ? `<path d="M${x0} ${y0}L${x1} ${y1}M${p(0.5)}L${x1} ${y1}L${p(-0.5)}"/>` : ''}<circle cx="${x0}" cy="${y0}" r="${z.lista && !z.anda ? 9 : 5}"/>`; // al sostener, el punto de salida
   z.bandas.forEach((d, i) => { const [m, n] = cajaDe(i ? z.a : z.de); d.style.left = `calc(var(--cab) + ${m}px)`; d.style.width = `${n - m}px`; d.hidden = i && suya; });
   if (z.i0 != null) verAlcance(z, suya);
 }
@@ -2224,16 +2232,14 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointermove', (e) => {
   const z = trazada; if (!z || e.pointerId !== z.id) return; z.x = e.clientX; z.y = e.clientY;
   if (!z.anda) {
-    const dx = Math.abs(z.x - z.x0), dy = Math.abs(z.y - z.y0); if (Math.hypot(dx, dy) < 6) return; if ((z.recorre || valor) && dy > dx) { trazada = null; return; }
+    const dx = Math.abs(z.x - z.x0), dy = Math.abs(z.y - z.y0); if (Math.hypot(dx, dy) < 6) return; if (!z.lista && (z.dedo || ((z.recorre || valor) && dy > dx))) { clearTimeout(z.t); trazada = null; return; } // no esperó: recorre
     z.anda = true; pan = null; gesto = null; sinClic = true; cerrarFicha(); dejar(); try { $('mesa').setPointerCapture(z.id); } catch { /* el puntero ya no está */ }
-    document.body.classList.add('trazando'); z.c.insertAdjacentHTML('beforeend', '<svg class="trazo" width="100%" height="100%"></svg>'); z.svg = z.c.lastElementChild;
-    z.bandas = [0, 1].map(() => $('pistas').appendChild(Object.assign(document.createElement('div'), { className: 'columna banda' }))); requestAnimationFrame(orillar);
+    if (!z.lista) prender(z); requestAnimationFrame(orillar);
   }
   verFlecha();
 });
 function soltarFlecha(si) {
-  const z = trazada; trazada = null; if (!z?.anda) return; setTimeout(() => { sinClic = false; }, 60); document.body.classList.remove('trazando');
-  $('globo').hidden = true;
+  const z = trazada; trazada = null; if (!z) return; apagar(z); if (!z.anda) return; setTimeout(() => { sinClic = false; }, 60);
   if (!si || extremos(z.a) === extremos(z.de)) { dibujar(); if (si) avisar($t('Para unir, llevá la flecha hasta otra parte. Subiendo la mano, abarca más: un grupo, un verso, una estrofa.')); return; }
   ancla = z.de; anclaP = z.p; unirCon(z.a, { clientX: z.x, clientY: z.y }, z.w, z.m);
 }
@@ -2346,7 +2352,7 @@ function soltarCarril(si) {
 }
 $('pistas').addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.pista[data-pista]');
-  if (!el || lleva || valor || e.button || !e.isPrimary || !libre(e.target) || (ui.trazo && e.target.closest('.traza .carril'))) return;
+  if (!el || lleva || valor || trazada || e.button || !e.isPrimary || !libre(e.target) || (ui.trazo && e.target.closest('.traza .carril'))) return;
   const dedo = e.pointerType !== 'mouse'; if (!dedo && e.target.closest('.asa')) e.preventDefault();
   lleva = { p: el.dataset.pista, el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, dedo };
   if (dedo) { lleva.t = setTimeout(levantar, ESPERA); el.classList.add('porsalir'); }
@@ -2363,7 +2369,7 @@ window.addEventListener('pointerup', (e) => { if (e.pointerId === lleva?.id) sol
 window.addEventListener('click', (e) => { if (sinClic) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (trazada) soltarFlecha(false); else if (ancla) { ancla = rehace = null; cerrarFicha(); dibujar(); } else if (estira) soltarEstira(false); else if (valor?.va) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } else if (!document.querySelector('dialog[open]') && !e.target.closest('input, textarea, select, #panel')) soltarSeleccion(); });
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
-$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.va || trazada?.anda || estira || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
+$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.va || trazada?.lista || estira || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
 
 // ---------- recorrer la mesa: de a un eje por vez ----------
@@ -2381,7 +2387,7 @@ window.addEventListener('pointermove', (e) => {
   const m = $('mesa');
   if (!pan.eje) {
     const dx = Math.abs(e.clientX - pan.clientX), dy = Math.abs(e.clientY - pan.clientY); if (Math.hypot(dx, dy) <= 6) return;
-    const eje = dx > dy ? 'x' : 'y'; if (eje === 'x' && gesto?.puede) { pan = null; return; } // con lápiz, eso pinta
+    const eje = dx > dy ? 'x' : 'y';
     dejar(); gesto = null; sinClic = true; cerrarFicha();
     const [c, s] = EJES_MESA[eje]; Object.assign(pan, { eje, c, s, de: e[c], base: m[s], pasos: [] }); try { m.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ }
   }
@@ -2407,7 +2413,7 @@ $('mesa').addEventListener('wheel', (e) => {
   e.preventDefault(); if (rueda.eje === 'x') $('mesa').scrollLeft += e.deltaX; else $('mesa').scrollTop += e.deltaY;
 }, { passive: false });
 
-// Pintar campos de sentido (con mouse o lápiz se puede arrastrar hacia el costado) y dibujar la intensidad
+// Pintar campos de sentido (con dedo o lápiz, después de quedarse quieto; con mouse, enseguida) y dibujar la intensidad
 $('pistas').addEventListener('pointerdown', (e) => {
   const pt = e.target.closest('.pt');
   if (pt) { // arrastrar un punto del perfil; el dibujo se rehace, así que el puntero queda a cargo de la mesa
@@ -2415,7 +2421,7 @@ $('pistas').addEventListener('pointerdown', (e) => {
     gesto = { punto: pt.dataset.w, y: e.clientY, k: 'perfil' + e.timeStamp }; return;
   }
   const c = e.target.closest('.i');
-  if (c) { gesto = { [e.pointerType === 'touch' ? 'tap' : 'puede']: { ...c.dataset }, x: e.clientX, y: e.clientY, on: c.getAttribute('aria-pressed') !== 'true', i: c.dataset.i }; return; }
+  if (c) { const g = gesto = { [e.pointerType === 'mouse' ? 'puede' : 'tap']: { ...c.dataset }, x: e.clientX, y: e.clientY, on: c.getAttribute('aria-pressed') !== 'true', i: c.dataset.i }; if (g.tap) setTimeout(() => { if (gesto !== g || !g.tap || dedos.size > 1) return; g.puede = g.tap; g.tap = null; pan = null; dejar(); navigator.vibrate?.(8); c.classList.add('tomada'); }, QUIETA); return; }
   const t = e.target.closest('.traza .carril');
   if (t && ui.trazo) { e.preventDefault(); $('mesa').setPointerCapture(e.pointerId); gesto = { curva: ui.trazo, k: 'curva' + e.timeStamp, ult: null }; trazar(e); }
 });
@@ -2445,7 +2451,7 @@ window.addEventListener('pointerup', (e) => {
   gesto = null; if (on || !explicando()) return cambiar(() => alternarU(d.w, d.i)); // vacía, se marca; marcada, se explica
   abrirFicha({ p: 'isos', w: d.w, i: d.i }, e);
 });
-window.addEventListener('pointercancel', () => { gesto = null; });
+window.addEventListener('pointercancel', () => { gesto = null; }); for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => document.querySelector('.i.tomada')?.classList.remove('tomada'));
 
 $('deshacer').onclick = () => mover(atras, adelante);
 $('rehacer').onclick = () => mover(adelante, atras);
