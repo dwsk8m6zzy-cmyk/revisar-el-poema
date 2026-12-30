@@ -4,6 +4,8 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 
 **Qué se quiere probar.** Si al cambiar una palabra el poeta mira los otros carriles y eso influye en su decisión.
 
+En pantalla va el nombre corriente; el término de la teoría, entre paréntesis en esta tabla, aparece al abrir el carril («En teoría se llama…»). Los nombres están en `NOMBRES` (`capas.js`) y los términos en `TEORIA` (`glosas.js`). En el código y en lo guardado siguen las claves técnicas.
+
 | Carril | De dónde sale |
 |---|---|
 | Palabras | el poema; cada verso guarda su original y sus variantes |
@@ -11,44 +13,44 @@ Revisar un borrador como se edita una canción por pistas: el tiempo va de izqui
 | Sonido | automática: ecos de consonantes y vocales tónicas, en pronunciación rioplatense |
 | Sintaxis | automática, según la puntuación: frases, pausas y versos donde la frase sigue |
 | Repetición | automática: palabras que vuelven iguales o variadas, y anáforas |
-| Isotopías | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza, con grado |
+| Campos de sentido (isotopías) | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza, con grado |
 | Relaciones | el poeta une dos palabras: causa y efecto, condición, finalidad, transformación, parte y todo, oposición, semejanza |
 | Historia | por verso: momento de la historia (orden) y velocidad (detenido, lento, a la par, acelerado) |
 | Voz | por verso: persona gramatical (se agrega) |
 | Intensidad | emocional; dos curvas dibujadas a mano: lo que busco y lo que oigo |
-| Valencia | por palabra: ⊕, ⊖ o 0. Neutra es una decisión; sin marcar (∅) es que falta escucharla |
-| Densidad | por palabra: ● concreta, ⊙ saturación, ○ abstracta |
+| Ánimo (valencia) | por palabra: ⊕, ⊖ o 0. Neutra es una decisión; sin marcar (∅) es que falta escucharla |
+| Concreto o abstracto (densidad semántica) | por palabra: ● concreta, ⊙ cargada (saturación), ○ abstracta |
 | Sorpresa | por palabra: inesperada, abierta, esperada |
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
-| Foricidad | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
+| Anticipa y retoma (foricidad) | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
 | Relevancia | por palabra, con grado. Es independiente de la intensidad |
 | Figura y fondo | por palabra: figura, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
 | Implícito | fichas escritas por el analista y sostenidas por una palabra: ⟦ ⟧ presuposición (abajo), → implicatura y cf. alusión (arriba). Propone posibles inductores de presuposición. *Tres textos* lo muestra en columnas: ya estaba, dice, se desprende |
 | Pausas | se lee sola: puntuación, cortes de verso sin pausa y blancos |
-| Dinámica | por palabra: describe o narra |
-| Actantes | microrrelatos con sus papeles (Greimas); una palabra puede tener uno distinto en cada microrrelato |
-| Acto de habla | por verso, en dos subcapas: la forma de la oración, que se lee sola, y el acto |
+| Describe o narra (dinámica) | por palabra: describe o narra |
+| Personajes y fuerzas (actantes) | microrrelatos con sus papeles (Greimas); una palabra puede tener uno distinto en cada microrrelato |
+| Qué hace al decir (acto de habla) | por verso, en dos subcapas: la forma de la oración, que se lee sola, y el acto |
 | Transiciones | entre dos versos, a ⇀ b. Propone pares según las marcas de otros carriles |
 | Intención | por verso: mostrar, establecer problema, descargar afecto… |
-| Lector | por verso: estado y pensamiento de un lector posible |
-| Modalidad | por palabra: saber, creer, querer, poder, deber |
-| Figuración | por palabra: literal, figurada, doble |
+| Quien lee (lector) | por verso: estado y pensamiento de un lector posible |
+| Certeza y deseo (modalidad) | por palabra: saber, creer, querer, poder, deber |
+| Literal o figurado (figuración) | por palabra: literal, figurada, doble |
 | Estructura | por verso: abre, avanza, acumula, contrasta, gira, culmina, cierra |
-| Posiciones fuertes | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
+| Lugares fuertes (posiciones prominentes) | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
 | Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
 | Rima | automática: finales que se responden, consonante o asonante |
 | Cadencia | automática, según la puntuación: la voz sube, baja o queda en el aire; final agudo, llano o esdrújulo |
 | Tensión | por verso: tensa, sostiene, relaja; la línea suma |
 | Extensión | automática: ancho del verso en la página. Es el margen derecho, girado |
-| Escala | por palabra: macro o micro |
-| Ámbito | por palabra: exterior o interior |
+| Tamaño (escala) | por palabra: grande (macro) o mínima (micro) |
+| Afuera o adentro (ámbito) | por palabra: afuera o adentro |
 | Perfil | reúne varias capas en una curva: lado del eje, valencia; distancia al cero, intensidad; sombreado o rayado, densidad; arcos, causa y efecto. Se eligen las capas. Arrastrar un punto escribe valencia e intensidad |
 | Línea de lectura | se calcula con las isotopías y las relaciones: el hilo que salta de una isotopía a otra. Un salto con relación marcada entre los dos lados está integrado; los demás se muestran con un signo de pregunta y se tocan para unirlos |
 | Desvío | por palabra: norma, desvío, singular |
-| Indeterminación | por palabra: precisa, vaga, ambigua, enigma |
+| Preciso o vago (indeterminación) | por palabra: precisa, vaga, ambigua, enigma |
 | Fluidez | automática, entre dos versos: qué continúa y qué se corta en la frase, el sentido, el sonido, la página y el relato |
 | Sentidos | por palabra: vista, oído, tacto, olfato, gusto, movimiento (se agrega) |
 
@@ -70,11 +72,11 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - **Filtrar**: una posición (primeras palabras, extremos de verso, primer verso de estrofa…) y una condición (un campo, una valencia, un vínculo), o todo menos eso.
 - **Caminos**: el más corto entre dos palabras, por búsqueda en anchura. Todos los pasos cuentan igual.
 - **Nudos e islas**: palabras con más vínculos, puentes (vértices de corte), componentes y palabras sueltas.
-- **Actividad, Cruces, Acoplamientos**: qué carril cambia más, dónde cambian varios y qué pares cambian juntos (índice de Jaccard sobre los versos con cambio) o se alternan.
+- **Actividad, Cruces, Van juntos**: qué carril cambia más, dónde cambian varios y qué pares cambian juntos (índice de Jaccard sobre los versos con cambio) o se alternan.
 - **Formas**: cada carril como una sucesión de letras (abab, abba, aba), por estrofa, y qué pasa entre un verso y el siguiente: repetición, inversión, neutralización, aparición, aumentación, disminución, diversión. Señala los carriles que dibujan la misma forma y los valores sin usar.
 - **Refuerzo**: en cada verso con tensión marcada, si la extensión y las pausas interiores la refuerzan o le hacen contraste.
 
-**Grafo** muestra las palabras en círculo, en el orden del texto. Qué cuenta como cambio en cada carril está en `QUE_CAMBIA` (`grafo.js`); los carriles sin marcas no entran en la cuenta.
+**Red** muestra las palabras en círculo, en el orden del texto. Qué cuenta como cambio en cada carril está en `QUE_CAMBIA` (`grafo.js`); los carriles sin marcas no entran en la cuenta.
 
 **Perfil** tiene dos modos. *Recorrido*: el texto en el eje horizontal. *Plano*: un parámetro en cada eje, por ejemplo intensidad y relevancia. Los dos aceptan los filtros de Explorar.
 

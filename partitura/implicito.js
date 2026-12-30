@@ -3,8 +3,8 @@
 
 /** Signos del Sisnálisis: ⟦ ⟧ presupuesto, → implica. */
 export const IMPLICITO = {
-  pre: { n: 'Presuposición', pl: 'presuposiciones', s: '⟦ ⟧', col: 'Ya estaba', d: 'lo que tiene que darse por cierto para que el verso tenga sentido', prueba: 'Negá la frase: si lo repuesto sigue en pie, es una presuposición. «El hilo sigue» y «El hilo no sigue» dan por cierto que venía de antes.' },
-  imp: { n: 'Implicatura', pl: 'implicaturas', s: '→', col: 'Se desprende', d: 'lo que el lector infiere, aunque el verso no lo afirme', prueba: 'Agregá «pero no es que…»: si se puede desmentir sin contradicción, es una implicatura. «Nadie pregunta por la silla, pero no es que falte alguien» se sostiene.' },
+  pre: { n: 'Se da por sabido', pl: 'cosas que se dan por sabidas', s: '⟦ ⟧', col: 'Ya estaba', d: 'lo que tiene que darse por cierto para que el verso tenga sentido', prueba: 'Negá la frase: si lo repuesto sigue en pie, ya se daba por sabido. «El hilo sigue» y «El hilo no sigue» dan por cierto que venía de antes.' },
+  imp: { n: 'Se deja entender', pl: 'cosas que se dejan entender', s: '→', col: 'Se desprende', d: 'lo que el lector infiere, aunque el verso no lo afirme', prueba: 'Agregá «pero no es que…»: si se puede desmentir sin contradicción, solo se dejaba entender. «Nadie pregunta por la silla, pero no es que falte alguien» se sostiene.' },
   alu: { n: 'Alusión', pl: 'alusiones', s: 'cf.', col: 'Se desprende', d: 'otro texto, mito o costumbre que el lector trae', prueba: 'Preguntate qué tiene que conocer el lector para oírla. Sin esa memoria, el verso igual se entiende, pero suena menos.' },
 };
 

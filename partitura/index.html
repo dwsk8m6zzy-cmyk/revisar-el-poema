@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partitura</title>
-<meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, isotopías, relaciones de causa y efecto, historia, intensidad, valencia, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, un grafo y un plano donde se cruzan intensidad, relevancia y otros parámetros. Para revisar borradores en español.">
+<meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, campos de sentido, relaciones de causa y efecto, historia, intensidad, ánimo, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, una red y un plano donde se cruzan intensidad, relevancia y otros parámetros. Para revisar borradores en español.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
     <button id="explorar">Explorar</button>
     <button id="verperfil">Perfil</button>
     <button id="vercomparar">Comparar</button>
-    <button id="vergrafo">Grafo</button>
+    <button id="vergrafo">Red</button>
     <button id="verpanel">Panel</button>
     <button id="borrador">Borrador</button>
   </div>
@@ -40,7 +40,7 @@
     <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
     <div class="dos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label></div>
     <label>Poema <textarea id="dTexto" rows="11" spellcheck="true"></textarea></label>
-    <p>Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Lo que no cambies conserva sus isotopías y su energía.</p>
+    <p>Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Lo que no cambies conserva sus campos de sentido y su intensidad.</p>
     <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button><button value="muestra">Poema de muestra</button><button type="button" id="copiar">Copiar con sus capas</button></div>
   </form>
 </dialog>

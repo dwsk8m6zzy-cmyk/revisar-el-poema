@@ -34,7 +34,7 @@ export function repeticiones(versos) {
 
 // ---------- vínculos ----------
 
-export const CLASES = { relaciones: 'Relaciones', foricidad: 'Foricidad', isos: 'Isotopías', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
+export const CLASES = { relaciones: 'Relaciones', foricidad: 'Anticipa y retoma', isos: 'Campos de sentido', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
@@ -146,10 +146,10 @@ const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'se
 
 /** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
 export const QUE_CAMBIA = {
-  estructura: 'lo que hace el verso en el recorrido', nexos: 'el modo de unir, porque entra una clase de nexo nueva', recursos: 'el recurso, porque entra uno nuevo', rima: 'la clase de rima', cadencia: 'el tono final', tension: 'la dirección de la tensión', extension: 'la extensión: breve, mediano o largo', escala: 'lo que predomina, macro o micro', ambito: 'lo que predomina, afuera o adentro',
+  estructura: 'lo que hace el verso en el recorrido', nexos: 'el modo de unir, porque entra una clase de nexo nueva', recursos: 'el recurso, porque entra uno nuevo', rima: 'la clase de rima', cadencia: 'el tono final', tension: 'la dirección de la tensión', extension: 'la extensión: breve, mediano o largo', escala: 'lo que predomina, grande o mínimo', ambito: 'lo que predomina, afuera o adentro',
   metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
-  densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 2 grados o más', valencia: 'el signo que predomina',
-  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 grados o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', pausas: 'cuántas pausas hay dentro del verso', dinamica: 'lo que predomina, describir o narrar', actantes: 'los microrrelatos, porque entra uno nuevo', actos: 'el acto de habla', modalidad: 'la modalidad, porque entra una nueva', intencion: 'la intención del verso', lector: 'el estado de quien lee', implicito: 'lo implícito, porque entra una clase que no estaba en el verso anterior', figuracion: 'lo que predomina, literal o figurado', desvio: 'el grado que predomina', indeterminacion: 'lo que queda sin precisar, porque entra una clase nueva',
+  densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 2 grados o más', valencia: 'el ánimo que predomina',
+  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 grados o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', pausas: 'cuántas pausas hay dentro del verso', dinamica: 'lo que predomina, describir o narrar', actantes: 'los microrrelatos, porque entra uno nuevo', actos: 'lo que hace al decir', modalidad: 'la certeza o el deseo, porque entra una actitud nueva', intencion: 'la intención del verso', lector: 'el estado de quien lee', implicito: 'lo implícito, porque entra una clase que no estaba en el verso anterior', figuracion: 'lo que predomina, literal o figurado', desvio: 'el grado que predomina', indeterminacion: 'lo que queda sin precisar, porque entra una clase nueva',
 };
 
 /** Estado de cada carril en cada verso; null si ahí no hay dato. */

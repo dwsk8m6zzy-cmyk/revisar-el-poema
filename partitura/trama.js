@@ -28,11 +28,11 @@ export function hilo(c) {
 }
 
 export const OPERACIONES = {
-  alternancia: ['Alternancia', 'dos isotopías se turnan: cada una se deja por la otra y vuelve'],
-  recurrencia: ['Recurrencia', 'una isotopía desaparece al menos un verso y vuelve'],
-  superposicion: ['Superposición', 'una palabra pertenece a dos isotopías a la vez'],
-  contrapunto: ['Contrapunto', 'dos isotopías siguen su camino y en un punto se oponen'],
-  reciproca: ['Transformación recíproca', 'cada isotopía cambia el sentido de la otra'],
+  alternancia: ['Alternancia', 'dos campos se turnan: cada uno se deja por el otro y vuelve'],
+  recurrencia: ['Recurrencia', 'un campo desaparece al menos un verso y vuelve'],
+  superposicion: ['Superposición', 'una palabra pertenece a dos campos a la vez'],
+  contrapunto: ['Contrapunto', 'dos campos siguen su camino y en un punto se oponen'],
+  reciproca: ['Transformación recíproca', 'cada campo cambia el sentido del otro'],
 };
 
 /** Qué operaciones de orquestación están presentes. → [{ tipo, isos: [id], ws: [palabras que lo muestran], cambia }] */

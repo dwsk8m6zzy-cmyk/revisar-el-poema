@@ -72,3 +72,16 @@ export const VALOR = {
   actos: { asertivo: 'dice cómo son las cosas', directivo: 'quiere que otro haga o conteste', compromisivo: 'promete', expresivo: 'muestra lo que siente', declarativo: 'crea lo que dice: te nombro' },
 };
 export const NEXOS = { sub: ['Subordinante', 'pone una frase dentro de otra: que, porque, cuando'], coo: ['Coordinante', 'une dos cosas del mismo nivel: y, o, pero'], pre: ['Preposición', 'liga una palabra con otra: de, con, sin'], mar: ['Marcador', 'ordena el discurso: entonces, después'] };
+
+/** El término de la teoría que corresponde a cada carril: en pantalla va el nombre corriente, y acá se aprende el otro. */
+export const TEORIA = {
+  isos: ['isotopía', 'la repetición de un mismo rasgo de sentido en palabras distintas (Greimas)'], valencia: ['valencia afectiva', 'si algo atrae o rechaza, aparte de con qué fuerza'],
+  foricidad: ['foricidad', 'hacia adelante es catáfora; hacia atrás, anáfora; fuera del texto, exófora'], densidad: ['densidad semántica', 'lo cargado, una cosa concreta llena de sentido, se llama saturación'],
+  actantes: ['actantes', 'los papeles de una acción, sean personas, cosas o ideas (Greimas)'], actos: ['acto de habla', 'lo que se hace al decir algo (Austin, Searle)'],
+  modalidad: ['modalidad', 'la actitud de quien habla ante lo que dice'], enunciacion: ['enunciación', 'quién habla, a quién y desde dónde'], figuracion: ['sentido literal y sentido figurado', 'el doble, los dos a la vez, es una silepsis'],
+  indeterminacion: ['indeterminación', 'los lugares que completa quien lee (Ingarden, Iser)'], implicito: ['presuposición e implicatura', 'lo que se da por sabido y lo que se deja entender'],
+  escala: ['macro y micro', 'el orden de tamaño de lo nombrado'], ambito: ['espacio exterior e interior', 'el lugar de lo nombrado'], dinamica: ['descripción y narración', 'estático o dinámico'],
+  posicion: ['posiciones prominentes', 'los lugares del verso donde una palabra pesa más'], desvio: ['desvío', 'la distancia con la norma de la lengua (Cohen)'], relieve: ['figura y fondo', 'el término viene de la psicología de la percepción (Gestalt)'],
+  sintaxis: ['sintaxis y encabalgamiento', 'la frase se corta donde termina el verso'], lector: ['efecto perlocutivo', 'lo que el decir produce en quien lee'], cadencia: ['tonemas', 'cadencia si la voz baja, anticadencia si sube'],
+  nexos: ['conectores', 'sin ellos, las partes quedan yuxtapuestas'],
+};
