@@ -102,6 +102,10 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Medida de la columna.** Al lado de «Palabras» se elige con qué unidad se mira: palabra, grupo, frase, verso o estrofa. Los dos bordes de la columna también se estiran a mano, palabra por palabra, a través de los versos. Lo que se marca vale para la unidad entera. Una celda ancha tiene una sola marca; si la unidad está mezclada, se ven sus palabras. Está en `unidades.js`.
 
+**Planos: cada escala por su lado.** Una marca pertenece a una parte en su escala, no a las palabras que la forman. «hilo» puede ser figura dentro de un verso que es fondo, y ese verso puede estar en una estrofa que es figura: son tres marcas y ninguna cancela a otra. En el carril, la escala que se mira va en el medio; las demás, en renglones finos: arriba las partes más largas, abajo las más cortas. Tocar uno lleva la columna a esa escala. En la ventanita, «Vale para» cambia de escala sin cerrar, y un punto señala dónde ya hay algo.
+Alcanza a figura y fondo, relevancia, campos de sentido, ánimo, los demás carriles por palabra, y tensión, actos, intención, lector y voz. Quedan palabra por palabra las dos curvas de intensidad, lo que anticipa o retoma y los papeles de los microrrelatos; Historia queda por verso.
+Lo marcado en una palabra se guarda con su nombre, y lo marcado en un verso entero de los carriles por verso, en el verso; lo demás, en `doc.planos` (`{ id, m: escala, u: palabras o versos }`), con el valor en el mapa de cada parámetro bajo el nombre del plano. Un resumen puede subir de las palabras al verso; una marca nunca baja. Las marcas hechas por verso antes de este cambio siguen escritas en cada palabra: la ventanita ofrece pasarlas a la parte entera.
+
 **Flechas.** El mismo gesto en tres carriles: *Relaciones* (de sentido), *Función* (de composición: una parte prepara y otra completa) y *Anticipa y retoma* (una parte remite a otra; hacia adelante anticipa, hacia atrás retoma). Se apoya donde empieza y se suelta donde llega. A lo largo se elige dónde cae; subiendo o bajando la mano, cuánto abarca ahí: palabra, grupo, frase, verso, estrofa. Empieza abarcando lo mismo que la salida, y una escala al lado de la mano lo va diciendo. También se elige en el poema completo, tocando una palabra o deslizando si son varias partes, por ejemplo tres versos. Después se nombra; ahí mismo se cambia cuánto abarca cada punta, sin volver a trazarla, y la flecha recuerda la palabra justa donde cayó.
 
 En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las partes que no tenían función la reciben; las que tenían otra la conservan. Quitar la flecha se lleva solo lo que había puesto. En *Relaciones* hay ocho familias de nombres. Todo está en `doc.rel` (sentido) y `doc.lazos` (`c: 'fun'` o `'fori'`); los documentos anteriores, con un destino por palabra en `foria`, se convierten al abrir.
@@ -181,6 +185,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
 - `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
+- `planos.js`: módulo puro con las marcas de cada escala.
 - `escala.js`: módulo puro con la escala única de grados.
 - `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.

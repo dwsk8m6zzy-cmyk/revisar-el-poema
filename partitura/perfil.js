@@ -20,6 +20,7 @@ const SIGNO = { '+': 1, 0: 0, '-': -1 };
  * Puntos de la curva. pals: [{ w, x, n: verso }] en el orden del texto. pf: qué capas entran.
  * → [{ w, x, n, y: -100…100, trama: 'c' | 's' | 'a' | null }]
  * Con signo, hay un punto por palabra con valencia; sin signo, uno por palabra con intensidad.
+ * Una parte más larga (ws) se aleja del eje según su propio grado, si lo tiene.
  * La trama es la de la palabra; si no está marcada, la que predomina en su verso.
  */
 export function puntos(doc, pals, pf, curva = 'oigo') {
@@ -27,8 +28,8 @@ export function puntos(doc, pals, pf, curva = 'oigo') {
   const verso = new Map();
   for (const p of pals) { const d = doc.den[p.w]; if (d) { const q = verso.get(p.n) || { c: 0, s: 0, a: 0 }; q[d]++; verso.set(p.n, q); } }
   const delVerso = (n) => { const q = verso.get(n); return !q ? null : q.c > q.a + q.s ? 'c' : q.a > q.c + q.s ? 'a' : 's'; };
-  return pals.filter((p) => (pf.signo ? doc.val[p.w] != null : doc[curva][p.w] != null)).map((p) => {
-    const f = pf.distancia ? interpolar(ms, p.x) ?? 50 : pf.signo ? (gradoPuesto(doc, 'val', p.w) ?? 6) * 10 : 60;
+  return pals.filter((p) => !p.sin && (pf.signo ? doc.val[p.w] != null : doc[curva][p.w] != null)).map((p) => {
+    const f = pf.distancia ? (p.ws && doc.gra?.val?.[p.w] != null ? doc.gra.val[p.w] * 10 : interpolar(ms, p.x) ?? 50) : pf.signo ? (gradoPuesto(doc, 'val', p.w) ?? 6) * 10 : 60;
     return { ...p, y: (pf.signo ? SIGNO[doc.val[p.w]] : 1) * f, trama: doc.den[p.w] || delVerso(p.n) };
   });
 }

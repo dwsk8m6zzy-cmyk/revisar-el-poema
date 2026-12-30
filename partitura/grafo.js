@@ -6,6 +6,7 @@
 import { $t } from './idioma.js';
 import { acentosDe } from './motor.js';
 import { enRecta, gradoPuesto, paso } from './escala.js';
+import { resumen } from './planos.js';
 import { plenaEn, raizEn } from './ingles.js';
 import { nexo, tonemas } from './forma.js';
 import { FUNCION } from './funciones.js';
@@ -127,7 +128,8 @@ export function filtrar(c, donde, que = '', alReves = false, vs = []) {
     f.ws.forEach((w, j) => {
       const cierraOra = (x) => /[.?!…]/.test(x?.post || ''), previa = j ? f.ws[j - 1] : c.versos[i - 1]?.ws.at(-1), ultimaDeTodas = i === n - 1 && j === u;
       const lugar = { oraIni: !previa || cierraOra(previa), oraFin: cierraOra(w) || ultimaDeTodas, estIni: abre && j === 0, estFin: cierra && j === u, todo: true, primera: j === 0, ultima: j === u, extremos: j === 0 || j === u, centro: w === centro, abre, cierra, pausa: /[.,;:?!…—]/.test(w.post || ''), acento: f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)) }[donde];
-      const cond = !k ? true : k === 'iso' ? !!c.doc.iso[w.id]?.includes(valor) : k === 'vin' ? enVinculo.has(w.id) : k === 'rol' ? c.doc.micro.some((m) => m.roles[w.id] === valor) : ['mot', 'lec', 'voz', 'acto'].includes(k) ? f[k] === valor : k === 'inf' ? c.doc.inf.some((q) => q.w === w.id && q.tipo === valor) : k === 'gra' ? CON_GRADO.some((q) => { const g = gradoPuesto(c.doc, q, w.id); return g != null && paso(g) === +valor; }) : k === 'imp' ? gradoImp(c.doc.imp[w.id]) === valor : c.doc[k]?.[w.id] === valor;
+      const partes = c.en?.get(w.id) || [], ids = [w.id, ...partes.map((q) => q.id)]; // lo que está marcado en una parte mayor también alumbra sus palabras
+      const cond = !k ? true : k === 'iso' ? ids.some((x) => c.doc.iso[x]?.includes(valor)) : k === 'vin' ? enVinculo.has(w.id) : k === 'rol' ? c.doc.micro.some((m) => m.roles[w.id] === valor) : ['mot', 'lec', 'voz', 'acto'].includes(k) ? f[k] === valor || partes.some((q) => (k === 'lec' ? q.lec?.e : q[k]) === valor) : k === 'inf' ? c.doc.inf.some((q) => q.w === w.id && q.tipo === valor) : k === 'gra' ? CON_GRADO.some((q) => ids.some((x) => { const g = gradoPuesto(c.doc, q, x); return g != null && paso(g) === +valor; })) : k === 'imp' ? ids.some((x) => gradoImp(c.doc.imp[x]) === valor) : ids.some((x) => c.doc[k]?.[x] === valor);
       if ((lugar && cond) !== alReves) out.add(w.id);
     });
   });
@@ -164,18 +166,18 @@ export function estados(c, carriles) {
   const tono = tonemas(c.frases.frases, c.versos), hayRima = c.rimas.some((r) => r.grupo != null);
   const de = {
     estructura: (f) => f.fun || null, tension: (f) => f.ten || null, extension: (f) => f.ext || null,
-    nexos: (f) => conj(f.ws.map((w) => nexo(w.t, f.v.lengua)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, f.ws),
+    nexos: (f) => conj(f.ws.map((w) => nexo(w.t, f.v.lengua)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, resumen(f, c.doc.rec)),
     rima: (f, i) => (hayRima ? c.rimas[i].clase : null), cadencia: (f, i) => { const g = silDe[i][1] - 1, t = tono.find((x) => x.de <= g && x.a >= g); return !t ? null : t.a > g ? 'sigue' : t.tono; },
-    escala: (f) => pesa(c.doc, 'esc', f.ws), ambito: (f) => pesa(c.doc, 'amb', f.ws),
+    escala: (f) => pesa(c.doc, 'esc', resumen(f, c.doc.esc)), ambito: (f) => pesa(c.doc, 'amb', resumen(f, c.doc.amb)),
     metrica: (f) => f.v.medida,
     sonido: (f, i) => conj(c.ecos.filter((e) => e.en.some((x) => x >= silDe[i][0] && x < silDe[i][1])).map((e) => e.f)),
     sintaxis: (f) => { const fin = f.ws.at(-1)?.post || '', cierre = /[.;:?!…]/.test(fin) ? 'larga' : /[,—)]/.test(fin) ? 'breve' : 'sigue'; return cierre; },
     repeticion: (f) => conj(vs.filter((v) => v.tipo === 'repeticion' && f.ws.some((w) => v.ws.includes(w.id))).map((v) => v.id)),
     isos: (f) => conj(f.ws.flatMap((w) => c.doc.iso[w.id] || [])),
     relaciones: (f, i) => conj(vs.filter((v) => v.tipo === 'relaciones' && f.ws.some((w) => v.ws.includes(w.id)) && !c.versos.slice(0, i).some((g) => g.ws.some((w) => v.ws.includes(w.id)))).map((v) => v.id)),
-    densidad: (f) => inclina(c.doc.den, f.ws, ESCALA), sentidos: (f) => marcas(c.doc.sen, f.ws), sorpresa: (f) => inclina(c.doc.sor, f.ws, GRADO), necesidad: (f) => inclina(c.doc.nec, f.ws, GRADO), valencia: (f) => pesa(c.doc, 'val', f.ws),
-    historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, f.ws),
-    foricidad: (f) => pesa(c.doc, 'fori', f.ws), relevancia: (f) => media(c.doc.imp, f.ws), relieve: (f) => inclina(c.doc.pla, f.ws, PLANO), pausas: (f) => String(f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length), dinamica: (f) => pesa(c.doc, 'din', f.ws), actantes: (f) => conj(c.doc.micro.filter((m) => f.ws.some((w) => m.roles[w.id])).map((m) => m.id)), actos: (f) => f.acto || null, modalidad: (f) => marcas(c.doc.mod, f.ws), intencion: (f) => f.mot || null, lector: (f) => f.lec || null, implicito: (f) => conj(c.doc.inf.filter((q) => f.ws.some((w) => w.id === q.w)).map((q) => q.tipo)), subtexto: (f) => inclina(c.doc.sub, f.ws, SUB), figuracion: (f) => inclina(c.doc.fig, f.ws, FIG), desvio: (f) => inclina(c.doc.des, f.ws, DESVIO), indeterminacion: (f) => marcas(c.doc.ind, f.ws),
+    densidad: (f) => inclina(c.doc.den, resumen(f, c.doc.den), ESCALA), sentidos: (f) => marcas(c.doc.sen, resumen(f, c.doc.sen)), sorpresa: (f) => inclina(c.doc.sor, resumen(f, c.doc.sor), GRADO), necesidad: (f) => inclina(c.doc.nec, resumen(f, c.doc.nec), GRADO), valencia: (f) => pesa(c.doc, 'val', resumen(f, c.doc.val)),
+    historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, resumen(f, c.doc.oigo)),
+    foricidad: (f) => pesa(c.doc, 'fori', resumen(f, c.doc.fori)), relevancia: (f) => media(c.doc.imp, resumen(f, c.doc.imp)), relieve: (f) => inclina(c.doc.pla, resumen(f, c.doc.pla), PLANO), pausas: (f) => String(f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length), dinamica: (f) => pesa(c.doc, 'din', resumen(f, c.doc.din)), actantes: (f) => conj(c.doc.micro.filter((m) => f.ws.some((w) => m.roles[w.id])).map((m) => m.id)), actos: (f) => f.acto || null, modalidad: (f) => marcas(c.doc.mod, resumen(f, c.doc.mod)), intencion: (f) => f.mot || null, lector: (f) => f.lec || null, implicito: (f) => conj(c.doc.inf.filter((q) => f.ws.some((w) => w.id === q.w)).map((q) => q.tipo)), subtexto: (f) => inclina(c.doc.sub, resumen(f, c.doc.sub), SUB), figuracion: (f) => inclina(c.doc.fig, resumen(f, c.doc.fig), FIG), desvio: (f) => inclina(c.doc.des, resumen(f, c.doc.des), DESVIO), indeterminacion: (f) => marcas(c.doc.ind, resumen(f, c.doc.ind)),
   };
   const out = {};
   for (const p of carriles) {

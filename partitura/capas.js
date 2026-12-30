@@ -152,6 +152,7 @@ export function completar(d) {
   d.lec = { p: {}, t: {}, e: {}, s: {}, f: [], r: [], ...d.lec }; // mapa de lectura
   d.lazos ||= []; // flechas de composición (c: 'fun') y de lo que anticipa o retoma (c: 'fori'); antes, una sola por palabra, en foria
   for (const [a, b] of Object.entries(d.foria)) if (['ad', 'at'].includes(d.fori[a])) { d.lazos.push({ id: `f${a}`, c: 'fori', a, b, ...(d.esp[a] ? { esp: d.esp[a] } : {}) }); delete d.foria[a]; delete d.esp[a]; }
+  d.planos ||= []; // lo marcado en partes más largas que una palabra, cada escala por su lado
   d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= [];
   return d;
 }
