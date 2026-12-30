@@ -105,7 +105,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - *Escalones* (sorpresa, necesidad, figura y fondo, subtexto, desvío): sus tres nombres son bajo, medio y alto.
 - *Polos* (valencia, foricidad, dinámica, escala, ámbito, tensión): dos direcciones que se tocan en el 0.
-- *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, función…): cualquiera admite grado, sin 0, porque una metáfora en grado 0 no está.
+- *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, función…): cualquiera admite grado.
+- En todos, la fila muestra la escala entera desde el 0. En los polos, elegir 0 es pasar a neutro.
 - Sin marcar (∅) no es 0: falta escuchar. Una cualidad sin grado cuenta como medio.
 - Lo que se cuenta (sílabas, versos, parecido en %) no usa esta escala.
 
@@ -149,7 +150,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Recorrer la mesa.** De a un eje por vez, vertical u horizontal, según cómo empieza el movimiento. Nunca en diagonal.
 
-**Orden de los valores.** De bajo a alto, siempre: de izquierda a derecha o de abajo hacia arriba, con lo neutro en el medio. Donde el nombre ya dice cuánto (fondo, plano medio, figura), el grado aparece solo en la escala de 0 a 10.
+**Orden de los valores.** De bajo a alto, siempre: de izquierda a derecha o de abajo hacia arriba, con lo neutro en el medio. Donde el nombre ya dice cuánto (fondo, plano medio, figura), el grado aparece solo en las escalas con números.
 
 **Soltar la selección.** Un toque entre dos versos, en la fila del poema, deja la mesa sin nada elegido (también Escape). Al tocar una palabra vuelve.
 
