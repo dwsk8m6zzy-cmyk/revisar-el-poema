@@ -37,7 +37,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Quien lee (lector) | por verso: estado y pensamiento de un lector posible |
 | Certeza y deseo (modalidad) | por palabra: saber, creer, querer, poder, deber |
 | Literal o figurado (figuración) | por palabra: literal, figurada, doble |
-| Estructura | por verso: abre, avanza, acumula, contrasta, gira, culmina, cierra |
+| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Seis familias (recorrido, espera y respuesta, desarrollo, enlace, peso, energía) con 58 funciones de a pares: prepara y completa, expande y concentra… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
 | Lugares fuertes (posiciones prominentes) | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
 | Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
@@ -96,9 +96,13 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - *Escalones* (sorpresa, necesidad, figura y fondo, subtexto, desvío): sus tres nombres son bajo, medio y alto.
 - *Polos* (valencia, foricidad, dinámica, escala, ámbito, tensión): dos direcciones que se tocan en el 0.
-- *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, estructura…): cualquiera admite grado, sin 0, porque una metáfora en grado 0 no está.
+- *Clases* (recursos, sentidos, modalidad, densidad, actantes, relaciones, función…): cualquiera admite grado, sin 0, porque una metáfora en grado 0 no está.
 - Sin marcar (∅) no es 0: falta escuchar. Una cualidad sin grado cuenta como medio.
 - Lo que se cuenta (sílabas, versos, parecido en %) no usa esta escala.
+
+**Medida de la columna.** Al lado de «Palabras» se elige con qué unidad se mira: palabra, grupo, frase, verso o estrofa. Los dos bordes de la columna también se estiran a mano, palabra por palabra, a través de los versos. Lo que se marca vale para la unidad entera. Una celda ancha tiene una sola marca; si la unidad está mezclada, se ven sus palabras. Está en `unidades.js`.
+
+**Flechas.** En Relaciones se traza con lápiz, dedo o mouse desde donde empieza la relación hasta donde llega, hacia adelante o hacia atrás; al soltar se elige el nombre entre siete familias. Cada punta abarca una unidad, y se puede cambiar después: de una palabra a una estrofa, por ejemplo.
 
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 
@@ -180,4 +184,5 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - Los nombres de las formas valen para sucesiones breves; en un poema largo conviene mirarlos por estrofa.
 - El largo de un verso se mide con la letra de la página. Con otra tipografía, una figura muy ajustada puede cambiar.
 - La historia se marca por verso, no por palabra.
-- Las relaciones unen palabras sueltas, todavía no grupos de palabras.
+- Una marca puesta sobre un grupo, un verso o una estrofa se guarda en sus palabras con peso propio: no hay un ánimo «del verso» distinto del de sus palabras. Las funciones y las relaciones, en cambio, sí pertenecen a la parte entera.
+- Los grupos se proponen juntando cada palabra de enlace con la que sigue; no son un análisis sintáctico. Se corrigen estirando la columna.

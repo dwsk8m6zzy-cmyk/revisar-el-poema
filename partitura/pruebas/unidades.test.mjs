@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FAMILIAS, FUNCION, FUNCIONES, PRINCIPALES } from '../funciones.js';
+import { partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas } from '../unidades.js';
+import { TIPOS, FAM_REL, REL_PRINCIPALES, completar } from '../capas.js';
+import { palabras } from '../motor.js';
+
+let n = 0; const V = (t, estrofa) => ({ ws: palabras(t).map((w) => ({ ...w, id: `p${n++}` })), estrofa });
+const vs = [V('La lluvia cose la casa a la noche,', 0), V('puntada a puntada, sin hacer ruido.', 0), V('Mi madre dobla la ropa.', 1)], ids = ['a', 'b', 'c'];
+const dice = (us) => us.map((g) => g.map((i) => vs.flatMap((f) => f.ws).find((w) => w.id === i).t).join(' '));
+
+test('las funciones van de a pares y ninguna se repite', () => {
+  const ks = FUNCIONES.map(([k]) => k); assert.equal(new Set(ks).size, ks.length);
+  for (const k of ks) { const f = FUNCION[k]; assert.ok(f.d && f.ej, k); assert.equal(FUNCION[f.par].par, k); assert.equal(FUNCION[f.par].fam, f.fam); }
+  for (const k of ['abre', 'avanza', 'acumula', 'contrasta', 'gira', 'culmina', 'cierra', ...PRINCIPALES]) assert.ok(FUNCION[k], k); // las que ya estaban guardadas siguen
+  assert.equal(FAMILIAS.length, 6);
+});
+test('cada relación está en una sola familia y sabe decirse', () => {
+  const ks = FAM_REL.flatMap((f) => f.ks); assert.deepEqual([...ks].sort(), Object.keys(TIPOS).filter((k) => k !== 'vinculo').sort());
+  for (const k in TIPOS) assert.ok(TIPOS[k].dir ? TIPOS[k].v && TIPOS[k].a && TIPOS[k].b : TIPOS[k].d, k); for (const k of REL_PRINCIPALES) assert.ok(TIPOS[k]);
+});
+test('el poema se parte en palabras, grupos, frases, versos y estrofas', () => {
+  assert.equal(partir(vs, 'palabra', 'es').length, 19); assert.equal(partir(vs, 'verso', 'es').length, 3); assert.equal(partir(vs, 'estrofa', 'es').length, 2);
+  assert.deepEqual(dice(partir(vs, 'frase', 'es')), ['La lluvia cose la casa a la noche puntada a puntada sin hacer ruido', 'Mi madre dobla la ropa']);
+  assert.deepEqual(dice(partir([vs[0]], 'grupo', 'es')), ['La lluvia cose', 'la casa', 'a la noche']);
+});
+test('un tramo elegido a mano corta a las unidades vecinas', () => {
+  const t = entre(vs, 'p3', 'p1'); assert.deepEqual(t, ['p1', 'p2', 'p3']);
+  assert.deepEqual(dice(partir([vs[0]], 'verso', 'es', t)), ['La', 'lluvia cose la', 'casa a la noche']);
+  assert.equal(partir(vs, 'palabra', 'es', t).length, 17);
+});
+test('una unidad de versos enteros se guarda por verso y sobrevive a que se reescriban', () => {
+  const ws = vs[0].ws.map((w) => w.id), u = guardarUnidad(ws, vs, ids); assert.deepEqual(u, { v: ['a'] }); assert.deepEqual(versosDe(ws.slice(1), vs), null);
+  const otro = [V('El viento abre la puerta', 0), vs[1], vs[2]]; assert.equal(abrirUnidad(u, otro, ids).length, 5);
+  assert.deepEqual(guardarUnidad(['p1', 'p2'], vs, ids), { w: ['p1', 'p2'] }); assert.deepEqual(conPeso(vs[0].ws.map((w) => w.id), vs, 'es'), ['p1', 'p2', 'p4', 'p7']);
+});
+test('una relación entre versos sigue viva aunque cambie la palabra que la representa', () => {
+  const d = completar({ lengua: 'es', lineas: [], rel: [{ id: 'r', a: 'p1', b: 'p9', ua: { v: ['a'] }, tipo: 'causa' }, { id: 's', a: 'p1', b: 'p2', tipo: 'causa' }] }); assert.deepEqual(d.funs, []);
+  assert.equal(relVivas(d, vs, ids).length, 2); const otro = [V('El viento abre la puerta', 0), vs[1], vs[2]], r = relVivas(d, otro, ids);
+  assert.equal(r.length, 1); assert.equal(r[0].As.length, 5); assert.ok(r[0].As.includes(r[0].a)); assert.deepEqual(r[0].Bs, ['p9']);
+});

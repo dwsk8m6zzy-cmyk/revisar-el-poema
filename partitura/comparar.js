@@ -16,7 +16,7 @@ export function firmas(c, carriles) {
       let v = est[p]?.[i] ?? null;
       if (p === 'metrica') v = { n: f.v.medida, ac: f.v.acentos };
       else if (p === 'isos') v = lista(f.ws.flatMap((w) => (c.doc.iso[w.id] || []).map((k) => nombre.get(k)).filter(Boolean)));
-      else if (p === 'relaciones') v = lista(c.doc.rel.filter((r) => hay(r.a) || hay(r.b)).map((r) => r.tipo));
+      else if (p === 'relaciones') v = lista((c.rel || c.doc.rel).filter((r) => hay(r.a) || hay(r.b)).map((r) => r.tipo));
       else if (p === 'actantes') v = lista(c.doc.micro.flatMap((m) => Object.entries(m.roles).filter(([w]) => hay(w)).map(([, r]) => r)));
       else if (p === 'historia') v = f.hist?.r || null;
       else if (CONJUNTO.has(p)) v = v ? v.split(',') : [];

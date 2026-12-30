@@ -41,7 +41,7 @@ export const CLASES = { relaciones: $t('Relaciones'), foricidad: $t('Anticipa y 
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
-  for (const r of c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
+  for (const r of c.rel || c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
   for (const [a, b] of Object.entries(c.doc.foria)) if (vivas.has(a) && vivas.has(b) && ['ad', 'at'].includes(c.doc.fori[a])) out.push({ tipo: 'foricidad', nombre: c.doc.fori[a] === 'ad' ? $t('anticipa') : $t('retoma'), id: 'fori' + a, ws: [a, b] });
   for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
   repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: $t`${$t(r.clase)} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));

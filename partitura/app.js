@@ -10,6 +10,8 @@ import { crearBorrador } from './borrador.js';
 import { crearLectura } from './lectura.js';
 import { deLineas, deTexto, aLineas, comoTexto as textoDe } from './renglones.js';
 import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
+import { FAMILIAS, FUNCION, PRINCIPALES } from './funciones.js';
+import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas } from './unidades.js';
 import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
@@ -18,7 +20,7 @@ import { MODOS, PASOS, POLOS, ESCALONES, paso as pasoDe, celdas, lugarDe, decir,
 import { colocar, correr as correrEn, traerJunto, encuentro } from './mesa.js';
 import { PREGUNTA, SIGNOS, TEORIA, VALOR, NEXOS } from './glosas.js';
 import { FIGURAS, SOLOS, PAREJOS, pasosDe, contraria, espejo, deTantos, nombrar, vuelta, lugares, muestraDe, contorno, margen } from './figuras.js';
-import { ZONAS as ZONA, NIVELES, nivelDe, ESTRUCTURA, TENSION, INTENCIONES, ROLES, LECTOR, PERFIL, EJES, GRUPOS, nombreCapa, NOMBRES, DICE, TODAS, INICIO, TIPOS, POR_PALABRA, RITMOS, VOCES, completar, renglones } from './capas.js';
+import { ZONAS as ZONA, NIVELES, nivelDe, ESTRUCTURA, TENSION, INTENCIONES, ROLES, LECTOR, PERFIL, EJES, GRUPOS, nombreCapa, NOMBRES, DICE, TODAS, INICIO, TIPOS, POR_PALABRA, RITMOS, VOCES, FAM_REL, REL_PRINCIPALES, completar, renglones } from './capas.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -116,7 +118,7 @@ let doc = completar(guardado?.doc || muestra());
 /** El poema con sus palabras numeradas en lugar de sus identificadores, para saber si dos son el mismo. */
 // Si en pantalla está la muestra sin tocar, sigue el idioma elegido; cualquier otro poema queda como está.
 if (doc.muestra ? doc.muestra !== LENGUA : LENGUA === 'en' && doc.titulo === 'La costurera' && doc.lineas.length === 9) doc = muestra();
-const ui = Object.assign({ orden: [...INICIO], capas: 8, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: true, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, ex: { tab: 'filtrar', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
+const ui = Object.assign({ orden: [...INICIO], capas: 8, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: true, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, ex: { tab: 'filtrar', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', medida: 'palabra', tramo: null, solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
 if (guardado?.ui && (guardado.ui.capas || 1) < 3) { // venía de una versión con menos carriles: se suman solo los que no existían
   const nuevos = guardado.ui.capas === 2 ? ['repeticion', 'sorpresa', 'necesidad'] : INICIO.filter((p) => p !== 'cruces');
   ui.orden = ['cruces', ...ui.orden, ...nuevos.filter((p) => !ui.orden.includes(p) && p !== 'perfil')];
@@ -153,15 +155,17 @@ const enEscala = (g) => decir(g, ui.escala);
 const sobre = (g) => ({ palabras: PASOS[pasoDe(g)], tres: $t`${pasoDe(g)} de 3`, diez: $t`${Math.round(g)} de 10` })[ui.escala];
 const relElegida = () => doc.rel.find((x) => x.id === ui.rel), isoElegida = () => doc.isos.find((x) => x.id === ui.iso) || doc.isos[0], microElegido = () => doc.micro.find((x) => x.id === ui.micro) || doc.micro[0];
 /** Dónde vive el grado de lo que no es una palabra: [objeto, clave]. */
-const casaDe = (k) => (k.startsWith('l.') ? [(lineaDe(ui.sel.l).gra ||= {}), k.slice(2)] : k === 'rel' ? [relElegida(), 'g'] : k === 'iso' ? [isoElegida(), 'g'] : k === 'rol' ? [(microElegido().gra ||= {}), ui.sel.w] : null);
+const casaDe = (k) => (k.startsWith('l.') ? [(lineaDe(ui.sel.l).gra ||= {}), k.slice(2)] : k === 'rel' ? [relElegida(), 'g'] : k === 'fun' ? casaFun(unidadFun()) : k === 'iso' ? [isoElegida(), 'g'] : k === 'rol' ? [(microElegido().gra ||= {}), ui.sel.w] : null);
 const leerGrado = (k) => { const c = casaDe(k); if (k === 'l.ten' && lineaDe(ui.sel.l).ten === 'igual') return 0; return c ? c[0][c[1]] ?? null : gradoPuesto(doc, k, ui.sel.w); };
 function escribirGrado(k, g) {
   const c = casaDe(k), w = ui.sel.w, igual = leerGrado(k) === g;
   if (k === 'l.ten' && g === 0) { delete c[0].ten; lineaDe(ui.sel.l).ten = 'igual'; return; } // sostener es tensión neutra
   if (c) { if (igual && k !== 'iso') delete c[0][c[1]]; else c[0][c[1]] = g; return; }
-  if (igual && k === 'imp') delete doc.imp[w];
-  else if (igual && !ESCALONES[k] && g !== 0) sinGrado(doc, k, w);
-  else { ponerGrado(doc, k, w, g); if (k === 'fori' && doc.fori[w] === '0') sinDestino(w); }
+  for (const x of cada(w, k)) {
+    if (igual && k === 'imp') delete doc.imp[x];
+    else if (igual && !ESCALONES[k] && g !== 0) sinGrado(doc, k, x);
+    else { if (x !== w && doc[k][x] == null && doc[k][w] != null) doc[k][x] = doc[k][w]; ponerGrado(doc, k, x, g); if (k === 'fori' && doc.fori[x] === '0') sinDestino(x); }
+  }
 }
 /** Una flecha sin destino tampoco tiene resultado. */
 function sinDestino(w) { delete doc.foria[w]; delete doc.esp[w]; }
@@ -198,7 +202,46 @@ function alCuaderno() { return !!avances[doc.pid]?.lista.length && anotar(doc); 
 function vivos() { return vivosDe(doc); }
 function lineaDe(x) { return doc.lineas.find((l) => l.id === x && !l.corte); }
 const palabrasDe = (l) => l.va[l.act];
-function elegir(l, w) { ui.sel = { l, w: w || palabrasDe(lineaDe(l) || vivos()[0])?.[0]?.id }; cambiar.ult = null; }
+function elegir(l, w) { const u = w && M?.uni?.find((g) => g.length > 1 && g.includes(w)); if (u) { const pl = conPeso(u, M.c.versos, doc.lengua); if (!pl.includes(w)) { w = pl[0]; l = versoCon(w)?.id || l; } } // en un grupo, la palabra que lo representa tiene peso propio
+  ui.sel = { l, w: w || palabrasDe(lineaDe(l) || vivos()[0])?.[0]?.id }; if (ui.tramo && !ui.tramo.includes(ui.sel.w)) ui.tramo = null; cambiar.ult = null; }
+
+// ---------- la unidad que se mira ----------
+// La columna mide lo que diga ui.medida (palabra, grupo, frase, verso, estrofa) o el tramo que se estire a mano (ui.tramo).
+
+const idsV = () => M.versos.map((f) => f.l.id);
+/** Las palabras de la unidad donde está w. */
+const unidadDe = (w) => M.uni.find((g) => g.includes(w)) || [w];
+/** Los parámetros que se marcan por unidad. Las flechas de Anticipa y retoma y las dos curvas de intensidad van palabra por palabra. */
+const porUnidad = (campo) => !['fori', 'busco', 'oigo'].includes(campo);
+/** Las palabras a las que alcanza una marca puesta en w. */
+const cada = (w, campo) => (porUnidad(campo) ? conPeso(unidadDe(w), M.c.versos, doc.lengua) : [w]);
+const cajaDe = (ws) => { const b = ws.map((w) => M.caja.get(w)).filter(Boolean); return b.length ? [Math.min(...b.map((q) => q[0])), Math.max(...b.map((q) => q[1]))] : null; };
+const extremos = (ws) => `${ws[0]},${ws.at(-1)}`, deExtremos = (u) => entre(M.c.versos, ...u.split(','));
+/** Cómo se llama una unidad: «palabra», «unas cuantas», verso 3, estrofa 2. */
+function decirU(ws) {
+  if (!ws.length) return ''; const en = ws.length > 1 && versosDe(ws, M.c.versos);
+  if (en) {
+    const e = estrofasI(), k = e.findIndex((q) => q.join() === en.join()); if (k >= 0 && en.length > 1) return e.length > 1 ? $t`estrofa ${k + 1}` : $t('todo el poema');
+    return en.length > 1 ? $t`versos ${en[0] + 1} a ${en.at(-1) + 1}` : $t`verso ${en[0] + 1}`;
+  }
+  const t = ws.map(palabraDe); return $t`«${t.length > 7 ? `${t.slice(0, 4).join(' ')} … ${t.slice(-2).join(' ')}` : t.join(' ')}»`;
+}
+/** Elige una unidad entera: si no es una de la medida en uso, queda como tramo hecho a mano. */
+function elegirU(ws) { ui.tramo = null; elegir(versoCon(ws[0]).id, conPeso(ws, M.c.versos, doc.lengua)[0]); if (partir(M.c.versos, ui.medida, doc.lengua).every((g) => g.join() !== ws.join())) ui.tramo = [...ws]; }
+
+/** La función de una parte: la de un verso vive en el verso; las demás, en doc.funs. */
+const unidadFun = () => (ficha?.p === 'estructura' && ficha.u ? deExtremos(ficha.u) : palabrasDe(lineaDe(ui.sel.l)).map((w) => w.id));
+function funDe(ws) {
+  const en = versosDe(ws, M.c.versos); if (en?.length === 1) { const l = M.versos[en[0]].l; return { l, f: l.fun || null, g: gradoVerso(l, 'fun') }; }
+  const q = doc.funs.find((x) => abrirUnidad(x.u, M.c.versos, idsV()).join() === ws.join()); return { q, f: q?.f || null, g: q?.g ?? null };
+}
+const casaFun = (ws) => { const z = funDe(ws); return z.l ? [(z.l.gra ||= {}), 'fun'] : [z.q || {}, 'g']; };
+function ponerFun(ws, k) {
+  const z = funDe(ws), si = z.f !== k;
+  if (z.l) { z.l.fun = si ? k : null; if (z.l.gra) delete z.l.gra.fun; return; }
+  if (z.q) { if (si) { z.q.f = k; delete z.q.g; } else doc.funs = doc.funs.filter((x) => x !== z.q); return; }
+  doc.funs.push({ id: id(), u: guardarUnidad(ws, M.c.versos, idsV()), f: k });
+}
 
 // ---------- medir y ubicar ----------
 
@@ -211,7 +254,7 @@ function contexto(d) {
   let estrofa = 0; const versos = [];
   for (const l of d.lineas) if (l.corte) estrofa++; else { const ws = palabrasDe(l); versos.push({ ws, v: verso(ws, d), estrofa, sang: l.sang || 0, fun: l.fun, ten: l.ten, hist: l.hist, voz: l.voz, mot: l.mot, acto: l.acto, lec: l.lec?.e }); }
   const vs = versos.map((f) => f.v), an = anchos(versos); extensiones(an).forEach((e, i) => { versos[i].ext = e; versos[i].ancho = an[i]; });
-  return { doc: d, versos, ecos: ecos(vs), rimas: rimas(vs), frases: frases(vs) };
+  return { doc: d, versos, rel: relVivas(d, versos, vivosDe(d).map((l) => l.id)), ecos: ecos(vs), rimas: rimas(vs), frases: frases(vs) };
 }
 function medir() {
   const U = ui.U, versos = [], sil = [];
@@ -231,7 +274,8 @@ function medir() {
     const u = U / a.length, x0 = c.x + i * u, b = M.caja.get(p.w);
     if (b) b[1] = x0 + u; else M.caja.set(p.w, [x0, x0 + u]);
   });
-  M.c = contexto(doc); M.pos = posiciones(M.c.versos); M.tono = tonemas(M.frases.frases, M.versos);
+  M.c = contexto(doc); M.rel = M.c.rel; if (ui.tramo && !ui.tramo.every((w) => M.caja.has(w))) ui.tramo = null; M.uni = partir(M.c.versos, ui.medida, doc.lengua, ui.tramo);
+  M.pos = posiciones(M.c.versos); M.tono = tonemas(M.frases.frases, M.versos);
   M.vin = vinculos(M.c, (r) => TIPOS[r.tipo].n.toLowerCase());
   M.cam = cambios(estados(M.c, ui.orden)); M.cru = cruces(M.cam, versos.length); // cuentan los carriles a la vista
   M.luz = luz();
@@ -283,9 +327,16 @@ const lateral = {
     if (!ui.orden.includes('rima')) c += M.versos.map((f, i) => `<text x="${f.x + f.v.sil.length * U + 9}" y="${h / 2 + 6}" style="font-size:19px;${M.rimas[i].letra === '–' ? '' : 'fill:var(--sonido)'}">${M.rimas[i].letra}</text>`).join('');
     return { h, html: svg(h, c), nota: voc ? $t('vocales tónicas') : filas.length ? $t('ecos') : $t('sin ecos') };
   },
+  /** En el medio, un bloque por verso. Arriba, las partes más largas (estrofas, grupos de versos); abajo, las más cortas (palabras, grupos). */
   estructura() {
-    const html = M.versos.map((f) => { const v = ESTRUCTURA.find((q) => q[0] === f.l.fun); return bloqueVerso(f, `estructura ${f.l.fun || ''}`, v ? v[1] : $t('sin marcar'), !v, 20, 34).replace(`data-p="estructura ${f.l.fun || ''}"`, 'data-p="estructura"'); }).join('');
-    return { h: 76, html, nota: $t('qué hace cada verso') };
+    const hay = doc.funs.map((q) => ({ q, ws: abrirUnidad(q.u, M.c.versos, idsV()) })).filter((x) => x.ws.length), clave = new Set(hay.map((x) => extremos(x.ws)));
+    // el lugar vacío de cada unidad de la medida en uso; por palabra, solo el de la elegida, para no llenar el carril
+    const vacias = M.uni.filter((ws) => (ui.medida !== 'palabra' || ws.includes(ui.sel.w)) && !clave.has(extremos(ws)) && versosDe(ws, M.c.versos)?.length !== 1).map((ws) => ({ ws }));
+    const ts = [...hay, ...vacias].map((x) => { const b = cajaDe(x.ws); return { ...x, x0: b[0], x1: b[1], larga: new Set(x.ws.map((w) => versoCon(w)?.id)).size > 1 }; });
+    const A = ts.filter((t) => t.larga), B = ts.filter((t) => !t.larga), fa = renglones(A, 4), fb = renglones(B, 0), P = 34, na = Math.max(-1, ...fa) + 1, nb = Math.max(-1, ...fb) + 1, y = 14 + na * P;
+    const bloque = (t, top) => { const F = FUNCION[t.q?.f]; return `<button class="bloque estructura ${F ? `f-${F.fam} ${F.k}` : 'vacio'} ${ficha?.u === extremos(t.ws) ? 'sel' : ''} ${t.x1 - t.x0 < 70 ? 'corta' : ''}" data-i="${versoCon(t.ws[0]).id}" data-u="${extremos(t.ws)}" ${t.q ? `data-q="${t.q.id}"` : ''} aria-label="${esc(decirU(t.ws))}: ${F ? F.n : $t('sin función')}" style="left:${t.x0 + 1}px;width:${t.x1 - t.x0 - 2}px;top:${top}px;height:${P - 6}px"><span>${F ? F.n : '+'}</span>${F ? raya(t.q.g ?? null) : ''}</button>`; };
+    const html = M.versos.map((f) => { const F = FUNCION[f.l.fun]; return bloqueVerso(f, 'estructura', F ? F.n : $t('sin marcar'), !F, y, 34).replace('class="bloque voz estructura', `class="bloque voz estructura ${F ? `f-${F.fam} ${F.k}` : ''}`).replace(' data-i=', ` data-u="${extremos(palabrasDe(f.l).map((w) => w.id))}" data-i=`); }).join('');
+    return { h: y + 34 + (nb ? 6 : 0) + nb * P + 14, html: A.map((t, i) => bloque(t, 14 + (na - 1 - fa[i]) * P)).join('') + html + B.map((t, i) => bloque(t, y + 40 + fb[i] * P)).join(''), nota: $t('qué hace cada parte') };
   },
   /** Altura: cuánto se destaca la palabra solo por su lugar. */
   posicion() {
@@ -370,15 +421,21 @@ const lateral = {
     return { h, html: svg(h, c), nota: $t`${F.frases.length} frases, ${F.sigue.length} ${F.sigue.length === 1 ? $t('sigue') : $t('siguen')} de largo` };
   },
   /** Vértice, arista, vértice: cada relación une dos palabras en su propio renglón. */
+  /** Una flecha por relación: cada punta es tan larga como el texto que abarca. Abajo, las unidades desde las que se puede trazar. */
   relaciones() {
-    const rs = doc.rel.filter((r) => M.caja.has(r.a) && M.caja.has(r.b)).map((r) => { const m = (w) => { const [a, b] = M.caja.get(w); return (a + b) / 2; }; const xa = m(r.a), xb = m(r.b); return { r, xa, xb, x0: Math.min(xa, xb), x1: Math.max(xa, xb) }; });
-    const fila = renglones(rs, 30), h = Math.max(82, (Math.max(-1, ...fila) + 1) * 32 + 14);
-    const html = rs.map(({ r, x0, x1, xa, xb }, i) => {
-      const t = TIPOS[r.tipo], an = Math.max(24, x1 - x0), al = xa > xb, corto = r.tipo === 'causa' ? $t('causa') : t.n.toLowerCase();
-      return `<button class="rel ${r.tipo} ${ui.rel === r.id && ui.foco === 'relaciones' ? 'sel' : ''}" data-a="rel" data-i="${r.id}" aria-label="${esc(diceRel(r))}" style="left:${x0 - 8}px;width:${an + 16}px;top:${fila[i] * 32 + 8}px"><svg width="${an + 16}" height="26"><path style="stroke-width:${r.g == null ? 2 : 1 + r.g * 0.4}" d="M8 13H${an + 8}" stroke-dasharray="${t.dir ? '' : r.tipo === 'oposicion' ? '9 5' : '2 5'}"/><circle cx="8" cy="13" r="5"/><circle cx="${an + 8}" cy="13" r="5"/>${t.dir ? `<path fill="none" d="${al ? 'M22 7l-7 6 7 6' : `M${an - 6} 7l7 6-7 6`}"/>` : ''}</svg><span>${an > 90 ? corto : ''}</span></button>`;
+    const F = 36, rs = M.rel.map((r) => {
+      const A = cajaDe(r.As), B = cajaDe(r.Bs), m = ([a, b]) => (a + b) / 2, der = m(B) >= m(A), t = r.tipo === 'causa' ? $t('causa') : TIPOS[r.tipo].n.toLowerCase();
+      const pA = r.As.length > 1 ? (der ? A[1] : A[0]) : m(A), pB = r.Bs.length > 1 ? (der ? B[0] : B[1]) : m(B), largo = t.length * 6.6 + 16, c = Math.abs(pB - pA) > largo + 40 ? pA + (der ? 1 : -1) * (largo / 2 + 14) : (pA + pB) / 2;
+      return { r, t, A, B, pA, pB, der, c, x0: Math.min(r.As.length > 1 ? A[0] : pA - 6, r.Bs.length > 1 ? B[0] : pB - 6, c - largo / 2), x1: Math.max(r.As.length > 1 ? A[1] : pA + 6, r.Bs.length > 1 ? B[1] : pB + 6, c + largo / 2) };
+    });
+    const fila = renglones(rs, 12), base = (Math.max(-1, ...fila) + 1) * F + 8, h = base + 40;
+    const html = rs.map((q, i) => {
+      const { r } = q, t = TIPOS[r.tipo], x = (v) => v - q.x0, s = q.der ? 1 : -1, punta = (ws, [a, b], p) => (ws.length > 1 ? `<rect x="${x(a) + 2}" y="20" width="${b - a - 4}" height="8" rx="4" stroke="none"/>` : `<circle cx="${x(p)}" cy="24" r="4.5"/>`);
+      return `<button class="rel ${r.tipo} ${ui.rel === r.id && ui.foco === 'relaciones' ? 'sel' : ''}" data-a="rel" data-i="${r.id}" aria-label="${esc(diceRel(r))}" style="left:${q.x0}px;width:${q.x1 - q.x0}px;top:${fila[i] * F + 4}px"><svg width="${q.x1 - q.x0}" height="32"><path style="stroke-width:${r.g == null ? 2 : 1 + r.g * 0.4}" d="M${x(q.pA)} 24H${x(q.pB) - (t.dir ? s * 5 : 0)}" stroke-dasharray="${t.dir ? '' : r.tipo === 'oposicion' ? '9 5' : '2 5'}"/>${punta(r.As, q.A, q.pA)}${t.dir && r.Bs.length < 2 ? '' : punta(r.Bs, q.B, q.pB)}${t.dir ? `<path fill="none" d="M${x(q.pB) - s * 9} 18l${s * 8} 6l${-s * 8} 6"/>` : ''}</svg><span style="left:${x(q.c)}px">${t.n === TIPOS.vinculo.n ? '…' : q.t}</span></button>`;
     }).join('');
-    const inv = rs.filter((q) => q.r.tipo === 'causa' && q.xa > q.xb).length;
-    return { h, html, nota: rs.length ? $t`${rs.length} entre palabras${inv ? $t`; ${inv} con el efecto antes` : ''}` : $t('ninguna todavía') };
+    const uni = M.uni.map((ws) => { const [a, b] = cajaDe(ws); return `<span class="uni ${ws.includes(ui.sel.w) ? 'sel' : ''}" style="left:${a + 2}px;width:${b - a - 4}px;top:${base}px">${esc(ws.length > 1 && versosDe(ws, M.c.versos) ? mayus(decirU(ws)) : ws.map(palabraDe).join(' '))}</span>`; }).join('');
+    const inv = rs.filter((q) => q.r.tipo === 'causa' && !q.der).length;
+    return { h, html: uni + html, nota: rs.length ? `${rs.length} ${rs.length === 1 ? $t('relación') : $t('relaciones')}${inv ? $t`; ${inv} con el efecto antes` : ''}` : $t('trazá una flecha') };
   },
   /** Alto = momento de la historia. Si baja, el texto retrocede; si no se mueve, la historia espera. */
   historia() {
@@ -519,7 +576,7 @@ const lateral = {
   /** Una columna por palabra, de 0 a 10. Se toca a la altura del número. */
   relevancia() {
     const h = 124, y = (n) => 110 - n * 9;
-    const html = [...M.caja].map(([w, [a, b]]) => { const n = doc.imp[w]; return `<button class="imp" tabindex="-1" data-w="${w}" aria-label="${esc(palabraDe(w))}: ${n != null ? $t`relevancia ${enEscala(n)}` : $t('sin marcar')}" style="left:${a}px;width:${b - a}px">${n != null ? `<i style="top:${y(n) - (n ? 0 : 3)}px;opacity:${0.3 + n * 0.07}"></i><span style="top:${y(n) - 18}px">${enEscala(n)}</span>` : ''}</button>`; }).join('');
+    const html = casasDe('imp').map(({ w, b: [a, b] }) => { const n = doc.imp[w]; return `<button class="imp" tabindex="-1" data-w="${w}" aria-label="${esc(palabraDe(w))}: ${n != null ? $t`relevancia ${enEscala(n)}` : $t('sin marcar')}" style="left:${a}px;width:${b - a}px">${n != null ? `<i style="top:${y(n) - (n ? 0 : 3)}px;opacity:${0.3 + n * 0.07}"></i><span style="top:${y(n) - 18}px">${enEscala(n)}</span>` : ''}</button>`; }).join('');
     return { h, html: svg(h, `<path d="M0 ${y(5)}H${M.ancho}M0 110H${M.ancho}" stroke="var(--rule)"/>`) + html, nota: MODOS.find((q) => q[0] === ui.escala)[1] };
   },
   perfil() {
@@ -533,15 +590,20 @@ const HEBRA_COL = { frase: 'var(--sintaxis)', sentido: 'var(--rela)', sonido: 'v
 /** Un carril abierto: un renglón por valor. Tocar un renglón pone ese valor, sin pasar por los otros. */
 function subcarriles(p) {
   const { campo, v } = POR_PALABRA[p], F = 50, h = 10 + v.length * F;
-  const html = v.map(([k, n], i) => { const y = 8 + i * F; return `<i class="raya" style="top:${y + F - 4}px"></i>${[...M.caja].map(([w, [a, b]]) => `<button class="subc ${doc[campo][w] === k ? 'on' : ''}" tabindex="-1" data-a="fijar" data-p="${p}" data-w="${w}" data-k="${k}" aria-label="${esc(palabraDe(w))}: ${n}" aria-pressed="${doc[campo][w] === k}" style="left:${a}px;width:${b - a}px;top:${y + 16}px">${doc[campo][w] === k ? esc(palabraDe(w)) + raya(gradoPropio(campo, w)) : ''}</button>`).join('')}<div class="rotulo" style="top:${y - 4}px"><span>${n}</span></div>`; }).join('');
+  const html = v.map(([k, n], i) => { const y = 8 + i * F; return `<i class="raya" style="top:${y + F - 4}px"></i>${casasDe(campo).map(({ w, ws, b: [a, b] }) => `<button class="subc ${doc[campo][w] === k ? 'on' : ''}" tabindex="-1" data-a="fijar" data-p="${p}" data-w="${w}" data-k="${k}" aria-label="${esc(palabraDe(w))}: ${n}" aria-pressed="${doc[campo][w] === k}" style="left:${a}px;width:${b - a}px;top:${y + 16}px">${doc[campo][w] === k ? esc(ws.map(palabraDe).join(' ')) + raya(gradoPropio(campo, w)) : ''}</button>`).join('')}<div class="rotulo" style="top:${y - 4}px"><span>${n}</span></div>`; }).join('');
   return { h, html, nota: $t`${v.length} subcarriles` };
 }
 /** El grado que quien marca eligió; en los escalones, solo si es más fino que el nombre. */
 const gradoPropio = (campo, w) => (doc.gra[campo]?.[w] == null && doc[campo][w] !== '0' ? null : gradoPuesto(doc, campo, w));
+/** Una celda por unidad: a lo ancho si toda la unidad tiene la misma marca, o ninguna; si está mezclada, una por palabra. */
+function casasDe(campo) {
+  const uno = (w) => ({ w, ws: [w], b: M.caja.get(w) }), v = (w) => `${doc[campo][w] ?? ''}/${gradoPuesto(doc, campo, w) ?? ''}`; if (!porUnidad(campo)) return [...M.caja.keys()].map(uno);
+  return M.uni.flatMap((ws) => { if (ws.length < 2) return ws.map(uno); const pl = conPeso(ws, M.c.versos, doc.lengua); return ws.every((w) => (pl.includes(w) ? v(w) === v(pl[0]) : doc[campo][w] == null)) ? [{ w: pl[0], ws, b: cajaDe(ws) }] : ws.map(uno); });
+}
 function casillas(p, h, alto, dibujo) {
   const { campo, v } = POR_PALABRA[p];
-  const html = M.versos.flatMap((f) => palabrasDe(f.l)).filter((w) => M.caja.has(w.id)).map((w) => {
-    const [a, b] = M.caja.get(w.id), x = doc[campo][w.id], g = gradoPuesto(doc, campo, w.id), propio = gradoPropio(campo, w.id);
+  const html = casasDe(campo).map(({ w: wi, ws, b: [a, b] }) => {
+    const w = { id: wi, t: ws.map(palabraDe).join(' ') }, x = doc[campo][w.id], g = gradoPuesto(doc, campo, w.id), propio = gradoPropio(campo, w.id);
     return `<button class="cas ${p} ${x != null ? 'on' : ''}" tabindex="-1" data-a="ciclo" data-p="${p}" data-w="${w.id}" data-v="${x ?? ''}" aria-label="${esc(w.t)}: ${x == null ? $t('sin marcar') : v.find((q) => q[0] === x)[1] + (g == null ? '' : `, ${enEscala(g)}`)}" style="left:${a}px;width:${b - a}px">${x == null ? '' : `<span style="top:${alto(x, g ?? 5)}px">${dibujo(x, g ?? 5)}</span>${['sorpresa', 'necesidad', 'relieve', 'desvio'].includes(p) ? '' : raya(propio)}`}</button>`;
   }).join('');
   const eje = p !== 'valencia' && p !== 'densidad' ? '' : svg(h, `<path d="M0 41H${M.ancho}" stroke="var(--rule)"/>`);
@@ -616,7 +678,7 @@ function dibujoPerfil(W, H, ex, nombres) {
   if (ps.length > 1) c += `<path d="M${ps[0].px} ${ps[0].py}${via(ps)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
   // relaciones: van de punto a punto; una palabra sin punto se apoya en el eje
   const en = new Map(ps.map((p) => [p.w, p])), xs = new Map(pals.map((p) => [p.w, ex(p.x)]));
-  for (const q of doc.rel) {
+  for (const q of M.rel) {
     if (!(q.tipo === 'causa' ? pf.causa : pf.otras) || !xs.has(q.a) || !xs.has(q.b)) continue;
     const [a, b] = [q.a, q.b].map((w) => (en.has(w) ? [en.get(w).px, en.get(w).py] : [xs.get(w), eje])), m = (a[0] + b[0]) / 2, y = Math.max(-H * 0.1, Math.min(a[1], b[1]) - 34 - Math.abs(a[0] - b[0]) * 0.12), t = TIPOS[q.tipo];
     const ang = Math.atan2(b[1] - y, b[0] - m), fx = b[0] - 9 * Math.cos(ang), fy = b[1] - 9 * Math.sin(ang), cy = 0.25 * a[1] + 0.5 * y + 0.25 * b[1];
@@ -691,7 +753,8 @@ function alturaPerfil(e, w, llave) {
 }
 
 const palabraDe = (w) => { for (const l of vivos()) for (const v of l.va) { const x = v.find((q) => q.id === w); if (x) return x.t; } return ''; };
-function diceRel(r) { const t = TIPOS[r.tipo], a = $t`«${palabraDe(r.a)}»`, b = $t`«${palabraDe(r.b)}»`; return t.dir ? `${a} ${t.v} ${b}` : $t`${t.n} entre ${a} y ${b}`; }
+/** Una relación dicha en una oración. Una palabra se cita; una unidad más larga se nombra. */
+function diceRel(r) { const t = TIPOS[r.tipo], v = r.As ? r : M.rel.find((x) => x.id === r.id) || { As: [r.a], Bs: [r.b] }, a = decirU(v.As), b = decirU(v.Bs); return t.dir ? `${a} ${t.v} ${b}` : $t`${t.n} entre ${a} y ${b}`; }
 
 const flecha = (d) => `<svg viewBox="0 0 24 24"><path d="M6 ${d < 0 ? 15 : 9}l6 ${d < 0 ? -6 : 6} 6${d < 0 ? ' 6' : ' -6'}"/></svg>`;
 const capaDe = (p) => GRUPOS.find((g) => g[1].includes(p));
@@ -762,15 +825,15 @@ function calzar(t, ancho) {
   return k < 1 ? `<span style="transform:scaleX(${k.toFixed(3)})">${esc(t)}</span>` : esc(t);
 }
 function voz() {
-  const U = ui.U, lejos = U < LEJOS;
-  const casilla = (f, w, t, x, an, ini, fuerte) => `<button class="s ${ini ? 'ini' : ''} ${fuerte ? 't' : ''} ${ui.sel.w === w && !M.luz ? 'sel' : ''} ${M.luz && !M.luz.has(w) ? 'apagada' : ''}" tabindex="${ini ? 0 : -1}" data-l="${f.l.id}" data-w="${w}" style="left:${x}px;width:${an}px">${calzar(t, an)}</button>`;
+  const U = ui.U, lejos = U < LEJOS, uni = unidadDe(ui.sel.w), llenos = uni.length > 1 && versosDe(uni, M.c.versos), suyas = new Set(llenos ? [] : uni), caja = !M.luz && cajaDe(uni);
+  const casilla = (f, w, t, x, an, ini, fuerte) => `<button class="s ${ini ? 'ini' : ''} ${fuerte ? 't' : ''} ${suyas.has(w) && !M.luz ? 'sel' : ''} ${M.luz && !M.luz.has(w) ? 'apagada' : ''}" tabindex="${ini ? 0 : -1}" data-l="${f.l.id}" data-w="${w}" style="left:${x}px;width:${an}px">${calzar(t, an)}</button>`;
   /** De lejos, cada palabra entera en el lugar que ocupan sus sílabas. */
   const enteras = (f) => { const t = new Map(); for (const s of f.v.sil) for (const p of s.partes) t.set(p.w, (t.get(p.w) || '') + p.t); return [...t].map(([w, q]) => { const [a, b] = M.caja.get(w); return casilla(f, w, q, a - f.x, b - a, true, false); }).join(''); };
-  const html = M.versos.map((f) => $t`<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}</button><div class="verso ${ui.sel.l === f.l.id ? 'elegido' : ''}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px;font-size:${cuerpo().toFixed(1)}px">${lejos ? enteras(f) : f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
+  const html = M.versos.map((f) => $t`<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}</button><div class="verso ${ui.sel.l === f.l.id || (llenos || []).includes(f.n - 1) ? 'elegido' : ''}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px;font-size:${cuerpo().toFixed(1)}px">${lejos ? enteras(f) : f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
     const u = U / a.length;
     return casilla(f, p.w, p.t, i * U + k * u, u, p.k === 0, s.datos[k].fuerte);
   }).join('')).join('')}</div>`).join('');
-  return $t`<div class="pista fija"><div class="cab"><button class="nombre" data-a="borrador">Palabras</button>${ui.mesas.length ? $t`<select id="orden" aria-label="Orden de los carriles"><option value="">De lectura</option>${ui.mesas.map((m) => `<option value="${m.id}" ${m.id === ui.mesa ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select>` : ''}<select id="nivel" aria-label="Nivel">${NIVELES.map(([k, n]) => `<option value="${k}" ${nivelDe(ui.orden) === k ? 'selected' : ''}>${n}</option>`).join('')}${nivelDe(ui.orden) ? '' : $t('<option value="" selected>A medida</option>')}</select></div><div class="carril" style="width:${M.ancho}px;height:78px">${html}</div></div>`;
+  return $t`<div class="pista fija"><div class="cab"><button class="nombre" data-a="borrador">Palabras</button><select id="medida" aria-label="Medida de la columna" title="Medida de la columna">${MEDIDAS.map(([k, n]) => `<option value="${k}" ${ui.medida === k && !ui.tramo ? 'selected' : ''}>${n}</option>`).join('')}${ui.tramo ? $t('<option value="" selected>A mano</option>') : ''}</select>${ui.mesas.length ? $t`<select id="orden" aria-label="Orden de los carriles"><option value="">De lectura</option>${ui.mesas.map((m) => `<option value="${m.id}" ${m.id === ui.mesa ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select>` : ''}<select id="nivel" aria-label="Nivel">${NIVELES.map(([k, n]) => `<option value="${k}" ${nivelDe(ui.orden) === k ? 'selected' : ''}>${n}</option>`).join('')}${nivelDe(ui.orden) ? '' : $t('<option value="" selected>A medida</option>')}</select></div><div class="carril" style="width:${M.ancho}px;height:78px">${html}${caja ? $t`<i class="tirador" data-t="0" title="Estirar la columna" style="left:${caja[0]}px"></i><i class="tirador" data-t="1" title="Estirar la columna" style="left:${caja[1]}px"></i>` : ''}</div></div>`;
 }
 
 // ---------- panel ----------
@@ -807,8 +870,8 @@ function movido(l) {
     if (dif(y, x).length) iso.push($t`${s.nombre} suma ${lista(dif(y, x))}`);
   }
   out.push([$t('Campos de sentido'), iso.join('; ') || $t('igual'), '', !!iso.length]);
-  const corta = doc.rel.filter((r) => l.va[0].some((w) => w.id === r.a || w.id === r.b) && [r.a, r.b].some((x) => l.va[0].some((w) => w.id === x) && !l.va[l.act].some((w) => w.id === x)));
-  const suma = doc.rel.filter((r) => [r.a, r.b].some((x) => l.va[l.act].some((w) => w.id === x) && !l.va[0].some((w) => w.id === x)));
+  const corta = doc.rel.filter((r) => !r.ua && !r.ub && l.va[0].some((w) => w.id === r.a || w.id === r.b) && [r.a, r.b].some((x) => l.va[0].some((w) => w.id === x) && !l.va[l.act].some((w) => w.id === x)));
+  const suma = doc.rel.filter((r) => !r.ua && !r.ub && [r.a, r.b].some((x) => l.va[l.act].some((w) => w.id === x) && !l.va[0].some((w) => w.id === x)));
   const rel = (q) => q.map((r) => $t`${TIPOS[r.tipo].n.toLowerCase()} («${palabraDe(r.a)}», «${palabraDe(r.b)}»)`);
   const tr = [corta.length ? $t`se corta ${lista(rel(corta))}` : '', suma.length ? $t`se suma ${lista(rel(suma))}` : ''].filter(Boolean).join('; ');
   out.push([$t('Relaciones'), tr || $t('igual'), '', !!tr]);
@@ -834,17 +897,39 @@ function panelVerso() {
     const ton = f.v.sil.some((s) => s.datos.some((d) => d.w === w.id && d.fuerte)), j = f.v.juntas[w.id];
     const sig = palabrasDe(l)[palabrasDe(l).indexOf(w) + 1];
     const rango = (k, t) => { const v = doc[k][w.id]; return `<label>${t} <input type="range" id="r-${k}" data-r="${k}" min="0" max="${celdas(ui.escala).length - 1}" value="${v == null ? lugarDe(5, ui.escala) : lugarDe(v / 10, ui.escala)}"> <output>${v == null ? '–' : enEscala(v / 10)}</output></label>`; };
-    der = $t`<div class="fila"><span class="pal">${esc(w.t)}</span><button data-a="tonica" aria-pressed="${ton}">Con acento</button>${j != null ? $t`<button data-a="union" aria-pressed="${j}">${doc.lengua === 'en' ? $t('Con una sílaba menos') : $t`Sinalefa con «${esc(sig.t)}»`}</button>` : ''}</div>
+    const uni = unidadDe(w.id);
+    der = $t`${uni.length > 1 ? $t`<p class="tenue">Lo que marques acá vale para ${esc(decirU(uni))}.</p>` : ''}<div class="fila"><span class="pal">${esc(w.t)}</span><button data-a="tonica" aria-pressed="${ton}">Con acento</button>${j != null ? $t`<button data-a="union" aria-pressed="${j}">${doc.lengua === 'en' ? $t('Con una sílaba menos') : $t`Sinalefa con «${esc(sig.t)}»`}</button>` : ''}</div>
       <div class="fila">${doc.isos.map((s) => `<button class="chip" data-a="marca" data-i="${s.id}" aria-pressed="${!!doc.iso[w.id]?.includes(s.id)}" style="--c:${s.color}"><i></i>${esc(s.nombre)}</button>`).join('')}<button data-a="nueva">Nuevo campo</button></div>
       <div class="grilla">${POR_PALABRA_VISTA().map((p) => selPalabra(NOMBRES[p], POR_PALABRA[p].campo, POR_PALABRA[p].v, w.id)).join('')}${ui.orden.includes('relevancia') ? selPalabra($t('Relevancia'), 'imp', celdas(ui.escala).map((c, i) => [doc.imp[w.id] != null && lugarDe(doc.imp[w.id], ui.escala) === i ? doc.imp[w.id] : c, enEscala(c)]), w.id) : ''}</div>
       ${ui.orden.includes('foricidad') ? $t`<div class="fila"><span class="rot">Anticipa y retoma</span>${doc.fori[w.id] === '0' ? $t('neutra') : M.caja.has(doc.foria[w.id]) ? $t`${doc.fori[w.id] === 'ad' ? $t('anticipa') : $t('retoma')} «${esc(palabraDe(doc.foria[w.id]))}» <button data-a="soltar">Soltar</button>${doc.fori[w.id] === 'ad' ? cumple(w.id) : ''}` : $t('<button data-a="apuntar">Apuntar a otra palabra</button>')}</div>` : ''}
       ${ui.orden.includes('implicito') ? $t`<div class="fila"><span class="rot">Implícito</span>${doc.inf.filter((q) => q.w === w.id).map((q) => fichaInf(q)).join('')}${Object.entries(IMPLICITO).map(([k, q]) => $t`<button data-a="masinf" data-w="${w.id}" data-k="${k}">Reponer ${q.n.toLowerCase()}</button>`).join('')}</div>` : ''}
-      ${ui.orden.includes('relaciones') ? $t`<div class="fila"><span class="rot">Relaciones</span>${doc.rel.filter((r) => r.a === w.id || r.b === w.id).filter((r) => M.caja.has(r.a) && M.caja.has(r.b)).map((r) => `<button data-a="rel" data-i="${r.id}">${TIPOS[r.tipo].n}: ${esc(palabraDe(r.a === w.id ? r.b : r.a))}</button>`).join('')}<button data-a="enlazar">Relacionar con otra palabra</button></div>` : ''}
+      ${ui.orden.includes('relaciones') ? $t`<div class="fila"><span class="rot">Relaciones</span>${M.rel.filter((r) => r.As.includes(w.id) || r.Bs.includes(w.id)).map((r) => `<button data-a="rel" data-i="${r.id}">${TIPOS[r.tipo].n}: ${esc(decirU(r.As.includes(w.id) ? r.Bs : r.As))}</button>`).join('')}<button data-a="enlazar">Relacionar con otra palabra</button></div>` : ''}
       ${ui.orden.includes('energia') ? $t`<div class="fila"><span class="rot">Intensidad</span>${rango('busco', $t('busco'))}${rango('oigo', $t('oigo'))}${doc.busco[w.id] != null || doc.oigo[w.id] != null ? $t('<button data-a="sinenergia">Quitar</button>') : ''}</div>` : ''}`;
   }
   const mas = leyendo() ? $t('<div class="fila"><button data-a="molde" class="fuerte">Escribir uno con esta forma</button></div>') : $t`<div class="fila"><button data-a="molde">Escribir otro con esta forma</button><button data-a="agregar">Agregar verso</button><button data-a="quitar">Quitar verso</button><button data-a="antes" ${n > 1 ? '' : 'disabled'}>Mover antes</button><button data-a="despues" ${n < vivos().length ? '' : 'disabled'}>Mover después</button></div>`;
   return `<div>${cab}<div id="mov">${mov}</div></div><div>${der}${mas}</div>`;
 }
+
+// Un menú de familias: arriba, lo que más se usa; debajo, cada familia se abre y muestra lo suyo, de a pares.
+let famAbierta = '';
+function arbol(p, fams, act, usadas, a, u = '') {
+  const boton = (x, corto) => `<button data-a="${a}" data-k="${x.k}" data-u="${u}" aria-pressed="${act === x.k}">${corto ? x.n : `<b>${x.n}</b><small>${x.d}</small>`}</button>`, todas = fams.flatMap((f) => f.xs);
+  return `<div class="chips usadas">${usadas.map((k) => boton(todas.find((x) => x.k === k), true)).join('')}</div><div class="arbol">${fams.map((f) => { const mia = f.xs.find((x) => x.k === act); return `<details class="fam f-${f.k}" data-fam="${p}/${f.k}" ${famAbierta === `${p}/${f.k}` ? 'open' : ''}><summary><b>${f.n}</b><span>${mia ? `<mark>${mia.n}</mark>` : f.d}</span></summary><div class="pares">${f.xs.map((x) => boton(x)).join('')}</div></details>`; }).join('')}</div>`;
+}
+const FAM_FUN = FAMILIAS.map((f) => ({ ...f, xs: f.pares.flat().map(([k, n, d]) => ({ k, n, d })) }));
+const FAM_TIPOS = FAM_REL.map((f) => ({ ...f, xs: f.ks.map((k) => ({ k, n: TIPOS[k].n, d: TIPOS[k].dir ? `${TIPOS[k].a} → ${TIPOS[k].b}` : TIPOS[k].d })) }));
+const arbolFun = (ws) => arbol('fun', FAM_FUN, funDe(ws).f, PRINCIPALES, 'funcion', extremos(ws)), arbolRel = (r) => arbol('rel', FAM_TIPOS, r.tipo, REL_PRINCIPALES, 'tipo');
+document.addEventListener('toggle', (e) => { const f = e.target.dataset?.fam; if (!f) return; if (e.target.open) { famAbierta = f; for (const x of document.querySelectorAll('.fam[open]')) if (x.dataset.fam !== f) x.open = false; if (e.target.closest('#ficha')) e.target.scrollIntoView({ block: 'nearest' }); } else if (famAbierta === f) famAbierta = ''; }, true);
+/** Cuánto abarca cada punta de una relación. */
+function puntas(r) {
+  const una = (x, ws, rot) => { const m = MEDIDAS.find(([k]) => partir(M.c.versos, k, doc.lengua).some((g) => extremos(g) === extremos(ws)))?.[0]; return `<label>${rot} <select class="punta" data-x="${x}">${m ? '' : $t('<option selected>lo elegido a mano</option>')}${MEDIDAS.map(([k, , n]) => `<option value="${k}" ${k === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`; };
+  return `<div class="fila">${una('a', r.As, $t('Desde'))}${una('b', r.Bs, $t('Hasta'))}${TIPOS[r.tipo].dir ? $t('<button data-a="invertir">Invertir</button>') : ''}<button data-a="borrarel">${$t('Quitar relación')}</button></div>`;
+}
+document.addEventListener('change', (e) => {
+  const t = e.target; if (!t.classList?.contains('punta')) return; const r = doc.rel.find((x) => x.id === ui.rel), v = M.rel.find((x) => x.id === ui.rel); if (!r || !v) return;
+  const w = v[t.dataset.x], ws = partir(M.c.versos, t.value, doc.lengua).find((g) => g.includes(w)); cambiar(() => ponerPunta(r, t.dataset.x, ws, w));
+});
+function ponerPunta(r, x, ws, w) { r[x] = w || conPeso(ws, M.c.versos, doc.lengua)[0]; if (ws.length > 1) r[`u${x}`] = guardarUnidad(ws, M.c.versos, idsV()); else delete r[`u${x}`]; }
 
 const leyendo = () => doc.modo === 'leer';
 const glosaDe = (p) => `<p class="glosa">${DICE[p][0].toUpperCase() === '¿' ? DICE[p].slice(0) : DICE[p][0].toUpperCase() + DICE[p].slice(1)}${/[?…]$/.test(DICE[p]) ? '' : '.'} <b>${PREGUNTA[p][leyendo() ? 0 : 1]}</b></p>${TEORIA[p] ? $t`<p class="teoria">En teoría se llama <b>${TEORIA[p][0]}</b>: ${TEORIA[p][1]}.</p>` : ''}`;
@@ -886,9 +971,10 @@ function panelPista(p) {
   const cab = $t`<div class="fila"><h2>${NOMBRES[p]}</h2><button data-a="sube" data-p="${p}" ${i ? '' : 'disabled'}>Subir</button><button data-a="baja" data-p="${p}" ${i < mios.length - 1 ? '' : 'disabled'}>Bajar</button>${junto}<button data-a="sacar" data-p="${p}">Quitar carril</button></div>${glosaDe(p)}`;
   if (p === 'hilo') return panelHilo(cab);
   if (p === 'fluidez') return panelFluidez(cab);
-  if (p === 'estructura' || p === 'tension') {
-    const l = lineaDe(ui.sel.l), k = p === 'tension' ? 'ten' : 'fun';
-    return `<div>${cab}<p class="pal verso-t">${esc(texto(palabrasDe(l)))}</p></div><div>${valores(p, p === 'tension' ? TENSION : ESTRUCTURA, l[k], { a: 'deverso' })}${control($t`l.${k}`, { cero: k === 'ten', listo: !!l[k] && l[k] !== 'igual' })}</div>`;
+  if (p === 'estructura') { const ws = unidadFun(), z = funDe(ws); return `<div>${cab}<p class="pal verso-t">${esc(ws.map(palabraDe).join(' '))}</p><p class="tenue">${esc(mayus(decirU(ws)))}. ${$t('Para elegir otra parte, cambiá la medida de la columna o estirá sus bordes en la fila del poema.')}</p>${control('fun', { cero: false, listo: !!z.f })}</div><div>${arbolFun(ws)}</div>`; }
+  if (p === 'tension') {
+    const l = lineaDe(ui.sel.l);
+    return `<div>${cab}<p class="pal verso-t">${esc(texto(palabrasDe(l)))}</p></div><div>${valores(p, TENSION, l.ten, { a: 'deverso' })}${control('l.ten', { listo: !!l.ten && l.ten !== 'igual' })}</div>`;
   }
   if (p === 'posicion') {
     const q = M.pos.get(ui.sel.w), ws = [...M.caja.keys()].filter((w) => doc.imp[w] != null), deb = ws.filter((w) => pasoDe(doc.imp[w]) === 3 && M.pos.get(w).n <= 1), fue = [...M.caja.keys()].filter((w) => M.pos.get(w).n >= 3 && ((doc.imp[w] != null && pasoDe(doc.imp[w]) <= 1) || doc.nec[w] === 'p')), cita = (a) => esc(lista(a.map((w) => $t`«${palabraDe(w)}»`)));
@@ -945,10 +1031,10 @@ function panelPista(p) {
   if (p === 'repeticion') return $t`<div>${cab}</div><p class="tenue">Se calcula solo. Reconoce palabras plenas que vuelven iguales (línea llena) o variadas (línea cortada), y la anáfora: versos seguidos que empiezan igual. La variación compara raíces aproximadas, así que puede unir palabras ajenas, como caso y casa.</p>`;
   if (p === 'cruces') return $t`<div>${cab}</div><p class="tenue">Cuenta, al entrar en cada verso, cuántos de los carriles que tenés a la vista cambian. Una barra alta señala un punto de giro. No es una nota de calidad: el contrapunto, donde algo se mueve y lo demás queda quieto, también construye. Tocá una barra para ver el verso en Explorar.</p>`;
   if (p === 'relaciones') {
-    const r = doc.rel.find((x) => x.id === ui.rel && M.caja.has(x.a) && M.caja.has(x.b));
-    if (!r) return $t`<div>${cab}<div class="fila"><button data-a="enlazar">Relacionar «${esc(palabraDe(ui.sel.w))}» con otra palabra</button></div></div><p class="tenue">Una relación tiene dos vértices, que son palabras, y una arista, que es el vínculo. Tocá una arista del carril para cambiarla. Una palabra puede tener varias.</p>`;
-    const t = TIPOS[r.tipo], al = M.caja.get(r.a)[0] > M.caja.get(r.b)[0];
-    return $t`<div>${cab}<div class="fila"><span class="pal">${esc(palabraDe(r.a))}</span><span>${t.dir ? t.v : r.tipo === 'oposicion' ? $t('se opone a') : $t('se asemeja a')}</span><span class="pal">${esc(palabraDe(r.b))}</span>${t.dir ? $t('<button data-a="invertir">Invertir</button>') : ''}<button data-a="borrarel">Quitar relación</button></div>${t.dir ? `<p class="tenue">${al ? $t`En el texto aparece primero ${t.b} y después ${t.a}${r.tipo === 'causa' ? $t(': el lector encuentra lo que ocurrió antes de saber por qué') : ''}.` : $t`En el texto aparece primero ${t.a} y después ${t.b}.`}</p>` : ''}</div><div class="fila">${Object.entries(TIPOS).map(([k, q]) => `<button data-a="tipo" data-k="${k}" aria-pressed="${k === r.tipo}">${q.n}</button>`).join('')}${control('rel', { cero: false, rot: $t('Fuerza del vínculo') })}</div>`;
+    const r = M.rel.find((x) => x.id === ui.rel), como = $t('Para unir dos partes, trazá una flecha sobre el carril con el lápiz, el dedo o el mouse: desde donde empieza hasta donde llega. La medida de la columna dice si va de palabra a palabra, de verso a verso o de estrofa a estrofa.');
+    if (!r) return $t`<div>${cab}<div class="fila"><button data-a="enlazar">Relacionar «${esc(palabraDe(ui.sel.w))}» con otra palabra</button></div></div><p class="tenue">${como}</p>`;
+    const t = TIPOS[r.tipo], al = cajaDe(r.As)[0] > cajaDe(r.Bs)[0];
+    return $t`<div>${cab}<p>${esc(mayus(diceRel(r)))}.</p>${puntas(r)}${t.dir && r.tipo !== 'vinculo' ? `<p class="tenue">${al ? $t`En el texto aparece primero ${t.b} y después ${t.a}${r.tipo === 'causa' ? $t(': el lector encuentra lo que ocurrió antes de saber por qué') : ''}.` : $t`En el texto aparece primero ${t.a} y después ${t.b}.`}</p>` : ''}${control('rel', { cero: false, rot: $t('Fuerza del vínculo') })}</div><div>${arbolRel(r)}</div>`;
   }
   if (p === 'pausas') return $t`<div>${cab}</div><p class="tenue">Se lee sola, de la puntuación y del corte de verso. Cuanto más alta la marca, más larga la pausa: coma; punto y coma, dos puntos o raya; punto. La línea punteada es un corte sin pausa: el verso termina y la frase sigue (encabalgamiento). El bloque gris es el blanco de estrofa, que también se oye.</p>`;
   if (p === 'actantes') {
@@ -1126,7 +1212,7 @@ function grafo() {
 }
 
 /** La palabra elegida, marcada de arriba abajo: el mismo instante en todos los carriles. */
-function columna() { const b = !M.luz && M.caja.get(ui.sel.w); return b ? `<div class="columna" style="left:calc(var(--cab) + ${b[0]}px);width:${b[1] - b[0]}px"></div>` : ''; }
+function columna() { const b = !M.luz && cajaDe(unidadDe(ui.sel.w)); return b ? `<div class="columna" style="left:calc(var(--cab) + ${b[0]}px);width:${b[1] - b[0]}px"></div>` : ''; }
 /** Vela lo que la pregunta no ilumina, en todos los carriles a la vez. */
 function velos() {
   if (!M.luz) return '';
@@ -1191,14 +1277,15 @@ function panelFiguras() {
 // ---------- ventanita: qué es lo que toqué ----------
 
 let ficha = null, reciente = ''; // {p, w, l, i, s, k, t, x, y}: carril, palabra, verso, lo que se tocó y dónde
-const claveF = (f) => [f.p, f.w, f.l, f.i, f.s, f.k].join();
-const explicando = () => ui.explica && !enlace && !enFiguras() && !(ui.foco === 'explorar' && ui.ex.tab === 'caminos');
+const claveF = (f) => [f.p, f.w, f.l, f.i, f.s, f.k, f.u].join();
+const conMenu = () => !enlace && !enFiguras() && !(ui.foco === 'explorar' && ui.ex.tab === 'caminos'), explicando = () => ui.explica && conMenu();
 const versoCon = (w) => vivos().find((l) => palabrasDe(l).some((q) => q.id === w));
 /** Tocar otra vez lo mismo la cierra. */
 function abrirFicha(f, e) {
   if (f.w) f.l = versoCon(f.w)?.id;
   if (claveF(f) === reciente) { reciente = ''; return dibujar(); }
-  if (f.w) { elegir(f.l, f.w); } else if (f.l) elegir(f.l, palabrasDe(lineaDe(f.l)).some((q) => q.id === ui.sel.w) ? ui.sel.w : undefined);
+  if (f.p !== ficha?.p) famAbierta = ''; if (f.p === 'relaciones') ui.rel = f.i;
+  const U = f.u && deExtremos(f.u); if (U && versosDe(U, M.c.versos)?.length !== 1) elegirU(U); else if (f.w) { elegir(f.l, f.w); } else if (f.l) elegir(f.l, palabrasDe(lineaDe(f.l)).some((q) => q.id === ui.sel.w) ? ui.sel.w : undefined);
   let { clientX: x, clientY: y } = e; if (!x && !y) { const r = (e.target || document.activeElement).getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom; }
   if (!ui.grafo && ['palabra', 'verso'].includes(f.p)) y = document.querySelector('.pista.fija').getBoundingClientRect().bottom - 16; // debajo de las palabras, sin taparlas
   ficha = { ...f, x, y }; dibujar(); if (teclado) $('ficha').querySelector('button')?.focus();
@@ -1239,24 +1326,26 @@ function explica(f) {
     case 'energia': { const a = doc.busco[f.w], b = doc.oigo[f.w]; return a == null && b == null ? $t`${W}: todavía sin intensidad.` : `${W}: ${[a != null && $t`buscás intensidad ${sobre(a / 10)}`, b != null && $t`oís intensidad ${sobre(b / 10)}`].filter(Boolean).join('; ')}.${a != null && b != null ? ` ${Math.abs(a - b) < 10 ? $t('Coinciden.') : a > b ? $t('Al texto le falta fuerza ahí.') : $t('El texto tiene ahí más fuerza de la que buscabas.')}` : ''}`; }
     case 'relevancia': return doc.imp[f.w] == null ? $t`${W}: todavía sin marcar.` : $t`${W} importa: ${sobre(doc.imp[f.w])}.`;
     case 'isos': { const s = doc.isos.find((x) => x.id === f.i); return s ? $t`${W} pertenece al campo «${esc(s.nombre)}», junto con ${esc(yLista(Object.keys(doc.iso).filter((w) => w !== f.w && M.caja.has(w) && doc.iso[w].includes(s.id)).map(palabraDe))) || $t('ninguna otra todavía')}.` : SIGNOS.isos; }
-    case 'relaciones': { const r = doc.rel.find((x) => x.id === f.i); if (!r) return SIGNOS.relaciones; const t = TIPOS[r.tipo]; return `${esc(diceRel(r))}. ${t.dir ? $t`La primera es ${t.a}; la segunda, ${t.b}.` : r.tipo === 'oposicion' ? $t('Se enfrentan: cada una se entiende contra la otra.') : $t('Se parecen en algo, aunque nombren cosas distintas.')}`; }
+    case 'relaciones': { const r = M.rel.find((x) => x.id === f.i); if (!r) return SIGNOS.relaciones; const t = TIPOS[r.tipo]; return r.tipo === 'vinculo' ? $t`De ${esc(decirU(r.As))} a ${esc(decirU(r.Bs))}. ¿Qué las une?` : `${esc(mayus(diceRel(r)))}. ${t.dir ? $t`La primera es ${t.a}; la segunda, ${t.b}.` : `${mayus(t.d)}.`}`; }
+    case 'estructura': { const ws = f.u ? deExtremos(f.u) : palabrasDe(F.l).map((w) => w.id), x = FUNCION[funDe(ws).f], z = esc(mayus(decirU(ws))); return x ? $t`${z}: <b>${x.n.toLowerCase()}</b>. ${mayus(x.d)}. Por ejemplo: <em>${x.ej}</em>${x.par ? $t` Su par es ${FUNCION[x.par].n.toLowerCase()}.` : ''}` : $t`${z}: ¿qué hace en el poema?`; }
     case 'implicito': { const x = doc.inf.find((z) => z.id === f.i); return x ? `${IMPLICITO[x.tipo].n}: ${IMPLICITO[x.tipo].d}. ${x.t ? $t`Acá, «${esc(x.t)}».` : ''} ${IMPLICITO[x.tipo].prueba}` : SIGNOS.implicito; }
     case 'actantes': { const m = doc.micro.find((x) => x.id === f.i), k = m?.roles[f.w]; return k ? $t`En «${esc(m.nombre)}», ${W} es ${k}: ${VALOR.actantes[k]}.` : SIGNOS.actantes; }
     case 'perfil': { const v = POR_PALABRA.valencia.v.find((x) => x[0] === doc.val[f.w])?.[1].toLowerCase(), z = doc.oigo[f.w] ?? doc.busco[f.w]; return `${W}: ${[v ? $t`ánimo ${v.replace(/a$/, 'o')}` : $t('sin ánimo marcado'), z != null && $t`intensidad ${sobre(z / 10)}`, doc.imp[f.w] != null && $t`relevancia ${sobre(doc.imp[f.w])}`].filter(Boolean).join(', ')}.`; }
     default:
   }
   if (POR_PALABRA[p]) { const { campo, v } = POR_PALABRA[p], x = doc[campo][f.w], g = gradoPropio(campo, f.w); return x == null ? $t`${W} todavía no está marcada. Elegí cómo la oís:` : `${W}: <b>${v.find((z) => z[0] === x)[1].toLowerCase()}${g == null || x === '0' ? '' : `, ${sobre(g)}`}</b>. ${VALOR[p]?.[x] ? `${mayus(VALOR[p][x])}.` : ''}`; }
-  const crudo = { estructura: F.l.fun, tension: F.l.ten, actos: F.l.acto, intencion: F.l.mot, lector: F.l.lec?.e }[p], dicho = decirFirma(p, firmas(M.c, [p])[i][p]);
+  const crudo = { tension: F.l.ten, actos: F.l.acto, intencion: F.l.mot, lector: F.l.lec?.e }[p], dicho = decirFirma(p, firmas(M.c, [p])[i][p]);
   return `${n}: <b>${esc(dicho)}</b>.${crudo && VALOR[p]?.[crudo] ? ` ${mayus(VALOR[p][crudo])}.` : ''}`;
 }
 /** Lo que se sabe de una palabra, carril por carril. Cada renglón lleva a su explicación. */
 function fichaPalabra(f) {
-  const w = f.w, ir = (p, t, i) => `<li><button data-a="otraficha" data-p="${p}" ${i ? `data-i="${i}"` : ''}><b>${NOMBRES[p]}</b><span>${t}</span></button></li>`, pos = M.pos.get(w), k = nexo(palabraDe(w), doc.lengua), vis = ui.orden.filter((p) => POR_PALABRA[p]), li = [];
+  const w = f.w, ir = (p, t, i, u) => `<li><button data-a="otraficha" data-p="${p}" ${i ? `data-i="${i}"` : ''} ${u ? `data-u="${u}"` : ''}><b>${NOMBRES[p]}</b><span>${t}</span></button></li>`, pos = M.pos.get(w), k = nexo(palabraDe(w), doc.lengua), vis = ui.orden.filter((p) => POR_PALABRA[p]), li = [];
   if (pos?.por.length) li.push(ir('posicion', yLista(pos.por))); if (k) li.push(ir('nexos', NEXOS[k][0].toLowerCase()));
   for (const s of doc.isos) if (doc.iso[w]?.includes(s.id)) li.push(ir('isos', esc(s.nombre), s.id));
   for (const p of vis) { const { campo, v } = POR_PALABRA[p], x = doc[campo][w], g = gradoPropio(campo, w); if (x != null) li.push(ir(p, `${v.find((z) => z[0] === x)[1].toLowerCase()}${g == null || x === '0' ? '' : `, ${enEscala(g)}`}`)); }
   if (doc.imp[w] != null) li.push(ir('relevancia', enEscala(doc.imp[w]))); if (doc.busco[w] != null || doc.oigo[w] != null) li.push(ir('energia', [doc.busco[w] != null && $t`busco ${enEscala(doc.busco[w] / 10)}`, doc.oigo[w] != null && $t`oigo ${enEscala(doc.oigo[w] / 10)}`].filter(Boolean).join(', ')));
-  for (const r of doc.rel) if (r.a === w || r.b === w) li.push(ir('relaciones', esc(diceRel(r)), r.id));
+  for (const q of doc.funs) { const ws = abrirUnidad(q.u, M.c.versos, idsV()); if (ws.includes(w)) li.push(ir('estructura', `${FUNCION[q.f].n.toLowerCase()} (${esc(decirU(ws))})`, null, extremos(ws))); }
+  for (const r of M.rel) if (r.As.includes(w) || r.Bs.includes(w)) li.push(ir('relaciones', esc(diceRel(r)), r.id));
   const faltan = vis.filter((p) => doc[POR_PALABRA[p].campo][w] == null);
   return `<ul class="sabe">${li.join('')}</ul>${faltan.length ? $t`<p class="tenue">Sin marcar todavía. Tocá para elegir:</p><div class="chips">${faltan.map((p) => `<button data-a="otraficha" data-p="${p}">${NOMBRES[p]}</button>`).join('')}</div>` : ''}`;
 }
@@ -1264,15 +1353,16 @@ function fichaVerso(i) {
   const f = M.versos[i], uno = (p) => explica({ p, l: f.l.id, k: 'fin' });
   return `<p>${uno('metrica')}</p><p>${uno('rima')}</p><p>${uno('extension')}</p>${M.frases.sigue.includes(i) ? `<p>${uno('sintaxis')}</p>` : ''}`;
 }
+const opciones = (a, xs, act) => `<div class="chips elige">${xs.map(([k, n]) => `<button data-a="${a}" data-k="${k}" aria-pressed="${act === k}">${n}</button>`).join('')}</div>`;
 function dibujarFicha() {
-  const d = $('ficha'), f = ficha; if (!f || (f.w && !M.caja.has(f.w))) return f ? cerrarFicha() : undefined;
-  const i = M.versos.findIndex((q) => q.l.id === f.l), p = f.p, quien = f.w ? $t`«${esc(palabraDe(f.w))}», verso ${i + 1}` : i >= 0 ? $t`Verso ${i + 1}` : '', y0 = d.scrollTop, misma = d.dataset.clave === claveF(f);
+  const d = $('ficha'), f = ficha; if (!f || (f.w && !M.caja.has(f.w)) || (f.p === 'relaciones' && !M.rel.some((r) => r.id === f.i)) || (f.u && !deExtremos(f.u).length)) return f ? cerrarFicha() : undefined;
+  const i = M.versos.findIndex((q) => q.l.id === f.l), p = f.p, ancha = f.w && POR_PALABRA[p] && porUnidad(POR_PALABRA[p].campo) && unidadDe(f.w).length > 1, quien = f.u ? '' : ancha ? esc(mayus(decirU(unidadDe(f.w)))) : f.w ? $t`«${esc(palabraDe(f.w))}», verso ${i + 1}` : i >= 0 ? $t`Verso ${i + 1}` : '', y0 = d.scrollTop, misma = d.dataset.clave === claveF(f);
   let c;
   if (p === 'palabra') c = fichaPalabra(f); else if (p === 'verso') c = fichaVerso(i);
   else {
     const { campo, v } = POR_PALABRA[p] || {}, x = campo && doc[campo][f.w];
-    const elige = campo && f.w ? valores(p, v, x, { a: 'fijar', w: f.w }) + control(campo, { cero: !!(ESCALONES[campo] || POLOS[campo]), listo: !!ESCALONES[campo] || (x != null && x !== '0') }) : p === 'relevancia' && f.w ? control('imp') : p === 'isos' && f.i ? $t`<div class="fila"><button data-a="sincampo" data-w="${f.w}" data-i="${f.i}">Quitar de este campo</button></div>` : '';
-    c = $t`<p class="dice">${explica(f)}</p>${elige}<p class="lee"><b>Cómo se lee.</b> ${SIGNOS[p]}</p><p class="lee">${PREGUNTA[p][leyendo() ? 0 : 1]}</p>${TEORIA[p] ? $t`<p class="tenue">En teoría se llama <b>${TEORIA[p][0]}</b>: ${TEORIA[p][1]}.</p>` : ''}`;
+    const elige = campo && f.w ? valores(p, v, x, { a: 'fijar', w: f.w }) + control(campo, { cero: !!(ESCALONES[campo] || POLOS[campo]), listo: !!ESCALONES[campo] || (x != null && x !== '0') }) : p === 'estructura' ? ((ws) => arbolFun(ws) + control('fun', { cero: false, listo: !!funDe(ws).f }))(unidadFun()) : p === 'relaciones' ? ((v) => arbolRel(v) + puntas(v) + control('rel', { cero: false, rot: $t('Fuerza del vínculo') }))(M.rel.find((x) => x.id === f.i)) : p === 'tension' ? valores(p, TENSION, M.versos[i].l.ten, { a: 'deverso' }) + control('l.ten', { listo: !!M.versos[i].l.ten && M.versos[i].l.ten !== 'igual' }) : p === 'intencion' ? opciones('mot', INTENCIONES, M.versos[i].l.mot) : p === 'actos' ? opciones('acto', ACTOS, M.versos[i].l.acto) : p === 'enunciacion' ? opciones('voz', VOCES, M.versos[i].l.voz) : p === 'relevancia' && f.w ? control('imp') : p === 'isos' && f.i ? $t`<div class="fila"><button data-a="sincampo" data-w="${f.w}" data-i="${f.i}">Quitar de este campo</button></div>` : '';
+    c = `<p class="dice">${explica(f)}</p>${elige}`; if (ui.explica) c += $t`<p class="lee"><b>Cómo se lee.</b> ${SIGNOS[p]}</p><p class="lee">${PREGUNTA[p][leyendo() ? 0 : 1]}</p>${TEORIA[p] ? $t`<p class="tenue">En teoría se llama <b>${TEORIA[p][0]}</b>: ${TEORIA[p][1]}.</p>` : ''}`;
   }
   const volver = p !== 'palabra' && f.w ? $t('<button data-a="otraficha" data-p="palabra">Todo sobre la palabra</button>') : '', abrir = NOMBRES[p] ? $t`<button data-a="vercarril" data-p="${p}">Abrir el carril</button>` : '', fig = p === 'extension' ? $t('<button data-a="figuras">Figuras del margen</button>') : '';
   d.innerHTML = $t`<header><div><b>${NOMBRES[p] || quien}</b>${NOMBRES[p] && quien ? `<small>${quien}</small>` : ''}</div><button data-a="sinficha" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${c}<div class="fila">${volver}${abrir}${fig}</div>`;
@@ -1378,6 +1468,7 @@ function avisar(t, queda) { (document.querySelector('dialog[open]') || document.
 // ---------- acciones ----------
 
 const alternar = (w, s, on) => { const a = new Set(doc.iso[w] || []); (on ?? !a.has(s)) ? a.add(s) : a.delete(s); if (a.size) doc.iso[w] = [...a]; else delete doc.iso[w]; };
+const alternarU = (w, s) => { const on = !doc.iso[w]?.includes(s); for (const x of cada(w, 'iso')) alternar(x, s, on); };
 const correr = (p, d) => { if (!plana().includes(p)) reordenar((l) => [p, ...l]); moverCarril(p, (l) => correrEn(l, p, d)); };
 /** Trae q al lado de p y abre lo que pasa entre los dos. */
 const juntar = (p, q) => { if (!plana().includes(p)) reordenar((l) => [p, ...l]); ui.par = [p, q]; ui.foco = 'union'; ui.panel = true; ui.uniones = true; ui.grafo = false; moverCarril(p, (l) => traerJunto(l, p, q)); document.querySelector(`.pista[data-pista="${p}"]`)?.scrollIntoView({ block: 'nearest' }); };
@@ -1388,7 +1479,8 @@ function moverVerso(d) {
 }
 const ACC = {
   sumar: (d) => { ui.orden = TODAS.filter((p) => p === d.p || ui.orden.includes(p)); ui.cerradas = ui.cerradas.filter((g) => g !== capaDe(d.p)[0]); ui.foco = d.p; ui.panel = true; },
-  deverso: (d) => cambiar(() => { const l = lineaDe(ui.sel.l), k = d.p === 'tension' ? 'ten' : 'fun'; l[k] = l[k] === d.k ? null : d.k; if (l.gra) delete l.gra[k]; }),
+  deverso: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.ten = l.ten === d.k ? null : d.k; if (l.gra) delete l.gra.ten; }),
+  funcion: (d) => cambiar(() => ponerFun(deExtremos(d.u), d.k)),
   sangria: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.sang = Math.max(0, (l.sang || 0) + +d.n); }),
   verpagina: () => { if (ui.grafo === 'pagina') ui.grafo = false; else if (angosta()) ui.grafo = 'pagina'; else ui.pagina = !ui.pagina; },
   ampliar: () => { ui.grafo = ui.grafo === 'pagina' ? false : 'pagina'; if (['comparar', 'perfil'].includes(ui.foco)) ui.foco = null; $('mesa').scrollTo(0, 0); },
@@ -1420,7 +1512,7 @@ const ACC = {
   otrocamino: () => { ui.ex.a = ui.ex.b = null; },
   cruce: (d) => { ui.foco = 'explorar'; ui.panel = true; ui.ex.tab = 'cruces'; ui.ex.marca = `v${d.n}`; },
   sacar: (d) => { const m = miMesa(); if (m) { m.ps = m.ps.filter((x) => x !== d.p); if (ui.solo === d.p) ui.solo = null; ui.foco = null; return avisar($t('Carril apartado de este orden. Sus marcas se conservan.')); } ui.orden = ui.orden.filter((x) => x !== d.p); if (ui.solo === d.p) ui.solo = null; ui.foco = null; avisar($t('Carril quitado de la vista. Sus marcas se conservan.')); },
-  ciclo: (d) => cambiar(() => { const { campo, v } = POR_PALABRA[d.p], i = v.findIndex((q) => q[0] === doc[campo][d.w]) + 1; sinGrado(doc, campo, d.w); if (i < v.length) doc[campo][d.w] = v[i][0]; else delete doc[campo][d.w]; if (campo === 'fori') sinDestino(d.w); }),
+  ciclo: (d) => cambiar(() => { const { campo, v } = POR_PALABRA[d.p], i = v.findIndex((q) => q[0] === doc[campo][d.w]) + 1; for (const w of cada(d.w, campo)) { sinGrado(doc, campo, w); if (i < v.length) doc[campo][w] = v[i][0]; else delete doc[campo][w]; } if (campo === 'fori') sinDestino(d.w); }),
   apuntar: () => { enlace = ui.sel.w; enlaceFori = true; avisar($t`Tocá la palabra a la que «${palabraDe(enlace)}» empuja. Si está después, anticipa; si está antes, retoma.`, true); },
   soltar: () => cambiar(() => sinDestino(ui.sel.w)),
   esp: (d) => cambiar(() => { if (doc.esp[d.w] === d.k) delete doc.esp[d.w]; else doc.esp[d.w] = d.k; }),
@@ -1443,7 +1535,7 @@ const ACC = {
   },
   capa: (d) => { const c = ui.cerradas.includes(d.k); ui.cerradas = c ? ui.cerradas.filter((g) => g !== d.k) : [...ui.cerradas, d.k]; if (!c && capaDe(ui.foco)?.[0] === d.k) ui.foco = null; },
   abrir: (d) => { ui.abiertas = ui.abiertas.includes(d.p) ? ui.abiertas.filter((x) => x !== d.p) : [...ui.abiertas, d.p]; },
-  fijar: (d) => cambiar(() => { const { campo } = POR_PALABRA[d.p]; sinGrado(doc, campo, d.w); if (doc[campo][d.w] === d.k) delete doc[campo][d.w]; else doc[campo][d.w] = d.k; if (campo === 'fori') sinDestino(d.w); }),
+  fijar: (d) => cambiar(() => { const { campo } = POR_PALABRA[d.p], saca = doc[campo][d.w] === d.k; for (const w of cada(d.w, campo)) { sinGrado(doc, campo, w); if (saca) delete doc[campo][w]; else doc[campo][w] = d.k; } if (campo === 'fori') sinDestino(d.w); }),
   acto: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.acto = l.acto === d.k ? null : d.k; }),
   micro: (d) => { ui.foco = 'actantes'; ui.micro = d.i; ui.panel = true; },
   masmicro: () => { cambiar(() => { const m = { id: id(), nombre: $t`microrrelato ${doc.micro.length + 1}`, roles: {} }; doc.micro.push(m); ui.foco = 'actantes'; ui.micro = m.id; ui.panel = true; }); setTimeout(() => { $('microNombre')?.focus(); $('microNombre')?.select(); }); },
@@ -1462,7 +1554,7 @@ const ACC = {
   enlazar: () => { enlace = ui.sel.w; enlaceFori = false; avisar($t`Tocá la palabra que se relaciona con «${palabraDe(enlace)}».`, true); },
   rel: (d) => { ui.foco = 'relaciones'; ui.rel = d.i; ui.panel = true; },
   tipo: (d) => cambiar(() => { doc.rel.find((r) => r.id === ui.rel).tipo = d.k; }),
-  invertir: () => cambiar(() => { const r = doc.rel.find((x) => x.id === ui.rel); [r.a, r.b] = [r.b, r.a]; }),
+  invertir: () => cambiar(() => { const r = doc.rel.find((x) => x.id === ui.rel); [r.a, r.b] = [r.b, r.a]; const { ua, ub } = r; delete r.ua; delete r.ub; if (ub) r.ua = ub; if (ua) r.ub = ua; }),
   borrarel: () => cambiar(() => { doc.rel = doc.rel.filter((r) => r.id !== ui.rel); ui.rel = null; }),
   histverso: (d) => { elegir(d.i); ui.foco = 'historia'; ui.panel = true; }, vozverso: (d) => { elegir(d.i); ui.foco = 'enunciacion'; ui.panel = true; },
   momento: (d) => cambiar(() => {
@@ -1478,7 +1570,7 @@ const ACC = {
   otra: () => { cambiar(() => { const l = lineaDe(ui.sel.l); l.va.push(copia(palabrasDe(l))); l.act = l.va.length - 1; }); $('campo').focus(); },
   tonica: () => cambiar(() => { const f = M.versos.find((x) => x.l.id === ui.sel.l); doc.tonica[ui.sel.w] = !f.v.sil.some((s) => s.datos.some((d) => d.w === ui.sel.w && d.fuerte)); }),
   union: () => cambiar(() => { const f = M.versos.find((x) => x.l.id === ui.sel.l); doc.union[ui.sel.w] = !f.v.juntas[ui.sel.w]; }),
-  marca: (d) => cambiar(() => alternar(ui.sel.w, d.i)),
+  marca: (d) => cambiar(() => alternarU(ui.sel.w, d.i)),
   sinenergia: () => cambiar(() => { delete doc.busco[ui.sel.w]; delete doc.oigo[ui.sel.w]; }),
   nueva: () => {
     cambiar(() => {
@@ -1494,7 +1586,7 @@ const ACC = {
   glosas: () => { ui.explica = !ui.explica; if (!ui.explica) cerrarFicha(); avisar(ui.explica ? $t('Tocá una palabra o un signo y una ventanita lo explica.') : $t('Sin ventanitas: tocar una casilla la marca directamente.')); },
   sinficha: () => cerrarFicha(),
   vercarril: (d) => { cerrarFicha(); ui.foco = d.p; ui.panel = true; ui.grafo = false; if (!ui.orden.includes(d.p)) ACC.sumar(d); setTimeout(() => document.querySelector(`.pista[data-pista="${d.p}"]`)?.scrollIntoView({ block: 'nearest', behavior: QUIETO.matches ? 'auto' : 'smooth' })); },
-  otraficha: (d) => { ficha = { ...ficha, p: d.p, i: d.i, k: null, s: null, t: null }; },
+  otraficha: (d) => { if (d.p === 'relaciones') ui.rel = d.i; ficha = { ...ficha, p: d.p, i: d.i, u: d.u, k: null, s: null, t: null }; },
   sincampo: (d) => { cambiar(() => alternar(d.w, d.i, false)); cerrarFicha(); },
   figuras: () => { ui.foco = 'explorar'; ui.ex.tab = 'figuras'; ui.panel = true; if (!indices(ui.fig.vs).length) ui.fig.vs = versosDeEstrofa(vivos().indexOf(lineaDe(ui.sel.l))).slice(0, 4); },
   figv: (d) => { const vs = new Set(indices(ui.fig.vs).map((i) => M.versos[i].l.id)); vs.has(d.i) ? vs.delete(d.i) : vs.add(d.i); ui.fig.vs = M.versos.map((f) => f.l.id).filter((x) => vs.has(x)); ui.fig.propia = null; },
@@ -1524,6 +1616,7 @@ $('pistas').addEventListener('change', (e) => {
   if (t.id === 'orden') { ui.mesa = t.value || null; if (ui.foco === 'union' || !ui.mesa) ui.foco = null; if (!ui.mesa) ui.orden = TODAS.filter((p) => ui.orden.includes(p)); dibujar(); $('mesa').scrollTop = 0; return; }
   if (t.id === 'traer') { const p = t.value, j = plana().includes(ui.foco) ? ui.foco : null; if (!p) return; reordenar((l) => (j ? traerJunto(l, j, p) : [p, ...l])); dibujar(); return document.querySelector(`.pista[data-pista="${p}"]`)?.scrollIntoView({ block: 'nearest' }); }
   if (t.id === 'mesaNombre') { miMesa().nombre = t.value.trim() || $t('Mi orden'); return dibujar(); }
+  if (t.id === 'medida') { if (!t.value) return; ui.medida = t.value; ui.tramo = null; dibujar(); alMenu($('medida')); return avisar({ palabra: $t('La columna mide una palabra.'), grupo: $t('La columna mide un grupo de palabras. Lo que marques vale para todo el grupo.'), frase: $t('La columna mide una frase, de punto a punto. Lo que marques vale para toda la frase.'), verso: $t('La columna mide un verso. Lo que marques vale para todo el verso.'), estrofa: $t('La columna mide una estrofa. Lo que marques vale para toda la estrofa.') }[t.value]); }
   if (e.target.id !== 'nivel' || !e.target.value) return;
   const n = NIVELES.find(([k]) => k === e.target.value); ui.mesa = null; ui.orden = n[2].slice(); ui.cerradas = n[0] === 'inicial' ? [] : GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Musicalidad', 'Página'].includes(g));
   if (ui.foco && NOMBRES[ui.foco] && !ui.orden.includes(ui.foco)) ui.foco = null; if (!ui.orden.includes(ui.solo)) ui.solo = null;
@@ -1537,6 +1630,13 @@ function signoEn(x, y) {
   return null;
 }
 /** Con las glosas encendidas, tocar una palabra o un signo abre su ventanita. Va antes que los demás clics. */
+/** En estos carriles, tocar un bloque abre ahí mismo su menú, con las glosas encendidas o apagadas. */
+const CON_MENU = new Set(['estructura', 'tension', 'intencion', 'actos', 'enunciacion']);
+$('pistas').addEventListener('click', (e) => {
+  const b = e.target.closest('.bloque'), rel = e.target.closest('.rel'), p = e.target.closest('.pista[data-pista]')?.dataset.pista;
+  if (ui.grafo || !conMenu() || !(rel || (b && CON_MENU.has(p)))) return;
+  e.stopImmediatePropagation(); abrirFicha(rel ? { p: 'relaciones', i: rel.dataset.i } : { p, l: b.dataset.i, ...(p === 'estructura' ? { u: b.dataset.u } : {}) }, e);
+}, true);
 $('pistas').addEventListener('click', (e) => {
   if (!explicando() || ui.grafo === 'pagina' || ui.grafo === 'comparar' || (ui.trazo && e.target.closest('.traza .carril'))) return;
   const t = e.target, q = (s) => t.closest(s), d = (x) => x.dataset, para = () => e.stopPropagation(), luego = (f) => setTimeout(() => abrirFicha(f, e)), cas = q('.cas, .subc');
@@ -1571,7 +1671,7 @@ $('pistas').addEventListener('click', (e) => {
   const I = e.target.closest('.imp');
   if (I) {
     const alto = Math.max(0, Math.min(10, Math.round((110 - (e.clientY - I.getBoundingClientRect().top)) / 9))), n = celdas(ui.escala)[lugarDe(alto, ui.escala)], w = I.dataset.w;
-    return cambiar(() => { ui.sel = { l: vivos().find((x) => palabrasDe(x).some((q) => q.id === w)).id, w }; if (doc.imp[w] != null && lugarDe(doc.imp[w], ui.escala) === lugarDe(n, ui.escala)) delete doc.imp[w]; else doc.imp[w] = n; });
+    return cambiar(() => { elegir(versoCon(w).id, w); const saca = doc.imp[w] != null && lugarDe(doc.imp[w], ui.escala) === lugarDe(n, ui.escala); for (const x of cada(w, 'imp')) if (saca) delete doc.imp[x]; else doc.imp[x] = n; });
   }
   const celda = e.target.closest('.celda');
   if (celda) { ui.cmp.a = +celda.dataset.i; ui.cmp.b = +celda.dataset.j; return dibujar(); }
@@ -1591,7 +1691,7 @@ $('pistas').addEventListener('click', (e) => {
       enlaceFori = false; ui.foco = null;
       return cambiar(() => { sinDestino(a); doc.foria[a] = b; doc.fori[a] = M.caja.get(b)[0] > M.caja.get(a)[0] ? 'ad' : 'at'; });
     }
-    cambiar(() => { const r = { id: id(), a, b, tipo: 'causa' }; doc.rel.push(r); ui.rel = r.id; ui.foco = 'relaciones'; });
+    cambiar(() => { const r = { id: id(), a, b, tipo: 'vinculo' }; doc.rel.push(r); ui.rel = r.id; ui.foco = 'relaciones'; });
     return;
   }
   if (enFiguras()) { ACC.figv({ i: s.dataset.l }); return dibujar(); }
@@ -1600,7 +1700,7 @@ $('pistas').addEventListener('click', (e) => {
     return dibujar();
   }
   if (!['estructura', 'tension', 'extension', 'historia', 'enunciacion', 'transiciones', 'intencion', 'lector', 'actos', 'fluidez', 'union'].includes(ui.foco)) ui.foco = null; // esas se marcan verso por verso
-  ui.panel = true; elegir(s.dataset.l, s.dataset.w); dibujar();
+  ui.panel = true; ui.tramo = null; elegir(s.dataset.l, s.dataset.w); dibujar();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && enlace) { enlace = null; avisar(''); dibujar(); }
@@ -1609,7 +1709,7 @@ document.addEventListener('keydown', (e) => {
   if (e.target.classList?.contains('s') && /^Arrow(Left|Right)$/.test(e.key)) {
     e.preventDefault();
     const t = M.versos.flatMap((f) => palabrasDe(f.l).map((w) => [f.l.id, w.id])), n = t[t.findIndex((x) => x[1] === ui.sel.w) + (e.key === 'ArrowRight' ? 1 : -1)];
-    if (n) { elegir(...n); dibujar(); traer(n[0]); }
+    if (n) { ui.tramo = null; elegir(...n); dibujar(); traer(n[0]); }
   }
 });
 
@@ -1633,7 +1733,7 @@ $('panel').addEventListener('input', (e) => {
     // las pestañas de variantes aparecen al salir del campo
   } else if (t.dataset.campo) {
     const k = t.dataset.campo, w = ui.sel.w, i = t.id;
-    cambiar(() => { sinGrado(doc, k, w); if (t.value === '') delete doc[k][w]; else doc[k][w] = k === 'imp' ? +t.value : t.value; if (k === 'fori') sinDestino(w); }); alMenu($(i));
+    cambiar(() => { for (const x of cada(w, k)) { sinGrado(doc, k, x); if (t.value === '') delete doc[k][x]; else doc[k][x] = k === 'imp' ? +t.value : t.value; } if (k === 'fori') sinDestino(w); }); alMenu($(i));
   } else if (t.id === 'figTol') { ui.fig.tol = t.value; ui.fig.propia = null; dibujar(); alMenu($('figTol')); } else if (t.id === 'figPropia') { ui.fig.propia = t.value || null; const q = doc.figs.find((x) => x.vs.join() === ui.fig.vs.join()); if (q) cambiar(() => { q.k = ui.fig.propia; }); else dibujar(); alMenu($('figPropia')); }
   else if (t.id === 'juntoA') { if (t.value) { juntar(t.dataset.p, t.value); dibujar(); } }
   else if (['ejeX', 'ejeY', 'pfDonde', 'pfQue'].includes(t.id)) { ui[t.id] = t.value; const i = t.id; dibujar(); alMenu($(i)); }
@@ -1669,16 +1769,17 @@ function valorEn(e) {
   const palabra = (campo, w, x = {}) => {
     const v = POR_PALABRA[p]?.v, nom = (k) => v.find((z) => z[0] === k)[1], s = escalera(campo, m), polo = s[0] != null, suelto = !['imp', 'busco', 'oigo'].includes(campo) && !polo && !ESCALONES[campo] && !ORDEN[campo];
     if (suelto && doc[campo][w] == null) return null; // falta decir qué es: no hay cuánto
-    doc.gra[campo] ||= {}; const vuelve = [quita(doc[campo], w), quita(doc.gra[campo], w), ...(campo === 'fori' ? [quita(doc.foria, w), quita(doc.esp, w)] : [])];
-    return hecho({ w, l: versoCon(w)?.id, s, i: peldaño(doc, campo, w, m), n: palabraDe(w), ...(suelto ? { sub: nom(doc[campo][w]), sin: $t('sin grado') } : {}),
+    doc.gra[campo] ||= {}; const ws = cada(w, campo), vuelve = [...ws.flatMap((x) => [quita(doc[campo], x), quita(doc.gra[campo], x)]), ...(campo === 'fori' ? [quita(doc.foria, w), quita(doc.esp, w)] : [])];
+    return hecho({ w, l: versoCon(w)?.id, s, i: peldaño(doc, campo, w, m), n: ws.length > 1 ? mayus(decirU(unidadDe(w))) : palabraDe(w), ...(suelto ? { sub: nom(doc[campo][w]), sin: $t('sin grado') } : {}),
       dice: (r) => (typeof r === 'string' ? nom(r) : polo ? (r ? `${nom(POLOS[campo][r > 0 ? 1 : 0])}, ${enEscala(Math.abs(r))}` : nom('0')) : ESCALONES[campo] ? `${nom(ESCALONES[campo][Math.max(1, pasoDe(r)) - 1])}, ${enEscala(r)}` : enEscala(r)),
-      pone: (r) => { const era = doc[campo][w]; subirA(doc, campo, w, r); if (campo === 'fori' && era !== doc.fori[w]) sinDestino(w); }, vuelve: () => vuelve.forEach((f) => f()), ...x });
+      pone: (r) => { const era = doc[campo][w]; for (const x of ws) subirA(doc, campo, x, r); if (campo === 'fori' && era !== doc.fori[w]) sinDestino(w); }, vuelve: () => vuelve.forEach((f) => f()), ...x });
   };
   const cas = q('.cas'); if (cas) return palabra(POR_PALABRA[p].campo, cas.dataset.w); const imp = q('.imp'); if (imp) return palabra('imp', imp.dataset.w);
   const sub = q('.subc.on'); if (sub) { // carril abierto: la palabra va de un renglón a otro
-    const { campo, v } = POR_PALABRA[p], w = sub.dataset.w, s = v.map((x) => x[0]).reverse(); return palabra(campo, w, { s, i: s.indexOf(sub.dataset.k), px: 50, lleva: sub, sub: NOMBRES[p], dice: (r) => v.find((z) => z[0] === r)[1], pone: (r) => { sinGrado(doc, campo, w); doc[campo][w] = r; if (campo === 'fori') sinDestino(w); } });
+    const { campo, v } = POR_PALABRA[p], w = sub.dataset.w, s = v.map((x) => x[0]).reverse(); return palabra(campo, w, { s, i: s.indexOf(sub.dataset.k), px: 50, lleva: sub, sub: NOMBRES[p], dice: (r) => v.find((z) => z[0] === r)[1], pone: (r) => { for (const x of cada(w, campo)) { sinGrado(doc, campo, x); doc[campo][x] = r; } if (campo === 'fori') sinDestino(w); } });
   }
   const rol = q('.rolc'); if (rol) { const x = doc.micro.find((z) => z.id === rol.dataset.i), w = rol.dataset.w; if (!x?.roles[w]) return null; const g = (x.gra ||= {}), s = [null, ...celdas(m)]; return hecho({ w, l: versoCon(w)?.id, s, i: lugarEn(s, g[w], m), n: palabraDe(w), sub: papel(x.roles[w]), sin: $t('sin grado'), pone: (r) => { if (r == null) delete g[w]; else g[w] = r; }, vuelve: quita(g, w) }); }
+  const uf = q('.bloque[data-q]'); if (uf) { const x = doc.funs.find((z) => z.id === uf.dataset.q), s = [null, ...celdas(m)]; return hecho({ s, i: lugarEn(s, x.g, m), n: mayus(decirU(deExtremos(uf.dataset.u))), sub: FUNCION[x.f].n, sin: $t('sin grado'), pone: (r) => { if (r == null) delete x.g; else x.g = r; }, vuelve: quita(x, 'g') }); }
   const bl = q('.bloque'), l = bl && lineaDe(bl.dataset.i); if (l && (p === 'tension' || (GRADO_VERSO[p] && !bl.matches('.vacio')))) {
     const ten = p === 'tension', k = ten ? 'ten' : GRADO_VERSO[p], g = (l.gra ||= {}), s = ten ? escalera('val', m) : [null, ...celdas(m)], v1 = quita(g, k), v2 = quita(l, 'ten');
     return hecho({ l: l.id, w: palabrasDe(l)[0]?.id, s, i: lugarEn(s, ten ? leerCapa('tension', l.id) : g[k], m), n: $t`Verso ${vivos().indexOf(l) + 1}`, sin: $t('sin grado'), dice: ten ? (r) => diceCapa('tension', r) : enEscala, pone: (r) => { if (ten) fijarCapa('tension', l.id, null, r); else if (r == null) delete g[k]; else g[k] = r; }, vuelve: () => { v1(); v2(); } });
@@ -1693,6 +1794,10 @@ function valorEn(e) {
 function repintar(z) {
   if (z.lleva) { z.lleva.style.translate = `0 ${(z.i - z.va) * z.px}px`; z.lleva.style.zIndex = 2; return; }
   const c = document.querySelector(`.pista[data-pista="${z.p}"] > .carril`), t = document.createElement('div'); t.innerHTML = lateral[z.p]().html;
+  if (c.children.length - !!c.querySelector(':scope > .previa') !== t.children.length) { // una unidad mezclada pasó a ser una sola celda: se muestra encima, sin rehacer lo que está bajo el dedo
+    c.querySelector(':scope > .previa')?.remove(); c.classList.add('mezcla'); t.className = 'previa'; c.append(t); return;
+  }
+  c.querySelector(':scope > .previa')?.remove(); c.classList.remove('mezcla');
   [...c.children].forEach((a, k) => { const b = t.children[k]; if (!b) return; if (a.tagName === 'svg') a.innerHTML = b.innerHTML; else if (a.matches('.bloque') || a.dataset.w === z.w) { a.className = b.className; a.style.cssText = b.style.cssText; if (b.dataset.v != null) a.dataset.v = b.dataset.v; a.innerHTML = b.innerHTML; a.classList.add('enmarcha'); } });
 }
 /** La escalera al lado del dedo: el peldaño de partida queda a la altura del toque. */
@@ -1719,6 +1824,66 @@ function soltarValor(si) {
 }
 window.addEventListener('pointerup', (e) => { if (e.pointerId === valor?.id) soltarValor(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === valor?.id) soltarValor(false); });
 
+// ---------- trazar una flecha ----------
+// En Relaciones el carril es para dibujar: se apoya donde empieza la relación y se suelta donde llega, hacia adelante o hacia atrás.
+// Con el dedo, de costado traza y en vertical recorre; con lápiz o mouse traza en cualquier dirección. Al soltar se elige el nombre.
+let trazada = null;
+/** La unidad que está en esa altura de la línea, o la más cercana. */
+function unidadEn(x) { const r = document.querySelector('.pista.fija > .carril').getBoundingClientRect(), z = x - r.left, lejos = (ws) => { const [a, b] = cajaDe(ws); return Math.max(a - z, z - b, 0); }; return M.uni.reduce((m, g) => (lejos(g) < lejos(m) ? g : m)); }
+$('pistas').addEventListener('pointerdown', (e) => {
+  const c = e.target.closest('.relaciones > .carril'); if (!c || trazada || e.button || !e.isPrimary || ui.grafo || !conMenu()) return;
+  trazada = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, de: unidadEn(e.clientX), dedo: e.pointerType === 'touch', c };
+});
+function verFlecha() {
+  const z = trazada, r = z.c.getBoundingClientRect(), [a, b] = cajaDe(z.de), s = Math.sign(z.x - r.left - (a + b) / 2) || 1, x0 = z.de.length > 1 ? (s > 0 ? b : a) : (a + b) / 2, y0 = z.c.offsetHeight - 22, x1 = z.x - r.left, y1 = Math.max(6, Math.min(z.c.offsetHeight - 4, z.y - r.top));
+  z.a = unidadEn(z.x); const suya = z.a === z.de; if (z.va !== z.a) { if (z.va) navigator.vibrate?.(4); z.va = z.a; }
+  const ang = Math.atan2(y1 - y0, x1 - x0), p = (d) => `${x1 - 13 * Math.cos(ang + d)} ${y1 - 13 * Math.sin(ang + d)}`;
+  z.svg.innerHTML = `<path d="M${x0} ${y0}L${x1} ${y1}M${p(0.5)}L${x1} ${y1}L${p(-0.5)}"/><circle cx="${x0}" cy="${y0}" r="5"/>`;
+  z.bandas.forEach((d, i) => { const [m, n] = cajaDe(i ? z.a : z.de); d.style.left = `calc(var(--cab) + ${m}px)`; d.style.width = `${n - m}px`; d.hidden = i && suya; });
+}
+function orillar() { // cerca del borde, la mesa corre sola: así se llega a un verso que no está a la vista
+  if (!trazada?.anda) return; const m = $('mesa'), b = m.getBoundingClientRect(), cab = m.querySelector('.cab').offsetWidth, a = b.left + cab + 36, z = b.right - 36, v = trazada.x < a ? trazada.x - a : trazada.x > z ? trazada.x - z : 0;
+  if (v) { m.scrollLeft += Math.max(-14, Math.min(14, v / 3)); verFlecha(); } requestAnimationFrame(orillar);
+}
+window.addEventListener('pointermove', (e) => {
+  const z = trazada; if (!z || e.pointerId !== z.id) return; z.x = e.clientX; z.y = e.clientY;
+  if (!z.anda) {
+    const dx = Math.abs(z.x - z.x0), dy = Math.abs(z.y - z.y0); if (Math.hypot(dx, dy) < 6) return; if (z.dedo && dy > dx) { trazada = null; return; }
+    z.anda = true; pan = null; gesto = null; sinClic = true; cerrarFicha(); dejar(); try { $('mesa').setPointerCapture(z.id); } catch { /* el puntero ya no está */ }
+    document.body.classList.add('trazando'); z.c.insertAdjacentHTML('beforeend', '<svg class="trazo" width="100%" height="100%"></svg>'); z.svg = z.c.lastElementChild;
+    z.bandas = [0, 1].map(() => $('pistas').appendChild(Object.assign(document.createElement('div'), { className: 'columna banda' }))); requestAnimationFrame(orillar);
+  }
+  verFlecha();
+});
+function soltarFlecha(si) {
+  const z = trazada; trazada = null; if (!z?.anda) return; setTimeout(() => { sinClic = false; }, 60); document.body.classList.remove('trazando');
+  if (!si || z.a === z.de) { dibujar(); if (si) avisar($t('Para unir, llevá la flecha hasta otra parte. Si querés unir versos o estrofas, cambiá la medida de la columna.')); return; }
+  const r = { id: id(), tipo: 'vinculo' }; ponerPunta(r, 'a', z.de); ponerPunta(r, 'b', z.a); cambiar(() => { doc.rel.push(r); ui.rel = r.id; });
+  abrirFicha({ p: 'relaciones', i: r.id }, { clientX: z.x, clientY: z.y });
+}
+window.addEventListener('pointerup', (e) => { if (e.pointerId === trazada?.id) soltarFlecha(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === trazada?.id) soltarFlecha(false); });
+
+// ---------- estirar la columna ----------
+// Los dos bordes de la columna se llevan de palabra en palabra: así se elige cualquier grupo, también a través de los versos.
+let estira = null;
+$('pistas').addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('.tirador'); if (!t || e.button || !e.isPrimary) return; e.stopPropagation(); e.preventDefault();
+  const u = unidadDe(ui.sel.w); estira = { id: e.pointerId, x0: e.clientX, fija: t.dataset.t === '1' ? u[0] : u.at(-1), era: ui.tramo }; cancelAnimationFrame(inercia); pan = null;
+}, true);
+window.addEventListener('pointermove', (e) => {
+  const z = estira; if (!z || e.pointerId !== z.id) return; if (!z.anda) { if (Math.abs(e.clientX - z.x0) < 5) return; z.anda = true; sinClic = true; cerrarFicha(); try { $('mesa').setPointerCapture(z.id); } catch { /* el puntero ya no está */ } }
+  const x = e.clientX - document.querySelector('.pista.fija > .carril').getBoundingClientRect().left, lejos = ([a, b]) => Math.max(a - x, x - b, 0), w = [...M.caja].reduce((m, q) => (lejos(q[1]) < lejos(m[1]) ? q : m))[0];
+  if (w === z.w) return; z.w = w; const ws = entre(M.c.versos, z.fija, w); ui.tramo = ws; if (!ws.includes(ui.sel.w)) ui.sel = { l: versoCon(z.fija).id, w: z.fija };
+  navigator.vibrate?.(4); M.uni = partir(M.c.versos, ui.medida, doc.lengua, ws); // mientras dura, solo se mueve la columna
+  const [a, b] = cajaDe(ws); const c = document.querySelector('.columna'); if (c) { c.style.left = `calc(var(--cab) + ${a}px)`; c.style.width = `${b - a}px`; }
+  document.querySelectorAll('.tirador').forEach((q) => { q.style.left = `${q.dataset.t === '1' ? b : a}px`; }); document.querySelectorAll('.fija .s').forEach((q) => q.classList.toggle('sel', ws.includes(q.dataset.w)));
+});
+function soltarEstira(si) { const z = estira; estira = null; if (!z?.anda) return; setTimeout(() => { sinClic = false; }, 60); if (!si) ui.tramo = z.era; cambiar.ult = null; dibujar(); }
+window.addEventListener('pointerup', (e) => { if (e.pointerId === estira?.id) soltarEstira(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === estira?.id) soltarEstira(false); });
+$('pistas').addEventListener('click', (e) => { // un toque sin mover: vale para la palabra que está debajo
+  if (!e.target.closest('.tirador')) return; e.stopImmediatePropagation(); document.elementsFromPoint(e.clientX, e.clientY).find((q) => q.matches('.s'))?.click();
+}, true);
+
 // ---------- mover un carril con la mano ----------
 // Dedo y lápiz tienen dos gestos que no se confunden: apoyar y quedarse quieto (un tercio de segundo) levanta el carril;
 // deslizar enseguida desplaza la mesa y no levanta nada. Con mouse, que ya tiene rueda, alcanza con arrastrar.
@@ -1726,7 +1891,7 @@ let lleva = null, sinClic = false, gesto = null, volando = false;
 const ESPERA = 320, QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), CURVA = 'cubic-bezier(.2,.8,.2,1)';
 const enLinea = () => [...document.querySelectorAll('#pistas .pista[data-pista]')];
 /** Lugar libre: de ahí se puede levantar el carril. Sobre una palabra o un signo, no. */
-const libre = (t) => (t.closest('.cab') ? !t.closest('select, input') : t.matches('.carril, .carril > svg, .cas, .subc:not(.on), .imp, .i:not(.on), .rolc, .raya, .bloque.vacio, .pf'));
+const libre = (t) => (t.closest('.relaciones > .carril') ? false : t.closest('.cab') ? !t.closest('select, input') : t.matches('.carril, .carril > svg, .cas, .subc:not(.on), .imp, .i:not(.on), .rolc, .raya, .bloque.vacio, .pf'));
 /** Anota dónde está cada carril y, cuando la pantalla ya cambió, lo lleva desde ahí hasta su lugar nuevo. */
 function volar(suelto) {
   if (volando || QUIETO.matches) return;
@@ -1797,9 +1962,9 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', (e) => { if (e.pointerId === lleva?.id) soltarCarril(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === lleva?.id) soltarCarril(false); });
 window.addEventListener('click', (e) => { if (sinClic) { e.stopPropagation(); e.preventDefault(); } }, true);
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (valor?.va) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (trazada) soltarFlecha(false); else if (estira) soltarEstira(false); else if (valor?.va) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } });
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
-$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.va || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
+$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.va || trazada?.anda || estira || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
 
 // ---------- recorrer la mesa: de a un eje por vez ----------
@@ -1876,7 +2041,7 @@ window.addEventListener('pointerup', (e) => {
     gesto = null; dibujar(); return;
   }
   const d = gesto?.tap || gesto?.puede, on = gesto?.on; if (!d || Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) >= 10) { gesto = null; return; }
-  gesto = null; if (on || !explicando()) return cambiar(() => alternar(d.w, d.i)); // vacía, se marca; marcada, se explica
+  gesto = null; if (on || !explicando()) return cambiar(() => alternarU(d.w, d.i)); // vacía, se marca; marcada, se explica
   abrirFicha({ p: 'isos', w: d.w, i: d.i }, e);
 });
 window.addEventListener('pointercancel', () => { gesto = null; });
@@ -2070,18 +2235,19 @@ $('copiar').onclick = async () => {
   const H = hilo(M.c); if (H.graf) t.push($t`Línea de lectura: ${H.graf} saltos entre campos, ${H.sem} con vínculo`);
   for (const k of new Set(orquestacion(M.c).map((o) => o.tipo))) t.push($t`Orquestación: ${OPERACIONES[k][0].toLowerCase()}`);
   for (const k in IMPLICITO) for (const q of doc.inf) if (q.tipo === k && q.t && M.caja.has(q.w)) t.push($t`${IMPLICITO[k].n}: «${palabraDe(q.w)}» ${conSigno(q)}`);
-  for (const r of doc.rel) if (M.caja.has(r.a) && M.caja.has(r.b)) t.push(`${TIPOS[r.tipo].n}: ${diceRel(r)}`);
+  for (const r of M.rel) t.push(`${TIPOS[r.tipo].n}: ${diceRel(r)}`);
   for (const g of repeticiones(M.c.versos)) t.push($t`Repetición, ${$t(g.clase)}: ${g.nombre} (${g.ws.length} veces)`);
   if (M.hist.orden) t.push($t`Historia, ${$t(M.hist.orden)}: ${M.versos.map((f) => $t`v${f.n} momento ${f.l.hist?.m ?? '–'}${f.l.hist?.r ? ` (${RITMOS.find((q) => q[0] === f.l.hist.r)[1].toLowerCase()})` : ''}`).join('; ')}`);
   for (const f of M.versos) {
     const s = M.versos[f.n], q = f.l.lec, de = (T, k) => T.find((x) => x[0] === k)?.[1].toLowerCase();
-    if (f.l.fun) t.push($t`Estructura, v${f.n}: ${de(ESTRUCTURA, f.l.fun)}`);
+    if (f.l.fun) t.push($t`Función, v${f.n}: ${de(ESTRUCTURA, f.l.fun)}`);
     if (f.l.ten) t.push($t`Tensión, v${f.n}: ${de(TENSION, f.l.ten)}`);
     if (f.l.acto) t.push($t`Qué hace al decir, v${f.n}: ${de(ACTOS, f.l.acto)}`);
     if (f.l.mot) t.push($t`Intención, v${f.n}: ${de(INTENCIONES, f.l.mot)}`);
     if (q?.e || q?.t) t.push($t`Lector, v${f.n}: ${[de(LECTOR, q.e), q.t].filter(Boolean).join(': ')}`);
     if (f.l.tra && s) t.push($t`Transición, v${f.n}⇀v${s.n}: ${f.l.tra.de} ⇀ ${f.l.tra.a}`);
   }
+  for (const q of doc.funs) { const ws = abrirUnidad(q.u, M.c.versos, idsV()); if (ws.length) t.push($t`Función, ${decirU(ws)}: ${FUNCION[q.f].n.toLowerCase()}`); }
   for (const q of doc.figs) { const is = indices(q.vs); if (is.length) t.push($t`Figura del margen, ${dondeFig(is)}: ${nombreFig(q.vs, q.k)}`); }
   for (const m of doc.micro) t.push($t`Microrrelato ${m.nombre}: ${ROLES.map(([k, n]) => { const q = [...M.caja.keys()].filter((w) => m.roles[w] === k).map(palabraDe); return q.length ? `${n.toLowerCase()} ${lista(q)}` : ''; }).filter(Boolean).join('; ')}`);
   if (vivos().some((l) => l.voz)) t.push($t`Voz: ${M.versos.map((f) => $t`v${f.n} ${VOCES.find((q) => q[0] === f.l.voz)?.[1] || '–'}`).join('; ')}`);

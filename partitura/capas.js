@@ -2,6 +2,7 @@
 // Los signos son los de la notación del Laboratorio: valor ⊕ ⊖, densidad ○ ⊙ ●.
 import { $t, LENGUA } from './idioma.js';
 import { detectar } from './ingles.js';
+import { FUNCIONES } from './funciones.js';
 
 /** Tres zonas, de arriba hacia abajo, y una síntesis: [nombre, qué reúne, [[capa, carriles]]]. */
 export const ZONAS = [
@@ -32,14 +33,14 @@ export const NOMBRES = {
   metrica: $t('Métrica'), sonido: $t('Sonido'), sintaxis: $t('Sintaxis'), isos: $t('Campos de sentido'), relaciones: $t('Relaciones'), densidad: $t('Concreto o abstracto'),
   sentidos: $t('Sentidos'), historia: $t('Historia'), enunciacion: $t('Voz'), energia: $t('Intensidad'), valencia: $t('Ánimo'),
   repeticion: $t('Repetición'), sorpresa: $t('Sorpresa'), necesidad: $t('Necesidad'), cruces: $t('Cruces'), perfil: $t('Perfil'),
-  foricidad: $t('Anticipa y retoma'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Estructura'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
+  foricidad: $t('Anticipa y retoma'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
 };
 export const DICE = {
   metrica: $t('sílabas y acentos'), sonido: $t('ecos y vocales'), sintaxis: $t('frases, pausas y encabalgamientos'),
   isos: $t('familias de palabras que vuelven'), relaciones: $t('causa y efecto, oposición, semejanza…'), densidad: $t('lo que se puede tocar y lo que se piensa'), sentidos: $t('vista, oído, tacto…'),
   historia: $t('orden y velocidad de lo narrado'), enunciacion: $t('quién habla en cada verso'), energia: $t('cuánto sube o baja la emoción'), valencia: $t('qué atrae o alivia, y qué pesa o inquieta'),
   repeticion: $t('lo que vuelve, igual o cambiado'), sorpresa: $t('¿se veía venir?'), necesidad: $t('¿qué se pierde si la saco?'), cruces: $t('dónde cambian varios carriles a la vez'), perfil: $t('varias capas en una sola figura'),
-  foricidad: $t('qué empuja hacia adelante y qué hacia atrás'), relevancia: $t('cuánto importa'), relieve: $t('qué se destaca y qué lo sostiene'), estructura: $t('qué hace cada verso en el recorrido'), posicion: $t('qué palabras se destacan por el lugar que ocupan'), nexos: $t('con qué se une una cosa con otra'), recursos: $t('metáfora, comparación, antítesis…'), rima: $t('qué finales se responden'), cadencia: $t('dónde la voz sube o baja'), tension: $t('qué queda pendiente y qué se resuelve'), extension: $t('el dibujo del margen, acostado'), escala: $t('lo inmenso y lo mínimo'), ambito: $t('dónde está cada cosa'), subtexto: $t('dicho, sugerido o callado'), pausas: $t('puntuación, cortes de verso y blancos'), dinamica: $t('dónde se detiene a mirar y dónde algo pasa'), actantes: $t('quién hace qué en cada microrrelato'), actos: $t('qué hace el verso al decir'), modalidad: $t('saber, creer, querer, poder, deber'), transiciones: $t('qué pasa a qué entre un verso y el siguiente'), intencion: $t('para qué está cada verso'), lector: $t('qué siente y qué piensa quien lee'), implicito: $t('presuposiciones, implicaturas y alusiones'), figuracion: $t('si dice lo que dice, u otra cosa'), hilo: $t('cómo se salta de una isotopía a otra, y qué une cada salto'), desvio: $t('cuánto se aparta de lo que se diría normalmente'), indeterminacion: $t('cuánto deja sin precisar'), fluidez: $t('qué continúa y qué se corta entre un verso y el siguiente'),
+  foricidad: $t('qué empuja hacia adelante y qué hacia atrás'), relevancia: $t('cuánto importa'), relieve: $t('qué se destaca y qué lo sostiene'), estructura: $t('qué hace cada parte en el poema'), posicion: $t('qué palabras se destacan por el lugar que ocupan'), nexos: $t('con qué se une una cosa con otra'), recursos: $t('metáfora, comparación, antítesis…'), rima: $t('qué finales se responden'), cadencia: $t('dónde la voz sube o baja'), tension: $t('qué queda pendiente y qué se resuelve'), extension: $t('el dibujo del margen, acostado'), escala: $t('lo inmenso y lo mínimo'), ambito: $t('dónde está cada cosa'), subtexto: $t('dicho, sugerido o callado'), pausas: $t('puntuación, cortes de verso y blancos'), dinamica: $t('dónde se detiene a mirar y dónde algo pasa'), actantes: $t('quién hace qué en cada microrrelato'), actos: $t('qué hace el verso al decir'), modalidad: $t('saber, creer, querer, poder, deber'), transiciones: $t('qué pasa a qué entre un verso y el siguiente'), intencion: $t('para qué está cada verso'), lector: $t('qué siente y qué piensa quien lee'), implicito: $t('presuposiciones, implicaturas y alusiones'), figuracion: $t('si dice lo que dice, u otra cosa'), hilo: $t('cómo se salta de una isotopía a otra, y qué une cada salto'), desvio: $t('cuánto se aparta de lo que se diría normalmente'), indeterminacion: $t('cuánto deja sin precisar'), fluidez: $t('qué continúa y qué se corta entre un verso y el siguiente'),
 };
 export const TODAS = GRUPOS.flatMap((g) => g[1]);
 /** Cada nivel suma carriles a los del anterior. Los que faltan se siguen viendo, en gris. */
@@ -54,20 +55,60 @@ export const NIVELES = SUMA.map(([k, n], i) => { const hay = new Set(SUMA.slice(
 export const nivelDe = (orden) => NIVELES.find(([, , ps]) => ps.length === orden.length && ps.every((p) => orden.includes(p)))?.[0] || '';
 export const INICIO = NIVELES[0][2];
 
-/** Lugar del verso en el recorrido del poema, y lo que hace con la tensión. */
-export const ESTRUCTURA = [['abre', $t('Abre')], ['avanza', $t('Avanza')], ['acumula', $t('Acumula')], ['contrasta', $t('Contrasta')], ['gira', $t('Gira')], ['culmina', $t('Culmina')], ['cierra', $t('Cierra')]];
+/** Qué hace una parte en el poema (el catálogo está en funciones.js), y lo que un verso hace con la tensión. */
+export const ESTRUCTURA = FUNCIONES;
 export const TENSION = [['sube', $t('↑ Tensa')], ['igual', $t('Sostiene')], ['baja', $t('↓ Relaja')]];
 
-/** Relaciones entre dos palabras. Con dirección: de a hacia b. */
+/** Relaciones entre dos partes del texto. Con dirección, de a hacia b: v es el verbo, a y b lo que es cada una. Sin dirección, d dice qué comparten. */
 export const TIPOS = {
+  vinculo: { n: $t('Sin nombrar'), v: $t('va hacia'), a: $t('el punto de partida'), b: $t('el punto de llegada'), dir: true },
   causa: { n: $t('Causa y efecto'), v: $t('es causa de'), a: $t('la causa'), b: $t('el efecto'), dir: true },
   condicion: { n: $t('Condición'), v: $t('es condición de'), a: $t('la condición'), b: $t('la consecuencia'), dir: true },
   finalidad: { n: $t('Finalidad'), v: $t('es medio para'), a: $t('el medio'), b: $t('el fin'), dir: true },
-  transforma: { n: $t('Transformación'), v: $t('se transforma en'), a: $t('lo que era'), b: $t('lo que pasa a ser'), dir: true },
+  permite: { n: $t('Hace posible'), v: $t('hace posible'), a: $t('lo que da lugar'), b: $t('lo que se vuelve posible'), dir: true },
+  impide: { n: $t('Impide'), v: $t('impide'), a: $t('el obstáculo'), b: $t('lo que no llega a ocurrir'), dir: true },
+  concesion: { n: $t('A pesar de'), v: $t('ocurre a pesar de'), a: $t('lo que ocurre igual'), b: $t('lo que parecía impedirlo'), dir: true },
   parte: { n: $t('Parte y todo'), v: $t('es parte de'), a: $t('la parte'), b: $t('el todo'), dir: true },
-  oposicion: { n: $t('Oposición'), dir: false },
-  semejanza: { n: $t('Semejanza'), dir: false },
+  caso: { n: $t('Caso y clase'), v: $t('es un caso de'), a: $t('el caso'), b: $t('la clase'), dir: true },
+  rasgo: { n: $t('Rasgo y cosa'), v: $t('es un rasgo de'), a: $t('el rasgo'), b: $t('la cosa'), dir: true },
+  materia: { n: $t('Materia y cosa'), v: $t('es la materia de'), a: $t('la materia'), b: $t('lo que está hecho con ella'), dir: true },
+  pertenece: { n: $t('Pertenencia'), v: $t('pertenece a'), a: $t('lo que se tiene'), b: $t('quien lo tiene'), dir: true },
+  antes: { n: $t('Antes y después'), v: $t('ocurre antes que'), a: $t('lo de antes'), b: $t('lo de después'), dir: true },
+  simultaneo: { n: $t('Al mismo tiempo'), d: $t('ocurren a la vez'), dir: false },
+  lugar: { n: $t('Lugar'), v: $t('está en'), a: $t('lo que está ahí'), b: $t('el lugar'), dir: true },
+  cercania: { n: $t('Cercanía'), d: $t('están una junto a la otra'), dir: false },
+  semejanza: { n: $t('Semejanza'), d: $t('se parecen en algo, aunque nombren cosas distintas'), dir: false },
+  oposicion: { n: $t('Oposición'), d: $t('se enfrentan: cada una se entiende contra la otra'), dir: false },
+  contraste: { n: $t('Contraste'), d: $t('difieren en algo, sin ser contrarias'), dir: false },
+  complemento: { n: $t('Complemento'), d: $t('se completan: a cada una le falta la otra'), dir: false },
+  equivale: { n: $t('Equivalencia'), d: $t('valen lo mismo dentro del poema'), dir: false },
+  paralelo: { n: $t('Paralelismo'), d: $t('están construidas igual'), dir: false },
+  grada: { n: $t('Gradación'), v: $t('crece en'), a: $t('el grado menor'), b: $t('el grado mayor'), dir: true },
+  transforma: { n: $t('Transformación'), v: $t('se transforma en'), a: $t('lo que era'), b: $t('lo que pasa a ser'), dir: true },
+  origen: { n: $t('Origen'), v: $t('nace de'), a: $t('lo que nace'), b: $t('de dónde sale'), dir: true },
+  reemplaza: { n: $t('Reemplazo'), v: $t('ocupa el lugar de'), a: $t('lo que llega'), b: $t('lo que ya no está'), dir: true },
+  imagen: { n: $t('Imagen de'), v: $t('es imagen de'), a: $t('lo que se ve'), b: $t('lo que se nombra con eso'), dir: true },
+  simbolo: { n: $t('Símbolo'), v: $t('simboliza'), a: $t('la cosa'), b: $t('la idea'), dir: true },
+  cercana: { n: $t('Una por otra'), v: $t('nombra, por cercanía,'), a: $t('lo dicho'), b: $t('lo que se quiere decir'), dir: true },
+  evoca: { n: $t('Evocación'), v: $t('trae a la memoria'), a: $t('lo presente'), b: $t('lo recordado'), dir: true },
+  aclara: { n: $t('Explicación'), v: $t('explica'), a: $t('la explicación'), b: $t('lo explicado'), dir: true },
+  amplia: { n: $t('Ampliación'), v: $t('amplía'), a: $t('lo que agrega'), b: $t('lo que ya estaba'), dir: true },
+  sintetiza: { n: $t('Resumen'), v: $t('resume'), a: $t('el resumen'), b: $t('lo resumido'), dir: true },
+  ajusta: { n: $t('Corrección'), v: $t('corrige'), a: $t('la corrección'), b: $t('lo corregido'), dir: true },
+  contesta: { n: $t('Respuesta y pregunta'), v: $t('responde a'), a: $t('la respuesta'), b: $t('la pregunta'), dir: true },
+  prueba: { n: $t('Fundamento'), v: $t('es la prueba de'), a: $t('la prueba'), b: $t('lo que se afirma'), dir: true },
+  contradice: { n: $t('Contradicción'), v: $t('contradice'), a: $t('lo que desmiente'), b: $t('lo desmentido'), dir: true },
 };
+export const FAM_REL = [
+  { k: 'causa', n: $t('Causa'), d: $t('por qué ocurre algo'), ks: ['causa', 'condicion', 'finalidad', 'permite', 'impide', 'concesion'] },
+  { k: 'parte', n: $t('Parte y todo'), d: $t('de qué está hecho algo'), ks: ['parte', 'caso', 'rasgo', 'materia', 'pertenece'] },
+  { k: 'tiempo', n: $t('Tiempo y lugar'), d: $t('cuándo y dónde'), ks: ['antes', 'simultaneo', 'lugar', 'cercania'] },
+  { k: 'compara', n: $t('Comparación'), d: $t('en qué se parecen o difieren'), ks: ['semejanza', 'oposicion', 'contraste', 'complemento', 'equivale', 'paralelo', 'grada'] },
+  { k: 'cambio', n: $t('Cambio'), d: $t('qué pasa a ser otra cosa'), ks: ['transforma', 'origen', 'reemplaza'] },
+  { k: 'figura', n: $t('Imagen'), d: $t('una cosa dicha con otra'), ks: ['imagen', 'simbolo', 'cercana', 'evoca'] },
+  { k: 'dialogo', n: $t('Lo que una dice de la otra'), d: $t('cómo se comentan entre sí'), ks: ['aclara', 'amplia', 'sintetiza', 'ajusta', 'contesta', 'prueba', 'contradice'] },
+];
+export const REL_PRINCIPALES = ['causa', 'antes', 'parte', 'semejanza', 'oposicion', 'transforma'];
 
 /** Parámetros de una palabra con valores fijos. El orden es el del dibujo, de arriba hacia abajo, y lo neutro va en el medio; sin marcar no es lo mismo que neutro. */
 export const POR_PALABRA = {
@@ -102,7 +143,7 @@ export function completar(d) {
   d.lengua ||= detectar((d.lineas || []).filter((l) => !l.corte).map((l) => l.va[l.act].map((w) => (w.pre || '') + w.t).join(' ')).join('\n')) || LENGUA; // la del poema, no la de la pantalla
   for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp']) d[k] ||= {};
   d.modo ||= 'revisar'; d.autor ||= '';
-  d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= [];
+  d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= [];
   return d;
 }
 

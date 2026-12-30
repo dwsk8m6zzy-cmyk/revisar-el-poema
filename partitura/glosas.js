@@ -1,12 +1,13 @@
 // Glosas para quien aprende. Módulo puro.
 import { $t } from './idioma.js';
+import { FUNCION } from './funciones.js';
 
 /** Por carril: la pregunta para leer a otro autor y la pregunta para revisar un texto propio. */
 export const PREGUNTA = {
   estructura: [$t('¿En qué verso cambia todo?'), $t('¿Hay algún verso que no haga avanzar el poema?')],
   relieve: [$t('¿Qué dejó adelante, y qué puso atrás para sostenerlo?'), $t('¿Qué querés que se vea primero? ¿Se ve primero?')],
   posicion: [$t('¿Qué palabra puso al final del verso, y por qué esa?'), $t('¿Tu palabra más importante está en un lugar fuerte?')],
-  relaciones: [$t('¿El efecto aparece antes que la causa?'), $t('¿Qué dos palabras lejanas podrías unir?')],
+  relaciones: [$t('¿El efecto aparece antes que la causa?'), $t('¿Qué dos partes lejanas podrías unir?')],
   transiciones: [$t('¿De qué a qué pasa entre un verso y el otro?'), $t('¿Hay un salto que se pueda sentir, o todo queda en el mismo sitio?')],
   sintaxis: [$t('¿Dónde respira la frase, y dónde el verso?'), $t('¿Todas tus frases miden lo mismo?')],
   nexos: [$t('¿Explica la unión, o la deja al lector?'), $t('¿Qué nexo podrías sacar sin que se pierda el sentido?')],
@@ -68,7 +69,7 @@ export const VALOR = {
   ambito: { ext: $t('está en el mundo: calle, lluvia'), int: $t('está adentro: casa, cuerpo, pensamiento'), 0: $t('no está en ningún lado') },
   recursos: { met: $t('una cosa es otra: el tiempo es un río'), com: $t('una cosa es como otra'), mtn: $t('una cosa por otra cercana: beber una copa'), per: $t('una cosa actúa como persona'), sin: $t('mezcla sentidos: voz áspera'), ant: $t('junta contrarios: hielo que quema'), hip: $t('exagera'), eli: $t('calla una palabra que se repone sola') },
   actantes: { sujeto: $t('busca algo'), objeto: $t('lo que se busca'), ayudante: $t('favorece la búsqueda'), oponente: $t('dificulta la búsqueda'), destinador: $t('pone en marcha la búsqueda'), destinatario: $t('recibe el resultado') },
-  estructura: { abre: $t('plantea el mundo del poema'), avanza: $t('agrega algo que lleva más lejos'), acumula: $t('suma sobre lo mismo'), contrasta: $t('pone enfrente lo opuesto'), gira: $t('cambia el rumbo'), culmina: $t('llega al punto más alto'), cierra: $t('resuelve, o deja abierto a propósito') },
+  estructura: Object.fromEntries(Object.values(FUNCION).map((x) => [x.k, x.d])),
   tension: { sube: $t('algo queda pendiente'), igual: $t('se mantiene'), baja: $t('algo se resuelve') },
   actos: { asertivo: $t('dice cómo son las cosas'), directivo: $t('quiere que otro haga o conteste'), compromisivo: $t('promete'), expresivo: $t('muestra lo que siente'), declarativo: $t('crea lo que dice: te nombro') },
 };
@@ -76,6 +77,7 @@ export const NEXOS = { sub: [$t('Subordinante'), $t('pone una frase dentro de ot
 
 /** El término de la teoría que corresponde a cada carril: en pantalla va el nombre corriente, y acá se aprende el otro. */
 export const TEORIA = {
+  estructura: [$t('función compositiva'), $t('el papel de una parte dentro del todo; el conjunto de funciones es la estructura del poema')],
   isos: [$t('isotopía'), $t('la repetición de un mismo rasgo de sentido en palabras distintas (Greimas)')], valencia: [$t('valencia afectiva'), $t('si algo atrae o rechaza, aparte de con qué fuerza')],
   foricidad: [$t('foricidad'), $t('hacia adelante es catáfora; hacia atrás, anáfora; fuera del texto, exófora')], densidad: [$t('densidad semántica'), $t('lo cargado, una cosa concreta llena de sentido, se llama saturación')],
   actantes: [$t('actantes'), $t('los papeles de una acción, sean personas, cosas o ideas (Greimas)')], actos: [$t('acto de habla'), $t('lo que se hace al decir algo (Austin, Searle)')],
@@ -99,9 +101,9 @@ export const SIGNOS = {
   posicion: $t('Más alta, más se destaca la palabra por el lugar que ocupa. En color, las que marcaste como muy relevantes.'),
   nexos: $t('Solo aparecen las palabras que unen. El borde dice de qué clase es cada una.'),
   repeticion: $t('Un renglón por cosa que vuelve. Casilla llena, vuelve igual; hueca, vuelve cambiada.'),
-  relaciones: $t('Una línea entre dos palabras, con el nombre del vínculo. La flecha va de la primera a la segunda.'),
+  relaciones: $t('Una línea entre dos partes del texto, con el nombre del vínculo. La flecha va de la primera a la segunda; el largo de cada punta dice cuánto texto abarca.'),
   transiciones: $t('Una ficha entre dos versos: de qué se pasa a qué.'),
-  estructura: $t('Un bloque por verso, con lo que hace en el poema.'),
+  estructura: $t('Un bloque por verso, con lo que hace en el poema. Arriba, las funciones de una parte más larga; abajo, las de una palabra o un grupo.'),
   tension: $t('La línea sube cuando un verso tensa y baja cuando relaja. Cada paso parte de donde quedó el anterior.'),
   relieve: $t('Más alta, más adelante está la palabra. Baja, es fondo.'),
   recursos: $t('El nombre del recurso, sobre la palabra donde ocurre.'),

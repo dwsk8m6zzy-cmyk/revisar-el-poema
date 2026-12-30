@@ -23,7 +23,7 @@ export function hilo(c) {
   });
   const saltos = tramos.slice(1).map((b, i) => {
     const a = tramos[i], en = (t, w) => t.ws.includes(w);
-    return { i, desde: a.ws.at(-1), hasta: b.ws[0], rel: c.doc.rel.filter((r) => (en(a, r.a) && en(b, r.b)) || (en(a, r.b) && en(b, r.a))) };
+    return { i, desde: a.ws.at(-1), hasta: b.ws[0], rel: (c.rel || c.doc.rel).filter((r) => (en(a, r.a) && en(b, r.b)) || (en(a, r.b) && en(b, r.a))) };
   });
   return { tramos, saltos, graf: saltos.length, sem: saltos.filter((s) => s.rel.length).length };
 }
@@ -39,7 +39,7 @@ export const OPERACIONES = {
 /** Qué operaciones de orquestación están presentes. → [{ tipo, isos: [id], ws: [palabras que lo muestran], cambia }] */
 export function orquestacion(c) {
   const ps = palabrasDe(c), de = (w) => c.doc.iso[w] || [], out = [], hay = c.doc.isos.map((s) => s.id).filter((s) => ps.some((p) => de(p.w).includes(s)));
-  const viva = new Set(ps.map((p) => p.w)), rel = c.doc.rel.filter((r) => viva.has(r.a) && viva.has(r.b));
+  const viva = new Set(ps.map((p) => p.w)), rel = (c.rel || c.doc.rel).filter((r) => viva.has(r.a) && viva.has(r.b));
   const signo = (qs) => { const v = qs.map((p) => ({ '+': 1, '-': -1, 0: 0 })[c.doc.val[p.w]]).filter((x) => x != null); return v.length ? Math.sign(v.reduce((a, b) => a + b, 0)) : null; };
   const dobles = ps.filter((p) => de(p.w).length > 1);
   if (dobles.length) out.push({ tipo: 'superposicion', isos: [...new Set(dobles.flatMap((p) => de(p.w)))], ws: dobles.map((p) => p.w) });
@@ -67,7 +67,7 @@ export function orquestacion(c) {
 export function sinCruce(c) {
   const viva = new Set(palabrasDe(c).map((p) => p.w)), de = (w) => c.doc.iso[w] || [], hay = c.doc.isos.filter((s) => [...viva].some((w) => de(w).includes(s.id)));
   if (hay.length < 2) return [];
-  return hay.filter((s) => !c.doc.rel.some((r) => viva.has(r.a) && viva.has(r.b) && [[r.a, r.b], [r.b, r.a]].some(([x, y]) => de(x).includes(s.id) && de(y).some((k) => k !== s.id)))).map((s) => s.id);
+  return hay.filter((s) => !(c.rel || c.doc.rel).some((r) => viva.has(r.a) && viva.has(r.b) && [[r.a, r.b], [r.b, r.a]].some(([x, y]) => de(x).includes(s.id) && de(y).some((k) => k !== s.id)))).map((s) => s.id);
 }
 
 // ---------- forma de un carril ----------
@@ -166,7 +166,7 @@ export const HEBRAS = [['frase', $t('la frase')], ['sentido', $t('el sentido')],
  */
 export function fluidez(c) {
   const vs = vinculos(c), une = (tipos, a, b) => vs.some((v) => tipos.includes(v.tipo) && a.some((w) => v.ws.includes(w.id)) && b.some((w) => v.ws.includes(w.id)));
-  const marcado = (ws) => ws.some((w) => c.doc.iso[w.id]?.length || c.doc.rel.some((r) => r.a === w.id || r.b === w.id));
+  const marcado = (ws) => ws.some((w) => c.doc.iso[w.id]?.length || (c.rel || c.doc.rel).some((r) => r.a === w.id || r.b === w.id));
   return c.versos.slice(0, -1).map((f, i) => {
     const g = c.versos[i + 1], a = f.hist?.m, b = g.hist?.m, s = une(['isos', 'relaciones', 'repeticion'], f.ws, g.ws);
     return {
