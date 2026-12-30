@@ -1903,6 +1903,7 @@ $('avance').onclick = () => abrirAvances($('avance')); $('dAvances').onclick = (
 /** El botón del borrador dice en qué avance se está y si ya cambió. */
 function decirEnBorrador() {
   const rs = borr.crudo(), q = volverA(avances, doc, rs.foto || doc.av || 'o') || doc, e = estado(avances, rs.foto ? q : doc), cambio = $('dAtras').disabled ? e.cambio : textoDe(rs) !== textoDe(deLineas(q.lineas)) || (!rs.foto && e.cambio);
+  $('dDescartar').hidden = $('dAtras').disabled;
   $('dAvances').innerHTML = `<span>${esc(nombreAv(e))}${cambio ? `, <i>${$t('con cambios')}</i>` : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
 }
 const borr = crearBorrador($('dHoja'), (e) => { queueMicrotask(decirEnBorrador); $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; $('dCortar').hidden = !e.escribe; });
@@ -1915,7 +1916,7 @@ function verCorrido(si) {
 $('dVersos').onclick = () => verCorrido(false); $('dCorrido').onclick = () => { verCorrido(true); $('dTexto').focus(); $('dTexto').select(); };
 /** Con el texto corrido a la vista, las flechas recorren los mismos pasos. */
 const alPaso = (f) => () => { if (!corrido) return f(); const v = $('dTexto').value; if (v !== textoDe(borr.crudo())) borr.poner(deTexto(v, borr.crudo())); f(); $('dTexto').value = textoDe(borr.crudo()); };
-$('dTexto').oninput = () => { $('dAtras').disabled = false; };
+$('dTexto').oninput = () => { $('dAtras').disabled = $('dDescartar').hidden = false; };
 $('dAtras').onclick = alPaso(borr.deshacer); $('dAdelante').onclick = alPaso(borr.rehacer); $('dQuitar').onclick = borr.quitar; $('dCortar').onmousedown = (e) => e.preventDefault(); $('dCortar').onclick = borr.cortar; // sin quitarle el cursor al verso
 function abrirBorrador() {
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
@@ -1934,6 +1935,7 @@ function delBorrador(rs) {
   if ($('dLengua').value) d.lenguaF = $('dLengua').value; else delete d.lenguaF; return d;
 }
 $('borrador').onclick = abrirBorrador;
+$('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como la cruz: conserva
 $('dlg').addEventListener('close', () => {
   cerrarAvances();
   if ($('dlg').returnValue === 'muestra') { const quedo = alCuaderno(); cambiar(() => { doc = muestra(); elegir(vivos()[0].id); ui.foco = null; }); $('mesa').scrollLeft = 0; return avisar(quedo ? $t('Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.') : $t('Poema de muestra. Deshacer trae el tuyo.')); }
@@ -1947,8 +1949,8 @@ $('dlg').addEventListener('close', () => {
     if (otro) { delete doc.cid; delete doc.av; doc.pid = id(); } // ningún verso en común: es otro poema, con avances propios
     elegir(lineaDe(elegido) ? elegido : vivos()[0].id); ui.foco = null;
   });
-  if (quedo) { $('mesa').scrollLeft = 0; return avisar($t('Poema en los carriles. El anterior quedó en el cuaderno, con sus avances.')); }
-  if (!lineaDe(elegido)) $('mesa').scrollLeft = 0; avisar($t('Poema en los carriles. Deshacer trae el anterior.'));
+  if (quedo) { $('mesa').scrollLeft = 0; return avisar($t('El poema anterior quedó en el cuaderno, con sus avances.')); }
+  if (!lineaDe(elegido)) $('mesa').scrollLeft = 0; avisar($t('Cambios conservados. Deshacer trae lo anterior.'));
 });
 
 // ---------- escribir con la forma de otro ----------

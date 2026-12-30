@@ -1,5 +1,6 @@
 // El borrador en pantalla: se escribe como en cualquier editor y, además, las cosas se levantan y se mueven.
-//   tocar                    escribe ahí; Enter deja el verso listo y cierra el recuadro
+//   tocar                    elige la palabra; tocar lo elegido (o dos toques) escribe ahí
+//   Enter                    deja el verso listo y cierra el recuadro
 //   apoyar y quedarse quieto levanta la palabra, el tramo elegido o, desde el número, el verso
 //   deslizar de costado      elige un tramo del verso
 //   deslizar hacia arriba    recorre el poema
@@ -13,7 +14,7 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 const junto = (w) => (w.pre || '') + w.t + (w.post || '');
 
 export function crearBorrador(caja, alCambiar = () => {}) {
-  let rs = [], sel = null, ed = null, g = null, sinClic = false, atras = [], adelante = []; // sel: {i, de, a}; ed: renglón que se escribe; g: gesto
+  let rs = [], sel = null, ed = null, g = null, sinClic = false, toque = { i: -1, t: 0 }, atras = [], adelante = []; // sel: {i, de, a}; ed: renglón que se escribe; g: gesto
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const fila = (i) => caja.querySelector(`.rg[data-i="${i}"]`), pals = (i) => [...(fila(i)?.querySelectorAll('.pb') || [])];
   const dentro = (i, j) => sel && sel.i === i && j >= sel.de && j <= sel.a;
@@ -152,8 +153,10 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     if (sinClic) { sinClic = false; return; } if (e.target.closest('.ed')) return;
     if (e.target.closest('.otro')) { guardar(); cambiar([...rs, renglon()]); return escribirEn(rs.length - 1, 0); }
     const f = e.target.closest('.rg'); if (!f) { guardar(); sel = null; return dibujar(); } const i = +f.dataset.i, p = e.target.closest('.pb');
-    if (e.target.closest('.nr')) { guardar(); sel = rs[i].corte ? null : { i, de: 0, a: rs[i].ws.length - 1 }; return dibujar(); } // tocar el número elige el verso
-    if (!p) { const x = f.querySelector('.pb')?.getBoundingClientRect().left; return escribirEn(i, x && e.clientX < x ? 0 : undefined); }
+    const elegir = (de, a) => { guardar(); sel = { i, de, a }; dibujar(); }, elegido = (de, a) => sel?.i === i && sel.de === de && sel.a === a, dos = toque.i === i && e.timeStamp - toque.t < 400; toque = { i, t: e.timeStamp };
+    if (e.target.closest('.nr') && !rs[i].corte) return elegido(0, rs[i].ws.length - 1) && rs[i].ws.length ? escribirEn(i) : elegir(0, rs[i].ws.length - 1); // el número elige el verso
+    if (!p) { const x = f.querySelector('.pb')?.getBoundingClientRect().left; if (x == null || dos) return escribirEn(i, x && e.clientX < x ? 0 : undefined); guardar(); sel = null; return dibujar(); }
+    if (!dos && !elegido(+p.dataset.j, +p.dataset.j)) return elegir(+p.dataset.j, +p.dataset.j);
     const r = p.getBoundingClientRect(), j = +p.dataset.j, t = junto(rs[i].ws[j]); escribirEn(i, texto(rs[i].ws.slice(0, j)).length + (j ? 1 : 0) + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * t.length));
   });
   caja.addEventListener('keydown', tecla); caja.addEventListener('paste', pegar);

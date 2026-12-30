@@ -1612,7 +1612,7 @@ export default {
   'Verso por verso': 'Line by line',
   'Texto corrido': 'Plain text',
   'Quitar lo elegido': 'Remove selection',
-  'Tocá para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.': 'Tap to write; Enter finishes the line. Press and hold a word, or the number of a line, to lift it and move it; slide sideways to select part of a line. What you move takes its marks along, and a line that changes keeps its original.',
+  'Tocá una palabra para elegirla y otra vez para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.': 'Tap a word to select it and again to write; Enter finishes the line. Press and hold a word, or the number of a line, to lift it and move it; slide sideways to select part of a line. What you move takes its marks along, and a line that changes keeps its original.',
   'Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Acá podés pegar un poema entero. Lo que no cambies conserva sus campos de sentido y su intensidad.': 'One line per row; an empty row separates stanzas, and spaces at the beginning are an indent. You can paste a whole poem here. Whatever you do not change keeps its fields of meaning and its intensity.',
   'Partir el verso acá': 'Break the line here',
   'Avances': 'Stages',
@@ -1645,4 +1645,8 @@ export default {
   'Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.': 'Sample poem. Yours is in the notebook, with its stages.',
   'Poema en los carriles. El anterior quedó en el cuaderno, con sus avances.': 'Poem on the tracks. The previous one is in the notebook, with its stages.',
   'Avances guardados de este poema': 'Saved stages of this poem',
+  'Cerrar y conservar los cambios': 'Close and keep the changes',
+  'Descartar los cambios': 'Discard the changes',
+  'Cambios conservados. Deshacer trae lo anterior.': 'Changes kept. Undo brings back what was there.',
+  'El poema anterior quedó en el cuaderno, con sus avances.': 'The previous poem is in the notebook, with its stages.',
 };

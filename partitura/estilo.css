@@ -298,3 +298,4 @@ dialog label select { min-height: 40px; border: 1px solid var(--rule); border-ra
 #avances .bajo { font-size: 13px; line-height: 1.35; color: var(--mute) } #avances .bajo em { display: block; font: 16px/1.35 var(--serif); color: var(--ink) } #avances .ops { display: flex; gap: 14px } #avances .ops button { min-height: 36px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px }
 #nomAv { width: 100%; box-sizing: border-box; min-height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 0 10px; font: 16px var(--sans) }
 @media (max-width: 760px) { #dAtras span, #dAdelante span { display: none } #dAtras, #dAdelante { width: 40px; padding: 0; justify-content: center } }
+#dCerrar { width: 40px; padding: 0; border: 0; background: none } #dCerrar:hover { background: light-dark(#0000000d, #ffffff14) }

@@ -36,15 +36,15 @@
 <div id="avances" role="dialog" aria-label="Avances" hidden></div>
 <dialog id="dlg">
   <form method="dialog" id="fdlg">
-    <div class="cabeza"><h2>El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button></div>
+    <div class="cabeza"><h2>El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button><button value="ok" id="dCerrar" aria-label="Cerrar" title="Cerrar y conservar los cambios"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
     <div class="datos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label><label>Idioma del poema <select id="dLengua"><option value="">Lo reconoce solo</option><option value="es">Español</option><option value="en">Inglés</option></select></label></div>
     <div class="borr"><div class="fila"><button type="button" id="dVersos" aria-pressed="true">Verso por verso</button><button type="button" id="dCorrido" aria-pressed="false">Texto corrido</button><span id="dMandos"><button type="button" id="dCortar" hidden>Partir el verso acá</button><button type="button" id="dQuitar" hidden>Quitar lo elegido</button><button type="button" id="dAtras" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg><span>Deshacer</span></button><button type="button" id="dAdelante" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg><span>Rehacer</span></button></span></div>
     <div id="dHoja" tabindex="-1" aria-label="Poema"></div>
     <textarea id="dTexto" rows="11" spellcheck="true" aria-label="Poema" hidden></textarea></div>
-    <p id="dAyuda">Tocá para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.</p>
+    <p id="dAyuda">Tocá una palabra para elegirla y otra vez para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.</p>
     <p id="dAyudaT" hidden>Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Acá podés pegar un poema entero. Lo que no cambies conserva sus campos de sentido y su intensidad.</p>
-    <div class="grupo"><button value="ok" class="fuerte">Llevar a los carriles</button><button value="no">Volver</button><button value="muestra">Poema de muestra</button><button type="button" id="copiar">Copiar con sus capas</button></div>
+    <div class="grupo"><button value="no" id="dDescartar" hidden>Descartar los cambios</button><button value="muestra">Poema de muestra</button><button type="button" id="copiar">Copiar con sus capas</button></div>
   </form>
 </dialog>
 <dialog id="dlgM">
