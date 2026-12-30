@@ -4,6 +4,7 @@
 // que puede reunir a dos o más: { tipo, nombre, id, ws: [id de palabra] }.
 
 import { $t } from './idioma.js';
+import { CAMPO } from './gramatica.js';
 import { acentosDe } from './motor.js';
 import { enRecta, gradoPuesto, paso } from './escala.js';
 import { resumen } from './planos.js';
@@ -149,10 +150,11 @@ const inclina = (o, ws, esc) => { const v = ws.map((w) => o[w.id]).filter((x) =>
 /** En los parámetros con polos, hacia qué lado pesa más el verso: cada palabra cuenta según su grado. */
 const pesa = (d, campo, ws) => { const v = ws.map((w) => enRecta(d, campo, w.id)).filter((x) => x != null); return v.length ? Math.sign(v.reduce((s, x) => s + x, 0)) : null; };
 /** Carriles hechos de elementos: cambian cuando aparece uno que el verso anterior no tenía. */
-const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos', 'implicito', 'modalidad', 'actantes', 'nexos', 'recursos', 'indeterminacion']);
+const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'sentidos', 'implicito', 'modalidad', 'actantes', 'nexos', 'recursos', 'indeterminacion', ...Object.keys(CAMPO)]);
 
 /** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
 export const QUE_CAMBIA = {
+  clase: $t('la clase de palabra, porque entra una nueva'), funsin: $t('la función en la oración'), oracional: $t('cómo se dice la oración'), diatesis: $t('si el sujeto hace o recibe'), foco: $t('qué se pone delante o se destaca'),
   estructura: $t('lo que hace el verso en el recorrido'), nexos: $t('el modo de unir, porque entra una clase de nexo nueva'), recursos: $t('el recurso, porque entra uno nuevo'), rima: $t('la clase de rima'), cadencia: $t('el tono final'), tension: $t('la dirección de la tensión'), extension: $t('la extensión: breve, mediano o largo'), escala: $t('lo que predomina, grande o mínimo'), ambito: $t('lo que predomina, afuera o adentro'),
   metrica: $t('la medida'), sonido: $t('el juego de ecos, porque entra una consonante nueva'), sintaxis: $t('el modo de cerrar el verso (pausa larga, breve o la frase sigue)'), repeticion: $t('lo que se repite, porque entra una palabra que vuelve'), isos: $t('el campo de sentido, porque entra uno que no estaba en el verso anterior'), relaciones: $t('la red, porque se abre una relación nueva'),
   densidad: $t('lo que predomina, concreto o abstracto'), sentidos: $t('el sentido, porque entra uno nuevo'), sorpresa: $t('el grado que predomina'), necesidad: $t('el grado que predomina'), historia: $t('el momento'), enunciacion: $t('quién habla'), energia: $t('la curva que oigo, en 2 grados o más'), valencia: $t('el ánimo que predomina'),
@@ -168,6 +170,7 @@ export function estados(c, carriles) {
     estructura: (f) => (f.funs?.length ? conj(f.funs) : f.fun || null), tension: (f) => f.ten || null, extension: (f) => f.ext || null,
     nexos: (f) => conj(f.ws.map((w) => nexo(w.t, f.v.lengua)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, resumen(f, c.doc.rec)),
     rima: (f, i) => (hayRima ? c.rimas[i].clase : null), cadencia: (f, i) => { const g = silDe[i][1] - 1, t = tono.find((x) => x.de <= g && x.a >= g); return !t ? null : t.a > g ? 'sigue' : t.tono; },
+    ...Object.fromEntries(Object.entries(CAMPO).map(([p, k]) => [p, (f) => marcas(c.doc[k] || {}, resumen(f, c.doc[k] || {}))])),
     escala: (f) => pesa(c.doc, 'esc', resumen(f, c.doc.esc)), ambito: (f) => pesa(c.doc, 'amb', resumen(f, c.doc.amb)),
     metrica: (f) => f.v.medida,
     sonido: (f, i) => conj(c.ecos.filter((e) => e.en.some((x) => x >= silDe[i][0] && x < silDe[i][1])).map((e) => e.f)),

@@ -1,9 +1,15 @@
 // Glosas para quien aprende. Módulo puro.
 import { $t } from './idioma.js';
 import { FUNCION } from './funciones.js';
+import { GRAMATICA } from './gramatica.js';
 
 /** Por carril: la pregunta para leer a otro autor y la pregunta para revisar un texto propio. */
 export const PREGUNTA = {
+  clase: [$t('¿Qué clase de palabra manda: la que nombra, la que hace, la que califica?'), $t('Si sacás los adjetivos, ¿qué queda en pie?')],
+  funsin: [$t('¿Quién hace y qué recibe la acción? ¿Dónde se demora la oración?'), $t('¿El sujeto está donde se lo espera, o se hace esperar? ¿Para qué?')],
+  oracional: [$t('¿Afirma, pregunta, pide o desea? ¿En qué verso cambia?'), $t('¿Qué pasaría si esa afirmación fuera una pregunta, o un deseo?')],
+  diatesis: [$t('¿Quien aparece como sujeto hace algo, o le ocurre?'), $t('¿Querés que se sepa quién lo hizo?')],
+  foco: [$t('¿Qué puso adelante, y qué se guarda para el final?'), $t('¿Lo más importante está en el lugar donde más se oye?')],
   estructura: [$t('¿En qué verso cambia todo?'), $t('¿Hay algún verso que no haga avanzar el poema?')],
   relieve: [$t('¿Qué dejó adelante, y qué puso atrás para sostenerlo?'), $t('¿Qué querés que se vea primero? ¿Se ve primero?')],
   posicion: [$t('¿Qué palabra puso al final del verso, y por qué esa?'), $t('¿Tu palabra más importante está en un lugar fuerte?')],
@@ -52,6 +58,7 @@ export const PREGUNTA = {
 
 /** Qué quiere decir cada valor, en una línea. */
 export const VALOR = {
+  ...Object.fromEntries(Object.entries(GRAMATICA).map(([p, fs]) => [p, Object.fromEntries(fs.flatMap((f) => f.xs.map((x) => [x.k, x.d])))])),
   relieve: { p: $t('lo que se percibe adelante y se puede señalar'), m: $t('acompaña sin pedir la mirada'), f: $t('sostiene desde atrás lo que está adelante') },
   valencia: { '+': $t('atrae, alivia, abre'), '-': $t('pesa, inquieta, cierra'), 0: $t('la escuchaste y no se inclina') },
   densidad: { c: $t('se puede tocar o señalar: silla'), s: $t('una cosa concreta cargada de sentido: el hilo'), a: $t('una idea: ausencia') },
@@ -77,6 +84,9 @@ export const NEXOS = { sub: [$t('Subordinante'), $t('pone una frase dentro de ot
 
 /** El término de la teoría que corresponde a cada carril: en pantalla va el nombre corriente, y acá se aprende el otro. */
 export const TEORIA = {
+  diatesis: [$t('diátesis'), $t('la relación entre el sujeto y lo que dice el verbo; la voz es la forma que toma')],
+  foco: [$t('periferia izquierda'), $t('el borde de la oración, delante del sujeto y del verbo, donde caben un enlace, uno o más temas y un foco')],
+  oracional: [$t('modalidad de la enunciación'), $t('no es lo mismo que el acto: una pregunta puede ser un ruego')],
   estructura: [$t('función compositiva'), $t('el papel de una parte dentro del todo; el conjunto de funciones es la estructura del poema')],
   isos: [$t('isotopía'), $t('la repetición de un mismo rasgo de sentido en palabras distintas (Greimas)')], valencia: [$t('valencia afectiva'), $t('si algo atrae o rechaza, aparte de con qué fuerza')],
   foricidad: [$t('foricidad'), $t('hacia adelante es catáfora; hacia atrás, anáfora; fuera del texto, exófora')], densidad: [$t('densidad semántica'), $t('lo cargado, una cosa concreta llena de sentido, se llama saturación')],
@@ -91,6 +101,11 @@ export const TEORIA = {
 
 /** Qué se ve en cada carril: cómo leer sus signos. */
 export const SIGNOS = {
+  clase: $t('Abreviado sobre cada palabra; el color dice la familia. En partes más largas, la clase de sintagma o de oración.'),
+  funsin: $t('Un bloque tan largo como la parte, con su función. El color dice la familia. Las partes que abarcan a otras van arriba.'),
+  oracional: $t('Un bloque por oración, con lo que hace al decirse: afirmar, preguntar, pedir, desear.'),
+  diatesis: $t('Un bloque por cláusula: si el sujeto hace, recibe o le ocurre.'),
+  foco: $t('El tema dice de qué se habla; el foco, lo que se destaca. Lo que va delante de la oración puede ser cualquiera de los dos: con pausa y retomado por un pronombre, es tema; sin pausa, foco.'),
   metrica: $t('Una barra por sílaba: alta si lleva acento, baja si no. El número del final es la medida del verso; en rojo, si no es la que buscás. Un círculo hueco marca dónde estaba un acento del original.'),
   sonido: $t('Cada renglón es un sonido; cada casilla, un lugar donde se oye. La línea une dos que suenan cerca. En vocales, la casilla lleva acento y el punto no.'),
   rima: $t('La letra nombra la rima: versos con la misma letra riman. Línea llena, coinciden vocales y consonantes; línea cortada, solo vocales. La raya es un verso suelto.'),

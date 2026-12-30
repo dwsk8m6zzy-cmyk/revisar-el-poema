@@ -12,6 +12,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Métrica | automática (sílabas, sinalefas, acentos); el poeta corrige |
 | Sonido | automática: ecos de consonantes y vocales tónicas, en pronunciación rioplatense |
 | Sintaxis | automática, según la puntuación: frases, pausas y versos donde la frase sigue |
+| Clase de palabra, Función en la oración, Modalidad oracional, Voz activa o pasiva, Foco y tema | la gramática, por menús: ver «Gramática» |
 | Repetición | automática: palabras que vuelven iguales o variadas, y anáforas |
 | Campos de sentido (isotopías) | las marca el poeta, con nombre, valor (positivo o negativo) y fuerza, con grado |
 | Relaciones | el poeta une dos palabras: causa y efecto, condición, finalidad, transformación, parte y todo, oposición, semejanza |
@@ -159,6 +160,10 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Figuras del margen** (en Explorar y en Extensión). El margen derecho dibuja figuras según el largo de los versos. Se eligen los versos tocándolos, seguidos o a distancia, y aparecen uno pegado al otro con el nombre de lo que dibujan. Hay 3 figuras de dos versos, 9 de tres y 27 de cuatro: son todas las posibles; con más versos se combinan. El nombre calculado se puede cambiar por una lectura propia. El menú dice dónde aparece cada una en el poema, y las guardadas quedan en el carril Extensión.
 
+**Gramática.** Cinco carriles que se marcan eligiendo, nunca escribiendo. Cada menú se abre por familias (sustantivo, adjetivo, conjunción subordinante…) y dentro están los tipos; se puede dejar la familia sin precisar. En español los nombres siguen la gramática y el glosario de la RAE; en inglés, los corrientes en las gramáticas de referencia. El idioma del poema decide qué valores existen (la pasiva refleja en español, la pasiva con *get* en inglés). Cada carril se marca de entrada en su medida: la clase por palabra, la función y el foco por sintagma, la voz por cláusula, la modalidad por oración. Lo que se propone sale de la puntuación y de una lista corta de palabras gramaticales: nada se marca solo, salvo con «Completar las palabras gramaticales», que toca únicamente las que tienen una sola clase posible. El informe suma una tercera forma, «Análisis sintáctico»: la clase arriba de cada palabra y, debajo, una llave por parte, de la más corta a la más larga; las oraciones sin marcar dejan renglones para hacerlo a mano.
+
+**Ficha de cualquier parte.** La ficha que se abre al tocar una palabra existe también para el sintagma, la cláusula, la oración, el verso, la estrofa y el poema (arriba, «Ficha de»), y para las palabras seguidas que se elijan deslizando por la fila del poema. Muestra lo que se dice de esa parte como unidad y, al lado, lo que dicen sus palabras y lo que la abarca en la misma capa.
+
 **Glosas.** Encendidas, tocar una palabra o un signo abre una ventanita que dice qué es, cómo se lee y qué se puede elegir. Apagadas, tocar una casilla la marca directamente.
 
 **Mover un carril.** Con dedo o lápiz son dos gestos distintos: apoyar y quedarse quieto un tercio de segundo lo levanta; deslizar enseguida desplaza la mesa y no mueve ningún carril. Con mouse se arrastra desde cualquier lugar libre.
@@ -241,6 +246,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `planos.js`: módulo puro con las marcas de cada escala.
 - `busca.js`: módulo puro con las dos lecturas de una capa, lo que se busca y lo que se oye, y la distancia entre las dos.
+- `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte
 - `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
 - `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.

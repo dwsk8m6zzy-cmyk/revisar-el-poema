@@ -115,10 +115,45 @@ export function vertical(d, medir) {
   }
   if (!marcas.length && !flechas.length && !d.porVerso) { y += 8; for (const l of repartir([[$t('Todavía no hay nada marcado en esta capa. La hoja sirve igual para marcar a mano.'), 'texto']], W, 10, medir)) { for (const r of l) t(M + r.x, y + 8, r.t, r.f, 10, TEN); y += 14; } }
   if (d.pregunta) { cortes.push(y); y += 14; for (const l of repartir([[d.pregunta, 'poema']], W, 13, medir)) { for (const r of l) t(M + r.x, y + 8, r.t, r.f, 13); y += 17; } }
-  // en hojas: se corta entre versos, nunca en medio de uno
-  const tope1 = A4.h - M - 46, hojas = []; cortes.push(y + 6); let a = 0; const cs = cortes.map((c) => (typeof c === 'number' ? { y: c, alto: 0 } : c));
+  return enHojas(ops, cortes, y, d, medir);
+}
+/** En hojas: se corta entre versos, nunca en medio de uno. */
+function enHojas(ops, cortes, y, d, medir) {
+  const M = 40, tope1 = A4.h - M - 46, hojas = []; cortes.push(y + 6); let a = 0; const cs = cortes.map((c) => (typeof c === 'number' ? { y: c, alto: 0 } : c));
   while (a < y) { let b = a; for (const c of cs) if (c.y > b && c.y - a <= tope1) b = c.y; if (b <= a) b = a + tope1; const pide = cs.find((c) => c.alto && c.y > a && c.y < b && c.y + c.alto - a > tope1); if (pide) b = pide.y; hojas.push([a, b]); a = b >= y ? Infinity : b; }
   return hojas.map(([p, z], k) => ({ ...A4, ops: [...tramo(ops, 'y', p, z, M, A4.w, medir), { k: 't', x: M, y: A4.h - 24, t: `${d.titulo} · ${d.carril}`, f: 'texto', q: 8, c: TEN }, { k: 't', x: A4.w - M, y: A4.h - 24, t: hojas.length > 1 ? `Partitura · ${k + 1} / ${hojas.length}` : 'Partitura', f: 'texto', q: 8, c: TEN, al: 'right' }] }));
+}
+
+// ---------- análisis ----------
+
+/**
+ * El análisis de cada oración, como se hace en el pizarrón: arriba de cada palabra, su clase; debajo, una llave por parte, de la más corta a la más larga.
+ * d: { carril, dice, titulo, autor, oraciones: [{ dice, pal: [{ t, clase, verso }], partes: [{ a, b, n, s, c }] }], siglas: [[s, n]] }. a y b: primera y última palabra; n, el nombre; s, la sigla.
+ */
+export function analisis(d, medir) {
+  const M = 40, W = A4.w - M * 2, q = 15, F = 21, ops = [], cortes = [0], t = (x, y, s, f, z, c = TIN, al = 'left') => ops.push({ k: 't', x, y, t: s, f, q: z, c, al }); let y = 0;
+  t(M, y + 9, `${d.titulo}${d.autor ? `, ${d.autor}` : ''}`, 'texto', 10, TEN); y += 34; t(M, y, d.carril, 'poema', 26); y += 17;
+  for (const l of repartir([[mayus(d.dice), 'texto']], W, 10.5, medir)) { for (const r of l) t(M + r.x, y, r.t, r.f, 10.5, TEN); y += 14; }
+  y += 2; ops.push({ k: 'l', ps: [[M, y], [M + W, y]], c: REG, an: 0.8 }); y += 12;
+  d.oraciones.forEach((o, n) => {
+    // cada parte baja hasta quedar debajo de todas las que abarca
+    const ps = [...o.partes].sort((p, r) => p.b - p.a - (r.b - r.a) || p.a - r.a); ps.forEach((p, i) => { p.r = 1 + Math.max(-1, ...ps.slice(0, i).filter((r) => r.a <= p.b && r.b >= p.a).map((r) => r.r)); });
+    const filas = [[]]; let x = 18; for (const [i, p] of o.pal.entries()) { const barra = p.verso && i ? 12 : 0, an = Math.max(medir(p.t, 'poema', q), p.clase ? medir(p.clase, 'texto', 8) : 0) + 9; if (x + barra + an > W && filas.at(-1).length) { filas.push([]); x = 18; } filas.at(-1).push({ i, p, x: M + x + barra, an: an - 9, barra }); x += barra + an; }
+    const lugar = filas.map((f) => [f[0]?.i, f.at(-1)?.i]), mayor = new Map(ps.map((p) => { let m = 0, k0 = 0; filas.forEach((f, k) => { const c = f.filter((z) => z.i >= p.a && z.i <= p.b), an = c.length ? c.at(-1).x + c.at(-1).an - c[0].x : 0; if (an > m) { m = an; k0 = k; } }); return [p, k0]; }));
+    cortes.push(y); y += 14; t(M, y + 4, `${n + 1}`, 'fuerte', 10, TEN); if (o.dice) { for (const [k, l] of repartir([[o.dice, 'fuerte']], W - 18, 10, medir).entries()) { if (k) y += 13; for (const r of l) t(M + 18 + r.x, y + 4, r.t, r.f, 10); } } y += 12;
+    filas.forEach((f, k) => {
+      if (k) cortes.push(y); y += 12; for (const z of f) { if (z.barra) t(z.x - 9, y + 16, '/', 'poema', q, TEN); if (z.p.clase) t(z.x + z.an / 2, y, z.p.clase, 'texto', 8, z.p.c || TEN, 'center'); t(z.x + z.an / 2, y + 16, z.p.t, 'poema', q, TIN, 'center'); } y += 22;
+      const aca = ps.filter((p) => p.a <= lugar[k][1] && p.b >= lugar[k][0]), rs = [...new Set(aca.map((p) => p.r))].sort((a, b) => a - b);
+      for (const p of aca) {
+        const c = f.filter((z) => z.i >= p.a && z.i <= p.b), x0 = c[0].x - 1, x1 = c.at(-1).x + c.at(-1).an + 1, y1 = y + rs.indexOf(p.r) * F + 5; ops.push({ k: 'l', ps: [...(c[0].i === p.a ? [[x0, y1 - 4]] : []), [x0, y1], [x1, y1], ...(c.at(-1).i === p.b ? [[x1, y1 - 4]] : [])], c: p.c, an: 1.3 });
+        const cabe = x1 - x0 + 6, s = [p.n, p.s].find((z) => medir(z, 'texto', 9) <= cabe) || corto(p.s, 'texto', 8, cabe + 4, medir); if (mayor.get(p) === k || c.length > 2) t((x0 + x1) / 2, y1 + 11, s, 'texto', medir(s, 'texto', 9) <= cabe ? 9 : 8, p.c, 'center');
+      }
+      y += rs.length ? rs.length * F + 6 : 4; if (!ps.length) { for (const j of [0, 1]) ops.push({ k: 'l', ps: [[M + 18, y + 10 + j * 18], [M + W, y + 10 + j * 18]], c: REG, an: 0.7, raya: [1, 3] }); y += 34; } // sin marcar: lugar para hacerlo a mano
+    });
+    y += 8;
+  });
+  if (d.siglas.length) { cortes.push(y); y += 16; for (const l of repartir(d.siglas.flatMap(([s, n], i) => [[`${s} `, 'fuerte'], [`${n}${i < d.siglas.length - 1 ? '   ' : ''}`, 'texto']]), W, 8.5, medir)) { for (const r of l) t(M + r.x, y, r.t, r.f, 8.5, TEN); y += 12; } }
+  return enHojas(ops, cortes, y, d, medir);
 }
 
 // ---------- horizontal ----------

@@ -465,3 +465,11 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 .distan { justify-self: start; min-height: 24px; padding: 0 8px; border-radius: 12px; font-size: 13px }
 .lejanas { display: grid; gap: 8px; margin-top: 8px } .lejanas p { margin: 0 } .lejanas section { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--rule) } #panel .lejanas .lugar { min-height: 0; padding: 0; border: 0; background: none; font: 19px/1.25 var(--serif); text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px }
 @media (max-width: 760px) { #pistas .lapiz { gap: 2px } #pistas .lapiz button { padding: 0 5px; font-size: 12px } }
+
+/* gramática: el color dice la familia */
+.cas.gram { cursor: pointer } .cas.gram span { margin-inline: 2px; border-radius: 5px; border: 1.5px solid var(--e); background: color-mix(in srgb, var(--e) 16%, var(--carril)); font-size: 13px; line-height: 23px; color: var(--ink) }
+.subc.gram.on, .nido.gram { border-color: var(--e); background: color-mix(in srgb, var(--e) 18%, var(--carril)); color: var(--ink) }
+.gramatica > p { margin: 6px 0 4px }
+/* la ficha de una parte: lo suyo y, debajo, lo que dicen sus palabras y lo que la abarca */
+.sabe span small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35 } .sabe span small i { font-style: normal; font-weight: 500; color: var(--ink) }
+:is(#panel, #ficha) .gramatica .fam summary { padding-left: 10px }
