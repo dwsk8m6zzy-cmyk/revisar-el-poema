@@ -138,6 +138,8 @@ El poema vertical, para la voz. Se elige una sola cosa para escuchar (tensión, 
 
 Se puede grabar. Después, verso por verso, se ven la fuerza de la voz y las pausas, y aparece como mucho una pregunta por verso cuando lo que se buscaba, lo escrito y lo leído no coinciden. Al lado de cada marca están las capas para ajustar el valor, y el campo para reescribir el verso.
 
+La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra vez la palabra. Cada valor se lleva arrastrando su barra o tocando un punto de ella; hacia la izquierda, más allá del borde, queda sin marcar.
+
 - Mide pausas, duración y fuerza; no mide emoción.
 - El lugar donde empieza cada verso es una estimación; se corrige con «El verso empieza donde está sonando ahora».
 - La grabación queda en el dispositivo (IndexedDB), no se envía. Las marcas de cada lectura, en `localStorage`.

@@ -128,7 +128,7 @@ export function crearLectura(caja, A) {
     return `<svg class="onda" width="${n * 4}" height="32" viewBox="0 0 ${n * 4} 32" aria-hidden="true">${b}</svg>`;
   }
   const nivel = (k, v) => (v == null ? '' : CAPAS[k].polar ? `<i style="left:${50 + Math.min(0, v) * 5}%;width:${Math.abs(v) * 5}%"></i>` : `<i style="left:0;width:${v * 10}%"></i>`);
-  function mando(k) { const v = A.valor(k, verso(sel.i).id, sel.w); return `<div class="mando"><span>${CAPAS[k].n}</span><button data-l="paso" data-k="${k}" data-d="-1" aria-label="${$t`Menos: ${CAPAS[k].n}`}">–</button><span class="nivel ${CAPAS[k].polar ? 'polar' : ''}">${nivel(k, v)}<b>${v == null ? $t('sin marcar') : A.decir(k, v)}</b></span><button data-l="paso" data-k="${k}" data-d="1" aria-label="${$t`Más: ${CAPAS[k].n}`}">+</button></div>`; }
+  function mando(k) { const v = A.valor(k, verso(sel.i).id, sel.w); return `<div class="mando"><span>${CAPAS[k].n}</span><button data-l="paso" data-k="${k}" data-d="-1" aria-label="${$t`Menos: ${CAPAS[k].n}`}">–</button><span class="nivel ${CAPAS[k].polar ? 'polar' : ''}" data-k="${k}">${nivel(k, v)}<b>${v == null ? $t('sin marcar') : A.decir(k, v)}</b></span><button data-l="paso" data-k="${k}" data-d="1" aria-label="${$t`Más: ${CAPAS[k].n}`}">+</button></div>`; }
   function tarjeta(i) {
     const v = verso(i), hoy = A.verso(v.id); if (!hoy) return `<div class="tarjeta"><p>${$t('Este verso ya no está en el poema.')}</p></div>`;
     const m = L.marcas.find((x) => x.w === sel.w), viva = hoy.ws.find((w) => w.id === sel.w), x = LENTES[L.capa], ks = todas ? Object.keys(CAPAS) : x.cs, mia = x.cs[0]; let ped = '';
@@ -142,7 +142,7 @@ export function crearLectura(caja, A) {
     <div class="poema"><div class="hojal"><p class="dicho">${esc(res)}</p>${L.versos.map((v) => {
       if (v.corte) return '<div class="blanco"></div>'; i++; const hoy = A.verso(v.id), leido = v.ws.map((w) => w.x).join(' '), tx = hoy ? hoy.ws.map(junto).join(' ') : leido, c = con.find((q) => q.i === i), p = med?.[i]?.pausa;
       const pal = (w, x) => { const m = L.marcas.find((q) => q.w === w.id); return `<button class="lp ${m ? (m.d > 0 ? 'mas' : m.d < 0 ? 'menos' : 'aca') : ''} ${m?.hecha ? 'hecha' : ''} ${sel?.i === i && sel.w === w.id ? 'sel' : ''}" data-w="${w.id}" data-f="${m ? flechas(m) : ''}">${esc(x)}</button>`; };
-      return `<div class="lr ${sel?.i === i ? 'abierto' : ''} ${hoy ? '' : 'fue'}" data-i="${i}"><button class="nl" data-l="suena" ${med ? '' : 'disabled'} aria-label="${$t`Escuchar desde el verso ${i + 1}`}">${med ? ICONO.va : ''}<small>${i + 1}</small></button><div class="tx" style="padding-left:${(v.sang || 0) * 0.33}em">${(hoy || v).ws.map((w) => pal(w, hoy ? junto(w) : w.x)).join(' ')}${tx !== leido ? `<small class="leiste">${$t`Leíste: ${esc(leido)}`}</small>` : ''}</div>${trazo(i)}${c ? `<p class="preg">${esc(pregunta(c))}</p>` : ''}${sel?.i === i ? tarjeta(i) : ''}</div>${p >= 0.5 ? `<div class="pausa" style="height:${Math.min(44, 14 + p * 14)}px"><span>${$t`pausa de ${seg(p)}`}</span></div>` : ''}`;
+      return `<div class="lr ${sel?.i === i ? 'abierto' : ''} ${hoy ? '' : 'fue'}" data-i="${i}"><button class="nl" data-l="suena" ${med ? '' : 'disabled'} aria-label="${$t`Escuchar desde el verso ${i + 1}`}">${med ? ICONO.va : ''}<small>${i + 1}</small></button><div class="tx" style="padding-left:${(v.sang || 0) * 0.33}em">${(hoy || v).ws.map((w) => pal(w, hoy ? junto(w) : w.x)).join(' ')}${tx !== leido ? `<small class="leiste">${$t`Leíste: ${esc(leido)}`}</small>` : ''}</div>${trazo(i)}${c ? `<p class="preg">${esc(pregunta(c))}</p>` : ''}${sel?.i === i ? `<button data-l="plegar" class="cruz" aria-label="${$t('Cerrar')}" title="${$t('Cerrar')}">${ICONO.x}</button>${tarjeta(i)}` : ''}</div>${p >= 0.5 ? `<div class="pausa" style="height:${Math.min(44, 14 + p * 14)}px"><span>${$t`pausa de ${seg(p)}`}</span></div>` : ''}`;
     }).join('')}</div></div>
     <footer>${audio ? `<div class="fila"><button data-l="play" class="fuerte" aria-label="${$t('Escuchar')}"></button><input type="range" id="lDonde" min="0" max="${L.dur || 1}" step="0.05" value="${audio.currentTime}" aria-label="${$t('Lugar de la grabación')}"><output></output></div>` : ''}${L.marcas.length ? `<div class="fila"><span class="rot">${falta ? $t`Por decidir: ${nMarcas(falta)}` : $t('Marcas decididas')}</span><button data-l="marca" data-d="-1">${$t('Anterior')}</button><button data-l="marca" data-d="1">${$t('Siguiente')}</button></div>` : `<div class="fila"><span class="rot">${$t('Tocá una palabra para cambiar sus valores.')}</span></div>`}</footer>`;
     $('.poema').scrollTop = z; pintarSonido();
@@ -158,6 +158,22 @@ export function crearLectura(caja, A) {
   function irMarca(n, dib = true) { const m = L.marcas[n]; if (!m) return; sel = { i: indice(m.w), w: m.w }; if (dib) { dibujar(); $('.lr.abierto')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
   const guardarL = () => A.guardarLecturas(A.lecturas().map((x) => (x.id === L.id ? L : x)));
 
+  /** Cierra la tarjeta del verso; el foco vuelve a la palabra. */
+  function plegar() { const w = sel?.w; sel = null; todas = false; dibujar(); caja.querySelector(`.lp[data-w="${w}"]`)?.focus({ preventScroll: true }); }
+
+  // ---------- la barra de cada valor se lleva con el dedo ----------
+
+  let barra = null, apretado = false; // barra: {k, el, id, v, x0}
+  function llevar(e) {
+    const r = barra.el.getBoundingClientRect(), p = CAPAS[barra.k].polar, f = (e.clientX - r.left) / r.width, x = p ? (f - 0.5) * 20 : f * 10, e_ = A.escalera(barra.k).filter((q) => q != null);
+    const v = !p && x < -0.6 ? null : e_.reduce((m, q) => (Math.abs(q - x) < Math.abs(m - x) ? q : m)); if (v === barra.v) return;
+    barra.v = v; navigator.vibrate?.(5); barra.el.innerHTML = `${nivel(barra.k, v)}<b>${v == null ? $t('sin marcar') : A.decir(barra.k, v)}</b>`;
+  }
+  caja.addEventListener('pointerdown', (e) => { apretado = true; const el = e.target.closest('.nivel'); if (!el || !sel || e.button || !e.isPrimary) return; barra = { k: el.dataset.k, el, id: e.pointerId, x0: e.clientX, v: undefined }; try { el.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ } });
+  caja.addEventListener('pointermove', (e) => { if (barra?.id === e.pointerId && (barra.va ||= Math.abs(e.clientX - barra.x0) > 4)) llevar(e); });
+  window.addEventListener('pointerup', (e) => { apretado = false; if (barra?.id !== e.pointerId) return; llevar(e); const { k, v } = barra, i = verso(sel.i).id; barra = null; if (v !== A.valor(k, i, sel.w)) A.poner(k, i, sel.w, v); if (med) analizar(); dibujar(); });
+  window.addEventListener('pointercancel', (e) => { apretado = false; if (barra?.id === e.pointerId) { barra = null; dibujar(); } });
+
   // ---------- botones ----------
 
   let quitando = false;
@@ -165,7 +181,7 @@ export function crearLectura(caja, A) {
     salir, grabar, lente: (b) => { capa = b.dataset.k; for (const x of caja.querySelectorAll('[data-l=lente]')) x.setAttribute('aria-pressed', x === b); if (!grab) decirLeo(); recordar(); },
     listo: () => cerrarLectura(null), volver: () => { if (!grab) verDecido(); }, otra: () => { capa = L.capa; marcas = []; verLeo(); },
     quitar: async (b) => { if (!quitando) { quitando = true; b.textContent = $t('Tocá otra vez para quitar'); return; } const k = L.id; A.guardarLecturas(A.lecturas().filter((x) => x.id !== k)); L = null; await borrarAudio(k); if (A.lecturas().length) verDecido(); else verLeo(); },
-    deshacer: () => { A.deshacer(); dibujar(); }, avance: () => A.avance(),
+    plegar, deshacer: () => { A.deshacer(); dibujar(); }, avance: () => A.avance(),
     play: () => { if (audio.paused) sonarDesde(audio.currentTime >= (L.dur || audio.duration) - 0.05 ? 0 : audio.currentTime); else audio.pause(); }, suena: (b) => { const x = med?.[+b.closest('.lr').dataset.i]; if (x) sonarDesde(x.a - 0.08); },
     paso: (b) => { const v = verso(sel.i).id, k = b.dataset.k; A.poner(k, v, sel.w, A.siguiente(k, A.valor(k, v, sel.w), +b.dataset.d, 1)); if (med) analizar(); dibujar(); caja.querySelector(`[data-l=paso][data-k="${k}"][data-d="${b.dataset.d}"]`)?.focus({ preventScroll: true }); },
     aplicar: () => { const m = L.marcas.find((x) => x.w === sel.w), v = verso(sel.i).id, k = LENTES[L.capa].cs[0]; A.poner(k, v, sel.w, A.siguiente(k, A.valor(k, v, sel.w), m.d, m.g)); m.hecha = true; guardarL(); if (med) analizar(); dibujar(); },
@@ -175,9 +191,10 @@ export function crearLectura(caja, A) {
   };
   caja.addEventListener('click', (e) => {
     const b = e.target.closest('[data-l]'); if (b) { if (b.dataset.l !== 'quitar') quitando = false; return HACER[b.dataset.l](b); }
-    const p = e.target.closest('.lp'); if (!p || vista !== 'decido') return; const i = +p.closest('.lr').dataset.i; sel = sel?.i === i && sel.w === p.dataset.w ? null : { i, w: p.dataset.w }; dibujar(); $('.lr.abierto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const p = e.target.closest('.lp'); if (vista !== 'decido') return; if (!p) { if (sel && e.target.closest('.poema') && !e.target.closest('.lr.abierto')) plegar(); return; } const i = +p.closest('.lr').dataset.i; sel = sel?.i === i && sel.w === p.dataset.w ? null : { i, w: p.dataset.w }; dibujar(); $('.lr.abierto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
-  caja.addEventListener('change', (e) => { if (e.target.id === 'lCual') return verDecido(e.target.value); if (e.target.id === 'lTx' && e.target.value.trim()) { A.reescribir(verso(sel.i).id, e.target.value); const h = A.verso(verso(sel.i).id); if (!h.ws.some((w) => w.id === sel.w)) sel.w = h.ws[0].id; setTimeout(dibujar); } });
+  // si se sale del campo tocando un botón, ese toque llega primero y recién después se redibuja
+  caja.addEventListener('change', (e) => { if (e.target.id === 'lCual') return verDecido(e.target.value); if (e.target.id === 'lTx' && e.target.value.trim()) { A.reescribir(verso(sel.i).id, e.target.value); const h = A.verso(verso(sel.i).id); if (!h.ws.some((w) => w.id === sel.w)) sel.w = h.ws[0].id; if (apretado) window.addEventListener('pointerup', () => setTimeout(dibujar), { once: true }); else setTimeout(dibujar); } });
   caja.addEventListener('input', (e) => { if (e.target.id === 'lDonde' && audio) { audio.currentTime = +e.target.value; pintarSonido(); } });
   caja.addEventListener('keydown', (e) => {
     if (e.target.id === 'lTx' && e.key === 'Enter') { e.preventDefault(); return e.target.blur(); }

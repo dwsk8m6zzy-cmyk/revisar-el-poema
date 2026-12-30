@@ -2158,7 +2158,7 @@ const lector = crearLectura($('lectura'), {
     }) };
   },
   verso: (i) => { const l = lineaDe(i); return l && { ws: palabrasDe(l) }; }, busca: (i) => { const l = lineaDe(i), g = l ? palabrasDe(l).map((w) => gradoPuesto(doc, 'busco', w.id)).filter((x) => x != null) : []; return g.length ? Math.max(...g) : null; },
-  valor: leerCapa, poner: ponerCapa, fijo: leyendo,
+  valor: leerCapa, poner: ponerCapa, escalera: (k) => escalera(POLO[k] ? 'val' : k, ui.escala), fijo: leyendo,
   decir: diceCapa,
   /** El valor que sigue en la escala elegida, n pasos más arriba o más abajo. */
   siguiente(k, v, d, n) { const c = [...new Set(celdas(ui.escala))], e = POLO[k] ? [...c.filter((x) => x).map((x) => -x).reverse(), ...c] : c; let i = v == null ? (POLO[k] ? e.indexOf(0) : Math.floor(e.length / 2) - (d > 0 ? 1 : 0)) : e.reduce((m, x, j) => (Math.abs(x - v) < Math.abs(e[m] - v) ? j : m), 0); i = Math.max(0, Math.min(e.length - 1, i + d * n)); return e[i]; },

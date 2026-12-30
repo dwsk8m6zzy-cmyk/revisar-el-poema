@@ -343,3 +343,8 @@ dialog .cabeza { box-shadow: 0 -22px 0 var(--paper) } dialog .cabeza h2 { flex: 
 #globo { position: fixed; z-index: 16; min-width: 128px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); box-shadow: 0 10px 30px light-dark(#00000026, #00000080); pointer-events: none } #globo[hidden] { display: none }
 #globo header { padding-bottom: 6px } #globo b { display: block; font: 20px/1.2 var(--serif) } #globo small { font-size: 13px; color: var(--mute) } #globo p { margin: 0; font-size: 16px } #globo ol { list-style: none; margin: 0; padding: 0 }
 #globo li { position: relative; height: var(--px); line-height: var(--px); padding-left: 20px; font-size: 14px; color: var(--mute); white-space: nowrap } #globo li::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 10px; border-radius: 3px; background: var(--rule) } #globo li.lleno::before { background: var(--sello) } #globo li.aca { color: var(--ink); font-weight: 500 } #globo li.aca::before { outline: 2px solid var(--ink) } #globo .aca { font-size: 15px } #globo.fina .aca { font-size: 17px }
+
+/* la tarjeta del verso, en Leer */
+.lr { position: relative } .lr > .cruz { position: absolute; top: 4px; right: 4px } .lr.abierto { padding-right: 48px } .nivel { touch-action: pan-y; cursor: ew-resize } .nivel > * { pointer-events: none }
+.mando .nivel { height: 44px }
+@media (max-width: 760px) { .lr.abierto { padding-right: 0 } .lr.abierto .tx { margin-right: 44px } .lr .tarjeta { grid-column: 1 / -1; padding-inline: 12px } .mando { grid-template-columns: 44px minmax(0, 1fr) 44px } .mando > span:first-child { grid-column: 1 / -1 } .mandos2 { gap: 10px } }
