@@ -1,9 +1,10 @@
 // Una sola escala para todo lo que se aprecia. Módulo puro (sin DOM).
 // Una marca es una cualidad y un grado, de 0 a 10. El grado se guarda siempre así; lo que cambia es cómo se dice.
 // 0 es una decisión: se escuchó y no hay. Sin marcar (∅) es que falta escuchar. Lo que se cuenta (sílabas, versos) no usa grados.
+import { $t } from './idioma.js';
 
-export const MODOS = [['palabras', 'neutro, bajo, medio, alto'], ['tres', '0 a 3'], ['diez', '0 a 10']];
-export const PASOS = ['neutro', 'bajo', 'medio', 'alto'];
+export const MODOS = [['palabras', $t('neutro, bajo, medio, alto')], ['tres', '0 a 3'], ['diez', '0 a 10']];
+export const PASOS = [$t('neutro'), $t('bajo'), $t('medio'), $t('alto')];
 /** Grado que se guarda al elegir un paso: el centro de su tramo. */
 const CENTRO = [0, 2, 5, 8];
 

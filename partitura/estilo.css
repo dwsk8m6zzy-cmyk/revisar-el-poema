@@ -171,7 +171,7 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
   :root { --cab: 104px }
   #barra { padding: 8px 12px; gap: 6px 10px } .marca { flex: 1 1 100%; display: flex; gap: 10px; align-items: baseline } #barra h1 { font-size: 21px } .pulso { font-size: 0; gap: 0 } .pulso input { width: 64px } #barra button { padding: 0 10px; font-size: 15px } #barra button:has(svg) { width: 36px }
   .cab { padding-inline: 8px 4px } .cab .nombre { font-size: 15px } .mandos .des { display: none } .mandos button { padding: 0 7px }
-  #barra .grupo:last-child { flex-wrap: nowrap; overflow-x: auto; width: 100% } #barra .grupo:last-child button { flex: none }
+  #barra .grupo:nth-last-child(2) { flex-wrap: nowrap; overflow-x: auto; width: 100% } #barra .grupo:nth-last-child(2) button { flex: none }
   #panel { grid-template-columns: minmax(0, 1fr); padding: 10px 12px; max-height: 44vh } #campo { font-size: 20px }
 }
 
@@ -196,7 +196,7 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
 #pagina { grid-area: 2 / 2; border-left: 1px solid var(--rule); background: var(--paper); overflow: auto; padding: 10px 14px 20px } body.conpagina { grid-template-columns: minmax(0, 1fr) 340px } body.conpagina #barra, body.conpagina #panel { grid-column: 1 / -1 }
 .hoja { position: relative; width: max-content; min-width: 100%; margin-top: 14px; font-family: var(--serif); line-height: 1.4 } .hoja h2 { font: 400 1.25em/1.2 var(--serif); margin: 0 0 .9em 28px } .hoja .blanco { height: 1.4em } .hoja .autor { margin: 1.4em 0 0 28px; font-size: .85em; color: var(--mute) }
 .ln { display: grid; grid-template-columns: 22px max-content; gap: 6px; align-items: baseline; width: 100%; min-height: 0; padding: 0; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; font: inherit; text-align: left; white-space: nowrap } .ln small { font: 12px var(--sans); color: var(--mute); text-align: right } .ln.ve { border-left-color: var(--mute) } .ln.sel span { background: var(--sello); color: #1d1d1f; box-shadow: 0 0 0 3px var(--sello); border-radius: 1px } .ln:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
-.silueta .ln span { color: color-mix(in srgb, currentColor 30%, transparent); background: none !important; box-shadow: none !important; text-decoration: none !important } .silueta .ln.sel span { color: var(--ink) } .contorno { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none } .contorno path { fill: color-mix(in srgb, var(--metrica) 8%, transparent); stroke: var(--metrica); stroke-width: 1.8; stroke-linejoin: round }
+.silueta .ln { gap: 18px } .silueta .ln span { color: color-mix(in srgb, currentColor 30%, transparent); background: none !important; box-shadow: none !important; text-decoration: none !important } .silueta .ln.sel span { color: var(--ink) } .contorno { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none } .contorno path { fill: color-mix(in srgb, var(--metrica) 8%, transparent); stroke: var(--metrica); stroke-width: 1.8; stroke-linejoin: round }
 .sola { padding: 14px 16px 40px; position: sticky; left: 0; width: max-content; max-width: 100% } .sola .hoja { margin: 26px 0 0 }
 /* diálogos */
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .modos { display: flex; flex-wrap: wrap; gap: 4px 20px } .modos label { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink) } .modos input { width: 20px; height: 20px; accent-color: var(--boton) }
@@ -263,3 +263,8 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #mesa { touch-action: pinch-zoom }
 /* mientras se espera, el carril avisa que está por levantarse */
 .pista.porsalir { background: var(--carril); box-shadow: inset 0 0 0 2px var(--rule); border-radius: 12px; transition: box-shadow .2s ease-out .11s, background .2s ease-out .11s }
+
+/* idioma: siempre arriba a la derecha */
+#barra { position: relative; padding-right: 118px } #lengua { position: absolute; right: 16px; top: 10px; display: flex } #lengua button { width: 44px; padding: 0; font-size: 14px } #lengua button:first-child { border-radius: 9px 0 0 9px } #lengua button:last-child { border-radius: 0 9px 9px 0; margin-left: -1px }
+@media (max-width: 760px) { #barra { padding-right: 12px } .marca { padding-right: 88px; box-sizing: border-box; flex-wrap: wrap } #lengua { right: 12px; top: 8px } #barra #lengua button { width: 38px; padding: 0; font-size: 13px } }
+dialog label select { min-height: 40px; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); color: var(--ink); padding: 0 10px; font-size: 16px }

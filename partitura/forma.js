@@ -1,5 +1,7 @@
 // Forma y existencia del verso: posiciones, nexos, entonación y silueta. Módulo puro (sin DOM).
 // versos: [{ ws, v, estrofa }]. Todo se calcula con el texto; son indicios, no juicios.
+import { $t } from './idioma.js';
+import { nexoEn, preguntaEn } from './ingles.js';
 
 const signo = (w) => /[.,;:?!…—–)]/.test(w?.post || '');
 
@@ -14,10 +16,10 @@ export function posiciones(versos) {
     const con = new Set(f.v.sil.flatMap((s) => s.datos.filter((d) => d.fuerte).map((d) => d.w)));
     f.ws.forEach((w, j) => {
       const por = [];
-      if (con.has(w.id)) por.push(['lleva acento', 1]);
-      if (j === u) por.push(['cierra el verso', 2]); else if (!j) por.push(['abre el verso', 1]);
-      if ((j < u && signo(w)) || (j && signo(f.ws[j - 1]))) por.push(['está junto a una pausa', 1]);
-      if (cierra && j === u) por.push(['cierra la estrofa', 1]); else if (abre && !j) por.push(['abre la estrofa', 1]);
+      if (con.has(w.id)) por.push([$t('lleva acento'), 1]);
+      if (j === u) por.push([$t('cierra el verso'), 2]); else if (!j) por.push([$t('abre el verso'), 1]);
+      if ((j < u && signo(w)) || (j && signo(f.ws[j - 1]))) por.push([$t('está junto a una pausa'), 1]);
+      if (cierra && j === u) por.push([$t('cierra la estrofa'), 1]); else if (abre && !j) por.push([$t('abre la estrofa'), 1]);
       out.set(w.id, { n: por.reduce((s, q) => s + q[1], 0), por: por.map((q) => q[0]) });
     });
   });
@@ -32,7 +34,7 @@ const NEXO = [
   ['pre', L('a al ante bajo con contra de del desde durante en entre hacia hasta para por según sin sobre tras')],
 ];
 /** Clase de nexo de una palabra, o null. Con tilde (qué, cómo) pregunta y no une. */
-export const nexo = (t) => { const p = t.toLowerCase(); return NEXO.find(([, s]) => s.has(p))?.[0] || null; };
+export const nexo = (t, lengua) => { if (lengua === 'en') return nexoEn(t); const p = t.toLowerCase(); return NEXO.find(([, s]) => s.has(p))?.[0] || null; };
 
 /**
  * Entonación probable de cada frase: 'baja' (cadencia), 'sube' (anticadencia) o 'sigue' (la frase pasa al verso siguiente).
@@ -40,8 +42,11 @@ export const nexo = (t) => { const p = t.toLowerCase(); return NEXO.find(([, s])
  */
 export function tonemas(frases, versos) {
   const sil = versos.flatMap((f) => f.v.sil), t = (g) => sil[g].partes.map((p) => p.t).join('');
-  let parcial = false;
+  let parcial = false, oracion = 0; const ingles = versos.some((f) => f.v.lengua === 'en');
+  /** Texto entre dos sílabas, con sus espacios. */
+  const tramo = (a, b) => { let s = '', ant = null; for (let g = a; g <= b; g++) for (const p of sil[g].partes) { s += (ant && ant !== p.w ? ' ' : '') + p.t; ant = p.w; } return s; };
   return frases.map((f) => {
+    if (ingles) { parcial = preguntaEn(tramo(oracion, f.a)); if (f.pausa === 'larga') oracion = f.a + 1; }
     for (let g = f.de; g <= f.a; g++) if (t(g).includes('¿')) { let s = ''; for (let k = g; k <= f.a; k++) s += t(k); parcial = /¿(?:[a-z]{1,4})?(?:qué|quién|cuál|dónde|cómo|cuándo|cuánt)/i.test(s); }
     const fin = t(f.a), tono = !f.pausa ? 'baja' : /\?/.test(fin) ? (parcial ? 'baja' : 'sube') : f.pausa === 'breve' ? 'sube' : /[;:…]/.test(fin) ? 'sube' : 'baja';
     return { ...f, tono };
@@ -49,7 +54,7 @@ export function tonemas(frases, versos) {
 }
 
 /** Cómo termina el verso según su último acento. */
-export const final = (v) => (!v.acentos.length ? '' : v.ajuste > 0 ? 'agudo' : v.ajuste < 0 ? 'esdrújulo' : 'llano');
+export const final = (v) => { const cola = v.acentos.length ? v.sil.length - v.acentos.at(-1) : -1; return ['', 'agudo', 'llano', 'esdrújulo'][Math.min(3, cola + 1)]; };
 
 /** Breve, mediano o largo respecto del ancho medio del poema. anchos: números. */
 export function extensiones(anchos) {

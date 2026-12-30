@@ -3,14 +3,17 @@
 // Las palabras son vértices; lo que las une (relación, isotopía, repetición, rima, eco) es un vínculo
 // que puede reunir a dos o más: { tipo, nombre, id, ws: [id de palabra] }.
 
+import { $t } from './idioma.js';
 import { acentosDe } from './motor.js';
 import { enRecta, gradoPuesto, paso } from './escala.js';
+import { plenaEn, raizEn } from './ingles.js';
 import { nexo, tonemas } from './forma.js';
 
 const plano = (t) => t.toLowerCase().normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^a-zñ0-9]/g, '');
 /** Raíz aproximada, para reconocer «casa» y «casas», «sola» y «solos». */
 const raiz = (t) => { const p = plano(t); const r = p.replace(/(?:es|s)$/, '').replace(/[aeio]$/, ''); return r.length >= 3 ? r : p; };
-export const plena = (w) => acentosDe(w.t).length > 0;
+export const plena = (w, lengua) => (lengua === 'en' ? plenaEn(w.t) : acentosDe(w.t).length > 0);
+const enIngles = (versos) => versos.some((f) => f.v?.lengua === 'en');
 
 // ---------- repetición ----------
 
@@ -19,8 +22,8 @@ export const plena = (w) => acentosDe(w.t).length > 0;
  * empiezan igual). Devuelve [{ nombre, clase: 'repetición' | 'variación' | 'anáfora', ws: [id] }].
  */
 export function repeticiones(versos) {
-  const por = new Map(), out = [];
-  for (const { ws } of versos) for (const w of ws) if (plena(w) && !/^un[oa]?s?$/.test(plano(w.t))) { const r = raiz(w.t); if (!por.has(r)) por.set(r, []); por.get(r).push(w); }
+  const por = new Map(), out = [], l = enIngles(versos) ? 'en' : 'es';
+  for (const { ws } of versos) for (const w of ws) if (plena(w, l) && !/^un[oa]?s?$/.test(plano(w.t))) { const r = (l === 'en' ? raizEn : raiz)(w.t); if (!por.has(r)) por.set(r, []); por.get(r).push(w); }
   for (const l of por.values()) if (l.length > 1) out.push({ nombre: l[0].t.toLowerCase(), clase: new Set(l.map((w) => plano(w.t))).size > 1 ? 'variación' : 'repetición', ws: l.map((w) => w.id) });
   const ini = new Map();
   versos.forEach(({ ws }, i) => {
@@ -34,22 +37,22 @@ export function repeticiones(versos) {
 
 // ---------- vínculos ----------
 
-export const CLASES = { relaciones: 'Relaciones', foricidad: 'Anticipa y retoma', isos: 'Campos de sentido', repeticion: 'Repetición', rima: 'Rima', eco: 'Ecos' };
+export const CLASES = { relaciones: $t('Relaciones'), foricidad: $t('Anticipa y retoma'), isos: $t('Campos de sentido'), repeticion: $t('Repetición'), rima: $t('Rima'), eco: $t('Ecos') };
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
   for (const r of c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
-  for (const [a, b] of Object.entries(c.doc.foria)) if (vivas.has(a) && vivas.has(b) && ['ad', 'at'].includes(c.doc.fori[a])) out.push({ tipo: 'foricidad', nombre: c.doc.fori[a] === 'ad' ? 'anticipa' : 'retoma', id: 'fori' + a, ws: [a, b] });
+  for (const [a, b] of Object.entries(c.doc.foria)) if (vivas.has(a) && vivas.has(b) && ['ad', 'at'].includes(c.doc.fori[a])) out.push({ tipo: 'foricidad', nombre: c.doc.fori[a] === 'ad' ? $t('anticipa') : $t('retoma'), id: 'fori' + a, ws: [a, b] });
   for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
-  repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: `${r.clase} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
+  repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: $t`${$t(r.clase)} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
   const rg = new Map();
   c.rimas.forEach((r, i) => { if (r.grupo == null || !c.versos[i].ws.length) return; if (!rg.has(r.grupo)) rg.set(r.grupo, []); rg.get(r.grupo).push(c.versos[i].ws.at(-1).id); });
-  for (const [g, ws] of rg) if (ws.length > 1) out.push({ tipo: 'rima', nombre: 'rima', id: 'rima' + g, ws });
+  for (const [g, ws] of rg) if (ws.length > 1) out.push({ tipo: 'rima', nombre: $t('rima'), id: 'rima' + g, ws });
   // ecos: cada racha de una consonante es un vínculo aparte
   const sil = c.versos.flatMap((f) => f.v.sil);
   for (const e of c.ecos) {
     let racha = [], ant = null;
-    const cerrar = () => { const ws = [...new Set(racha)]; if (ws.length > 1) out.push({ tipo: 'eco', nombre: `eco de ${e.f === 'll' ? 'y' : e.f}`, id: `eco${e.f}${ws[0]}`, ws }); };
+    const cerrar = () => { const ws = [...new Set(racha)]; if (ws.length > 1) out.push({ tipo: 'eco', nombre: $t`eco de ${e.f === 'll' ? 'y' : e.f}`, id: `eco${e.f}${ws[0]}`, ws }); };
     for (const g of e.en) {
       if (ant != null && g - ant > 7) { cerrar(); racha = []; }
       sil[g].datos.filter((d) => d.plena && (d.inicio || d.fuerte) && d.f[0] === e.f).forEach((d) => racha.push(d.w)); ant = g;
@@ -101,9 +104,9 @@ export function nudos(vs) {
 // ---------- filtros ----------
 
 export const DONDE = {
-  todo: 'todo el poema', primera: 'primera palabra de cada verso', ultima: 'última palabra de cada verso', extremos: 'extremos de cada verso', centro: 'palabra central de cada verso',
-  oraIni: 'primera palabra de cada oración', oraFin: 'última palabra de cada oración', estIni: 'primera palabra de cada estrofa', estFin: 'última palabra de cada estrofa',
-  abre: 'primer verso de cada estrofa', cierra: 'último verso de cada estrofa', pausa: 'palabras antes de una pausa', acento: 'palabras con acento',
+  todo: $t('todo el poema'), primera: $t('primera palabra de cada verso'), ultima: $t('última palabra de cada verso'), extremos: $t('extremos de cada verso'), centro: $t('palabra central de cada verso'),
+  oraIni: $t('primera palabra de cada oración'), oraFin: $t('última palabra de cada oración'), estIni: $t('primera palabra de cada estrofa'), estFin: $t('última palabra de cada estrofa'),
+  abre: $t('primer verso de cada estrofa'), cierra: $t('último verso de cada estrofa'), pausa: $t('palabras antes de una pausa'), acento: $t('palabras con acento'),
 };
 
 /** Relevancia, en los cuatro pasos de la escala. */
@@ -146,10 +149,10 @@ const POR_ELEMENTOS = new Set(['sonido', 'repeticion', 'isos', 'relaciones', 'se
 
 /** Qué se compara, en palabras, para decir que un carril cambia de un verso al siguiente. */
 export const QUE_CAMBIA = {
-  estructura: 'lo que hace el verso en el recorrido', nexos: 'el modo de unir, porque entra una clase de nexo nueva', recursos: 'el recurso, porque entra uno nuevo', rima: 'la clase de rima', cadencia: 'el tono final', tension: 'la dirección de la tensión', extension: 'la extensión: breve, mediano o largo', escala: 'lo que predomina, grande o mínimo', ambito: 'lo que predomina, afuera o adentro',
-  metrica: 'la medida', sonido: 'el juego de ecos, porque entra una consonante nueva', sintaxis: 'el modo de cerrar el verso (pausa larga, breve o la frase sigue)', repeticion: 'lo que se repite, porque entra una palabra que vuelve', isos: 'el campo de sentido, porque entra uno que no estaba en el verso anterior', relaciones: 'la red, porque se abre una relación nueva',
-  densidad: 'lo que predomina, concreto o abstracto', sentidos: 'el sentido, porque entra uno nuevo', sorpresa: 'el grado que predomina', necesidad: 'el grado que predomina', historia: 'el momento', enunciacion: 'quién habla', energia: 'la curva que oigo, en 2 grados o más', valencia: 'el ánimo que predomina',
-  foricidad: 'la dirección que predomina, adelante o atrás', relevancia: 'la relevancia media del verso, en 2 grados o más', relieve: 'el plano que predomina', subtexto: 'el grado que predomina', pausas: 'cuántas pausas hay dentro del verso', dinamica: 'lo que predomina, describir o narrar', actantes: 'los microrrelatos, porque entra uno nuevo', actos: 'lo que hace al decir', modalidad: 'la certeza o el deseo, porque entra una actitud nueva', intencion: 'la intención del verso', lector: 'el estado de quien lee', implicito: 'lo implícito, porque entra una clase que no estaba en el verso anterior', figuracion: 'lo que predomina, literal o figurado', desvio: 'el grado que predomina', indeterminacion: 'lo que queda sin precisar, porque entra una clase nueva',
+  estructura: $t('lo que hace el verso en el recorrido'), nexos: $t('el modo de unir, porque entra una clase de nexo nueva'), recursos: $t('el recurso, porque entra uno nuevo'), rima: $t('la clase de rima'), cadencia: $t('el tono final'), tension: $t('la dirección de la tensión'), extension: $t('la extensión: breve, mediano o largo'), escala: $t('lo que predomina, grande o mínimo'), ambito: $t('lo que predomina, afuera o adentro'),
+  metrica: $t('la medida'), sonido: $t('el juego de ecos, porque entra una consonante nueva'), sintaxis: $t('el modo de cerrar el verso (pausa larga, breve o la frase sigue)'), repeticion: $t('lo que se repite, porque entra una palabra que vuelve'), isos: $t('el campo de sentido, porque entra uno que no estaba en el verso anterior'), relaciones: $t('la red, porque se abre una relación nueva'),
+  densidad: $t('lo que predomina, concreto o abstracto'), sentidos: $t('el sentido, porque entra uno nuevo'), sorpresa: $t('el grado que predomina'), necesidad: $t('el grado que predomina'), historia: $t('el momento'), enunciacion: $t('quién habla'), energia: $t('la curva que oigo, en 2 grados o más'), valencia: $t('el ánimo que predomina'),
+  foricidad: $t('la dirección que predomina, adelante o atrás'), relevancia: $t('la relevancia media del verso, en 2 grados o más'), relieve: $t('el plano que predomina'), subtexto: $t('el grado que predomina'), pausas: $t('cuántas pausas hay dentro del verso'), dinamica: $t('lo que predomina, describir o narrar'), actantes: $t('los microrrelatos, porque entra uno nuevo'), actos: $t('lo que hace al decir'), modalidad: $t('la certeza o el deseo, porque entra una actitud nueva'), intencion: $t('la intención del verso'), lector: $t('el estado de quien lee'), implicito: $t('lo implícito, porque entra una clase que no estaba en el verso anterior'), figuracion: $t('lo que predomina, literal o figurado'), desvio: $t('el grado que predomina'), indeterminacion: $t('lo que queda sin precisar, porque entra una clase nueva'),
 };
 
 /** Estado de cada carril en cada verso; null si ahí no hay dato. */
@@ -159,7 +162,7 @@ export function estados(c, carriles) {
   const tono = tonemas(c.frases.frases, c.versos), hayRima = c.rimas.some((r) => r.grupo != null);
   const de = {
     estructura: (f) => f.fun || null, tension: (f) => f.ten || null, extension: (f) => f.ext || null,
-    nexos: (f) => conj(f.ws.map((w) => nexo(w.t)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, f.ws),
+    nexos: (f) => conj(f.ws.map((w) => nexo(w.t, f.v.lengua)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, f.ws),
     rima: (f, i) => (hayRima ? c.rimas[i].clase : null), cadencia: (f, i) => { const g = silDe[i][1] - 1, t = tono.find((x) => x.de <= g && x.a >= g); return !t ? null : t.a > g ? 'sigue' : t.tono; },
     escala: (f) => pesa(c.doc, 'esc', f.ws), ambito: (f) => pesa(c.doc, 'amb', f.ws),
     metrica: (f) => f.v.medida,

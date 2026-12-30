@@ -2,6 +2,8 @@
 // Módulo puro (sin DOM). Sílabas, acentos, sinalefas, ecos y rimas son una propuesta
 // que el poeta puede corregir; nada de esto interpreta el sentido.
 
+import { versoEn } from './ingles.js';
+
 const SIN_TILDE = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u' };
 const plano = (s) => s.replace(/[áéíóúü]/g, (c) => SIN_TILDE[c]);
 const esVocal = (c) => !!c && 'aeiouáéíóúü'.includes(c);
@@ -128,10 +130,11 @@ const VOC = new Set(['a', 'e', 'i', 'o', 'u']);
 const nucleo = (fs) => { const v = fs.filter((f) => VOC.has(f)); return v.find((f) => 'aeo'.includes(f)) || v.at(-1) || ''; };
 
 /**
- * Analiza un verso. ws: [{id, t, pre, post}]. aj: { union: {id: bool}, tonica: {id: bool} }.
+ * Analiza un verso. ws: [{id, t, pre, post}]. aj: { union: {id: bool}, tonica: {id: bool}, lengua }.
  * Devuelve las sílabas métricas, el cómputo, los acentos y la terminación.
  */
 export function verso(ws, aj = {}) {
+  if (aj.lengua === 'en') return versoEn(ws, aj);
   const union = aj.union || {}, tonica = aj.tonica || {};
   const sil = [];
   const juntas = {}; // encuentros de vocales, por la primera palabra

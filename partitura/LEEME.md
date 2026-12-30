@@ -110,7 +110,12 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
 
+**Dos idiomas.** El de la pantalla se elige arriba a la derecha (ES, EN) y queda guardado. El del poema es otra cosa: se reconoce solo, o se fija en el Borrador, y decide cómo se cuentan sílabas, acentos y rimas. En español hay sinalefa y ajuste por el final; en inglés se cuentan las sílabas tal como suenan (pronunciación norteamericana), se nombra el pie que predomina y la rima se busca por el sonido y no por la letra. Un poema en inglés se puede analizar con la pantalla en español, y al revés.
+
 ## Archivos
+
+- `idioma.js`: idioma de la pantalla. Los textos se escriben en español en su lugar, dentro de `$t`; `en.js` tiene su versión en inglés. Un texto nuevo sin versión se ve en español.
+- `ingles.js`: módulo puro con la prosodia del inglés; `voces-en.js`, sus datos de pronunciación (derivados del CMU Pronouncing Dictionary), que se cargan solo si hay un poema en inglés.
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.
 - `grafo.js`: módulo puro con vínculos, filtros, caminos y medidas.
@@ -130,6 +135,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 ## Límites conocidos
 
+- En inglés, una palabra que no está en el diccionario se lee con reglas aproximadas; se corrige tocándola. La rima imperfecta reconoce la misma vocal con una consonante parecida (*night, side*), no la que solo comparte la consonante final (*soul, all*).
 - Cadencia y nexos son indicios: la entonación sale de los signos y no distingue el «como» que compara del verbo.
 - El cómputo propone la lectura más común. Los hiatos expresivos y los acentos secundarios los decide quien lee: se toca la palabra y se corrige.
 - La sinalefa se une por defecto salvo tras pausa fuerte; no contempla dialefas de escuela ni sinéresis.

@@ -11,6 +11,7 @@ export function interpolar(ms, x) {
   return a.v + ((b.v - a.v) * (x - a.x)) / (b.x - a.x);
 }
 
+import { $t } from './idioma.js';
 import { enRecta, gradoPuesto, POLOS } from './escala.js';
 
 const SIGNO = { '+': 1, 0: 0, '-': -1 };
@@ -65,7 +66,7 @@ export function plano(doc, pals, ejeX, ejeY) {
 }
 
 /** Zonas con nombre del cruce entre intensidad y relevancia. */
-export const ZONAS = { '00': 'acompañamiento', '10': 'intenso, pero dice poco', '01': 'tenue, pero decisivo', 11: 'centro del poema' };
+export const ZONAS = { '00': $t('acompañamiento'), '10': $t('intenso, pero dice poco'), '01': $t('tenue, pero decisivo'), 11: $t('centro del poema') };
 
 /** De una altura (-100…100) a valencia e intensidad: el camino inverso, para arrastrar un punto. */
 export function deAltura(y) {

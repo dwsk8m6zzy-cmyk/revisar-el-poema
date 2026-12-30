@@ -1,4 +1,5 @@
 // La mesa: en qué orden se apilan los carriles, y qué se ve entre dos que quedan juntos. Módulo puro (sin DOM).
+import { $t } from './idioma.js';
 
 /** Pone p antes de q; al final si q es null. */
 export function colocar(lista, p, q = null) {
@@ -30,6 +31,6 @@ export function encuentro(a, b) {
   const v = a.map((x, i) => (x == null || b[i] == null ? null : x && b[i] ? 'dos' : x ? 'arriba' : b[i] ? 'abajo' : ''));
   if (v.every((x) => x == null)) return null;
   const juntos = v.filter((x) => x === 'dos').length, alguno = v.filter(Boolean).length;
-  const lectura = !alguno ? 'los dos quietos' : juntos / alguno >= 0.5 ? 'van juntos' : juntos ? 'a veces coinciden' : alguno > 2 ? 'se turnan' : 'no coinciden';
+  const lectura = !alguno ? $t('los dos quietos') : juntos / alguno >= 0.5 ? $t('van juntos') : juntos ? $t('a veces coinciden') : alguno > 2 ? $t('se turnan') : $t('no coinciden');
   return { v, juntos, alguno, lectura };
 }

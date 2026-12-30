@@ -1,6 +1,7 @@
 // La trama: cómo se cruzan las líneas del poema. Módulo puro (sin DOM).
 // Recibe el mismo contexto que grafo.js. Todo sale de las marcas de quien lee; nada de esto mide calidad.
 
+import { $t } from './idioma.js';
 import { paso } from './escala.js';
 import { vinculos } from './grafo.js';
 
@@ -28,11 +29,11 @@ export function hilo(c) {
 }
 
 export const OPERACIONES = {
-  alternancia: ['Alternancia', 'dos campos se turnan: cada uno se deja por el otro y vuelve'],
-  recurrencia: ['Recurrencia', 'un campo desaparece al menos un verso y vuelve'],
-  superposicion: ['Superposición', 'una palabra pertenece a dos campos a la vez'],
-  contrapunto: ['Contrapunto', 'dos campos siguen su camino y en un punto se oponen'],
-  reciproca: ['Transformación recíproca', 'cada campo cambia el sentido del otro'],
+  alternancia: [$t('Alternancia'), $t('dos campos se turnan: cada uno se deja por el otro y vuelve')],
+  recurrencia: [$t('Recurrencia'), $t('un campo desaparece al menos un verso y vuelve')],
+  superposicion: [$t('Superposición'), $t('una palabra pertenece a dos campos a la vez')],
+  contrapunto: [$t('Contrapunto'), $t('dos campos siguen su camino y en un punto se oponen')],
+  reciproca: [$t('Transformación recíproca'), $t('cada campo cambia el sentido del otro')],
 };
 
 /** Qué operaciones de orquestación están presentes. → [{ tipo, isos: [id], ws: [palabras que lo muestran], cambia }] */
@@ -157,7 +158,7 @@ export function esperas(c) {
 
 // ---------- fluidez ----------
 
-export const HEBRAS = [['frase', 'la frase'], ['sentido', 'el sentido'], ['sonido', 'el sonido'], ['pagina', 'la página'], ['relato', 'el relato']];
+export const HEBRAS = [['frase', $t('la frase')], ['sentido', $t('el sentido')], ['sonido', $t('el sonido')], ['pagina', $t('la página')], ['relato', $t('el relato')]];
 
 /**
  * Qué continúa y qué se corta entre un verso y el siguiente. true continúa, false se corta, null falta el dato.
