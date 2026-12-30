@@ -2729,7 +2729,7 @@ function datosInforme(p) {
     if (p === 'lector' && D.marcas.some((m) => m.f === '')) D.filas.push({ k: '', n: $t('Lo que piensa'), c: '#77777c' });
   }
   const hay = (f) => D.marcas.some((m) => m.f === f.k) || D.flechas.some((r) => r.f === f.k);
-  if (p === 'energia') { pasos(); for (const [k, n] of [['busco', $t('busco')], ['oigo', $t('oigo')]]) for (const w of M.caja.keys()) if (doc[k][w] != null) pon([w], pasoDe(doc[k][w] / 10), `${n} ${enEscala(doc[k][w] / 10)}`, { nivel: k === 'busco' ? 0 : 1 }); }
+  if (p === 'energia') { pasos(); for (const [k, n] of [['busco', $t('busco')], ['oigo', $t('oigo')]]) for (const w of M.caja.keys()) if (doc[k][w] != null) pon([w], pasoDe(doc[k][w] / 10), ui.escala === 'palabras' ? n : `${n} ${enEscala(doc[k][w] / 10)}`, { nivel: k === 'busco' ? 0 : 1 }); }
   if (p === 'estructura') {
     D.filas = FAMILIAS.flatMap((F) => ESTRUCTURA.filter(([k]) => FUNCION[k].fam === F.k).map(([k]) => ({ k, n: FUNCION[k].n, c: FAM_COL[F.k] }))); const una = (ws, z) => pon(ws, z.f, z.g == null ? '' : enEscala(z.g));
     for (const f of M.versos) for (const z of funsDe(ids(f))) una(ids(f), z); for (const q of doc.funs) { const ws = abrirUnidad(q.u, M.c.versos, idsV()); if (ws.length && versosDe(ws, M.c.versos)?.length !== 1) una(ws, { f: q.f, g: q.g }); }
@@ -2761,7 +2761,7 @@ function datosInforme(p) {
 const ACOSTADAS = ['relaciones', 'estructura', 'foricidad', 'transiciones', 'tension', 'energia', 'hilo', 'perfil']; // lo que se entiende mejor siguiendo la línea
 let letras = null, inf = null;
 const cargarLetras = async () => { if (!letras) { const l = await import('./letras.js'); letras = Object.fromEntries(['poema', 'texto', 'fuerte'].map((k) => [k, leerLetra(l[k])])); } return letras; };
-async function abrirInforme(p) { inf = { p, forma: ui.hoja?.[p] || (ACOSTADAS.includes(p) ? 'h' : 'v') }; cerrarFicha(); $('dlgI').showModal(); await verInforme(); }
+async function abrirInforme(p) { inf = { p, forma: ui.hoja?.[p] || (ACOSTADAS.includes(p) ? 'h' : 'v') }; cerrarFicha(); $('iBajar').disabled = true; $('dlgI').showModal(); await verInforme(); }
 async function verInforme() {
   const yo = inf, L = await cargarLetras(); try { await Promise.all(['30px "Latin Modern Roman"', '20px Outfit', '500 20px Outfit'].map((f) => document.fonts.load(f))); } catch { /* con las letras del aparato */ } if (inf !== yo) return;
   const m = medidor(L); $('iNombre').textContent = $t`Informe: ${NOMBRES[inf.p]}`; inf.hojas = (inf.forma === 'h' ? horizontal : vertical)(datosInforme(inf.p), m); inf.pdf = null;
