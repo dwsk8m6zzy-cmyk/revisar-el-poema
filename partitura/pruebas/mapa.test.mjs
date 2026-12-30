@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { vacio, hayMapa, nivelEn, reconocer, poner, queCubre, desdeSignos, pideVerso } from '../mapa.js';
+import { contrastes } from '../voz.js';
+
+// dos versos de cuatro palabras, letra de 20: palabras de 60 con 10 entre medio
+const R = [0, 1].map((n) => ({ v: `v${n}`, em: 20, b0: 30 + n * 58, b1: 57 + n * 58, y0: 8 + n * 58, y1: 66 + n * 58, fin: true, ws: [0, 1, 2, 3].map((i) => ({ w: `${n}${i}`, x0: i * 70, x1: i * 70 + 60 })) }));
+const vs = R.map((r) => ({ id: r.v, ws: r.ws.map((z) => ({ id: z.w })) })), azar = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647 - 0.5) * 2; })();
+/** Un trazo con temblor de mano. */
+const T = (...ps) => ps.slice(1).flatMap((q, k) => Array.from({ length: 16 }, (_, i) => { const a = ps[k], t = i / 15; return { x: a[0] + (q[0] - a[0]) * t + azar() * 0.9, y: a[1] + (q[1] - a[1]) * t + azar() * 0.9 }; }));
+const que = (...ps) => reconocer(T(...ps), R);
+
+test('arriba del verso, el volumen: la altura dice cuánto', () => {
+  assert.deepEqual([32, 22, 10].map((y) => nivelEn(y, R[0])), [1, 2, 3]);
+  assert.deepEqual(que([2, 22], [268, 21]), [{ k: 'f', v: 'v0', a: '00', b: '03', x: 2, y: 2 }]);
+  assert.deepEqual(que([2, 10], [268, 32]), [{ k: 'f', v: 'v0', a: '00', b: '03', x: 3, y: 1 }]); // comienza fuerte
+  assert.deepEqual(que([128, 10], [2, 32]), [{ k: 'f', v: 'v0', a: '00', b: '01', x: 1, y: 3 }]); // de derecha a izquierda vale igual
+});
+test('una línea que pasa el final dice también el tono', () => assert.deepEqual(que([2, 22], [268, 22], [300, 8]).map((q) => [q.k, q.d ?? q.y]), [['f', 2], ['t', 'sube']]));
+test('una barra es una pausa, donde esté más cerca', () => {
+  assert.deepEqual(que([66, 26], [64, 62]), [{ k: 'p', w: '00', n: 1 }]); assert.deepEqual(que([275, 84], [276, 118]), [{ k: 'p', w: '13', n: 1 }]);
+  assert.deepEqual(que([134, 28], [135, 60], [141, 29]), [{ k: 'p', w: '01', n: 2 }]);
+});
+test('después de la última palabra, el tono', () => { assert.equal(que([262, 48], [290, 30])[0].d, 'sube'); assert.equal(que([262, 38], [290, 54])[0].d, 'baja'); assert.deepEqual(que([262, 44], [292, 45]), [{ k: 't', w: '03', d: 'queda' }]); });
+test('sobre las palabras, la velocidad; debajo o alrededor, el énfasis', () => {
+  assert.deepEqual(que([4, 45], [268, 46]), [{ k: 'r', v: 'v0', a: '00', b: '03', d: 'rapida' }]);
+  assert.equal(que(...Array.from({ length: 9 }, (_, i) => [4 + i * 28, i % 2 ? 50 : 40]))[0].d, 'lenta');
+  assert.deepEqual(que([72, 60], [128, 61]), [{ k: 'e', w: '01' }]); assert.deepEqual(que([72, 44], [100, 28], [132, 44], [100, 62], [73, 46]), [{ k: 'e', w: '01' }]);
+});
+test('del final de un verso al comienzo del otro: sin cortar', () => assert.deepEqual(que([266, 46], [285, 66], [180, 84], [10, 102]), [{ k: 's', v: 'v0' }]));
+test('un toque no es una marca', () => assert.deepEqual(que([60, 40], [62, 41]), []));
+
+test('un trazo nuevo recorta al anterior, y dos barras hacen una larga', () => {
+  const m = vacio(); assert.equal(hayMapa(m), false); poner(m, { k: 'f', v: 'v0', a: '00', b: '03', x: 1, y: 3 }, vs); poner(m, { k: 'f', v: 'v0', a: '01', b: '02', x: 2, y: 2 }, vs);
+  assert.deepEqual(m.f.map((q) => [q.a, q.b, q.x, q.y]), [['00', '00', 1, 3], ['03', '03', 3, 3], ['01', '02', 2, 2]]); assert.equal(queCubre(m.f, 'v0', ['00', '01', '02', '03'], '02').x, 2);
+  poner(m, { k: 'p', w: '01', n: 1 }, vs); poner(m, { k: 'p', w: '01', n: 1 }, vs); assert.equal(m.p['01'], 2);
+  poner(m, { k: 'p', w: '03', n: 1 }, vs); poner(m, { k: 's', v: 'v0' }, vs); assert.equal(m.p['03'], undefined); poner(m, { k: 'p', w: '03', n: 1 }, vs); assert.equal(m.s.v0, undefined);
+});
+test('la puntuación da un punto de partida', () => {
+  const m = desdeSignos([{ id: 'a', ws: [{ id: '1', t: 'Quién', pre: '¿' }, { id: '2', t: 'llama', post: '?' }] }, { id: 'b', ws: [{ id: '3', t: 'Vino', pre: '¿' }, { id: '4', t: 'ayer', post: '?' }] }, { id: 'c', ws: [{ id: '5', t: 'el', post: '' }] }, { id: 'd', ws: [{ id: '6', t: 'mar', post: ',' }, { id: '7', t: 'solo', post: '…' }] }]);
+  assert.deepEqual(m.t, { 2: 'baja', 4: 'sube', 7: 'queda' }); assert.deepEqual(m.p, { 2: 2, 4: 2, 6: 1, 7: 2 }); assert.deepEqual(m.s, { c: 1 });
+});
+test('lo que pide el mapa se compara con la voz', () => {
+  const m = vacio(); poner(m, { k: 'f', v: 'v0', a: '00', b: '03', x: 3, y: 3 }, vs); poner(m, { k: 'p', w: '01', n: 1 }, vs); poner(m, { k: 'r', v: 'v1', a: '10', b: '12', d: 'lenta' }, vs);
+  assert.deepEqual(pideVerso(m, vs[0]), { p: [0, 1, 0, 0], f: 3, r: 0, s: false }); assert.equal(pideVerso(m, vs[1]).r, -1);
+  const voz = (fuerza, dentro = [], ritmo = 5, pausa = 0.3) => ({ fuerza, dentro, ritmo, pausa }), signos = [0, 0, 0, 0], vacia = { p: signos, f: null, r: 0, s: false };
+  const c = (a, z) => contrastes(a, z.map((x) => ({ cierre: 0, corte: false, signos, pide: 0, busca: null, m: { ...vacia, ...x } }))).map((q) => [q.i, q.clase]);
+  assert.deepEqual(c([voz(0.1), voz(0.5), voz(1)], [{ f: 3 }, {}, { f: 1 }]), [[0, 'mapaalto'], [2, 'mapabajo']]);
+  assert.deepEqual(c([voz(0.5), voz(0.6, [{ j: 1, d: 0.5 }]), voz(0.4)], [{ p: [0, 1, 0, 0] }, { p: [0, 1, 0, 0] }, {}]), [[0, 'faltapausa']]);
+  assert.deepEqual(c([voz(0.5, [], 7), voz(0.6, [], 3), voz(0.4, [], 5, 0.9)], [{ r: -1 }, { r: 1 }, { s: true }]), [[0, 'mapalento'], [1, 'maparapido'], [2, 'nosigue']]);
+});

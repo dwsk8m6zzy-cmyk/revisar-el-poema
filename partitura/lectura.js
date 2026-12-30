@@ -1,8 +1,10 @@
-// Leer: el poema vertical para la voz. Dos momentos en la misma pantalla.
+// Leer: el poema vertical para la voz. Tres momentos en la misma pantalla.
+//   Mapa      cómo se lo quiere decir: volumen, velocidad, énfasis, pausas y tono se dibujan sobre el poema (mapa.js) o se eligen al tocar.
 //   Leo       el poema solo. Tocar una palabra deja una marca; deslizarla hacia arriba pide más, hacia abajo pide menos. Se puede grabar.
 //   Decido    la grabación verso por verso, lo que hizo la voz, y al lado de cada marca las capas con su control.
 // Nada cambia en el poema hasta que se decide. El análisis de la voz está en voz.js; el poema llega por el puente A.
 import { $t, LENGUA } from './idioma.js';
+import { vacio, hayMapa, reconocer, poner, queCubre, desdeSignos, pideVerso } from './mapa.js';
 import { HZ, envolvente, ubicar, medir, contrastes, signo, aWav } from './voz.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), junto = (w) => (w.pre || '') + w.t + (w.post || ''), id = () => Math.random().toString(36).slice(2, 9);
@@ -17,6 +19,25 @@ const LENTES = {
   animo: { n: $t('Ánimo'), mas: $t('un ánimo más luminoso'), menos: $t('un ánimo más oscuro'), cs: ['val', 'tension', 'busco'] },
 };
 const CAPAS = { tension: { n: $t('Tensión del verso'), polar: true }, busco: { n: $t('Intensidad que busco') }, oigo: { n: $t('Intensidad que oigo') }, imp: { n: $t('Relevancia') }, val: { n: $t('Ánimo'), polar: true } };
+
+// ---------- los signos del mapa: dónde se dibujan y cómo se ven ----------
+
+const VOL = ['', $t('bajo'), $t('medio'), $t('alto')], TONOS = { sube: $t('el tono sube'), baja: $t('el tono baja'), queda: $t('el tono queda en el aire') };
+const PARTES = {
+  f: { n: $t('Volumen'), d: $t('Arriba del verso. Una línea alta pide más volumen; una baja, menos. Si sube o baja, el volumen crece o decrece: así se marca también un comienzo fuerte o suave.') },
+  r: { n: $t('Velocidad'), d: $t('Sobre las palabras. Una línea derecha: de corrido. Una línea en ondas: más lento.') },
+  e: { n: $t('Énfasis'), d: $t('Subrayá la palabra que más pesa, o rodeala. Una o dos por verso: si todo pesa, nada pesa.') },
+  p: { n: $t('Pausa'), d: $t('Una barra vertical entre dos palabras o al final: pausa breve. Dos barras: pausa larga.') },
+  t: { n: $t('Tono'), d: $t('Después de la última palabra. Hacia arriba, el tono sube, como en una pregunta; hacia abajo, cierra; derecha, queda en el aire.') },
+  s: { n: $t('Sin cortar'), d: $t('Desde el final de un verso hasta el comienzo del próximo: se leen de una vez.') },
+};
+/** Cada signo, en una unidad de letra (em) con origen a la izquierda, en la línea media de la palabra. */
+const curva = { sube: 'M0 .3C.45 .3 .8 .1 1 -.45M.72 -.3L1 -.45 1.1 -.14', baja: 'M0 -.3C.45 -.3 .8 -.1 1 .45M.72 .3L1 .45 1.1 .14', queda: 'M0 0H1.1' };
+const cuna = (x0, x1, y0, y1, a, b) => { const g = [0, 0.05, 0.11, 0.19]; const h = (z) => g[Math.floor(z)] + (g[Math.ceil(z)] - g[Math.floor(z)]) * (z % 1); return `M${x0} ${y0 - h(a) / 2}L${x1} ${y1 - h(b) / 2}V${y1 + h(b) / 2}L${x0} ${y0 + h(a) / 2}Z`; };
+const ondas = (x0, x1, y, paso = 0.42) => { const n = Math.max(2, Math.round((x1 - x0) / paso)), d = (x1 - x0) / n; let c = `M${x0} ${y}`; for (let i = 0; i < n; i++) c += `q${d / 2} ${i % 2 ? 0.26 : -0.26} ${d} 0`; return c; };
+const prisa = (x0, x1, y) => `M${x0} ${y}H${x1}M${x1 - 0.42} ${y - 0.13}l.16 .13-.16 .13M${x1 - 0.2} ${y - 0.13}l.2 .13-.2 .13`;
+/** El dibujo chico de un botón. */
+const chico = (k, v) => `<svg class="sg" viewBox="-.2 -.75 2.2 1.5">${k === 'f' ? `<path class="ll" d="${cuna(0, 1.8, 0.7 - v[0] * 0.35, 0.7 - v[1] * 0.35, v[0], v[1])}"/>` : k === 'r' ? `<path d="${v === 'lenta' ? ondas(0, 1.8, 0) : prisa(0, 1.8, 0)}"/>` : k === 'e' ? '<path d="M.1 .1H1.7" style="stroke-width:.16"/>' : k === 'p' ? `<path d="${v === 2 ? 'M.75 -.5V.5M1.05 -.5V.5' : 'M.9 -.5V.5'}"/>` : k === 't' ? `<path transform="translate(.35 0)" d="${curva[v]}"/>` : '<path d="M.5 -.4H1.4C1.9 -.4 1.9 .1 1.4 .1H.3M.55 -.12L.3 .1 .55 .34"/>'}</svg>`;
 
 // ---------- las grabaciones quedan en este dispositivo ----------
 
@@ -34,23 +55,126 @@ export function crearLectura(caja, A) {
   const $ = (q) => caja.querySelector(q), abierta = () => !caja.hidden, versos = (l) => l.versos.filter((v) => !v.corte), nMarcas = (n) => (n === 1 ? $t('una marca') : $t`${n} marcas`);
   const recordar = () => A.recordar(abierta() ? { capa, marcas: vista === 'leo' ? marcas : [], vista, L: L?.id } : null);
 
+  // ---------- lo que comparten Mapa y Leo ----------
+
+  const mapa = () => A.mapa() || vacio();
+  function hojaDe(p) { return `<div class="hojal"><h2>${esc(p.titulo)}</h2>${p.versos.map((v, i) => (v.corte ? '<div class="blanco"></div>' : `<p data-i="${i}" style="--sang:${(v.sang || 0) * 0.33}em">${v.ws.map((w) => `<button class="lp" data-w="${w.id}">${esc(junto(w))}</button>`).join(' ')}</p>`)).join('')}${p.autor ? `<div class="autor">${esc(p.autor)}</div>` : ''}<svg class="signos" aria-hidden="true"></svg></div>`; }
+  const pasos = () => `<div class="lentes pasosl" role="group" aria-label="${$t('Momentos de la lectura')}"><button data-l="irmapa" aria-pressed="${vista === 'mapa'}">${$t('Mi mapa')}</button><button data-l="irleo" aria-pressed="${vista === 'leo'}">${$t('Leer y grabar')}</button></div>`;
+  const cerrar = () => `<button data-l="salir" class="cruz" aria-label="${$t('Cerrar')}" title="${$t('Cerrar')}">${ICONO.x}</button>`;
+  /** Los renglones como se ven: un verso largo puede ocupar varios. Medidos sin contar lo que una palabra se corre. */
+  function renglones(p = A.poema()) {
+    const em = parseFloat(getComputedStyle($('.hojal')).fontSize), out = [];
+    for (const e of caja.querySelectorAll('.hojal p')) {
+      const v = p.versos[e.dataset.i], ws = [...e.querySelectorAll('.lp')], de = out.length;
+      for (const b of ws) { const y = b.offsetTop, q = out.length > de && out.at(-1); if (q && Math.abs(q.b0 - y) < em * 0.6) q.ws.push({ w: b.dataset.w, x0: b.offsetLeft, x1: b.offsetLeft + b.offsetWidth }); else out.push({ v: v.id, em, b0: y, b1: y + b.offsetHeight, y0: y - em * 1.12, y1: y + b.offsetHeight + em * 0.52, fin: false, ws: [{ w: b.dataset.w, x0: b.offsetLeft, x1: b.offsetLeft + b.offsetWidth }] }); }
+      if (out.length > de) out.at(-1).fin = true;
+    }
+    return out;
+  }
+  const alturaVol = (R, n) => R.b0 + R.em * (0.02 - 0.3 * (n - 1)); // bajo, pegado a las letras; alto, lejos
+  /** El mapa dibujado sobre el poema. m: el mapa; p: el poema. */
+  function trazos(m, p, Rs, todo = true) { // el énfasis ya puesto lo lleva la palabra, para que se corra con ella
+    const de = new Map(Rs.flatMap((R) => R.ws.map((z) => [z.w, { R, z }]))), out = [], T = (R, x, y, d, c = '') => out.push(`<path class="${c}" transform="translate(${x} ${y}) scale(${R.em})" d="${d}"/>`);
+    const tramo = (q, f) => { const v = p.versos.find((x) => x.id === q.v), ids = v?.ws.map((w) => w.id) || [], i = ids.indexOf(q.a), j = ids.indexOf(q.b); if (i < 0 || j < i) return; const zs = ids.slice(i, j + 1).map((w) => de.get(w)).filter(Boolean), rs = [...new Set(zs.map((z) => z.R))], ancho = rs.map((R) => { const h = zs.filter((z) => z.R === R).map((z) => z.z); return [Math.min(...h.map((z) => z.x0)), Math.max(...h.map((z) => z.x1))]; }), tot = ancho.reduce((s, [a, b]) => s + b - a, 0); let ac = 0; rs.forEach((R, n) => { const [a, b] = ancho[n]; f(R, a, b, ac / tot, (ac += b - a) / tot); }); };
+    for (const q of m.f) tramo(q, (R, a, b, i, j) => { const x = q.x + (q.y - q.x) * i, y = q.x + (q.y - q.x) * j; T(R, a, 0, cuna(0.06, (b - a) / R.em - 0.06, alturaVol(R, x) / R.em, alturaVol(R, y) / R.em, x, y), 'll vol'); });
+    for (const q of m.r) tramo(q, (R, a, b) => T(R, a, R.b1 + R.em * 0.24, q.k === 'lenta' ? ondas(0.1, (b - a) / R.em - 0.1, 0) : prisa(0.1, (b - a) / R.em - 0.1, 0), 'vel'));
+    if (todo) for (const w in m.e) { const q = de.get(w); if (q) T(q.R, q.z.x0, q.R.b1 - q.R.em * 0.02, `M.1 0H${(q.z.x1 - q.z.x0) / q.R.em - 0.1}`, 'enf'); }
+    for (const w in m.t) { const q = de.get(w); if (q) T(q.R, q.z.x1 + q.R.em * 0.14, (q.R.b0 + q.R.b1) / 2, curva[m.t[w]], 'ton'); }
+    for (const w in m.p) { const q = de.get(w); if (q) T(q.R, q.z.x1 + q.R.em * (0.2 + (m.t[w] ? 1.22 : 0)), (q.R.b0 + q.R.b1) / 2, m.p[w] === 2 ? 'M0 -.62V.62M.22 -.62V.62' : 'M0 -.62V.62', 'pau'); }
+    for (const v in m.s) { const k = Rs.findIndex((R) => R.v === v && R.fin), R = Rs[k], z = R?.ws.at(-1), n = Rs[k + 1]; if (R && n) T(R, z.x1 + R.em * 0.14, (R.b0 + R.b1) / 2, 'M0 0H.35C1 0 1 .95 .35 .95H-.2M.06 .72L-.2 .95 .06 1.18', 'lig'); }
+    return out.join('');
+  }
+  function verMapa(m = mapa()) {
+    const h = $('.hojal'), g = h && $('.signos'); if (!g) return; const p = A.poema();
+    for (const e of caja.querySelectorAll('.hojal .lp')) { const w = e.dataset.w, i = p.versos[e.parentNode.dataset.i], orden = i.ws.map((x) => x.id), v = queCubre(m.r, i.id, orden, w); e.classList.toggle('lenta', v?.k === 'lenta'); e.classList.toggle('rapida', v?.k === 'rapida'); e.classList.toggle('enf', !!m.e[w]); e.style.marginRight = `${(m.p[w] ? (m.p[w] === 2 ? 0.5 : 0.3) : 0) + (m.t[w] ? 1.25 : 0) - 0.02}em`; }
+    g.setAttribute('width', h.scrollWidth); g.setAttribute('height', h.offsetHeight); g.innerHTML = trazos(m, p, renglones(p), false);
+  }
+
+  // ---------- Mapa ----------
+
+  let trazoM = null, menuM = null, lapiz = false, borrando = false; // trazoM: {id, pts, Rs, recorre}; menuM: palabra con el menú abierto
+  function verMapeo() {
+    parar(); vista = 'mapa'; menuM = null; borrando = false; const p = A.poema();
+    caja.className = 'leo mapa'; caja.innerHTML = `<header>${cerrar()}${pasos()}</header><div class="poema">${hojaDe(p)}</div>
+    <footer><div class="partes" role="group" aria-label="${$t('Qué se puede marcar')}">${Object.entries(PARTES).map(([k, x]) => `<button data-l="parte" data-k="${k}">${chico(k, { f: [1, 3], r: 'lenta', p: 1, t: 'sube' }[k])}${x.n}</button>`).join('')}</div><p id="lAyuda"></p><div class="grupo"></div></footer>`;
+    decirMapa(); acomodar(); recordar();
+  }
+  function acomodar() { verMapa(); medirLetra(); verMapa(); }
+  function decirMapa(t) {
+    const hay = hayMapa(mapa()); $('#lAyuda').textContent = t || (hay ? $t('Dibujá sobre el poema o tocá una palabra para elegir. Un trazo nuevo reemplaza al anterior.') : $t('Dibujá sobre el poema cómo querés decirlo. El lugar del trazo dice qué marcás; tocá cada signo de arriba para verlo. O tocá una palabra y elegí de la lista.'));
+    $('footer .grupo').innerHTML = `<button data-l="irleo" class="fuerte">${$t('Leer y grabar')}</button><button data-l="deshacer" aria-label="${$t('Deshacer')}" title="${$t('Deshacer')}" ${A.hayAtras() ? '' : 'disabled'}>${ICONO.atras}</button>${hay ? `<button data-l="borrarmapa">${borrando ? $t('Tocá otra vez para borrar') : $t('Borrar el mapa')}</button>` : `<button data-l="signos">${$t('Empezar desde la puntuación')}</button>`}`;
+  }
+  const cambiarMapa = (f) => { A.mapear(f); borrando = false; verMapa(); decirMapa(); };
+  const palabra = (w) => A.poema().versos.flatMap((v) => v.ws || []).find((x) => x.id === w)?.t || '', volumen = (x, y) => (x === y ? $t`volumen ${VOL[x]}` : $t`el volumen va de ${VOL[x]} a ${VOL[y]}`);
+  function decirMarca(q) {
+    const t = q.k === 'f' ? volumen(q.x, q.y) : q.k === 'r' ? (q.d === 'lenta' ? $t('más lento') : $t('de corrido')) : q.k === 'e' ? $t`énfasis en «${palabra(q.w)}»` : q.k === 'p' ? (q.n === 2 ? $t`pausa larga después de «${palabra(q.w)}»` : $t`pausa breve después de «${palabra(q.w)}»`) : q.k === 't' ? TONOS[q.d] : $t('sigue sin cortar en el verso próximo');
+    return t[0].toUpperCase() + t.slice(1);
+  }
+  const lugarM = (e, r) => ({ x: e.clientX - r.left, y: e.clientY - r.top });
+  caja.addEventListener('pointerdown', (e) => {
+    if (vista !== 'mapa' || e.button || e.target.closest('.menum')) return; if (menuM) cerrarMenuM(); const p = e.target.closest('.hojal p'); if (!p || trazoM || !e.isPrimary) return;
+    if (e.pointerType === 'pen') lapiz = true; const z = $('.poema'), caja0 = $('.hojal').getBoundingClientRect();
+    trazoM = { id: e.pointerId, caja0, pts: [lugarM(e, caja0)], Rs: renglones(), x0: e.clientX, y0: e.clientY, tope: z.scrollTop, dedo: e.pointerType === 'touch', recorre: lapiz && e.pointerType === 'touch' }; try { z.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ }
+  });
+  caja.addEventListener('pointermove', (e) => {
+    const g = trazoM; if (!g || e.pointerId !== g.id) return; const dy = e.clientY - g.y0;
+    // con el dedo, un movimiento vertical más largo que un renglón recorre el poema; con el lápiz se dibuja y el dedo queda para recorrer
+    if (g.recorre || (g.dedo && Math.abs(dy) > g.Rs[0].em * 3.1 && Math.abs(dy) > 3 * Math.abs(e.clientX - g.x0))) { if (!g.recorre) { g.recorre = true; verMapa(); } $('.poema').scrollTop = g.tope - dy; return; }
+    for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) g.pts.push(lugarM(q, g.caja0)); if (Math.hypot(e.clientX - g.x0, dy) < 7 && !g.anda) return; g.anda = true;
+    g.que = reconocer(g.pts, g.Rs); const d = g.que.length ? muestra(g.que, g.Rs) : ''; $('.signos').innerHTML = `<g class="quieto">${trazos(mapa(), A.poema(), g.Rs, false)}</g>${d}<polyline class="mano" points="${g.pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}"/>`;
+    const t = g.que.map(decirMarca).join('. '); if (t !== g.t) { g.t = t; $('#lAyuda').textContent = t || $t('Seguí el trazo…'); }
+  });
+  /** La marca ya prolija, mientras se dibuja. */
+  const muestra = (q, Rs) => `<g class="nueva">${trazos(q.reduce((m, x) => poner(m, x, A.poema().versos.filter((v) => !v.corte)), vacio()), A.poema(), Rs)}</g>`;
+  function soltarM(si, e) {
+    const g = trazoM; trazoM = null; if (!g) return; if (g.recorre || !si) return verMapa();
+    if (!g.anda) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('#lectura .lp'); return p ? abrirMenuM(p.dataset.w) : verMapa(); }
+    if (!g.que?.length) { verMapa(); return decirMapa($t('No reconocí ese trazo. Probá otra vez o tocá la palabra para elegir de la lista.')); }
+    const vs = A.poema().versos.filter((v) => !v.corte); navigator.vibrate?.(6); cambiarMapa((m) => { for (const q of g.que) poner(m, q, vs); }); decirMapa(`${g.que.map(decirMarca).join('. ')}.`);
+  }
+  caja.addEventListener('pointerup', (e) => { if (e.pointerId === trazoM?.id) soltarM(true, e); }); caja.addEventListener('pointercancel', (e) => { if (e.pointerId === trazoM?.id) soltarM(false, e); });
+  /** La lista de valores de una palabra y de su verso. */
+  function abrirMenuM(w) {
+    menuM = w; $('.menum')?.remove(); const b = caja.querySelector(`.lp[data-w="${w}"]`), m = mapa(), v = A.poema().versos.find((x) => x.ws?.some((y) => y.id === w)); if (!b || !v) return; const ids = v.ws.map((x) => x.id), f = queCubre(m.f, v.id, ids, w), r = queCubre(m.r, v.id, ids, w), u = ids.at(-1) === w;
+    const bt = (k, val, n, on) => `<button data-l="valorm" data-k="${k}" data-v="${val}" aria-pressed="${!!on}">${chico(k, k === 'f' ? val.split(',').map(Number) : k === 'p' ? +val : val)}<span>${n}</span></button>`, fila = (t, xs) => `<p class="rot">${t}</p><div class="opm">${xs.join('')}</div>`, vol = (a, c, n) => bt('f', `${a},${c}`, n, f && f.x === a && f.y === c);
+    const d = document.createElement('div'); d.className = 'menum'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', $t`Cómo decir «${palabra(w)}»`);
+    d.innerHTML = `<header><b>«${esc(palabra(w))}»</b><button data-l="menuno" class="cruz" aria-label="${$t('Cerrar')}">${ICONO.x}</button></header>${fila($t('Esta palabra'), [bt('e', '1', $t('Énfasis'), m.e[w])])}${fila($t('Al terminar esta palabra'), [bt('p', '1', $t('Pausa breve'), m.p[w] === 1), bt('p', '2', $t('Pausa larga'), m.p[w] === 2), bt('t', 'sube', $t('El tono sube'), m.t[w] === 'sube'), bt('t', 'baja', $t('El tono baja'), m.t[w] === 'baja'), bt('t', 'queda', $t('Queda en el aire'), m.t[w] === 'queda'), ...(u ? [bt('s', '1', $t('Sigue sin cortar'), m.s[v.id])] : [])])}${fila(f || r ? $t('Este tramo') : $t('Todo el verso'), [vol(1, 1, $t('Volumen bajo')), vol(2, 2, $t('Volumen medio')), vol(3, 3, $t('Volumen alto')), vol(1, 3, $t('Crece')), vol(3, 1, $t('Decrece')), bt('r', 'lenta', $t('Más lento'), r?.k === 'lenta'), bt('r', 'rapida', $t('De corrido'), r?.k === 'rapida')])}`;
+    caja.append(d); for (const x of caja.querySelectorAll('.lp.sel')) x.classList.remove('sel'); b.classList.add('sel');
+    const q = b.getBoundingClientRect(), H = innerHeight, abajo = H - q.bottom - 20 > d.offsetHeight || q.top < H / 2; const lado = $('.hojal').getBoundingClientRect().right + 14; if (innerWidth - lado > 300) { d.style.width = `${Math.min(430, innerWidth - lado - 10)}px`; d.style.left = `${lado}px`; d.style.top = `${ajuste(q.top - 60, 8, H - d.offsetHeight - 8)}px`; return; } // al costado, si hay lugar
+    d.style.left = `${ajuste(q.left + q.width / 2 - d.offsetWidth / 2, 8, innerWidth - d.offsetWidth - 8)}px`; d.style.maxHeight = `${Math.max(200, (abajo ? H - q.bottom : q.top) - 24)}px`; d.style.top = `${abajo ? q.bottom + 12 : Math.max(8, q.top - 12 - d.offsetHeight)}px`;
+  }
+  const ajuste = (x, a, b) => Math.max(a, Math.min(b, x));
+  function cerrarMenuM(foco) { const w = menuM; menuM = null; $('.menum')?.remove(); for (const x of caja.querySelectorAll('.lp.sel')) x.classList.remove('sel'); if (foco) caja.querySelector(`.lp[data-w="${w}"]`)?.focus({ preventScroll: true }); }
+  /** Elegir un valor lo pone; elegir el que ya está lo quita. */
+  function valorM(k, x) {
+    const w = menuM, vs = A.poema().versos.filter((v) => !v.corte), v = vs.find((q) => q.ws.some((y) => y.id === w)), ids = v.ws.map((y) => y.id);
+    cambiarMapa((m) => {
+      if (k === 'e') { if (m.e[w]) delete m.e[w]; else m.e[w] = 1; } else if (k === 'p') { if (m.p[w] === +x) delete m.p[w]; else poner(m, { k, w, n: +x, fija: true }, vs); } else if (k === 't') { if (m.t[w] === x) delete m.t[w]; else { m.t[w] = x; if (ids.at(-1) === w) delete m.s[v.id]; } } else if (k === 's') { if (m.s[v.id]) delete m.s[v.id]; else poner(m, { k, v: v.id }, vs); } else {
+        const q = queCubre(m[k], v.id, ids, w), [a, b] = q ? [q.a, q.b] : [ids[0], ids.at(-1)], [i, j] = k === 'f' ? x.split(',').map(Number) : [];
+        if (q && (k === 'f' ? q.x === i && q.y === j : q.k === x)) m[k] = m[k].filter((z) => z !== q); else poner(m, k === 'f' ? { k, v: v.id, a, b, x: i, y: j } : { k, v: v.id, a, b, d: x }, vs);
+      }
+    });
+    abrirMenuM(w);
+  }
+
   // ---------- Leo ----------
 
   function verLeo() {
     parar(); vista = 'leo'; const p = A.poema(); marcas = marcas.filter((m) => p.versos.some((v) => v.ws?.some((w) => w.id === m.w)));
-    caja.className = 'leo'; caja.innerHTML = `<header><button data-l="salir" class="cruz" aria-label="${$t('Cerrar')}" title="${$t('Cerrar')}">${ICONO.x}</button><span class="rot">${$t('Escucho')}</span><div class="lentes" role="group" aria-label="${$t('Qué escucho en esta lectura')}">${Object.entries(LENTES).map(([k, x]) => `<button data-l="lente" data-k="${k}" aria-pressed="${k === capa}">${x.n}</button>`).join('')}</div></header>
-    <div class="poema"><div class="hojal"><h2>${esc(p.titulo)}</h2>${p.versos.map((v, i) => (v.corte ? '<div class="blanco"></div>' : `<p data-i="${i}" style="padding-left:${(v.sang || 0) * 0.33}em">${v.ws.map((w) => `<button class="lp" data-w="${w.id}">${esc(junto(w))}</button>`).join(' ')}</p>`)).join('')}${p.autor ? `<div class="autor">${esc(p.autor)}</div>` : ''}</div></div>
+    caja.className = 'leo leyendo'; caja.innerHTML = `<header>${cerrar()}${pasos()}<span class="rot">${$t('Escucho')}</span><div class="lentes" role="group" aria-label="${$t('Qué escucho en esta lectura')}">${Object.entries(LENTES).map(([k, x]) => `<button data-l="lente" data-k="${k}" aria-pressed="${k === capa}">${x.n}</button>`).join('')}</div></header>
+    <div class="poema">${hojaDe(p)}</div>
     <footer><p id="lAyuda"></p><div class="grupo"><button data-l="grabar" class="fuerte"><i class="luz"></i><span></span></button><button data-l="listo"></button>${A.lecturas().length ? `<button data-l="volver">${$t('Lecturas guardadas')}</button>` : ''}</div></footer>`;
-    pintarMarcas(); decirLeo(); medirLetra(); recordar();
+    decirLeo(); acomodar(); pintarMarcas(); recordar();
   }
-  /** La letra más grande con la que el poema entra entero; si es muy largo, una cómoda y se desliza. */
+  /** La letra más grande con la que el poema entra entero; si es muy largo, una cómoda en la que ningún verso se parta, y se desliza. */
   function medirLetra() {
-    const h = $('.hojal'), z = $('.poema'); if (!h) return; h.classList.add('midiendo'); let a = 20, b = 44; const entra = (f) => { h.style.fontSize = `${f}px`; return h.scrollHeight <= z.clientHeight - 8 && h.scrollWidth <= z.clientWidth - 48; };
-    if (entra(a)) { while (b - a > 1) { const m = Math.round((a + b) / 2); if (entra(m)) a = m; else b = m; } h.style.fontSize = `${a}px`; } else { h.classList.remove('midiendo'); h.style.fontSize = z.clientWidth < 500 ? '22px' : '25px'; }
+    const h = $('.hojal'), z = $('.poema'), g = $('.signos'); if (!h) return; if (g) { g.innerHTML = ''; g.setAttribute('width', 0); g.setAttribute('height', 0); } h.classList.add('midiendo');
+    const ancho = (f) => { h.style.fontSize = `${f}px`; return h.scrollWidth <= z.clientWidth - (z.clientWidth < 500 ? 28 : 48); }, entero = (f) => ancho(f) && h.scrollHeight <= z.clientHeight - 8, mayor = (a, b, f) => { while (b - a > 1) { const m = Math.round((a + b) / 2); if (f(m)) a = m; else b = m; } return a; }, tope = z.clientWidth < 500 ? 21 : 25;
+    if (entero(19)) h.style.fontSize = `${mayor(19, 44, entero)}px`; else if (ancho(16)) h.style.fontSize = `${mayor(16, tope + 1, ancho)}px`; else { h.classList.remove('midiendo'); h.style.fontSize = `${tope - 2}px`; }
   }
   const flechas = (m) => (m.d ? (m.d > 0 ? '↑' : '↓').repeat(m.g) : '');
   function pintarMarcas() {
-    for (const e of caja.querySelectorAll('.leo .lp, .lp')) { const m = marcas.find((x) => x.w === e.dataset.w); e.dataset.f = m ? flechas(m) : ''; e.style.translate = m?.d ? `0 ${-m.d * m.g * 4}px` : ''; e.classList.toggle('mas', m?.d > 0); e.classList.toggle('menos', m?.d < 0); e.classList.toggle('aca', m?.d === 0); }
+    for (const e of caja.querySelectorAll('.leo .lp, .lp')) { const m = marcas.find((x) => x.w === e.dataset.w); e.dataset.f = m ? flechas(m) : ''; e.style.translate = m?.d ? `0 ${-m.d * m.g * 0.11}em` : ''; e.classList.toggle('mas', m?.d > 0); e.classList.toggle('menos', m?.d < 0); e.classList.toggle('aca', m?.d === 0); }
   }
   function decirLeo(t) {
     const x = LENTES[capa]; $('#lAyuda').textContent = t || $t`Tocá la palabra donde sientas algo. Deslizala hacia arriba para pedir ${x.mas}; hacia abajo, ${x.menos}. Tocar una marca la quita.`;
@@ -65,7 +189,8 @@ export function crearLectura(caja, A) {
   caja.addEventListener('pointermove', (e) => {
     if (!gesto || e.pointerId !== gesto.id) return; const dy = gesto.y - e.clientY, dx = Math.abs(e.clientX - gesto.x); if (!gesto.d && dx > 24 && dx > Math.abs(dy) * 1.5) return soltar(false);
     const z = Math.abs(dy), g = z < 14 ? 0 : z < 48 ? 1 : z < 90 ? 2 : 3, d = g ? Math.sign(dy) : 0; if (g !== gesto.g || d !== gesto.d) { if (g) navigator.vibrate?.(6); gesto.g = g; gesto.d = d; }
-    const p = gesto.p; p.style.translate = `0 ${-Math.max(-16, Math.min(16, dy / 5))}px`; p.dataset.f = d ? (d > 0 ? '↑' : '↓').repeat(g) : ''; p.classList.toggle('mas', d > 0); p.classList.toggle('menos', d < 0);
+    // lo que se corre nunca llega al verso vecino: el renglón reserva ese lugar
+    const p = gesto.p; p.style.translate = `0 ${-Math.max(-0.36, Math.min(0.36, dy / 200))}em`; p.dataset.f = d ? (d > 0 ? '↑' : '↓').repeat(g) : ''; p.classList.toggle('mas', d > 0); p.classList.toggle('menos', d < 0);
   });
   function soltar(si) { const q = gesto; gesto = null; if (!q) return; q.p.classList.remove('toca'); if (!si) return pintarMarcas(); if (!q.d && q.ya) return marcar(q.w, null); marcar(q.w, q.d, q.g, q.t); }
   caja.addEventListener('pointerup', (e) => { if (e.pointerId === gesto?.id) soltar(true); }); caja.addEventListener('pointercancel', (e) => { if (e.pointerId === gesto?.id) soltar(false); });
@@ -94,7 +219,7 @@ export function crearLectura(caja, A) {
     await cerrarLectura(reg);
   }
   async function cerrarLectura(reg) {
-    const p = A.poema(), l = { id: id(), fecha: Date.now(), capa, av: p.av, marcas: marcas.map((m) => ({ ...m })), versos: p.versos.map((v) => (v.corte ? { corte: true } : { id: v.id, sang: v.sang || 0, sil: v.sil, pal: v.pal, ws: v.ws.map((w) => ({ id: w.id, x: junto(w), t: w.t, s: signo(w.post) })) })), ...(reg ? { voz: true, dur: reg.dur } : {}) };
+    const p = A.poema(), mm = A.mapa(), l = { id: id(), fecha: Date.now(), capa, av: p.av, marcas: marcas.map((m) => ({ ...m })), versos: p.versos.map((v) => (v.corte ? { corte: true } : { id: v.id, sang: v.sang || 0, sil: v.sil, pal: v.pal, ws: v.ws.map((w) => ({ id: w.id, x: junto(w), t: w.t, s: signo(w.post) })), ...(hayMapa(mm) ? { m: pideVerso(mm, v) } : {}) })), ...(reg ? { voz: true, dur: reg.dur } : {}) };
     if (reg && !(await guardarAudio(l.id, { blob: reg.blob, env: reg.env }))) A.avisar($t('Este navegador no permitió guardar la grabación: dura hasta que cierres la página.'));
     A.guardarLecturas([...A.lecturas(), l]); marcas = []; if (abierta()) verDecido(l.id);
   }
@@ -108,7 +233,7 @@ export function crearLectura(caja, A) {
   }
   const verso = (i) => versos(L)[i], indice = (w) => versos(L).findIndex((v) => v.ws.some((x) => x.id === w));
   function analizar() {
-    const vs = versos(L), datos = L.versos.map((v, n) => (v.corte ? null : { sil: v.sil, pal: v.pal, cierre: v.ws.at(-1).s, corte: !!L.versos[n + 1]?.corte, signos: v.ws.map((w) => w.s), pide: Math.sign(L.marcas.filter((m) => v.ws.some((w) => w.id === m.w)).reduce((s, m) => s + m.d * m.g, 0)), busca: A.busca(v.id) })).filter(Boolean);
+    const vs = versos(L), datos = L.versos.map((v, n) => (v.corte ? null : { sil: v.sil, pal: v.pal, cierre: v.ws.at(-1).s, corte: !!L.versos[n + 1]?.corte, signos: v.ws.map((w) => w.s), m: v.m, pide: Math.sign(L.marcas.filter((m) => v.ws.some((w) => w.id === m.w)).reduce((s, m) => s + m.d * m.g, 0)), busca: A.busca(v.id) })).filter(Boolean);
     const lu = onda && ubicar(onda, datos, L.marcas.filter((m) => m.t != null).map((m) => ({ i: indice(m.w), t: m.t })), L.anclas || {}); med = lu ? medir(onda, lu, datos) : null; con = med && vs.length ? contrastes(med, datos) : [];
   }
   function pregunta(c) {
@@ -119,6 +244,12 @@ export function crearLectura(caja, A) {
       case 'cortedentro': return $t`Te detuviste ${seg(c.d)} después de «${v.ws[c.j].t}», donde no hay signo. ¿Va ahí una coma, un corte de verso o nada?`;
       case 'sesuspende': return $t`Te quedaste ${seg(c.d)} al final, y ahí no hay signo. ¿El corte pide esa pausa, o falta algo?`;
       case 'delargo': return $t('Pasaste casi sin pausa por el final de la frase. ¿Ese signo hace falta?');
+      case 'faltapausa': return $t`En tu mapa hay una pausa después de «${v.ws[c.j].t}», y la voz siguió. ¿Sobra en el mapa o falta en la lectura?`;
+      case 'nosigue': return $t`En tu mapa este verso sigue sin cortar, y te detuviste ${seg(c.d)} al final. ¿Qué te pidió parar?`;
+      case 'mapaalto': return $t('En tu mapa este verso va alto, y es de los que leíste más bajo. ¿Cuál de los dos lo dice mejor?');
+      case 'mapabajo': return $t('En tu mapa este verso va bajo, y es de los que leíste más alto. ¿Cuál de los dos lo dice mejor?');
+      case 'mapalento': return $t('En tu mapa este verso va más lento, y lo leíste más rápido que los demás. ¿Le falta tiempo?');
+      case 'maparapido': return $t('En tu mapa este verso va de corrido, y lo leíste más lento que los demás. ¿Qué lo frena?');
       case 'cima': return $t`Buscabas acá lo más intenso, y tu voz lo puso en el verso ${c.otro + 1}. ¿Cuál de los dos es?`;
     }
   }
@@ -178,10 +309,13 @@ export function crearLectura(caja, A) {
 
   let quitando = false;
   const HACER = {
+    irmapa: () => { if (!grab) verMapeo(); }, irleo: () => { if (vista !== 'leo') verLeo(); }, parte: (b) => decirMapa(`${PARTES[b.dataset.k].n}. ${PARTES[b.dataset.k].d}`), menuno: () => cerrarMenuM(true), valorm: (b) => valorM(b.dataset.k, b.dataset.v),
+    signos: () => { const vs = A.poema().versos; cambiarMapa((m) => Object.assign(m, desdeSignos(vs.filter((v) => !v.corte).map((v) => ({ ...v, cierraEstrofa: !!vs[vs.indexOf(v) + 1]?.corte }))))); acomodar(); decirMapa($t('Salió de la puntuación: comas, puntos y preguntas. Es un punto de partida; cambiá lo que tu voz pida distinto.')); },
+    borrarmapa: () => { if (!borrando) { borrando = true; return decirMapa(); } cambiarMapa((m) => Object.assign(m, vacio())); },
     salir, grabar, lente: (b) => { capa = b.dataset.k; for (const x of caja.querySelectorAll('[data-l=lente]')) x.setAttribute('aria-pressed', x === b); if (!grab) decirLeo(); recordar(); },
     listo: () => cerrarLectura(null), volver: () => { if (!grab) verDecido(); }, otra: () => { capa = L.capa; marcas = []; verLeo(); },
     quitar: async (b) => { if (!quitando) { quitando = true; b.textContent = $t('Tocá otra vez para quitar'); return; } const k = L.id; A.guardarLecturas(A.lecturas().filter((x) => x.id !== k)); L = null; await borrarAudio(k); if (A.lecturas().length) verDecido(); else verLeo(); },
-    plegar, deshacer: () => { A.deshacer(); dibujar(); }, avance: () => A.avance(),
+    plegar, deshacer: () => { A.deshacer(); if (vista === 'mapa') { cerrarMenuM(); verMapa(); decirMapa(); } else dibujar(); }, avance: () => A.avance(),
     play: () => { if (audio.paused) sonarDesde(audio.currentTime >= (L.dur || audio.duration) - 0.05 ? 0 : audio.currentTime); else audio.pause(); }, suena: (b) => { const x = med?.[+b.closest('.lr').dataset.i]; if (x) sonarDesde(x.a - 0.08); },
     paso: (b) => { const v = verso(sel.i).id, k = b.dataset.k; A.poner(k, v, sel.w, A.siguiente(k, A.valor(k, v, sel.w), +b.dataset.d, 1)); if (med) analizar(); dibujar(); caja.querySelector(`[data-l=paso][data-k="${k}"][data-d="${b.dataset.d}"]`)?.focus({ preventScroll: true }); },
     aplicar: () => { const m = L.marcas.find((x) => x.w === sel.w), v = verso(sel.i).id, k = LENTES[L.capa].cs[0]; A.poner(k, v, sel.w, A.siguiente(k, A.valor(k, v, sel.w), m.d, m.g)); m.hecha = true; guardarL(); if (med) analizar(); dibujar(); },
@@ -191,7 +325,8 @@ export function crearLectura(caja, A) {
   };
   caja.addEventListener('click', (e) => {
     const b = e.target.closest('[data-l]'); if (b) { if (b.dataset.l !== 'quitar') quitando = false; return HACER[b.dataset.l](b); }
-    const p = e.target.closest('.lp'); if (vista !== 'decido') return; if (!p) { if (sel && e.target.closest('.poema') && !e.target.closest('.lr.abierto')) plegar(); return; } const i = +p.closest('.lr').dataset.i; sel = sel?.i === i && sel.w === p.dataset.w ? null : { i, w: p.dataset.w }; dibujar(); $('.lr.abierto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // en el mapa, sin puntero, Enter abre la lista
+    const p = e.target.closest('.lp'); if (vista === 'mapa' && p && !e.detail) return abrirMenuM(p.dataset.w); if (vista !== 'decido') return; if (!p) { if (sel && e.target.closest('.poema') && !e.target.closest('.lr.abierto')) plegar(); return; } const i = +p.closest('.lr').dataset.i; sel = sel?.i === i && sel.w === p.dataset.w ? null : { i, w: p.dataset.w }; dibujar(); $('.lr.abierto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
   // si se sale del campo tocando un botón, ese toque llega primero y recién después se redibuja
   caja.addEventListener('change', (e) => { if (e.target.id === 'lCual') return verDecido(e.target.value); if (e.target.id === 'lTx' && e.target.value.trim()) { A.reescribir(verso(sel.i).id, e.target.value); const h = A.verso(verso(sel.i).id); if (!h.ws.some((w) => w.id === sel.w)) sel.w = h.ws[0].id; if (apretado) window.addEventListener('pointerup', () => setTimeout(dibujar), { once: true }); else setTimeout(dibujar); } });
@@ -202,12 +337,12 @@ export function crearLectura(caja, A) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return m ? marcar(p.dataset.w, null) : marcar(p.dataset.w, 0, 0, t); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const n = Math.max(-3, Math.min(3, (m ? m.d * m.g : 0) + (e.key === 'ArrowUp' ? 1 : -1))); marcar(p.dataset.w, Math.sign(n), Math.abs(n), t); }
   });
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !abierta() || e.defaultPrevented) return; if (gesto) soltar(false); else if (sel && vista === 'decido') { sel = null; dibujar(); } else salir(); });
-  window.addEventListener('resize', () => { if (abierta() && vista === 'leo') medirLetra(); });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || !abierta() || e.defaultPrevented) return; if (gesto) soltar(false); else if (trazoM) soltarM(false); else if (menuM) cerrarMenuM(true); else if (sel && vista === 'decido') { sel = null; dibujar(); } else salir(); });
+  window.addEventListener('resize', () => { if (abierta() && (vista === 'leo' || vista === 'mapa')) { cerrarMenuM(); acomodar(); } }); document.fonts?.ready.then(() => { if (abierta() && (vista === 'leo' || vista === 'mapa')) acomodar(); });
 
   function salir() { if (grab && grab !== 'espera') { grab.sirve = false; grab.rec.stop(); } gesto = null; parar(); const era = vista === 'leo' ? marcas : []; caja.hidden = true; vista = ''; marcas = era; A.recordar(null); A.alSalir(); }
   return {
-    abrir(x) { caja.hidden = false; if (x) { capa = LENTES[x.capa] ? x.capa : 'tension'; marcas = x.marcas || []; } if (x?.vista === 'decido') verDecido(x.L); else verLeo(); },
+    abrir(x) { caja.hidden = false; if (x) { capa = LENTES[x.capa] ? x.capa : 'tension'; marcas = x.marcas || []; } if (x?.vista === 'decido') verDecido(x.L); else if (x?.vista === 'leo') verLeo(); else verMapeo(); },
     abierta,
   };
 }

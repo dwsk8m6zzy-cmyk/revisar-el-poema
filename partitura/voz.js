@@ -72,16 +72,23 @@ export function medir(env, lugares, versos) {
 /**
  * Dónde se separan la voz, el texto y lo que se buscaba. Una por verso como mucho: la más elocuente.
  * versos: { cierre, corte, signos: [cierre de cada palabra], pide: -1|0|1 (marcas), busca: 0..10 | null }.
+ * Con m, lo que pide el mapa de lectura (mapa.js, pideVerso): { p: pausa por palabra, f: volumen 1..3 | null, r: -1 lento | 1 de corrido, s: sigue }.
  * Devuelve [{ i, clase, j?, d? }]; la pantalla lo dice como pregunta.
  */
 export function contrastes(m, versos) {
   const N = m.length, orden = m.map((x, i) => [x.fuerza, i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), lugar = (i) => (N < 3 ? 0.5 : orden.indexOf(i) / (N - 1)), ps = m.map((x) => x.pausa).filter((x) => x != null), tip = Math.max(0.25, med(ps, 0.5)), out = [];
-  const con = versos.map((v, i) => [v.busca, i]).filter((x) => x[0] != null), cima = con.length > 1 ? con.sort((a, b) => b[0] - a[0])[0][1] : -1, voz = orden.at(-1);
+  const con = versos.map((v, i) => [v.busca, i]).filter((x) => x[0] != null), cima = con.length > 1 ? con.sort((a, b) => b[0] - a[0])[0][1] : -1, voz = orden.at(-1), paso = med(m.map((x) => x.ritmo).filter(Boolean), 0.5);
   m.forEach((x, i) => {
-    const v = versos[i], q = [];
+    const v = versos[i], q = [], z = v.m, u = v.signos.length - 1;
+    if (z) {
+      const j = z.p.findIndex((n, k) => n && k < u && !x.dentro.some((d) => Math.abs(d.j - k) <= 1)); if (j >= 0) q.push([4.6, { clase: 'faltapausa', j }]); else if (z.p[u] === 2 && x.pausa != null && x.pausa < 0.3) q.push([4.2, { clase: 'faltapausa', j: u }]);
+      if (z.s && x.pausa > 0.45) q.push([4.5, { clase: 'nosigue', d: x.pausa }]);
+      if (z.f >= 2.5 && lugar(i) <= 0.34) q.push([4.8, { clase: 'mapaalto' }]); if (z.f != null && z.f <= 1.5 && lugar(i) >= 0.67) q.push([4.8, { clase: 'mapabajo' }]);
+      if (N >= 3 && z.r < 0 && x.ritmo > paso * 1.12) q.push([4.4, { clase: 'mapalento' }]); if (N >= 3 && z.r > 0 && x.ritmo && x.ritmo < paso * 0.9) q.push([4.4, { clase: 'maparapido' }]);
+    }
     if (v.pide > 0 && lugar(i) <= 0.34) q.push([5, { clase: 'pidemas' }]); if (v.pide < 0 && lugar(i) >= 0.67) q.push([5, { clase: 'pidemenos' }]);
-    const sin = x.dentro.filter((p) => !v.signos[p.j]).sort((a, b) => b.d - a.d)[0]; if (sin && sin.d >= 0.35) q.push([3 + sin.d, { clase: 'cortedentro', j: sin.j, d: sin.d }]);
-    if (x.pausa != null && !v.corte) { if (!v.cierre && x.pausa > Math.max(0.6, tip * 1.4)) q.push([2 + x.pausa, { clase: 'sesuspende', d: x.pausa }]); if (v.cierre === 2 && x.pausa < 0.2) q.push([3.5, { clase: 'delargo', d: x.pausa }]); }
+    const sin = x.dentro.filter((p) => !v.signos[p.j] && !z?.p.some((n, k) => n && k < u && Math.abs(k - p.j) <= 1)).sort((a, b) => b.d - a.d)[0]; if (sin && sin.d >= 0.35) q.push([3 + sin.d, { clase: 'cortedentro', j: sin.j, d: sin.d }]);
+    if (x.pausa != null && !v.corte) { if (!v.cierre && !z?.p[u] && !z?.s && x.pausa > Math.max(0.6, tip * 1.4)) q.push([2 + x.pausa, { clase: 'sesuspende', d: x.pausa }]); if (v.cierre === 2 && x.pausa < 0.2) q.push([3.5, { clase: 'delargo', d: x.pausa }]); }
     if (N >= 4 && i === cima && voz !== cima && lugar(i) < 0.6) q.push([4, { clase: 'cima', otro: voz }]);
     if (q.length) out.push({ i, ...q.sort((a, b) => b[0] - a[0])[0][1] });
   });

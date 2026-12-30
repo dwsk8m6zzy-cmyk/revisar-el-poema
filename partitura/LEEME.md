@@ -138,7 +138,22 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 ## Leer
 
-El poema vertical, para la voz. Se elige una sola cosa para escuchar (tensión, intensidad, relevancia o ánimo). Tocar una palabra deja una marca; deslizarla hacia arriba pide más y hacia abajo pide menos. Las marcas no cambian nada hasta que se decide.
+El poema vertical, para la voz, en tres momentos: *Mi mapa*, *Leer y grabar*, *Decidir*.
+
+**Mi mapa.** Cómo se quiere decir el poema. Se dibuja encima con lápiz, dedo o mouse y el trazo se reemplaza por un signo prolijo; o se toca una palabra y se elige de una lista. El lugar del trazo dice qué se marca; la forma, cuánto:
+
+| Dónde | Qué | Valores |
+|---|---|---|
+| arriba del verso | volumen | bajo, medio, alto; crece o decrece (comienzo suave o fuerte) |
+| sobre las palabras | velocidad | línea derecha, de corrido; en ondas, más lento |
+| debajo, o alrededor | énfasis | la palabra que más pesa |
+| cruzando el verso | pausa | una barra, breve; dos, larga |
+| después de la última palabra | tono final (tonema) | sube, baja, queda en el aire |
+| hasta el verso próximo | sin cortar | encabalgamiento que se lee de una vez |
+
+*Empezar desde la puntuación* propone pausas, tonos y versos que siguen. Con el dedo, un movimiento vertical largo recorre el poema; si se usa lápiz, el dedo solo recorre. El mapa se guarda con el poema (`doc.lec`), entra en los avances y se ve al leer. Después de grabar, las preguntas también comparan el mapa con lo que hizo la voz: pausas, volumen y velocidad. El tono y el énfasis no se miden.
+
+**Leer y grabar.** Se elige una sola cosa para escuchar (tensión, intensidad, relevancia o ánimo). Tocar una palabra deja una marca; deslizarla hacia arriba pide más y hacia abajo pide menos. Las marcas no cambian nada hasta que se decide.
 
 Se puede grabar. Después, verso por verso, se ven la fuerza de la voz y las pausas, y aparece como mucho una pregunta por verso cuando lo que se buscaba, lo escrito y lo leído no coinciden. Al lado de cada marca están las capas para ajustar el valor, y el campo para reescribir el verso.
 
@@ -153,7 +168,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 
 - `idioma.js`: idioma de la pantalla. Los textos se escriben en español en su lugar, dentro de `$t`; `en.js` tiene su versión en inglés. Un texto nuevo sin versión se ve en español.
 - `renglones.js`: módulo puro con las operaciones del borrador (mover, partir, unir, reconocer un verso que cambió); `borrador.js`, sus gestos en pantalla.
-- `lectura.js`: la pantalla Leer, de principio a fin; `voz.js`, módulo puro que ubica los versos en la grabación, mide pausas y fuerza y propone las preguntas
+- `lectura.js`: la pantalla Leer, de principio a fin; `mapa.js`, módulo puro que reconoce los trazos del mapa de lectura y guarda sus marcas; `voz.js`, módulo puro que ubica los versos en la grabación, mide pausas y fuerza y propone las preguntas
 - `avances.js`: módulo puro con los avances guardados. Se guardan en el navegador, aparte del poema (`partitura-avances-1`).
 - `ingles.js`: módulo puro con la prosodia del inglés; `voces-en.js`, sus datos de pronunciación (derivados del CMU Pronouncing Dictionary), que se cargan solo si hay un poema en inglés.
 
