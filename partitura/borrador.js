@@ -1,0 +1,152 @@
+// El borrador en pantalla: se escribe como en cualquier editor y, además, las cosas se levantan y se mueven.
+//   tocar                    escribe ahí
+//   apoyar y quedarse quieto levanta la palabra, el tramo elegido o, desde el número, el verso
+//   deslizar de costado      elige un tramo del verso
+//   deslizar hacia arriba    recorre el poema
+// En el lugar de origen queda la sombra; una barra muestra dónde va a caer. La lógica está en renglones.js.
+import { $t } from './idioma.js';
+import { texto } from './motor.js';
+import { moverPalabras, moverRenglon, escribir, partir, unir, limpiar, renglon } from './renglones.js';
+
+const ESPERA = 320, UMBRAL = 8, CURVA = 'cubic-bezier(.2,.8,.2,1)';
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const junto = (w) => (w.pre || '') + w.t + (w.post || '');
+
+export function crearBorrador(caja, alCambiar = () => {}) {
+  let rs = [], sel = null, ed = null, g = null, sinClic = false, atras = [], adelante = []; // sel: {i, de, a}; ed: renglón que se escribe; g: gesto
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const fila = (i) => caja.querySelector(`.rg[data-i="${i}"]`), pals = (i) => [...(fila(i)?.querySelectorAll('.pb') || [])];
+  const dentro = (i, j) => sel && sel.i === i && j >= sel.de && j <= sel.a;
+
+  const piezas = (r, i) => (r.corte ? '' : r.ws.map((w, j) => `<span class="pb${dentro(i, j) ? ' el' : ''}${dentro(i, j) && !dentro(i, j - 1) ? ' ini' : ''}${dentro(i, j) && !dentro(i, j + 1) ? ' fin' : ''}" data-j="${j}" data-id="${w.id}">${esc(junto(w))}</span>`).join(' ') || '<i class="vacio"></i>');
+  function dibujar(volar) {
+    const antes = volar && !quieto.matches ? new Map([...caja.querySelectorAll('[data-id]')].map((e) => [e.dataset.id, e.getBoundingClientRect()])) : null, y = caja.scrollTop;
+    let n = 0;
+    caja.innerHTML = rs.map((r, i) => {
+      const num = r.corte ? '' : ++n, nombre = r.corte ? $t('Blanco entre estrofas') : $t`Verso ${num}`;
+      const cuerpo = ed === i ? `<textarea class="ed" rows="1" spellcheck="true" aria-label="${nombre}"></textarea>` : piezas(r, i);
+      return `<div class="rg${r.corte ? ' corte' : ''}" data-i="${i}"><button type="button" class="nr" data-id="${r.id}" aria-label="${nombre}" title="${$t('Mantené apretado para mover')}">${num || '·'}</button><div class="tx" style="padding-left:${(r.sang || 0) * 0.33}em">${cuerpo}</div></div>`;
+    }).join('') + `<button type="button" class="otro">${$t('Agregar verso')}</button>`;
+    caja.scrollTop = y;
+    if (antes) for (const e of caja.querySelectorAll('[data-id]')) { const a = antes.get(e.dataset.id), b = e.getBoundingClientRect(); if (a && (Math.abs(a.left - b.left) > 1 || Math.abs(a.top - b.top) > 1)) e.animate({ translate: [`${a.left - b.left}px ${a.top - b.top}px`, '0 0'] }, { duration: 260, easing: CURVA }); }
+    alCambiar({ atras: atras.length, adelante: adelante.length, sel });
+  }
+  function cambiar(n, volar) { if (n === rs) return dibujar(); atras.push(rs); if (atras.length > 200) atras.shift(); adelante = []; rs = n; sel = null; dibujar(volar); }
+
+  // ---------- escribir ----------
+  const campo = () => caja.querySelector('.ed');
+  const crecer = (t) => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight}px`; };
+  function escribirEn(i, c) {
+    guardar(); sel = null; ed = i; dibujar(); const t = campo(); if (!t) return;
+    t.value = rs[i].corte ? '' : texto(rs[i].ws); crecer(t); t.focus({ preventScroll: true }); const k = Math.max(0, Math.min(t.value.length, c ?? t.value.length)); t.setSelectionRange(k, k); fila(i).scrollIntoView({ block: 'nearest' });
+  }
+  /** Pasa al poema lo que se estaba escribiendo. */
+  function guardar() {
+    const t = campo(), i = ed; ed = null; if (!t || i == null) return;
+    if (rs[i].corte ? t.value.trim() : t.value !== texto(rs[i].ws)) { atras.push(rs); adelante = []; rs = escribir(rs.map((r, x) => (x === i ? { ...r, corte: undefined, ws: r.ws || [] } : r)), i, t.value); }
+  }
+  /** Cierra el renglón que se escribía sin rehacer los demás: si desaparece lo que el dedo está tocando, el navegador da el gesto por terminado. */
+  function cerrar() { const i = ed; if (i == null) return; guardar(); fila(i).querySelector('.tx').innerHTML = piezas(rs[i], i); alCambiar({ atras: atras.length, adelante: adelante.length, sel }); }
+  function tecla(e) {
+    const t = e.target, i = ed, c = t.selectionStart, solo = c === t.selectionEnd; if (!t.classList?.contains('ed') || e.isComposing) return;
+    const ir = (n, k, lugar) => { e.preventDefault(); ed = null; cambiar(n); escribirEn(k, lugar); };
+    if (e.key === 'Enter') { const v = t.value.slice(0, c) + t.value.slice(t.selectionEnd); return ir(partir(rs, i, v, c), i + 1, 0); }
+    if (e.key === 'Backspace' && !c && solo) {
+      if (rs[i].sang) { guardar(); return ir(rs.map((r, x) => (x === i ? { ...r, sang: Math.max(0, r.sang - 2) } : r)), i, 0); }
+      if (!i) return; guardar(); const l = rs[i - 1].corte ? 0 : texto(rs[i - 1].ws).length; return ir(unir(rs, i), i - 1, l && rs[i].ws?.length ? l + 1 : l);
+    }
+    if (e.key === 'Delete' && c === t.value.length && solo && rs[i + 1]) { guardar(); return rs[i + 1].corte ? ir(rs.filter((_, x) => x !== i + 1), i, c) : ir(unir(rs, i + 1), i, c); }
+    if (e.key === 'ArrowUp' && i && c <= t.value.length && !t.value.slice(0, c).includes('\n') && enBorde(t, -1)) { e.preventDefault(); return escribirEn(i - 1, c); }
+    if (e.key === 'ArrowDown' && i < rs.length - 1 && enBorde(t, 1)) { e.preventDefault(); return escribirEn(i + 1, c); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); guardar(); dibujar(); }
+  }
+  /** En un verso que ocupa varias líneas de pantalla, las flechas recorren primero esas líneas. */
+  const enBorde = (t, d) => { const una = parseFloat(getComputedStyle(t).lineHeight) * 1.6; return t.clientHeight < una || (d < 0 ? !t.selectionStart : t.selectionStart === t.value.length); };
+  function pegar(e) {
+    const tx = e.clipboardData?.getData('text/plain') || ''; if (!e.target.classList?.contains('ed') || !/\n/.test(tx.trim())) return;
+    e.preventDefault(); const t = e.target, i = ed, v = t.value, ts = (v.slice(0, t.selectionStart) + tx.replace(/\r/g, '') + v.slice(t.selectionEnd)).split('\n');
+    ed = null; let n = escribir(rs.map((r, x) => (x === i ? { ...r, corte: undefined, ws: r.ws || [] } : r)), i, ts[0]);
+    n = [...n.slice(0, i + 1), ...ts.slice(1).flatMap((x) => { const r = [renglon()]; return x.trim() ? escribir(r, 0, x) : [{ id: r[0].id, corte: true }]; }), ...n.slice(i + 1)]; cambiar(n); escribirEn(i + ts.length - 1);
+  }
+
+  // ---------- levantar y mover ----------
+  const hojaXY = (x, y) => { const r = caja.getBoundingClientRect(); return [x - r.left, y - r.top + caja.scrollTop]; };
+  function levantar() {
+    if (!g) return; cerrar();
+    g.va = true; g.elige = false; sinClic = true; const i = g.i, es = g.j == null ? [fila(i)] : pals(i).slice(g.de, g.a + 1); if (!es[0]) return soltar(false);
+    es.forEach((e) => e.classList.add('sombra')); const r = es[0].getBoundingClientRect();
+    g.copia = document.createElement('div'); g.copia.className = `enmano${g.j == null ? ' entero' : ''}`; g.copia.textContent = g.j == null ? (rs[i].corte ? $t('Blanco entre estrofas') : texto(rs[i].ws)) : rs[i].ws.slice(g.de, g.a + 1).map(junto).join(' ');
+    caja.closest('dialog').append(g.copia); g.dx = g.j == null ? Math.min(60, g.x - r.left) : g.copia.offsetWidth / 2;
+    g.barra = caja.appendChild(Object.assign(document.createElement('div'), { className: `cae${g.j == null ? ' larga' : ''}` }));
+    try { caja.setPointerCapture(g.id); } catch { /* el puntero ya no está */ } navigator.vibrate?.(8); seguir(); requestAnimationFrame(andar);
+  }
+  function seguir() {
+    const alza = g.dedo ? 44 : 20; // más arriba con el dedo, que si no la tapa
+    g.copia.style.translate = `${Math.max(6, Math.min(window.innerWidth - g.copia.offsetWidth - 6, g.x - g.dx))}px ${g.y - alza}px`;
+    const fs = [...caja.querySelectorAll('.rg')], zy = caja.getBoundingClientRect().top - caja.scrollTop, zx = caja.getBoundingClientRect().left; let b;
+    if (g.j == null) {
+      let k = fs.findIndex((f) => { const r = f.getBoundingClientRect(); return g.y < r.top + r.height / 2; }); if (k < 0) k = fs.length; g.a_ = { k };
+      const y = k < fs.length ? fs[k].getBoundingClientRect().top : fs.at(-1).getBoundingClientRect().bottom; b = [40, y - zy - 2, caja.clientWidth - 52, 4];
+    } else {
+      const conPal = fs.filter((f) => !f.classList.contains('corte')), ult = fs.at(-1).getBoundingClientRect();
+      if (g.y > ult.bottom + 6) { g.a_ = { k: rs.length, j: 0 }; b = [conPal[0].querySelector('.tx').getBoundingClientRect().left - zx, ult.bottom - zy + 6, 3, 28]; } // a un verso nuevo
+      else {
+        const f = conPal.map((q) => { const r = q.getBoundingClientRect(); return [Math.max(0, r.top - g.y, g.y - r.bottom), q]; }).sort((x, y) => x[0] - y[0])[0][1], k = +f.dataset.i;
+        const ps = pals(k).map((e, j) => ({ j, r: e.getBoundingClientRect() })); // en un verso que ocupa dos líneas, la más cercana
+        const cerca = ps.length ? Math.min(...ps.map(({ r }) => Math.max(0, r.top - g.y, g.y - r.bottom))) : 0, li = ps.filter(({ r }) => Math.max(0, r.top - g.y, g.y - r.bottom) <= cerca + 1), sig = li.find(({ r }) => g.x < r.left + r.width / 2), u = li.at(-1);
+        g.a_ = { k, j: sig ? sig.j : u ? u.j + 1 : 0 }; const r = (sig || u)?.r || f.querySelector('.tx').getBoundingClientRect(); b = [(sig ? r.left - 4 : u ? r.right + 1 : r.left) - zx, r.top - zy + 1, 3, r.height - 2];
+      }
+    }
+    const [x, y, w, h] = b; g.barra.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  }
+  function andar() { // cerca del borde, el poema se desplaza solo
+    if (!g?.va) return; const r = caja.getBoundingClientRect(), v = g.y < r.top + 34 ? g.y - r.top - 34 : g.y > r.bottom - 34 ? g.y - r.bottom + 34 : 0;
+    if (v) { caja.scrollTop += Math.max(-14, Math.min(14, v / 3)); seguir(); } requestAnimationFrame(andar);
+  }
+  function soltar(si) {
+    const q = g; g = null; clearTimeout(q?.t); if (!q) return; if (q.va || q.elige) setTimeout(() => { sinClic = false; }, 60);
+    q.copia?.remove(); if (!q.va) return; if (!si || !q.a_) return dibujar();
+    cambiar(q.j == null ? moverRenglon(rs, q.i, q.a_.k) : moverPalabras(rs, q, q.a_), true);
+  }
+  caja.addEventListener('pointerdown', (e) => {
+    sinClic = false; const f = e.target.closest('.rg'); if (!f || g || e.button || !e.isPrimary || e.target.closest('.ed')) return;
+    const p = e.target.closest('.pb'), i = +f.dataset.i, j = p ? +p.dataset.j : null; if (!p && !e.target.closest('.nr')) return;
+    g = { i, j, de: j, a: j, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, dedo: e.pointerType === 'touch' }; if (p && dentro(i, j)) { g.de = sel.de; g.a = sel.a; g.tramo = true; }
+    g.t = setTimeout(levantar, ESPERA);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id) return; g.x = e.clientX; g.y = e.clientY; if (g.va) return seguir();
+    const dx = Math.abs(g.x - g.x0), dy = Math.abs(g.y - g.y0);
+    if (!g.elige) {
+      if (Math.hypot(dx, dy) <= UMBRAL) return; clearTimeout(g.t);
+      if (e.pointerType === 'mouse' && (g.j == null || g.tramo)) return levantar(); // con mouse, arrastrar lo ya elegido o el número lo levanta
+      if (g.j == null || dy > dx) { g = null; return; }
+      cerrar(); g.elige = true; sinClic = true;
+    }
+    const ps = pals(g.i).map((q, j) => ({ j, r: q.getBoundingClientRect() })), c = ps.map(({ j, r }) => [Math.hypot(Math.max(0, r.left - g.x, g.x - r.right), 3 * Math.max(0, r.top - g.y, g.y - r.bottom)), j]).sort((a, b) => a[0] - b[0])[0][1];
+    const n = { i: g.i, de: Math.min(g.j, c), a: Math.max(g.j, c) }; if (sel?.i !== n.i || sel.de !== n.de || sel.a !== n.a) { sel = n; const y = pals(n.i); caja.querySelectorAll('.el').forEach((q) => q.classList.remove('el', 'ini', 'fin')); y.slice(n.de, n.a + 1).forEach((q) => q.classList.add('el')); y[n.de].classList.add('ini'); y[n.a].classList.add('fin'); alCambiar({ atras: atras.length, adelante: adelante.length, sel }); }
+  });
+  window.addEventListener('pointerup', (e) => { if (e.pointerId === g?.id) soltar(true); });
+  window.addEventListener('pointercancel', (e) => { if (e.pointerId === g?.id) soltar(false); });
+  caja.addEventListener('touchmove', (e) => { if (e.cancelable && (g?.va || g?.elige)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (g?.va || sel) && caja.offsetParent) { e.preventDefault(); e.stopPropagation(); if (g?.va) soltar(false); else { sel = null; dibujar(); } } }, true);
+  caja.addEventListener('click', (e) => {
+    if (sinClic) { sinClic = false; return; } if (e.target.closest('.ed')) return;
+    if (e.target.closest('.otro')) { guardar(); cambiar([...rs, renglon()]); return escribirEn(rs.length - 1, 0); }
+    const f = e.target.closest('.rg'); if (!f) { guardar(); sel = null; return dibujar(); } const i = +f.dataset.i, p = e.target.closest('.pb');
+    if (e.target.closest('.nr')) { guardar(); sel = rs[i].corte ? null : { i, de: 0, a: rs[i].ws.length - 1 }; return dibujar(); } // tocar el número elige el verso
+    if (!p) { const x = f.querySelector('.pb')?.getBoundingClientRect().left; return escribirEn(i, x && e.clientX < x ? 0 : undefined); }
+    const r = p.getBoundingClientRect(), j = +p.dataset.j, t = junto(rs[i].ws[j]); escribirEn(i, texto(rs[i].ws.slice(0, j)).length + (j ? 1 : 0) + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * t.length));
+  });
+  caja.addEventListener('keydown', tecla); caja.addEventListener('paste', pegar);
+  caja.addEventListener('input', (e) => { if (e.target.classList.contains('ed')) crecer(e.target); });
+
+  const volver = (de, a) => { guardar(); if (!de.length) return dibujar(); a.push(rs); rs = de.pop(); sel = null; dibujar(true); };
+  return {
+    abrir(n) { rs = n; sel = null; ed = null; atras = []; adelante = []; dibujar(); caja.scrollTop = 0; },
+    poner(n) { ed = null; cambiar(n); },
+    leer() { guardar(); dibujar(); return limpiar(rs); },
+    crudo: () => rs, deshacer: () => volver(atras, adelante), rehacer: () => volver(adelante, atras),
+    quitar() { if (!sel) return; const { i, de, a } = sel; cambiar(rs.map((r, x) => (x === i ? { ...r, ws: r.ws.filter((_, j) => j < de || j > a) } : r)).filter((r, x) => x !== i || r.ws.length), true); },
+  };
+}

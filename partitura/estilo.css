@@ -268,3 +268,22 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 #barra { position: relative; padding-right: 118px } #lengua { position: absolute; right: 16px; top: 10px; display: flex } #lengua button { width: 44px; padding: 0; font-size: 14px } #lengua button:first-child { border-radius: 9px 0 0 9px } #lengua button:last-child { border-radius: 0 9px 9px 0; margin-left: -1px }
 @media (max-width: 760px) { #barra { padding-right: 12px } .marca { padding-right: 88px; box-sizing: border-box; flex-wrap: wrap } #lengua { right: 12px; top: 8px } #barra #lengua button { width: 38px; padding: 0; font-size: 13px } }
 dialog label select { min-height: 40px; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); color: var(--ink); padding: 0 10px; font-size: 16px }
+
+/* borrador: se escribe y se mueve */
+.datos { display: grid; grid-template-columns: 1fr 1fr 190px; gap: 12px } #dlg .datos select { height: 46px }
+#dlg { width: min(780px, calc(100vw - 24px)); position: fixed; overflow: auto } #dlg [hidden] { display: none !important }
+.borr .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px } #dMandos { margin-left: auto; display: flex; gap: 6px } #dMandos button:has(svg) { width: 40px; padding: 0 }
+#dHoja { position: relative; height: min(46vh, 460px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); padding: 8px 10px 10px 0; margin-bottom: 10px; font: 21px/1.5 var(--serif); cursor: text }
+.rg { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline } .rg.corte { min-height: 26px }
+.rg .nr { min-height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; font: 13px/1 var(--sans); color: var(--mute); cursor: grab; touch-action: pan-y } .rg .nr:hover { background: light-dark(#0000000d, #ffffff14); color: var(--ink) }
+.pb { padding: 3px 1px; border-radius: 5px; cursor: text } .pb.el { background: var(--sello); color: #1d1d1f; border-radius: 0; box-shadow: .34em 0 0 var(--sello); cursor: grab } .pb.el.ini { border-radius: 5px 0 0 5px } .pb.el.fin { border-radius: 0 5px 5px 0; box-shadow: none }
+#dHoja .ed { display: block; width: 100%; box-sizing: border-box; padding: 0 1px; margin: 0; border: 0; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 2px var(--metrica); font: inherit; resize: none; overflow: hidden; outline: 0 }
+#dHoja .otro { margin: 6px 0 0 40px; min-height: 34px; padding: 0 12px; font: 14px var(--sans); color: var(--mute); background: none; border-style: dashed }
+.sombra { opacity: .32; background: light-dark(#0000001f, #ffffff2b) !important; box-shadow: none !important; border-radius: 6px }
+.cae { position: absolute; z-index: 2; border-radius: 2px; background: var(--metrica); pointer-events: none; transition: left .12s, top .12s }
+.enmano { position: fixed; left: 0; top: 0; z-index: 30; max-width: min(620px, calc(100vw - 12px)); box-sizing: border-box; padding: 4px 12px; border-radius: 9px; background: var(--sello); color: #1d1d1f; font: 21px/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 4px #0002, 0 14px 30px #0005; pointer-events: none; animation: enmano .18s ease-out } @keyframes enmano { from { scale: .94; box-shadow: 0 0 0 #0000 } }
+@media (max-width: 760px) { /* en el teléfono, primero el poema; los datos, debajo */
+  #dlg { padding: 14px; width: calc(100vw - 16px); max-height: calc(100dvh - 16px) } #fdlg { display: flex; flex-direction: column } #fdlg > * { order: 3 } #fdlg > h2 { order: 0 } #fdlg > .borr { order: 1 } #fdlg > .grupo { order: 2; margin-bottom: 14px; flex-wrap: wrap }
+  #dHoja { height: 46vh; font-size: 19px } .borr .fila > button { padding: 0 10px; font-size: 15px } .datos { grid-template-columns: 1fr 1fr; gap: 0 12px } .datos label:last-child { grid-column: 1 / -1 } #fdlg .modos { gap: 0 20px }
+}
+@media (prefers-reduced-motion: reduce) { .enmano { animation: none } .cae { transition: none } }

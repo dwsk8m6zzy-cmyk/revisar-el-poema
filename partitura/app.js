@@ -6,6 +6,8 @@ import { verso as versoDe, ecos, rimas, palabras, texto, reescribir, frases, his
 import { DONDE, CLASES, QUE_CAMBIA, repeticiones, vinculos, camino, islas, nudos, filtrar, estados, cambios, actividad, cruces, acoples, plena } from './grafo.js';
 import { puntos, tramos, lectura, deAltura, plano, ZONAS } from './perfil.js';
 import { IMPLICITO, CLASES_PRE, NOMBRE_PRE, conSigno, inductores, tresTextos } from './implicito.js';
+import { crearBorrador } from './borrador.js';
+import { deLineas, deTexto, aLineas, comoTexto as textoDe } from './renglones.js';
 import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
@@ -1455,7 +1457,7 @@ const ACC = {
   ritmo: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.hist = { m: 1, ...l.hist, r: l.hist?.r === d.k ? null : d.k }; }),
   sinhist: () => cambiar(() => { delete lineaDe(ui.sel.l).hist; }),
   voz: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.voz = l.voz === d.k ? null : d.k; }),
-  var: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.act = +d.n; ui.sel.w = palabrasDe(l).some((w) => w.id === ui.sel.w) ? ui.sel.w : palabrasDe(l)[0]?.id; }),
+  var: (d) => cambiar(() => { const l = lineaDe(ui.sel.l); l.act = +d.n; separar(l); ui.sel.w = palabrasDe(l).some((w) => w.id === ui.sel.w) ? ui.sel.w : palabrasDe(l)[0]?.id; }),
   otra: () => { cambiar(() => { const l = lineaDe(ui.sel.l); l.va.push(copia(palabrasDe(l))); l.act = l.va.length - 1; }); $('campo').focus(); },
   tonica: () => cambiar(() => { const f = M.versos.find((x) => x.l.id === ui.sel.l); doc.tonica[ui.sel.w] = !f.v.sil.some((s) => s.datos.some((d) => d.w === ui.sel.w && d.fuerte)); }),
   union: () => cambiar(() => { const f = M.versos.find((x) => x.l.id === ui.sel.l); doc.union[ui.sel.w] = !f.v.juntas[ui.sel.w]; }),
@@ -1828,20 +1830,39 @@ $('listaP').onchange = (e) => { const p = e.target.value; ui.orden = ui.orden.fi
 
 // ---------- borrador ----------
 
-function abrirBorrador() { $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dTexto').value = comoTexto(doc); $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true; $('dlg').showModal(); }
+const borr = crearBorrador($('dHoja'), (e) => { $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; });
+/** Dos maneras de ver lo mismo: verso por verso, donde todo se mueve, o texto corrido, para pegar o corregir de una vez. */
+let corrido = false;
+function verCorrido(si) {
+  if (si && !corrido) $('dTexto').value = textoDe(borr.leer()); else if (!si && corrido) { const v = $('dTexto').value; if (v !== textoDe(borr.crudo())) borr.poner(deTexto(v, borr.crudo())); }
+  corrido = si; $('dHoja').hidden = si; $('dTexto').hidden = !si; $('dMandos').hidden = si; $('dVersos').setAttribute('aria-pressed', !si); $('dCorrido').setAttribute('aria-pressed', si); $('dAyuda').hidden = si; $('dAyudaT').hidden = !si;
+}
+$('dVersos').onclick = () => verCorrido(false); $('dCorrido').onclick = () => { verCorrido(true); $('dTexto').focus(); $('dTexto').select(); };
+$('dAtras').onclick = borr.deshacer; $('dAdelante').onclick = borr.rehacer; $('dQuitar').onclick = borr.quitar;
+function abrirBorrador() {
+  $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
+  corrido = false; verCorrido(false); $('dlg').showModal(); borr.abrir(deLineas(copia(doc.lineas)));
+}
+/** Una palabra vive en un solo lugar: si la versión que vuelve trae una que ahora está en otro verso, recibe identidad propia y las mismas marcas. */
+function separar(l) {
+  const otras = new Set(vivos().filter((x) => x !== l).flatMap(palabrasDe).map((w) => w.id));
+  l.va[l.act] = palabrasDe(l).map((w) => { if (!otras.has(w.id)) return w; const n = { ...w, id: 'w' + id() }; for (const k of ['iso', 'busco', 'oigo', 'imp', 'tonica', 'union', ...Object.values(POR_PALABRA).map((q) => q.campo)]) if (doc[k]?.[w.id] != null) doc[k][n.id] = copia(doc[k][w.id]); for (const g of Object.values(doc.gra)) if (g[w.id] != null) g[n.id] = g[w.id]; return n; });
+}
 $('borrador').onclick = abrirBorrador;
 $('dlg').addEventListener('close', () => {
   if ($('dlg').returnValue === 'muestra') { cambiar(() => { doc = muestra(); elegir(vivos()[0].id); ui.foco = null; }); $('mesa').scrollLeft = 0; return avisar($t('Poema de muestra. Deshacer trae el tuyo.')); }
   if ($('dlg').returnValue !== 'ok') return;
-  if (!lineasDe($('dTexto').value).length) return avisar($t('El borrador está vacío: no cambió nada.'));
+  verCorrido(false); const rs = borr.leer();
+  if (!rs.some((r) => !r.corte)) return avisar($t('El borrador está vacío: no cambió nada.'));
+  const mismo = textoDe(rs) === textoDe(deLineas(doc.lineas)) && doc.titulo === $('dTitulo').value.trim() && (doc.autor || '') === $('dAutor').value.trim() && doc.modo === document.querySelector('[name=dModo]:checked').value && (doc.lenguaF || '') === $('dLengua').value; if (mismo) return;
+  const elegido = ui.sel.l;
   cambiar(() => {
-    const libres = vivos();
     doc.titulo = $('dTitulo').value.trim(); doc.autor = $('dAutor').value.trim(); doc.modo = document.querySelector('[name=dModo]:checked').value;
-    doc.lineas = lineasDe($('dTexto').value, (t) => { const i = libres.findIndex((l) => texto(palabrasDe(l)) === t); return i >= 0 ? libres.splice(i, 1)[0] : null; });
+    doc.lineas = aLineas(rs, doc.lineas, (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) }));
     if ($('dLengua').value) doc.lenguaF = $('dLengua').value; else delete doc.lenguaF; const era = doc.lengua; if (idiomaDe(doc).lengua !== era) doc.metro = 0; // la medida buscada era de otro idioma
-    elegir(vivos()[0].id); ui.foco = null;
+    elegir(lineaDe(elegido) ? elegido : vivos()[0].id); ui.foco = null;
   });
-  $('mesa').scrollLeft = 0; avisar($t('Poema en los carriles. Deshacer trae el anterior.'));
+  if (!lineaDe(elegido)) $('mesa').scrollLeft = 0; avisar($t('Poema en los carriles. Deshacer trae el anterior.'));
 });
 
 // ---------- escribir con la forma de otro ----------
