@@ -683,8 +683,11 @@ body.lectura .top, body.lectura .rail { display: none; }
 body.lectura .app { grid-template-columns: 1fr; }
 body.lectura #cuaderno { display: none; }
 body.lectura main { padding-top: 28px; }
-.salir-lectura { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 14px; z-index: 40; font-size: 13px; padding: 6px 12px; opacity: .65; }
-.salir-lectura:hover { opacity: 1; }
+@media (max-width: 900px) { body.lectura main { padding-top: calc(58px + env(safe-area-inset-top)); } }
+.salir-lectura { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 14px; z-index: 40; display: flex; gap: 8px; }
+.salir-lectura .btn { font-size: 13px; padding: 6px 12px; opacity: .65; }
+.salir-lectura .btn:hover, .salir-lectura .btn[aria-pressed="true"] { opacity: 1; }
+.salir-lectura .lectura-puntero[aria-pressed="true"] { border-color: rgb(224, 80, 58); color: rgb(190, 60, 40); }
 
 /* Glosa: las glosas arriba, a la par de los versos; lo demás de la columna, después */
 .fcol.glosa > .glosas-capa > ol.glosas { list-style: none; margin: 0; padding: 0; }

@@ -35,7 +35,9 @@ import { crearPuntero } from './puntero.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
-const puntero = crearPuntero(main, { evitar: () => [$('#rail'), document.querySelector('.top')], alCambiar: (si) => $('#puntero').setAttribute('aria-pressed', String(si)) });
+const puntero = crearPuntero(main, { evitar: () => [$('#rail'), document.querySelector('.top')], alCambiar: (si) => { $('#puntero').setAttribute('aria-pressed', String(si)); document.querySelector('.lectura-puntero')?.setAttribute('aria-pressed', String(si)); } });
+/** Otra herramienta que usa el poema (lápiz, marcar, concepto…) apaga el puntero: si no, la capa la tapa. */
+const sinPuntero = () => { if (puntero.activo()) puntero.poner(false); };
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
@@ -1006,9 +1008,12 @@ function soloEnLectura(color) {
 }
 
 function salirLectura() {
-  const b = h('button', { type: 'button', class: 'btn salir-lectura', text: t('salirLectura') });
+  const b = h('button', { type: 'button', class: 'btn', text: t('salirLectura') });
   b.onclick = () => alternarLectura(false);
-  return b;
+  // en modo lectura no hay barras: el puntero, para señalar en clase, va junto a «Salir»
+  const p = h('button', { type: 'button', class: 'btn lectura-puntero', text: t('puntero'), title: t('punteroAyuda'), 'aria-pressed': String(puntero.activo()) });
+  p.onclick = () => { const si = !puntero.activo(); puntero.poner(si); if (si) toast(t('punteroAyuda')); };
+  return h('div', { class: 'salir-lectura' }, p, b);
 }
 
 function alternarLectura(on = !ui.lectura) {
@@ -2320,9 +2325,9 @@ function wire() {
   $('#devolucion').onclick = () => verDevolucion({ entregar: drive.on && (!!rootDoc()?.alumno || rootDoc()?.tipo === 'alumno') });
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
-  $('#veil').onclick = () => { ui.veil = !ui.veil; draw(); };
-  $('#pen').onclick = () => { if (ui.view === 'orig') ui.view = 'cur'; if (!pencil.pen.on) mostrarCapas(['lapiz']); pencil.toggle(); };
-  $('#capasRail').onclick = () => panelCapas();
+  $('#veil').onclick = () => { sinPuntero(); ui.veil = !ui.veil; draw(); };
+  $('#pen').onclick = () => { sinPuntero(); if (ui.view === 'orig') ui.view = 'cur'; if (!pencil.pen.on) mostrarCapas(['lapiz']); pencil.toggle(); };
+  $('#capasRail').onclick = () => { sinPuntero(); panelCapas(); };
   $('#lecturaRail').onclick = () => alternarLectura();
   // Enfoque: en Inicio, doble toque sobre el poema; el encabezado sube, la botonera baja y queda
   // solo el texto con su numeración. Otro doble toque los devuelve.
@@ -2344,9 +2349,9 @@ function wire() {
     soloEnLectura(x.dataset.color);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.lectura) alternarLectura(false); });
-  $('#marcar').onclick = () => abrirMarcar();
-  $('#cuadernoRail').onclick = () => cuaderno.toggle();
-  $('#conceptoRail').onclick = () => abrirConcepto();
+  $('#marcar').onclick = () => { sinPuntero(); abrirMarcar(); };
+  $('#cuadernoRail').onclick = () => { sinPuntero(); cuaderno.toggle(); };
+  $('#conceptoRail').onclick = () => { sinPuntero(); abrirConcepto(); };
   // el dibujo sigue a las palabras: si cambia el ancho o llegan las letras, se vuelve a ubicar
   let rz;
   // si al girar el iPad cambia si hay lugar para la columna de la derecha, se vuelve a dibujar la vista
