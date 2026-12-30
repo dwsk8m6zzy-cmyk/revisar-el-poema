@@ -1,9 +1,20 @@
-// La unidad con que se mira el poema: palabra, grupo, frase, verso, estrofa o el tramo que se elija a mano. Módulo puro.
+// La unidad con que se mira el poema: palabra, sintagma, cláusula, oración, verso, estrofa, el poema entero o el tramo que se elija a mano. Módulo puro.
+// (Los nombres de guardado son los de siempre: el sintagma es «grupo» y la oración, «frase».)
 // Una unidad son palabras seguidas (sus ids). Guardada, recuerda versos enteros por su verso, y así sobrevive a que se reescriban.
 import { $t } from './idioma.js';
 import { plena } from './grafo.js';
+import { nexo } from './forma.js';
 
-export const MEDIDAS = [['palabra', $t('Por palabra'), $t('una palabra'), $t('Palabra')], ['grupo', $t('Por grupo'), $t('su grupo'), $t('Grupo')], ['frase', $t('Por frase'), $t('su frase'), $t('Frase')], ['verso', $t('Por verso'), $t('su verso'), $t('Verso')], ['estrofa', $t('Por estrofa'), $t('su estrofa'), $t('Estrofa')]];
+/** [clave, para la columna, dicho de una parte, nombre, qué es]. De la más corta a la más larga. */
+export const MEDIDAS = [
+  ['palabra', $t('Por palabra'), $t('una palabra'), $t('Palabra'), $t('una sola')],
+  ['grupo', $t('Por sintagma'), $t('su sintagma'), $t('Sintagma'), $t('palabras que van juntas: «la casa», «a la noche»')],
+  ['clausula', $t('Por cláusula'), $t('su cláusula'), $t('Cláusula'), $t('una parte de la oración, entre pausas o conectores: ahí entran la subordinada y la coordinada')],
+  ['frase', $t('Por oración'), $t('su oración'), $t('Oración'), $t('hasta el punto, aunque ocupe varios versos')],
+  ['verso', $t('Por verso'), $t('su verso'), $t('Verso'), $t('el renglón entero')],
+  ['estrofa', $t('Por estrofa'), $t('su estrofa'), $t('Estrofa'), $t('de un blanco a otro')],
+  ['poema', $t('Poema entero'), $t('todo el poema'), $t('Poema'), $t('de principio a fin')],
+];
 
 /** Grupos de un verso: cada uno junta las palabras de enlace (la, de, a…) con la que tiene peso, y termina antes del enlace siguiente o en una pausa. */
 function grupos(ws, lengua) {
@@ -14,13 +25,32 @@ function grupos(ws, lengua) {
   }
   if (g.length) out.push(g); return out;
 }
+/**
+ * Las cláusulas de una oración: se corta en cada pausa interior y antes de cada conector que abre otra (que, porque, cuando, pero…). La preposición
+ * o la conjunción que lo precede va con él: «para que», «y cuando». Con y, o, ni se corta solo si a los dos lados hay algo más que una lista.
+ */
+function clausulas(ws, lengua) {
+  const out = [], clase = ws.map((w) => nexo(w.t, lengua)), pausa = (w) => /[,;:—–)]/.test(w?.post || ''), fuerte = (w) => /^(pero|sino|mas|but|yet|so)$/i.test(w.t); let g = [];
+  ws.forEach((w, i) => {
+    if (g.length && !pausa(ws[i - 1]) && clase[i] === 'sub' && clase[i - 1] && clase[i - 1] !== 'mar') { if (g.length > 1) { const c = g.pop(); out.push(g); g = [c]; } g.push(w); return; }
+    let corta = g.length && (pausa(ws[i - 1]) || clase[i] === 'sub');
+    if (!corta && g.length && clase[i] === 'coo') { const r = ws.slice(i + 1), f = r.findIndex((x, k) => pausa(x) || k === r.length - 1); corta = fuerte(w) || (g.length > 3 && f >= 3); }
+    if (corta) { out.push(g); g = []; } g.push(w);
+  });
+  if (g.length) out.push(g);
+  // una palabra suelta entre comas es parte de una enumeración: queda con lo que tiene al lado
+  return out.reduce((o, p) => { if (o.length && (p.length < 2 || o.at(-1).length < 2)) o[o.length - 1] = [...o.at(-1), ...p]; else o.push(p); return o; }, []);
+}
+const oraciones = (versos) => { const us = []; let g = []; for (const w of versos.flatMap((f) => f.ws)) { g.push(w); if (/[.?!…]/.test(w.post || '')) { us.push(g); g = []; } } if (g.length) us.push(g); return us; };
 /** El poema entero partido en unidades. versos: [{ ws, estrofa }]. tramo: ids elegidos a mano; ocupa su lugar y corta a las vecinas. */
 export function partir(versos, medida, lengua, tramo) {
   let us;
   if (medida === 'grupo') us = versos.flatMap((f) => grupos(f.ws, lengua));
   else if (medida === 'verso') us = versos.map((f) => [...f.ws]);
   else if (medida === 'estrofa') { const e = new Map(); for (const f of versos) e.set(f.estrofa, [...(e.get(f.estrofa) || []), ...f.ws]); us = [...e.values()]; }
-  else if (medida === 'frase') { us = []; let g = []; for (const w of versos.flatMap((f) => f.ws)) { g.push(w); if (/[.;:?!…]/.test(w.post || '')) { us.push(g); g = []; } } if (g.length) us.push(g); }
+  else if (medida === 'frase') us = oraciones(versos);
+  else if (medida === 'clausula') us = oraciones(versos).flatMap((g) => clausulas(g, lengua));
+  else if (medida === 'poema') us = [versos.flatMap((f) => f.ws)];
   else us = versos.flatMap((f) => f.ws.map((w) => [w]));
   us = us.map((g) => g.map((w) => w.id)).filter((g) => g.length);
   if (!tramo?.length) return us;
@@ -63,5 +93,5 @@ export function relVivas(d, versos, ids, lista = d.rel) {
 }
 /** Qué medida tiene hoy una unidad; si varias coinciden (un verso que es también una frase), la que se eligió o la más clara. */
 export function medidaDe(ws, versos, lengua, elegida) {
-  const u = ws.join(), es = (k) => partir(versos, k, lengua).some((g) => g.join() === u); return [elegida, 'palabra', 'verso', 'estrofa', 'grupo', 'frase'].find((k) => k && es(k)) || null;
+  const u = ws.join(), es = (k) => partir(versos, k, lengua).some((g) => g.join() === u); return [elegida, 'palabra', 'verso', 'estrofa', 'grupo', 'frase', 'clausula', 'poema'].find((k) => k && es(k)) || null;
 }

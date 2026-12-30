@@ -5,8 +5,8 @@
 import { abrirUnidad, conPeso, guardarUnidad } from './unidades.js';
 
 /** Las escalas, de la más corta a la más larga. Un tramo elegido a mano va según cuántos versos toca. */
-export const ESCALAS = ['palabra', 'grupo', 'frase', 'verso', 'estrofa'];
-export const rango = (m, versos = 1) => (m === 'tramo' ? (versos > 1 ? 3.5 : 1.5) : ESCALAS.indexOf(m));
+export const ESCALAS = ['palabra', 'grupo', 'clausula', 'frase', 'verso', 'estrofa', 'poema'], VERSO = ESCALAS.indexOf('verso');
+export const rango = (m, versos = 1) => (m === 'tramo' ? (versos > 1 ? VERSO + 0.5 : 1.5) : ESCALAS.indexOf(m));
 /** Lo que un plano guarda en sí mismo; lo demás está en el mapa de cada parámetro, bajo su id. */
 const PROPIAS = ['ten', 'acto', 'mot', 'voz'];
 export const tiene = (o, k) => (k === 'lec' ? !!(o?.lec?.e || o?.lec?.t) : o?.[k] != null);
@@ -34,7 +34,7 @@ export function enPlanos(d, versos, ids) {
   for (const q of ab) for (const w of q.ws) en.set(w, [...(en.get(w) || []), q.p]);
   versos.forEach((f, i) => {
     const S = new Set(f.ws.map((w) => w.id)); f.pl = ab.find((q) => q.p.m === 'verso' && q.p.u.v?.[0] === ids[i])?.p.id;
-    f.dentro = ab.filter((q) => q.p.id !== f.pl && rango(q.p.m) < 3 && q.ws.every((w) => S.has(w))).map((q) => ({ id: q.p.id }));
+    f.dentro = ab.filter((q) => q.p.id !== f.pl && rango(q.p.m) < VERSO && q.ws.every((w) => S.has(w))).map((q) => ({ id: q.p.id }));
   });
   // un campo de sentido marcado en una parte entera cuenta, para las redes y la línea de lectura, en sus palabras con peso
   const iso = { ...d.iso }; for (const q of ab) for (const s of d.iso[q.p.id] || []) for (const w of conPeso(q.ws, versos, d.lengua)) if (!iso[w]?.includes(s)) iso[w] = [...(iso[w] || []), s];

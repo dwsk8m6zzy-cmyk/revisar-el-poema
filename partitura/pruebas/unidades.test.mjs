@@ -23,7 +23,7 @@ test('cada relación está en una sola familia y sabe decirse', () => {
   const ks = FAM_REL.flatMap((f) => f.ks); assert.deepEqual([...ks].sort(), Object.keys(TIPOS).filter((k) => k !== 'vinculo').sort());
   for (const k in TIPOS) assert.ok(TIPOS[k].dir ? TIPOS[k].v && TIPOS[k].a && TIPOS[k].b : TIPOS[k].d, k); for (const k of REL_PRINCIPALES) assert.ok(TIPOS[k]);
 });
-test('el poema se parte en palabras, grupos, frases, versos y estrofas', () => {
+test('el poema se parte en todas las medidas', () => {
   assert.equal(partir(vs, 'palabra', 'es').length, 19); assert.equal(partir(vs, 'verso', 'es').length, 3); assert.equal(partir(vs, 'estrofa', 'es').length, 2);
   assert.deepEqual(dice(partir(vs, 'frase', 'es')), ['La lluvia cose la casa a la noche puntada a puntada sin hacer ruido', 'Mi madre dobla la ropa']);
   assert.deepEqual(dice(partir([vs[0]], 'grupo', 'es')), ['La lluvia cose', 'la casa', 'a la noche']);
@@ -52,3 +52,11 @@ test('la medida de una unidad: si coinciden varias, la elegida', () => {
   const vs = [{ estrofa: 0, ws: ['El', 'mar', 'canta.'].map((t, i) => ({ id: `a${i}`, t: t.replace('.', ''), post: /\./.test(t) ? '.' : '' })) }, { estrofa: 0, ws: [{ id: 'b0', t: 'Llueve', post: '.' }] }], v = ['a0', 'a1', 'a2'];
   assert.equal(medidaDe(v, vs, 'es'), 'verso'); assert.equal(medidaDe(v, vs, 'es', 'frase'), 'frase'); assert.equal(medidaDe(['a1', 'a2'], vs, 'es', 'verso') === 'verso', false); assert.equal(medidaDe([...v, 'b0'], vs, 'es'), 'estrofa'); assert.equal(medidaDe(['a2', 'b0'], vs, 'es'), null);
 });
+
+test('la oración llega hasta el punto y la cláusula se corta en pausas y conectores', () => {
+  const p = [V('El hilo sigue, la aguja se cansa', 0), V('porque nadie pregunta. Cae la noche.', 0)];
+  assert.deepEqual(dice2(p, partir(p, 'frase', 'es')), ['El hilo sigue la aguja se cansa porque nadie pregunta', 'Cae la noche']);
+  assert.deepEqual(dice2(p, partir(p, 'clausula', 'es')), ['El hilo sigue', 'la aguja se cansa', 'porque nadie pregunta', 'Cae la noche']);
+  assert.equal(partir(p, 'poema', 'es').length, 1);
+});
+const dice2 = (vs2, us) => us.map((g) => g.map((i) => vs2.flatMap((f) => f.ws).find((w) => w.id === i).t).join(' '));
