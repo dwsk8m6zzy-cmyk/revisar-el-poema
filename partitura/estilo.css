@@ -473,3 +473,10 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 /* la ficha de una parte: lo suyo y, debajo, lo que dicen sus palabras y lo que la abarca */
 .sabe span small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35 } .sabe span small i { font-style: normal; font-weight: 500; color: var(--ink) }
 :is(#panel, #ficha) .gramatica .fam summary { padding-left: 10px }
+/* el título del poema, siempre entero: si es largo baja de renglón, nunca se corta ni queda detrás de los botones */
+#barra #titulo { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere } .hoja h2 { width: 0; min-width: calc(100% - 40px); text-wrap: balance; overflow-wrap: anywhere }
+#dlg .datos { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) }
+@media (min-width: 761px) { #barra { row-gap: 3px } .marca { display: contents } .marca > div:first-child { flex: 1 1 auto; margin-right: auto } #barra .tit { order: 1; flex: 1 1 100%; flex-wrap: nowrap; min-width: 0 } #barra h1 { min-width: 0 } #barra #avance { flex: none } #barra .grupo:nth-child(n + 3) { order: 2 } #barra #avance { max-width: 260px } }
+@media (min-width: 1100px) { #barra { flex-wrap: wrap } #barra .grupo:nth-child(n + 3) { order: 0 } } @media (min-width: 1100px) and (max-width: 1179px) { .marca > div:first-child > span { display: none } }
+@media (max-width: 760px) { #barra .tit { flex-wrap: wrap; margin-right: 0 } #barra h1 { flex: 0 1 auto; max-width: 100% } #barra .tit #avance { margin-right: 146px } .marca { padding-right: 0 } .marca > div:first-child { padding-right: 88px } #barra .grupo:nth-child(2) { top: auto; bottom: 53px } }
+@media (min-width: 1100px) { #barra #lengua { top: 7px; bottom: auto; transform: none; margin: 0 } }
