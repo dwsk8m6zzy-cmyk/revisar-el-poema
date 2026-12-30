@@ -204,18 +204,20 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 El poema vertical, para la voz, en tres momentos: *Mi mapa*, *Leer y grabar*, *Decidir*.
 
-**Mi mapa.** Cómo se quiere decir el poema. Se dibuja encima con lápiz, dedo o mouse y el trazo se reemplaza por un signo prolijo; o se toca una palabra y se elige de una lista. El lugar del trazo dice qué se marca; la forma, cuánto:
+**Mi mapa.** Cómo se quiere decir el poema. Hay tres maneras de marcar: tocar un signo del **glosario**, que está siempre a la vista, y deslizar por las palabras (tocarlo otra vez lo suelta; pasar dos veces por el mismo lugar quita la marca); dibujar encima con lápiz, dedo o mouse, y el trazo se reemplaza por un signo prolijo; o tocar una palabra y elegir de una lista. Al dibujar a mano, el lugar del trazo dice qué se marca; la forma, cuánto:
 
 | Dónde | Qué | Valores |
 |---|---|---|
-| arriba del verso | volumen | bajo, medio, alto; crece o decrece (comienzo suave o fuerte) |
-| sobre las palabras | velocidad | línea derecha, de corrido; en ondas, más lento |
+| arriba del verso | volumen | bajo, medio, alto; crece o decrece (comienzo suave o fuerte); un trazo que sube y baja son dos reguladores |
+| sobre las palabras | velocidad | en ondas, más lento; línea derecha, más rápido; ondas que se estiran, acelera; línea que se ondula, frena. La palabra va escrita al lado del signo |
 | debajo, o alrededor | énfasis | la palabra que más pesa |
 | cruzando el verso | pausa | una barra, breve; otra barra encima, larga; una más, vuelve a breve |
 | después de la última palabra | tono final (tonema) | sube, baja, queda en el aire |
 | hasta el verso próximo | sin cortar | encabalgamiento que se lee de una vez |
 
-*Empezar desde la puntuación* propone pausas, tonos y versos que siguen. Con el dedo, un movimiento vertical largo recorre el poema; si se usa lápiz, el dedo solo recorre. El mapa se guarda con el poema (`doc.lec`), entra en los avances y se ve al leer. Después de grabar, las preguntas también comparan el mapa con lo que hizo la voz: pausas, volumen y velocidad. El tono y el énfasis no se miden.
+El poema se ve de dos maneras. *Vertical*, verso sobre verso. *Horizontal*, todos los versos en una sola línea, con las tres alturas del volumen marcadas: ahí se ve si un regulador sube o baja a lo largo de varios versos. Al llegar al borde con el trazo, el poema corre solo; con `−` y `+` entran más o menos versos. El volumen y la velocidad pueden ir de un verso a otro en las dos vistas; en la vertical el regulador sigue, renglón por renglón, desde la altura en la que venía.
+
+*Empezar desde la puntuación* propone pausas, tonos y versos que siguen. Con el dedo, un movimiento vertical largo recorre el poema; si se usa lápiz, el dedo solo recorre. En la vista horizontal se recorre con dos dedos, con el dedo fuera del renglón o con las flechas. El mapa se guarda con el poema (`doc.lec`), entra en los avances y se ve al leer. Después de grabar, las preguntas también comparan el mapa con lo que hizo la voz: pausas, volumen y velocidad. Acelerar, frenar, el tono y el énfasis no se miden. Al leer se ve abajo la clave de los signos que hay en el mapa.
 
 **Leer y grabar.** Se elige una sola cosa para escuchar (tensión, intensidad, relevancia o ánimo). Tocar una palabra deja una marca; deslizarla hacia arriba pide más y hacia abajo pide menos. Las marcas no cambian nada hasta que se decide.
 

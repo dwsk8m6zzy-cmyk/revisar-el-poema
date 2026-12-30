@@ -35,7 +35,7 @@ test('un toque no es una marca', () => assert.deepEqual(que([60, 40], [62, 41]),
 
 test('un trazo nuevo recorta al anterior, y una pausa al final quita el «sin cortar»', () => {
   const m = vacio(); assert.equal(hayMapa(m), false); poner(m, { k: 'f', v: 'v0', a: '00', b: '03', x: 1, y: 3 }, vs); poner(m, { k: 'f', v: 'v0', a: '01', b: '02', x: 2, y: 2 }, vs);
-  assert.deepEqual(m.f.map((q) => [q.a, q.b, q.x, q.y]), [['00', '00', 1, 3], ['03', '03', 3, 3], ['01', '02', 2, 2]]); assert.equal(queCubre(m.f, 'v0', ['00', '01', '02', '03'], '02').x, 2);
+  assert.deepEqual(m.f.map((q) => [q.a, q.b, q.x, q.y]), [['00', '00', 1, 3], ['03', '03', 3, 3], ['01', '02', 2, 2]]); assert.equal(queCubre(m.f, ['00', '01', '02', '03'], '02').x, 2);
   poner(m, { k: 'p', w: '03', n: 1 }, vs); poner(m, { k: 's', v: 'v0' }, vs); assert.equal(m.p['03'], undefined); poner(m, { k: 'p', w: '03', n: 1 }, vs); assert.equal(m.s.v0, undefined);
 });
 test('la puntuación da un punto de partida', () => {
@@ -50,4 +50,30 @@ test('lo que pide el mapa se compara con la voz', () => {
   assert.deepEqual(c([voz(0.1), voz(0.5), voz(1)], [{ f: 3 }, {}, { f: 1 }]), [[0, 'mapaalto'], [2, 'mapabajo']]);
   assert.deepEqual(c([voz(0.5), voz(0.6, [{ j: 1, d: 0.5 }]), voz(0.4)], [{ p: [0, 1, 0, 0] }, { p: [0, 1, 0, 0] }, {}]), [[0, 'faltapausa']]);
   assert.deepEqual(c([voz(0.5, [], 7), voz(0.6, [], 3), voz(0.4, [], 5, 0.9)], [{ r: -1 }, { r: 1 }, { s: true }]), [[0, 'mapalento'], [1, 'maparapido'], [2, 'nosigue']]);
+});
+
+const onda = (x0, x1, y, n = 8) => Array.from({ length: n + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / n, y + (i % 2 ? 5 : -5)]);
+test('ondas que se estiran, acelera; una línea que se ondula, frena; en cualquiera de los dos sentidos de la mano', () => {
+  assert.equal(que(...onda(4, 130, 45), [268, 46])[0].d, 'acelera'); assert.equal(que([4, 45], [138, 46], ...onda(140, 268, 45))[0].d, 'frena');
+  assert.equal(que([268, 45], [134, 46], ...onda(132, 4, 45))[0].d, 'acelera'); assert.equal(que(...onda(4, 268, 45, 12))[0].d, 'lenta'); assert.equal(que([4, 45], [268, 46])[0].d, 'rapida');
+});
+test('un trazo que sube y baja son dos reguladores', () => {
+  assert.deepEqual(que([2, 32], [105, 8], [268, 32]).map((q) => [q.a, q.b, q.x, q.y]), [['00', '01', 1, 3], ['02', '03', 3, 1]]);
+});
+// el poema acostado: los dos versos en un solo renglón, con un hueco de 50 entre uno y otro
+const F = [{ v: null, em: 20, b0: 80, b1: 107, y0: 20, y1: 130, fin: false, paso: 0.75, ws: [0, 1].flatMap((n) => [0, 1, 2, 3].map((i) => ({ w: `${n}${i}`, v: `v${n}`, fin: i === 3, x0: n * 330 + i * 70, x1: n * 330 + i * 70 + 60 }))) }], fila = (...ps) => reconocer(T(...ps), F);
+test('acostado, un regulador abarca varios versos', () => {
+  assert.deepEqual(fila([2, 78], [590, 45]), [{ k: 'f', v: 'v0', a: '00', b: '13', x: 1, y: 3 }]);
+  assert.deepEqual(fila([144, 95], [450, 96]), [{ k: 'r', v: 'v0', a: '02', b: '11', d: 'rapida' }]);
+});
+test('acostado, la altura de la punta no depende de cuántos puntos tenga el trazo', () => {
+  const ps = [...T([2, 78], [590, 48]), ...Array.from({ length: 80 }, (_, i) => ({ x: 590, y: 48 }))]; assert.deepEqual(reconocer(ps, F).map((q) => [q.x, q.y]), [[1, 3]]);
+});
+test('acostado, en el hueco entre dos versos van el tono, la pausa y el sin cortar', () => {
+  assert.deepEqual(fila([275, 98], [312, 82]), [{ k: 't', w: '03', d: 'sube' }]); assert.deepEqual(fila([284, 78], [285, 112]), [{ k: 'p', w: '03', n: 1 }]); assert.deepEqual(fila([262, 104], [300, 112], [345, 104]), [{ k: 's', v: 'v0' }]);
+});
+test('una marca que cruza versos se recorta, se borra y se reparte entre ellos', () => {
+  const m = vacio(); poner(m, { k: 'f', a: '00', b: '13', x: 1, y: 3 }, vs); assert.ok(pideVerso(m, vs[0], vs).f < pideVerso(m, vs[1], vs).f); assert.equal(m.f[0].v, 'v0');
+  poner(m, { k: 'r', a: '02', b: '11', d: 'acelera' }, vs); poner(m, { k: 'e', w: '10' }, vs); poner(m, { k: 's', v: 'v0' }, vs); poner(m, { k: 'x', a: '03', b: '10' }, vs);
+  assert.deepEqual(m.f.map((q) => [q.v, q.a, q.b]), [['v0', '00', '02'], ['v1', '11', '13']]); assert.deepEqual(m.r.map((q) => [q.a, q.b]), [['02', '02'], ['11', '11']]); assert.deepEqual([m.e, m.s], [{}, {}]);
 });
