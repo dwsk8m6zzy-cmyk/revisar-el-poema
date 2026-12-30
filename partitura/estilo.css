@@ -259,3 +259,5 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .ln.enfig { border-left-color: var(--metrica) } .ln.enfig span { box-shadow: 3px 0 0 var(--metrica); background: color-mix(in srgb, var(--metrica) 14%, transparent); padding-right: 4px }
 .tramofig { position: absolute; height: 5px; border-radius: 3px; background: var(--metrica) } .hilofig { position: absolute; border-top: 1px dashed var(--metrica) } .nomfig { position: absolute; min-height: 24px; height: 24px; padding: 0 6px 0 0; border: 0; border-radius: 0; background: none; font-size: 14px; white-space: nowrap } .nomfig[aria-pressed=true] { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
 #pagina .mandos + .mandos, .sola .mandos + .mandos { margin-top: 5px }
+/* la mesa se recorre de a un eje: lo maneja app.js */
+#mesa { touch-action: pinch-zoom }

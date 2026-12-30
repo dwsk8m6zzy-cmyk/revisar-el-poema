@@ -104,6 +104,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Mover un carril.** Con mouse o lápiz se arrastra desde cualquier lugar libre; con el dedo hay que apoyarlo un momento, porque deslizarlo enseguida desplaza la mesa. Desde los puntos de la izquierda se levanta sin esperar.
 
+**Recorrer la mesa.** De a un eje por vez, vertical u horizontal, según cómo empieza el movimiento. Nunca en diagonal.
+
 **Orden de los valores.** Los botones de cada carril siguen el orden del dibujo: arriba, medio, abajo.
 
 **Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).

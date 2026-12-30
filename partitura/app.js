@@ -1668,7 +1668,7 @@ function andar() { // cerca del borde, la mesa se desplaza sola
 }
 function soltarCarril(si) {
   const l = lleva; lleva = null; clearTimeout(l?.t); if (!l?.va) return;
-  setTimeout(() => { sinClic = false; }, 30);
+  setTimeout(() => { sinClic = false; }, 60);
   const m = $('mesa'), y = l.fin - m.scrollTop + m.getBoundingClientRect().top, ps = plana(), cambia = si && l.antes !== (ps[ps.indexOf(l.p) + 1] ?? null);
   volar(l.p);
   document.body.classList.remove('llevando'); l.hueco.remove(); l.el.classList.remove('alzada'); for (const f of l.filas) f.el.style.translate = '';
@@ -1693,6 +1693,45 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
 $('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || (gesto && !gesto.tap) || (lleva?.lapiz && Math.abs(lleva.y - lleva.y0) >= Math.abs(lleva.x - lleva.x0)))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
+
+// ---------- recorrer la mesa: de a un eje por vez ----------
+// El primer movimiento decide si se va en vertical o en horizontal, y ese eje queda hasta levantar el dedo: la otra
+// dirección no se mueve, así que la fila o la columna que se está mirando no flota. Al soltar, sigue y frena sola.
+let pan = null, inercia = 0;
+const EJES_MESA = { x: ['clientX', 'scrollLeft'], y: ['clientY', 'scrollTop'] };
+$('mesa').addEventListener('pointerdown', (e) => {
+  cancelAnimationFrame(inercia); pan = null;
+  if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('select, input, textarea, .asa') || (gesto && !gesto.tap && !gesto.puede)) return;
+  pan = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, eje: null };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!pan || e.pointerId !== pan.id) return; if (lleva?.va || gesto?.k) { pan = null; return; }
+  const m = $('mesa');
+  if (!pan.eje) {
+    const dx = Math.abs(e.clientX - pan.clientX), dy = Math.abs(e.clientY - pan.clientY); if (Math.max(dx, dy) < 7) return;
+    const eje = dx > dy ? 'x' : 'y'; if ((eje === 'x' && gesto?.puede) || (eje === 'y' && lleva && !lleva.dedo)) { pan = null; return; } // con lápiz, eso pinta o levanta
+    clearTimeout(lleva?.t); lleva = null; gesto = null; sinClic = true; cerrarFicha();
+    const [c, s] = EJES_MESA[eje]; Object.assign(pan, { eje, c, s, de: e[c], base: m[s], pasos: [] });
+  }
+  m[pan.s] = pan.base - (e[pan.c] - pan.de); pan.pasos.push([e.timeStamp, e[pan.c]]); while (pan.pasos.length > 2 && e.timeStamp - pan.pasos[0][0] > 90) pan.pasos.shift();
+});
+function soltarPan(e) {
+  const p = pan; if (!p || e.pointerId !== p.id) return; pan = null; if (!p.eje) return;
+  setTimeout(() => { sinClic = false; }, 60);
+  const [t0, a] = p.pasos[0], [t1, b] = p.pasos.at(-1); let v = t1 > t0 && e.timeStamp - t1 < 60 ? (a - b) / (t1 - t0) : 0; if (Math.abs(v) < 0.08 || QUIETO.matches) return;
+  const m = $('mesa'); let pos = m[p.s], ant = performance.now();
+  const sigue = (t) => { const d = Math.max(0, Math.min(40, t - ant)); ant = t; pos += v * d; v *= 0.9972 ** d; m[p.s] = pos; if (Math.abs(v) > 0.03 && Math.abs(m[p.s] - pos) < 2) inercia = requestAnimationFrame(sigue); };
+  inercia = requestAnimationFrame(sigue);
+}
+window.addEventListener('pointerup', soltarPan); window.addEventListener('pointercancel', soltarPan);
+// Lo mismo con la rueda o el panel táctil: manda la dirección con que empezó el gesto.
+let rueda = { eje: null, t: 0 };
+$('mesa').addEventListener('wheel', (e) => {
+  if (e.ctrlKey || e.shiftKey) return; cancelAnimationFrame(inercia);
+  if (e.timeStamp - rueda.t > 160) rueda.eje = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 'x' : 'y'; rueda.t = e.timeStamp;
+  if (!e.deltaX || !e.deltaY || e.deltaMode) return;
+  e.preventDefault(); if (rueda.eje === 'x') $('mesa').scrollLeft += e.deltaX; else $('mesa').scrollTop += e.deltaY;
+}, { passive: false });
 
 // Pintar campos de sentido (con mouse o lápiz se puede arrastrar hacia el costado) y dibujar la intensidad
 $('pistas').addEventListener('pointerdown', (e) => {
