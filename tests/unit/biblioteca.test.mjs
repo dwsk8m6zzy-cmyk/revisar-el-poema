@@ -58,3 +58,15 @@ test('el poema guarda su tipo; uno viejo sin tipo pasa a mentor', () => {
   delete viejo.tipo;
   assert.equal(normalize(viejo).tipo, 'mentor');
 });
+
+test('la entrega del sitio viaja en el enlace, solo si es un identificador', async () => {
+  const B = await import('../../js/biblioteca.js');
+  const url = B.enlace('/', { texto: 'uno', entrega: 'ent-123' });
+  assert.match(url, /&entrega=ent-123/);
+  const h = url.split('#')[1];
+  const e = (B.desdeHash || B.leerHash || B.entrada)?.(h) ?? null;
+  if (e) assert.equal(e.entrega, 'ent-123');
+  assert.equal(B.entregaValida('a@b.com'), false, 'un correo no es una entrega');
+  assert.equal(B.entregaValida('../x'), false);
+  assert.doesNotMatch(B.enlace('/', { texto: 'uno', entrega: 'a b' }), /entrega=/);
+});

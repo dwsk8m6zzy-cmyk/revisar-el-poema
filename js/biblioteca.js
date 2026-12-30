@@ -74,14 +74,19 @@ export function entrada(hash) {
     titulo: String(q.titulo || '').trim().slice(0, 160),
     // nota de intención, micro ensayo y diario de la clase (js/materiales.js, docs/CAMPUS.md)
     ...(materiales ? { materiales } : {}),
+    // la entrega del sitio de donde vino: para enviarle la devolución a quien la dejó (docs/ENVIO.md)
+    ...(entregaValida(q.entrega) ? { entrega: q.entrega } : {}),
   };
 }
 
 /** La dirección que abre esta aplicación con un poema (la usa el sitio). */
-export function enlace(base, { texto, tipo = 'visitante', autor = '', titulo = '', materiales = null }) {
+export function enlace(base, { texto, tipo = 'visitante', autor = '', titulo = '', materiales = null, entrega = '' }) {
   const c = encodeURIComponent;
-  return `${base}#nuevo=${c(texto)}&tipo=${c(tipo)}${autor ? '&autor=' + c(autor) : ''}${titulo ? '&titulo=' + c(titulo) : ''}${aParametros(materiales)}`;
+  return `${base}#nuevo=${c(texto)}&tipo=${c(tipo)}${autor ? '&autor=' + c(autor) : ''}${titulo ? '&titulo=' + c(titulo) : ''}${aParametros(materiales)}${entregaValida(entrega) ? '&entrega=' + c(entrega) : ''}`;
 }
+
+/** El identificador de una entrega del sitio: letras, números, guiones; nada más (no es un correo ni un nombre). */
+export const entregaValida = (x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x);
 
 /** La firma de un texto: lo que se compara para no duplicar un poema. */
 export const firma = (texto) => String(texto || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n\n').trim();

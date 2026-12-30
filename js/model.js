@@ -93,6 +93,8 @@ export function createDoc(text, meta = {}) {
   // lo que el alumno deja con el poema: nota de intención, micro ensayo, diario (js/materiales.js)
   const mat = limpiarMateriales(meta.materiales);
   if (mat) doc.materiales = mat;
+  // la entrega del sitio de donde vino (js/biblioteca.js entregaValida): para enviar la devolución
+  if (typeof meta.entregaSitio === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(meta.entregaSitio)) doc.entregaSitio = meta.entregaSitio;
   setTitle(doc, doc.title);
   return doc;
 }
@@ -146,6 +148,7 @@ export function normalize(doc) {
   if (!d.items || typeof d.items !== 'object') d.items = {};
   if ('materiales' in d) { const mat = limpiarMateriales(d.materiales); if (mat) d.materiales = mat; else delete d.materiales; }
   // lo que el mentor corrigió en la vista previa de la devolución (js/devolucion.js)
+  if ('entregaSitio' in d && !(typeof d.entregaSitio === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(d.entregaSitio))) delete d.entregaSitio;
   if ('entrega' in d) { const e = limpiarEntrega(d.entrega); if (e) d.entrega = e; else delete d.entrega; }
   // esquemas del Cuaderno (js/esquema.js)
   d.schemas = limpiarEsquemas(d.schemas);

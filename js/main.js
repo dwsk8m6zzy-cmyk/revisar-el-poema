@@ -278,6 +278,8 @@ async function receive(e) {
   const dup = B.repetido(docs, { texto: e.texto, autor: e.autor });
   if (dup) {
     const d = await store.load(dup.id);
+    // abierto desde el Tablero: la entrega queda anotada, para poder enviarle la devolución
+    if (e.entrega && d.entregaSitio !== e.entrega) { d.entregaSitio = e.entrega; await store.put(d); }
     // el mismo poema puede llegar otra vez con su nota de intención, su ensayo o su diario
     if (e.materiales && MAT.firma(e.materiales) !== MAT.firma(d.materiales)) {
       d.materiales = MAT.limpiar({ ...d.materiales, ...e.materiales });
@@ -286,7 +288,7 @@ async function receive(e) {
     } else { open(d); toast(t('yaEstaba')); }
     return d;
   }
-  const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio', materiales: e.materiales });
+  const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio', materiales: e.materiales, entregaSitio: e.entrega });
   await store.put(doc);
   askPersistence();
   ui.tipo = doc.tipo;
@@ -466,6 +468,34 @@ async function verPDF() {
   a.remove();
 }
 
+// ---------- Enviar la devolución por correo a quien dejó el poema (docs/ENVIO.md) ----------
+// La herramienta no conoce el correo: lo guarda el sitio con la entrega. Acá solo va el PDF, con el
+// identificador de la entrega, al sitio (misma dirección, con la sesión del Tablero), que lo envía.
+const ENVIO = '/api/devoluciones/enviar';
+const envioDisponible = () => location.hostname === 'laboratoriodelpoeta.com' || localStorage.getItem('rp-envio-prueba') === '1';
+
+async function enviarAlAlumno(cerrar) {
+  const doc = rootDoc();
+  if (!doc?.entregaSitio) return;
+  const quien = doc.author?.trim() || t('dv_quienDejo');
+  if (!(await preguntar(t('dv_enviarP', { x: quien, t: doc.title || '' }), { si: t('dv_enviar') }))) return;
+  const x = await prepararPDF();
+  if (!x) return;
+  const datos = new FormData();
+  datos.append('entrega', doc.entregaSitio);
+  datos.append('titulo', doc.title || '');
+  datos.append('archivo', x.file, x.name);
+  toast(t('dv_enviando'));
+  try {
+    const r = await fetch(ENVIO, { method: 'POST', body: datos, credentials: 'same-origin' });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) return toast(t('dv_envioSesion'));
+    if (!r.ok || !j.ok) return toast(t('dv_envioMal'));
+    toast(t('dv_enviada', { x: j.para || quien }));
+    cerrar?.();
+  } catch { toast(t('dv_envioMal')); }
+}
+
 /** Compartir: el PDF adjunto, por la hoja de Compartir (Mail, Mensajes, Guardar en Archivos…). Sin ella, el texto. */
 async function compartirPDF(texto) {
   const x = await prepararPDF();
@@ -625,6 +655,7 @@ async function verDevolucion({ entregar = false } = {}) {
       else copiar();
     })),
     b('dv_copiar', copiar),
+    rootDoc()?.entregaSitio && envioDisponible() ? b('dv_enviar', () => enviarAlAlumno(cerrar), 'btn primary') : '',
     entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn primary') : '');
   fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
     h('div', { class: 'cl-cab' }, h('h2', { class: 'dv-tit', text: t('devolucion') }), h('label', { class: 'dv-foco' }, h('span', { text: t('dv_foco') }), foco), b('cerrar', cerrar)),
