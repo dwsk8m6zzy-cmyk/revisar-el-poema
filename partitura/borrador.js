@@ -1,5 +1,5 @@
 // El borrador en pantalla: se escribe como en cualquier editor y, además, las cosas se levantan y se mueven.
-//   tocar                    escribe ahí
+//   tocar                    escribe ahí; Enter deja el verso listo y cierra el recuadro
 //   apoyar y quedarse quieto levanta la palabra, el tramo elegido o, desde el número, el verso
 //   deslizar de costado      elige un tramo del verso
 //   deslizar hacia arriba    recorre el poema
@@ -18,18 +18,19 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   const fila = (i) => caja.querySelector(`.rg[data-i="${i}"]`), pals = (i) => [...(fila(i)?.querySelectorAll('.pb') || [])];
   const dentro = (i, j) => sel && sel.i === i && j >= sel.de && j <= sel.a;
 
+  const avisa = () => alCambiar({ atras: atras.length, adelante: adelante.length, sel, escribe: ed != null });
   const piezas = (r, i) => (r.corte ? '' : r.ws.map((w, j) => `<span class="pb${dentro(i, j) ? ' el' : ''}${dentro(i, j) && !dentro(i, j - 1) ? ' ini' : ''}${dentro(i, j) && !dentro(i, j + 1) ? ' fin' : ''}" data-j="${j}" data-id="${w.id}">${esc(junto(w))}</span>`).join(' ') || '<i class="vacio"></i>');
   function dibujar(volar) {
     const antes = volar && !quieto.matches ? new Map([...caja.querySelectorAll('[data-id]')].map((e) => [e.dataset.id, e.getBoundingClientRect()])) : null, y = caja.scrollTop;
     let n = 0;
     caja.innerHTML = rs.map((r, i) => {
       const num = r.corte ? '' : ++n, nombre = r.corte ? $t('Blanco entre estrofas') : $t`Verso ${num}`;
-      const cuerpo = ed === i ? `<textarea class="ed" rows="1" spellcheck="true" aria-label="${nombre}"></textarea>` : piezas(r, i);
+      const cuerpo = ed === i ? `<textarea class="ed" rows="1" enterkeyhint="done" spellcheck="true" aria-label="${nombre}"></textarea>` : piezas(r, i);
       return `<div class="rg${r.corte ? ' corte' : ''}" data-i="${i}"><button type="button" class="nr" data-id="${r.id}" aria-label="${nombre}" title="${$t('Mantené apretado para mover')}">${num || '·'}</button><div class="tx" style="padding-left:${(r.sang || 0) * 0.33}em">${cuerpo}</div></div>`;
     }).join('') + `<button type="button" class="otro">${$t('Agregar verso')}</button>`;
     caja.scrollTop = y;
     if (antes) for (const e of caja.querySelectorAll('[data-id]')) { const a = antes.get(e.dataset.id), b = e.getBoundingClientRect(); if (a && (Math.abs(a.left - b.left) > 1 || Math.abs(a.top - b.top) > 1)) e.animate({ translate: [`${a.left - b.left}px ${a.top - b.top}px`, '0 0'] }, { duration: 260, easing: CURVA }); }
-    alCambiar({ atras: atras.length, adelante: adelante.length, sel });
+    avisa();
   }
   function cambiar(n, volar) { if (n === rs) return dibujar(); atras.push(rs); if (atras.length > 200) atras.shift(); adelante = []; rs = n; sel = null; dibujar(volar); }
 
@@ -46,11 +47,25 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     if (rs[i].corte ? t.value.trim() : t.value !== texto(rs[i].ws)) { atras.push(rs); adelante = []; rs = escribir(rs.map((r, x) => (x === i ? { ...r, corte: undefined, ws: r.ws || [] } : r)), i, t.value); }
   }
   /** Cierra el renglón que se escribía sin rehacer los demás: si desaparece lo que el dedo está tocando, el navegador da el gesto por terminado. */
-  function cerrar() { const i = ed; if (i == null) return; guardar(); fila(i).querySelector('.tx').innerHTML = piezas(rs[i], i); alCambiar({ atras: atras.length, adelante: adelante.length, sel }); }
+  function cerrar() {
+    const i = ed; if (i == null) return; guardar(); fila(i).querySelector('.tx').innerHTML = piezas(rs[i], i); let n = 0;
+    rs.forEach((r, x) => { const f = fila(x); f.classList.toggle('corte', !!r.corte); f.querySelector('.nr').textContent = r.corte ? '·' : ++n; }); avisa();
+  }
+  /** El verso queda decidido: se va el recuadro y vuelve a ser palabras que se eligen y se levantan. Si quedó vacío, se quita. */
+  function terminar() {
+    const i = ed; if (i == null) return; guardar(); const r = rs[i];
+    if (!r.corte && !r.ws.length && rs.length > 1) cambiar(rs.filter((_, x) => x !== i), true); else { dibujar(); if (!quieto.matches) fila(i).animate({ background: ['color-mix(in srgb, var(--sello) 45%, transparent)', 'transparent'] }, { duration: 500, easing: 'ease-out' }); }
+    caja.focus({ preventScroll: true });
+  }
+  /** Corta el verso donde está el cursor y sigue en el nuevo. */
+  function cortar() {
+    const t = campo(), i = ed; if (!t) return; const v = t.value.slice(0, t.selectionStart) + t.value.slice(t.selectionEnd), n = partir(rs, i, v, t.selectionStart);
+    ed = null; cambiar(n); escribirEn(i + 1, 0);
+  }
   function tecla(e) {
     const t = e.target, i = ed, c = t.selectionStart, solo = c === t.selectionEnd; if (!t.classList?.contains('ed') || e.isComposing) return;
     const ir = (n, k, lugar) => { e.preventDefault(); ed = null; cambiar(n); escribirEn(k, lugar); };
-    if (e.key === 'Enter') { const v = t.value.slice(0, c) + t.value.slice(t.selectionEnd); return ir(partir(rs, i, v, c), i + 1, 0); }
+    if (e.key === 'Enter') { e.preventDefault(); return e.shiftKey ? cortar() : terminar(); }
     if (e.key === 'Backspace' && !c && solo) {
       if (rs[i].sang) { guardar(); return ir(rs.map((r, x) => (x === i ? { ...r, sang: Math.max(0, r.sang - 2) } : r)), i, 0); }
       if (!i) return; guardar(); const l = rs[i - 1].corte ? 0 : texto(rs[i - 1].ws).length; return ir(unir(rs, i), i - 1, l && rs[i].ws?.length ? l + 1 : l);
@@ -58,7 +73,7 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     if (e.key === 'Delete' && c === t.value.length && solo && rs[i + 1]) { guardar(); return rs[i + 1].corte ? ir(rs.filter((_, x) => x !== i + 1), i, c) : ir(unir(rs, i + 1), i, c); }
     if (e.key === 'ArrowUp' && i && c <= t.value.length && !t.value.slice(0, c).includes('\n') && enBorde(t, -1)) { e.preventDefault(); return escribirEn(i - 1, c); }
     if (e.key === 'ArrowDown' && i < rs.length - 1 && enBorde(t, 1)) { e.preventDefault(); return escribirEn(i + 1, c); }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); guardar(); dibujar(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminar(); }
   }
   /** En un verso que ocupa varias líneas de pantalla, las flechas recorren primero esas líneas. */
   const enBorde = (t, d) => { const una = parseFloat(getComputedStyle(t).lineHeight) * 1.6; return t.clientHeight < una || (d < 0 ? !t.selectionStart : t.selectionStart === t.value.length); };
@@ -124,7 +139,7 @@ export function crearBorrador(caja, alCambiar = () => {}) {
       cerrar(); g.elige = true; sinClic = true;
     }
     const ps = pals(g.i).map((q, j) => ({ j, r: q.getBoundingClientRect() })), c = ps.map(({ j, r }) => [Math.hypot(Math.max(0, r.left - g.x, g.x - r.right), 3 * Math.max(0, r.top - g.y, g.y - r.bottom)), j]).sort((a, b) => a[0] - b[0])[0][1];
-    const n = { i: g.i, de: Math.min(g.j, c), a: Math.max(g.j, c) }; if (sel?.i !== n.i || sel.de !== n.de || sel.a !== n.a) { sel = n; const y = pals(n.i); caja.querySelectorAll('.el').forEach((q) => q.classList.remove('el', 'ini', 'fin')); y.slice(n.de, n.a + 1).forEach((q) => q.classList.add('el')); y[n.de].classList.add('ini'); y[n.a].classList.add('fin'); alCambiar({ atras: atras.length, adelante: adelante.length, sel }); }
+    const n = { i: g.i, de: Math.min(g.j, c), a: Math.max(g.j, c) }; if (sel?.i !== n.i || sel.de !== n.de || sel.a !== n.a) { sel = n; const y = pals(n.i); caja.querySelectorAll('.el').forEach((q) => q.classList.remove('el', 'ini', 'fin')); y.slice(n.de, n.a + 1).forEach((q) => q.classList.add('el')); y[n.de].classList.add('ini'); y[n.a].classList.add('fin'); avisa(); }
   });
   window.addEventListener('pointerup', (e) => { if (e.pointerId === g?.id) soltar(true); });
   window.addEventListener('pointercancel', (e) => { if (e.pointerId === g?.id) soltar(false); });
@@ -139,6 +154,8 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     const r = p.getBoundingClientRect(), j = +p.dataset.j, t = junto(rs[i].ws[j]); escribirEn(i, texto(rs[i].ws.slice(0, j)).length + (j ? 1 : 0) + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * t.length));
   });
   caja.addEventListener('keydown', tecla); caja.addEventListener('paste', pegar);
+  // Tocar fuera del recuadro, o guardar el teclado, también deja el verso listo.
+  caja.addEventListener('focusout', (e) => { const t = e.target; if (t.classList?.contains('ed')) setTimeout(() => { if (campo() === t && document.activeElement !== t) cerrar(); }); });
   caja.addEventListener('input', (e) => { if (e.target.classList.contains('ed')) crecer(e.target); });
 
   const volver = (de, a) => { guardar(); if (!de.length) return dibujar(); a.push(rs); rs = de.pop(); sel = null; dibujar(true); };
@@ -147,6 +164,7 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     poner(n) { ed = null; cambiar(n); },
     leer() { guardar(); dibujar(); return limpiar(rs); },
     crudo: () => rs, deshacer: () => volver(atras, adelante), rehacer: () => volver(adelante, atras),
+    cortar,
     quitar() { if (!sel) return; const { i, de, a } = sel; cambiar(rs.map((r, x) => (x === i ? { ...r, ws: r.ws.filter((_, j) => j < de || j > a) } : r)).filter((r, x) => x !== i || r.ws.length), true); },
   };
 }

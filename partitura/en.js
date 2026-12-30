@@ -1612,6 +1612,7 @@ export default {
   'Verso por verso': 'Line by line',
   'Texto corrido': 'Plain text',
   'Quitar lo elegido': 'Remove selection',
-  'Tocá para escribir. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.': 'Tap to write. Press and hold a word, or the number of a line, to lift it and move it; slide sideways to select part of a line. What you move takes its marks along, and a line that changes keeps its original.',
+  'Tocá para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.': 'Tap to write; Enter finishes the line. Press and hold a word, or the number of a line, to lift it and move it; slide sideways to select part of a line. What you move takes its marks along, and a line that changes keeps its original.',
   'Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Acá podés pegar un poema entero. Lo que no cambies conserva sus campos de sentido y su intensidad.': 'One line per row; an empty row separates stanzas, and spaces at the beginning are an indent. You can paste a whole poem here. Whatever you do not change keeps its fields of meaning and its intensity.',
+  'Partir el verso acá': 'Break the line here',
 };

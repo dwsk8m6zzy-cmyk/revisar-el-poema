@@ -112,7 +112,6 @@ let guardado = window.claude?.hot?.data;
 if (!guardado?.doc) try { guardado = JSON.parse(localStorage.getItem(CLAVE)); } catch { guardado = null; }
 let doc = completar(guardado?.doc || muestra());
 /** El poema con sus palabras numeradas en lugar de sus identificadores, para saber si dos son el mismo. */
-const huella = (d) => { const n = new Map(); return JSON.stringify([d.lineas.map((l) => (l.corte ? 0 : l.va.map((v) => v.map((w) => { n.set(w.id, n.size); return w.t; })))), ...['val', 'den', 'iso', 'imp', 'oigo', 'sor', 'nec'].map((k) => Object.entries(d[k] || {}).filter(([w]) => n.has(w)).map(([w, v]) => [n.get(w), v]).sort((a, b) => a[0] - b[0]))]); };
 // Si en pantalla está la muestra sin tocar, sigue el idioma elegido; cualquier otro poema queda como está.
 if (doc.muestra ? doc.muestra !== LENGUA : LENGUA === 'en' && doc.titulo === 'La costurera' && doc.lineas.length === 9) doc = muestra();
 const ui = Object.assign({ orden: [...INICIO], capas: 8, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: true, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, ex: { tab: 'filtrar', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
@@ -1830,7 +1829,7 @@ $('listaP').onchange = (e) => { const p = e.target.value; ui.orden = ui.orden.fi
 
 // ---------- borrador ----------
 
-const borr = crearBorrador($('dHoja'), (e) => { $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; });
+const borr = crearBorrador($('dHoja'), (e) => { $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; $('dCortar').hidden = !e.escribe; });
 /** Dos maneras de ver lo mismo: verso por verso, donde todo se mueve, o texto corrido, para pegar o corregir de una vez. */
 let corrido = false;
 function verCorrido(si) {
@@ -1838,7 +1837,7 @@ function verCorrido(si) {
   corrido = si; $('dHoja').hidden = si; $('dTexto').hidden = !si; $('dMandos').hidden = si; $('dVersos').setAttribute('aria-pressed', !si); $('dCorrido').setAttribute('aria-pressed', si); $('dAyuda').hidden = si; $('dAyudaT').hidden = !si;
 }
 $('dVersos').onclick = () => verCorrido(false); $('dCorrido').onclick = () => { verCorrido(true); $('dTexto').focus(); $('dTexto').select(); };
-$('dAtras').onclick = borr.deshacer; $('dAdelante').onclick = borr.rehacer; $('dQuitar').onclick = borr.quitar;
+$('dAtras').onclick = borr.deshacer; $('dAdelante').onclick = borr.rehacer; $('dQuitar').onclick = borr.quitar; $('dCortar').onmousedown = (e) => e.preventDefault(); $('dCortar').onclick = borr.cortar; // sin quitarle el cursor al verso
 function abrirBorrador() {
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
   corrido = false; verCorrido(false); $('dlg').showModal(); borr.abrir(deLineas(copia(doc.lineas)));

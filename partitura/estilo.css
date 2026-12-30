@@ -287,3 +287,4 @@ dialog label select { min-height: 40px; border: 1px solid var(--rule); border-ra
   #dHoja { height: 46vh; font-size: 19px } .borr .fila > button { padding: 0 10px; font-size: 15px } .datos { grid-template-columns: 1fr 1fr; gap: 0 12px } .datos label:last-child { grid-column: 1 / -1 } #fdlg .modos { gap: 0 20px }
 }
 @media (prefers-reduced-motion: reduce) { .enmano { animation: none } .cae { transition: none } }
+#dHoja:focus { outline: none }

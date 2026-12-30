@@ -104,7 +104,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Mover un carril.** Con dedo o lápiz son dos gestos distintos: apoyar y quedarse quieto un tercio de segundo lo levanta; deslizar enseguida desplaza la mesa y no mueve ningún carril. Con mouse se arrastra desde cualquier lugar libre.
 
-**Borrador.** Tocar un verso lo abre para escribir ahí mismo (Enter lo parte, Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número se levanta el verso entero. Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez.
+**Borrador.** Tocar un verso lo abre para escribir ahí mismo (Enter, o tocar afuera, lo deja listo y cierra el recuadro; *Partir el verso acá* o Mayúsculas+Enter lo corta donde está el cursor; Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número se levanta el verso entero. Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez.
 
 **Escuchar el ritmo.** Está en el panel del carril Sonido, con el pulso.
 
