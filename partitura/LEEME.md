@@ -75,6 +75,19 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 
 **Zoom.** La letra, su casilla y el recuadro de la palabra elegida cambian juntos. De cerca se lee por sílabas; de lejos, por palabras enteras. Una palabra que no entra se angosta un poco en vez de salirse.
 
+## Marcar, Busco y Oigo
+
+**Marcar.** Cada capa que se marca a mano tiene un botón en su cabecera que deja el lápiz en ella. Mientras está encendido, todo lo que se hace en esa capa marca y el poema no se mueve; las demás capas, a media luz, solo se recorren. Una por vez. Se suelta con el mismo botón, con Escape o al abrir otra vista.
+
+- Hacia arriba o abajo, el valor sube o baja, en cualquier palabra y sin elegirla antes. De costado, la marca de la primera parte se repite en las que se tocan; todo el recorrido se deshace de una vez.
+- En Relaciones, Función y Anticipa y retoma la flecha sale enseguida, sin sostener.
+- Para recorrer: otra fila o dos dedos juntos. Si se marca con lápiz, el dedo recorre también en la capa fijada.
+- Las capas que la aplicación calcula sola (métrica, rima, sonido) no tienen botón.
+
+**Busco y Oigo.** En Intensidad, Ánimo, Tensión, Relevancia, Función y Subtexto hay dos botones en lugar de uno: lo que quise que hiciera y lo que hace cuando lo leo. Cada uno guarda sus propias marcas y también deja el lápiz en la capa. Mientras se marca uno, el otro no se ve, para oír el verso sin la intención delante. En reposo, lo que se busca se ve en línea cortada y lo que se oye, llena. Lo marcado antes de que existieran los dos queda como lo que se oye, y es lo que usan Perfil, Comparar, Red y Leer. En un texto ajeno solo se marca lo que se oye.
+
+**Distancia.** Aparece cuando hay algo marcado de las dos maneras. Deja a la vista los lugares donde no coinciden: otra cualidad, o un grado que se separa dos puntos de diez o más. En cada uno se elige: cambiar el verso, buscar lo que se oye o dejar las dos. Lo que se dejó vuelve a contarse si una de las dos cambia.
+
 ## Explorar
 
 **Preguntas.** Es lo primero que se ve en Explorar. Seis recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se arma la imagen, cómo suena) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
@@ -227,6 +240,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `planos.js`: módulo puro con las marcas de cada escala.
+- `busca.js`: módulo puro con las dos lecturas de una capa, lo que se busca y lo que se oye, y la distancia entre las dos.
 - `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
 - `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.

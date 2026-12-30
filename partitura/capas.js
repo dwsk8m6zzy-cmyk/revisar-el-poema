@@ -3,6 +3,7 @@
 import { $t, LENGUA } from './idioma.js';
 import { detectar } from './ingles.js';
 import { FUNCIONES } from './funciones.js';
+import { busDe, mostrar } from './busca.js';
 
 /** Tres zonas, de arriba hacia abajo, y una síntesis: [nombre, qué reúne, [[capa, carriles]]]. */
 export const ZONAS = [
@@ -154,6 +155,7 @@ export function completar(d) {
   for (const [a, b] of Object.entries(d.foria)) if (['ad', 'at'].includes(d.fori[a])) { d.lazos.push({ id: `f${a}`, c: 'fori', a, b, ...(d.esp[a] ? { esp: d.esp[a] } : {}) }); delete d.foria[a]; delete d.esp[a]; }
   d.planos ||= []; // lo marcado en partes más largas que una palabra, cada escala por su lado
   d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= []; d.notas ||= [];
+  busDe(d); mostrar(d, null); // lo que se busca, aparte de lo que se oye
   return d;
 }
 

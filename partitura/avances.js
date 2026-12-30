@@ -2,11 +2,13 @@
 // Se guardan aparte del poema, así deshacer nunca borra uno: { [pid]: { original: {titulo, lineas}, sig, lista: [{id, n, nombre, fecha, doc}] } }
 import { texto } from './motor.js';
 
+import { derecho } from './busca.js';
 const copia = (x) => JSON.parse(JSON.stringify(x)), AJENO = new Set(['pid', 'cid', 'av', 'muestra', 'notas']); // no son parte del poema
 const vacio = (x) => x == null || x === '' || (typeof x === 'object' && !Object.keys(x).length);
 const orden = (x) => (Array.isArray(x) ? x.map(orden) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter((k) => !vacio(x[k])).map((k) => [k, orden(x[k])])) : x);
 /** El poema en una forma comparable: dos iguales dan lo mismo aunque sus datos estén en otro orden. */
-export const huella = (d) => JSON.stringify(orden(Object.fromEntries(Object.entries(d).filter(([k]) => !AJENO.has(k)))));
+const lleno = (x) => (x && typeof x === 'object' ? Object.keys(x).some((k) => lleno(x[k])) : x != null), sinVacio = (b) => Object.fromEntries(Object.entries(b || {}).filter(([, x]) => lleno(x))); // sin nada que se busque, el poema es el mismo de antes
+export const huella = (d0) => derecho(d0, (d) => JSON.stringify(orden(Object.fromEntries(Object.entries(d).filter(([k, x]) => !AJENO.has(k) && k !== 'cara' && (k !== 'bus' || lleno(x))).map(([k, x]) => [k, k === 'bus' ? sinVacio(x) : k === 'lazos' ? [...x].sort((a, b) => (a.id < b.id ? -1 : 1)) : x])))));
 export const versosDe = (d) => d.lineas.map((l) => (l.corte ? '' : ' '.repeat(l.sang || 0) + texto(l.va[l.act])));
 const mismoTexto = (a, b) => versosDe(a).join('\n') === versosDe(b).join('\n');
 

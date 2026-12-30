@@ -3,6 +3,7 @@
 // nombre de la palabra; lo que se marca en una parte más larga, con el de su plano: { id, m: escala, u: palabras o versos que abarca }.
 // Un resumen sube desde las partes; una marca nunca baja a ellas.
 import { abrirUnidad, conPeso, guardarUnidad } from './unidades.js';
+import { espera } from './busca.js';
 
 /** Las escalas, de la más corta a la más larga. Un tramo elegido a mano va según cuántos versos toca. */
 export const ESCALAS = ['palabra', 'grupo', 'clausula', 'frase', 'verso', 'estrofa', 'poema'], VERSO = ESCALAS.indexOf('verso');
@@ -26,7 +27,7 @@ export function planoDe(d, m, ws, versos, ids, crear) {
 export const abiertos = (d, versos, ids) => (d.planos || []).map((p) => ({ p, ws: abrirUnidad(p.u, versos, ids) })).filter((q) => q.ws.length);
 /** Saca los planos que quedaron sin ninguna marca. */
 export function vaciar(d, campos) {
-  d.planos = (d.planos || []).filter((q) => PROPIAS.some((k) => q[k] != null) || tiene(q, 'lec') || campos.some((c) => d[c]?.[q.id] != null));
+  d.planos = (d.planos || []).filter((q) => PROPIAS.some((k) => q[k] != null) || tiene(q, 'lec') || campos.some((c) => d[c]?.[q.id] != null) || espera(d, q.id));
 }
 /** Lo que hace falta para leer un poema por planos: los abiertos, cuáles abarcan cada palabra y, en cada verso, el suyo y los de adentro. */
 export function enPlanos(d, versos, ids) {

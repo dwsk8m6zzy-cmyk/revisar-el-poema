@@ -452,3 +452,16 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 /* en el celular, deshacer y acercar comparten el renglón del título: queda más lugar para los carriles */
 @media (max-width: 760px) { #fdlg > #dVer { order: 2; margin: 0 0 14px }
   #barra .grupo:nth-child(2) { position: absolute; right: 12px; top: 50px; gap: 3px; flex-wrap: nowrap } #barra .grupo:nth-child(2) button { width: 32px } .tit { margin-right: 56px; gap: 4px; flex-wrap: nowrap; min-width: 0 } .marca > div { min-width: 0 } #barra h1 { min-width: 0; flex: 0 1 auto; font-size: 20px } #titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #barra #avance { flex: 0 0 auto; max-width: 80px; padding: 0 2px 0 7px; font-size: 13px } }
+
+/* marcar: el lápiz queda en una capa; las demás, a media luz, solo se recorren */
+#pistas .lapiz { flex-wrap: wrap; gap: 3px } #pistas .lapiz button { min-height: 28px; padding: 0 6px } .lapiz .nivs { margin-left: auto }
+.marcando .pista[data-pista]:not(.fijada) > .carril { opacity: .5 }
+.fijada > .carril { cursor: crosshair; box-shadow: inset 0 2px var(--ink), inset 0 -2px var(--ink) } .fijada > .cab { box-shadow: inset 4px 0 var(--ink), inset 0 2px var(--ink), inset 0 -2px var(--ink) } .fijada > .cab > small { color: var(--ink) }
+/* lo que busco, en línea cortada, sobre lo que oigo */
+.bus { position: absolute; box-sizing: border-box; pointer-events: none; border: 2px dashed var(--busco); font-style: normal }
+.bus.aro { width: 32px; height: 32px; border-radius: 50% } .bus.alza { border-bottom: 0; border-radius: 4px 4px 0 0 }
+.bus.pastilla { height: 24px; border-width: 1.5px; border-radius: 6px; padding: 0 7px; font-size: 13px; line-height: 21px; white-space: nowrap; overflow: clip; color: var(--mute) } .bus.pastilla span { position: sticky; left: calc(var(--cab) + 8px) }
+.imp { bottom: auto; height: 124px } .dist .igual { opacity: .22 }
+.distan { justify-self: start; min-height: 24px; padding: 0 8px; border-radius: 12px; font-size: 13px }
+.lejanas { display: grid; gap: 8px; margin-top: 8px } .lejanas p { margin: 0 } .lejanas section { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--rule) } #panel .lejanas .lugar { min-height: 0; padding: 0; border: 0; background: none; font: 19px/1.25 var(--serif); text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px }
+@media (max-width: 760px) { #pistas .lapiz { gap: 2px } #pistas .lapiz button { padding: 0 5px; font-size: 12px } }
