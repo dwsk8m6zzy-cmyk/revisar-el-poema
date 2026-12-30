@@ -9,7 +9,7 @@
 </head>
 <body>
 <header id="barra">
-  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><div class="tit"><h1 id="titulo"></h1><button id="avance" title="Avances guardados de este poema"></button></div></div>
+  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><div class="tit"><h1><button id="poemas" title="Mis poemas" aria-haspopup="dialog"><span id="titulo"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></h1><button id="avance" title="Avances guardados de este poema"></button></div></div>
   <div class="grupo">
     <button id="deshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
     <button id="rehacer" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button>
@@ -37,15 +37,17 @@
 <div id="globo" aria-live="polite" hidden></div>
 <div id="aviso" role="status"></div>
 <div id="avances" role="dialog" aria-label="Avances" hidden></div>
+<div id="lista" role="dialog" aria-label="Mis poemas" hidden></div><input type="file" id="archivo" accept=".json,application/json" hidden>
 <dialog id="dlg" tabindex="-1" autofocus>
   <form method="dialog" id="fdlg">
-    <div class="cabeza"><h2>El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button><button value="ok" id="dCerrar" class="cruz" aria-label="Cerrar" title="Cerrar y conservar los cambios"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cabeza"><h2 id="dNombre">El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button><button value="ok" id="dCerrar" class="cruz" aria-label="Cerrar" title="Cerrar y conservar los cambios"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
     <div class="datos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label><label>Idioma del poema <select id="dLengua"><option value="">Lo reconoce solo</option><option value="es">Español</option><option value="en">Inglés</option></select></label></div>
     <div class="borr"><div class="fila"><button type="button" id="dVersos" aria-pressed="true">Verso por verso</button><button type="button" id="dCorrido" aria-pressed="false">Texto corrido</button><span id="dMandos"><button type="button" id="dTodo">Elegir todo</button><button type="button" id="dCortar" hidden>Partir el verso acá</button><button type="button" id="dQuitar" hidden>Quitar lo elegido</button><button type="button" id="dAtras" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg><span>Deshacer</span></button><button type="button" id="dAdelante" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg><span>Rehacer</span></button></span></div>
     <div id="dHoja" tabindex="-1" aria-label="Poema"></div>
-    <textarea id="dTexto" rows="11" spellcheck="true" aria-label="Poema" hidden></textarea></div>
+    <textarea id="dTexto" rows="11" spellcheck="true" aria-label="Poema" placeholder="Escribí o pegá el poema, un verso por renglón" hidden></textarea></div>
     <p id="dAyuda">Tocá una palabra para elegirla y otra vez para escribir. Deslizá para elegir: de costado, partes de uno o varios versos; de arriba hacia abajo, versos enteros. Cada barrido suma y un toque empieza de nuevo. Mantené apretado para levantar; soltalo entre dos palabras o entre dos versos.</p>
+    <p id="dAyudaN">Un renglón vacío separa estrofas y los espacios del comienzo son sangría. Al cerrar, el poema aparece en los carriles.</p>
     <p id="dAyudaT" hidden>Un verso por renglón; un renglón vacío separa estrofas y los espacios del comienzo son sangría. Acá podés pegar un poema entero. Lo que no cambies conserva sus campos de sentido y su intensidad.</p>
     <div class="grupo"><button value="no" id="dDescartar" hidden>Descartar los cambios</button><button value="muestra">Poema de muestra</button><button type="button" id="copiar">Copiar con sus capas</button></div>
   </form>

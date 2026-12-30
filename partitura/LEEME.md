@@ -124,6 +124,12 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Borrador.** Un toque elige la palabra (o el verso, desde el número o desde la zona blanca del renglón); tocar lo elegido lo abre para escribir ahí mismo (Enter, o tocar afuera, lo deja listo y cierra el recuadro; *Partir el verso acá* o Mayúsculas+Enter lo corta donde está el cursor; Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número, o desde la zona blanca, se levanta el verso entero. **El lugar decide cómo cae lo que se lleva**, sea una palabra, un verso o partes de varios: sobre las palabras de un verso, entra ahí, todo seguido y en su orden (barra vertical); en la juntura de dos versos, queda como verso o versos aparte (barra horizontal). Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez. La cruz cierra y conserva los cambios; *Descartar los cambios* sale sin tocarlos.
 
+**Mis poemas.** Tocar el título abre la lista: poema nuevo, los guardados y la copia de resguardo. Es el mismo cuaderno de Comparar. La copia es un archivo `.json` con los poemas, sus marcas y sus avances (las grabaciones no van). Al abrirla se suma sin reemplazar nada: lo igual no se repite y lo que cambió entra aparte. Lo que llega de un archivo se revisa y se limpia en `copia.js`. En la página de Claude usa la capacidad `downloads`; donde no está, la copia va al portapapeles.
+
+**Marcar de corrido.** La ventanita tiene anterior y siguiente (también las flechas del teclado): recorre el poema en el mismo carril y la misma escala sin cerrarse ni moverse; el que se corre es el poema.
+
+**Dos dedos y borde del panel.** Dos dedos en la partitura acercan o alejan alrededor del punto que se toca; en un panel táctil, lo mismo. El borde de arriba del panel se arrastra para cambiar su altura; dos toques la devuelven y llevarlo abajo de todo lo cierra.
+
 **Avances.** Fotos del poema a medida que se compone. El botón al lado del título (y el del borrador) dice en cuál se está y si ya cambió; abre la lista para guardar uno nuevo, ponerle nombre, volver a cualquiera o al original. Un avance trae todo: texto, título y marcas. El original trae solo el texto del comienzo y conserva las marcas de ahora. Volver se puede deshacer, y deshacer nunca borra un avance. Si se cambia de poema, el anterior queda en el cuaderno con los suyos.
 
 **Escuchar el ritmo.** Está en el panel del carril Sonido, con el pulso.
@@ -186,6 +192,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `planos.js`: módulo puro con las marcas de cada escala.
+- `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
 - `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.

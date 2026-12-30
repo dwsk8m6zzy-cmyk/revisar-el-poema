@@ -260,7 +260,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .tramofig { position: absolute; height: 5px; border-radius: 3px; background: var(--metrica) } .hilofig { position: absolute; border-top: 1px dashed var(--metrica) } .nomfig { position: absolute; min-height: 24px; height: 24px; padding: 0 6px 0 0; border: 0; border-radius: 0; background: none; font-size: 14px; white-space: nowrap } .nomfig[aria-pressed=true] { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
 #pagina .mandos + .mandos, .sola .mandos + .mandos { margin-top: 5px }
 /* la mesa se recorre de a un eje: lo maneja app.js */
-#mesa { touch-action: pinch-zoom }
+#mesa { touch-action: none }
 /* mientras se espera, el carril avisa que está por levantarse */
 .pista.porsalir { background: var(--carril); box-shadow: inset 0 0 0 2px var(--rule); border-radius: 12px; transition: box-shadow .2s ease-out .11s, background .2s ease-out .11s }
 
@@ -400,3 +400,23 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 .nidoiso { position: absolute; height: 3px; border-radius: 2px; pointer-events: none }
 .alcance .con::after { content: ''; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 50%; background: currentColor }
 .otras { margin: -4px 0 12px; font-size: 14px; color: var(--mute) } .otras b { font-weight: 500; color: var(--ink) }
+
+/* título: abre Mis poemas */
+#barra #poemas { display: inline-flex; align-items: center; gap: 2px; width: auto; max-width: 100%; min-height: 36px; padding: 0 2px 0 0; border: 0; background: none; font: inherit; color: inherit; text-align: left } #poemas svg { flex: none; width: 20px; height: 20px; margin: 4px 0 0; color: var(--mute) } #poemas span { font: inherit; color: inherit }
+#lista { position: fixed; z-index: 25; width: min(400px, calc(100vw - 16px)); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 6px #0002, 0 16px 40px #0004; font-size: 15px } #lista[hidden] { display: none }
+#lista header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 10px 0 6px; background: var(--paper) } #lista header b, .resg b { font-weight: 500; font-size: 17px } #lista header button { width: 40px; padding: 0; border: 0; background: none } #lista > .fuerte { width: 100% }
+#lista ul { list-style: none; margin: 10px 0 0; padding: 0 } #lista li { padding: 8px 0 8px 12px; border-top: 1px solid var(--rule); border-left: 3px solid transparent } #lista li.aca { border-left-color: var(--sello) } #lista .va { display: block; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 500; line-height: 36px } #lista .va small { font-size: 13px; font-weight: 400; color: var(--mute) }
+#lista .bajo { font-size: 13px; line-height: 1.35; color: var(--mute) } #lista .bajo em { display: block; font: 16px/1.35 var(--serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #lista .ops button { min-height: 36px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px }
+.resg { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--rule) } .resg p { margin: 4px 0 10px; font-size: 14px; color: var(--mute) }
+#dlg.nuevo :is(#dAvances, #dGuardar, #fdlg > .grupo, .borr > .fila, #dAyudaT) { display: none } #dlg:not(.nuevo) #dAyudaN { display: none }
+/* el panel: su borde de arriba se arrastra */
+.tira { position: absolute; top: -12px; left: calc(50% - 60px); width: 170px; height: 26px; cursor: row-resize; touch-action: none } .tira::after { content: ''; position: absolute; top: 5px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--mute); opacity: .45 } @media (hover: hover) { .tira:hover::after { opacity: 1 } }
+#panel.justo { height: var(--alto); max-height: none; box-sizing: border-box; align-content: start }
+/* la ventanita: anterior y siguiente al lado de la cruz */
+#ficha header > div { margin-right: auto } #ficha header button:disabled { opacity: .25 }
+/* más lugar para la partitura: en pantallas anchas todo el encabezado va en un renglón, y en el iPad vertical los botones no se parten */
+#barra #modo, #barra #avance, .pista.fija select { min-height: 36px } .numv::after { content: ''; position: absolute; inset: -4px -14px -2px -8px }
+@media (min-width: 761px) { #barra { padding: 7px 116px 7px 14px; gap: 6px 12px } #barra .grupo:nth-last-child(2) { margin-right: -102px } #barra .grupo { gap: 5px } #barra .grupo:nth-last-child(2) button { padding: 0 9px; font-size: 15px } }
+@media (min-width: 1100px) { #barra { flex-wrap: nowrap } #barra .grupo:nth-last-child(2) { margin-right: 0 } #barra .grupo { flex-wrap: nowrap; flex: none } .marca { flex: 0 1 auto; min-width: 0 } .tit { flex-wrap: nowrap } #barra h1 { min-width: 0; font-size: 23px } #titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #barra #avance { flex: none; max-width: 130px } }
+@media (min-width: 1100px) { #lengua { top: 50%; translate: 0 -50% } }
+@media (min-width: 1100px) and (max-width: 1320px) { #barra { gap: 6px 9px } #barra .grupo { gap: 4px } #barra .grupo:nth-last-child(2) button { padding: 0 7px } #barra .grupo button:has(svg) { width: 36px } #barra #avance { padding-left: 8px } }
