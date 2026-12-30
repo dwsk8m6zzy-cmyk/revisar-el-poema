@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FAMILIAS, FUNCION, FUNCIONES, PRINCIPALES } from '../funciones.js';
+import { FAMILIAS, FUNCION, FUNCIONES, ESENCIALES, PARES, PAR_PRINCIPALES } from '../funciones.js';
 import { partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, medidaDe, relVivas } from '../unidades.js';
 import { TIPOS, FAM_REL, REL_PRINCIPALES, completar } from '../capas.js';
 import { palabras } from '../motor.js';
@@ -11,9 +11,9 @@ const dice = (us) => us.map((g) => g.map((i) => vs.flatMap((f) => f.ws).find((w)
 
 test('las funciones van de a pares y ninguna se repite', () => {
   const ks = FUNCIONES.map(([k]) => k); assert.equal(new Set(ks).size, ks.length);
-  for (const k of ks) { const f = FUNCION[k]; assert.ok(f.d && f.ej, k); assert.equal(FUNCION[f.par].par, k); assert.equal(FUNCION[f.par].fam, f.fam); }
-  for (const k of ['abre', 'avanza', 'acumula', 'contrasta', 'gira', 'culmina', 'cierra', ...PRINCIPALES]) assert.ok(FUNCION[k], k); // las que ya estaban guardadas siguen
-  assert.equal(FAMILIAS.length, 6);
+  for (const k of ks) { const f = FUNCION[k]; assert.ok(f.d && f.ej, k); assert.equal(FUNCION[f.par].par, k); assert.ok(ESENCIALES.includes(f.es), k); }
+  for (const k of ['abre', 'avanza', 'acumula', 'contrasta', 'gira', 'culmina', 'cierra', 'presenta', 'completa', 'puente', 'vuelve', 'sostiene', ...PAR_PRINCIPALES]) assert.ok(FUNCION[k], k); // las que ya estaban guardadas siguen
+  assert.equal(ks.length, 64); assert.equal(PARES.length, 32); assert.equal(ESENCIALES.length, 16); assert.ok(FAMILIAS.length === 4 && FAMILIAS.every((f) => f.xs.length === 4 && f.xs.every((e) => e.m)));
 });
 test('cada relación está en una sola familia y sabe decirse', () => {
   const ks = FAM_REL.flatMap((f) => f.ks); assert.deepEqual([...ks].sort(), Object.keys(TIPOS).filter((k) => k !== 'vinculo').sort());

@@ -37,7 +37,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Quien lee (lector) | por verso: estado y pensamiento de un lector posible |
 | Certeza y deseo (modalidad) | por palabra: saber, creer, querer, poder, deber |
 | Literal o figurado (figuración) | por palabra: literal, figurada, doble |
-| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Seis familias (recorrido, espera y respuesta, desarrollo, enlace, peso, energía) con 60 funciones de a pares: prepara y completa, expande y concentra… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
+| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Dieciséis funciones esenciales en cuatro preguntas: camino (abre, transita, culmina, cierra), idea (establece, conserva, transforma, contrasta), tensión (prepara, intensifica, suspende, resuelve), alcance (concentra, expande, retorna, anticipa). Al elegir una aparecen sus matices (48 en total: responde, cumple o revela son maneras de resolver) y su equivalente en una fuga y en la retórica. Cada función tiene un par, para unir dos partes con una flecha: prepara y resuelve, establece y desarrolla, conserva y transforma… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
 | Lugares fuertes (posiciones prominentes) | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
 | Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
@@ -137,7 +137,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Marcar de corrido.** La ventanita tiene anterior y siguiente (también las flechas del teclado): recorre el poema en el mismo carril y la misma escala sin cerrarse ni moverse; el que se corre es el poema.
 
-**Dos dedos y borde del panel.** Dos dedos en la partitura acercan o alejan alrededor del punto que se toca; en un panel táctil, lo mismo. El borde de arriba del panel se arrastra para cambiar su altura; dos toques la devuelven y llevarlo abajo de todo lo cierra.
+**Dos dedos y borde del panel.** Dos dedos en la partitura acercan o alejan alrededor del punto que se toca; en un panel táctil, lo mismo. El borde de arriba del panel se arrastra para cambiar su altura, desde cerrado hasta justo debajo de la fila del poema. Mientras se arrastra dice cuántos carriles se ven, y al soltar se acomoda donde termina un carril: se ven dos o tres enteros, nunca uno por la mitad. Al recorrer la mesa, el de arriba vuelve a quedar pegado al poema; dos toques la devuelven y llevarlo abajo de todo lo cierra.
 
 **Avances.** Fotos del poema a medida que se compone. El botón al lado del título (y el del borrador) dice en cuál se está y si ya cambió; abre la lista para guardar uno nuevo, ponerle nombre, volver a cualquiera o al original. Un avance trae todo: texto, título y marcas. El original trae solo el texto del comienzo y conserva las marcas de ahora. Volver se puede deshacer, y deshacer nunca borra un avance. Si se cambia de poema, el anterior queda en el cuaderno con los suyos.
 

@@ -10,7 +10,7 @@ import { crearBorrador } from './borrador.js';
 import { crearLectura } from './lectura.js';
 import { deLineas, deTexto, aLineas, comoTexto as textoDe } from './renglones.js';
 import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
-import { FAMILIAS, FUNCION, PRINCIPALES, PAR_PRINCIPALES } from './funciones.js';
+import { FAMILIAS, FUNCION, PARES, PAR_PRINCIPALES } from './funciones.js';
 import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas, medidaDe } from './unidades.js';
 import { planoDe, vaciar, enPlanos, conPartes, rango, tiene, ESCALAS } from './planos.js';
 import { hacerCopia, leerCopia, sumarCopia } from './copia.js';
@@ -1059,9 +1059,13 @@ function arbol(p, fams, act, usadas, a, u = '') {
   const boton = (x, corto) => `<button data-a="${a}" data-k="${x.k}" data-u="${u}" aria-pressed="${act === x.k}">${corto ? x.n : `<b>${x.n}</b><small>${x.d}</small>`}</button>`, todas = fams.flatMap((f) => f.xs);
   return `<div class="chips usadas">${usadas.map((k) => boton(todas.find((x) => x.k === k), true)).join('')}</div><div class="arbol">${fams.map((f) => { const mia = f.xs.find((x) => x.k === act); return `<details class="fam f-${f.k}" data-fam="${p}/${f.k}" ${famAbierta === `${p}/${f.k}` ? 'open' : ''}><summary><b>${f.n}</b><span>${mia ? `<mark>${mia.n}</mark>` : f.d}</span></summary><div class="pares">${f.xs.map((x) => boton(x)).join('')}</div></details>`; }).join('')}</div>`;
 }
-const FAM_FUN = FAMILIAS.map((f) => ({ ...f, xs: f.pares.flat().map(([k, n, d]) => ({ k, n, d })) }));
 const FAM_TIPOS = FAM_REL.map((f) => ({ ...f, xs: f.ks.map((k) => ({ k, n: TIPOS[k].n, d: TIPOS[k].dir ? `${TIPOS[k].a} → ${TIPOS[k].b}` : TIPOS[k].d })) }));
-const arbolFun = (ws) => arbol('fun', FAM_FUN, funDe(ws).f, PRINCIPALES, 'funcion', extremos(ws)), arbolRel = (r) => arbol('rel', FAM_TIPOS, r.tipo, REL_PRINCIPALES, 'tipo');
+/** Las dieciséis esenciales a la vista, una fila por pregunta. Al elegir una aparecen sus matices y su equivalente en una fuga y en la retórica. */
+function arbolFun(ws) {
+  const u = extremos(ws), act = FUNCION[funDe(ws).f], E = act && FUNCION[act.es], bt = (x) => `<button data-a="funcion" data-k="${x.k}" data-u="${u}" class="${E === x && act !== x ? 'en' : ''}" aria-pressed="${act === x}">${x.n}</button>`;
+  return `<div class="esen">${FAMILIAS.map((f) => `<div class="f-${f.k}"><p><b>${f.n}</b> ${f.d}</p><div>${f.xs.map((e) => bt(FUNCION[e.x[0]])).join('')}</div></div>${E?.fam === f.k ? `<div class="mati"><p>${$t`Matices de «${E.n.toLowerCase()}»`}</p><div class="chips">${E.mat.map((k) => bt(FUNCION[k])).join('')}</div><p class="musi">${$t`En una fuga: ${E.m}.`}</p></div>` : ''}`).join('')}</div>`;
+}
+const arbolRel = (r) => arbol('rel', FAM_TIPOS, r.tipo, REL_PRINCIPALES, 'tipo');
 document.addEventListener('toggle', (e) => { const f = e.target.dataset?.fam; if (!f) return; if (e.target.open) { famAbierta = f; for (const x of document.querySelectorAll('.fam[open]')) if (x.dataset.fam !== f) x.open = false; if (e.target.closest('#ficha')) e.target.scrollIntoView({ block: 'nearest' }); } else if (famAbierta === f) famAbierta = ''; }, true);
 /** Cuánto abarca cada punta de una flecha: se cambia sin volver a trazarla. */
 function punta(r, x) {
@@ -1071,8 +1075,8 @@ function punta(r, x) {
 const finFlecha = (r) => `<div class="fila">${r.c === 'fun' || (!r.c && TIPOS[r.tipo].dir) ? $t('<button data-a="invertir">Invertir</button>') : ''}<button data-a="borrarel">${r.c ? $t('Quitar flecha') : $t('Quitar relación')}</button></div>`;
 /** Los pares de funciones: el de la izquierda es la parte de donde sale la flecha. Si va hacia atrás, sale de la que completa. */
 function arbolPar(r) {
-  const der = haciaAdelante(r), P = (par) => { const ks = par.map((x) => x[0]), [a, b] = ks.includes(r.tipo) ? [r.tipo, FUNCION[r.tipo].par] : der ? ks : [ks[1], ks[0]]; return { k: a, n: `${FUNCION[a].n} → ${FUNCION[b].n.toLowerCase()}`, d: $t`${FUNCION[a].d}; ${FUNCION[b].d}` }; };
-  const fams = FAMILIAS.map((f) => ({ ...f, xs: f.pares.map(P) })), xs = fams.flatMap((f) => f.xs); return arbol('par', fams, r.tipo, PAR_PRINCIPALES.map((k) => xs.find((x) => x.k === k || FUNCION[x.k].par === k).k), 'lazo');
+  const der = haciaAdelante(r), P = (ks) => { const [a, b] = ks.includes(r.tipo) ? [r.tipo, FUNCION[r.tipo].par] : der ? ks : [ks[1], ks[0]]; return { k: a, n: `${FUNCION[a].n} → ${FUNCION[b].n.toLowerCase()}`, d: $t`${FUNCION[a].d}; ${FUNCION[b].d}` }; };
+  const fams = FAMILIAS.map((f) => ({ ...f, xs: PARES.filter(([a]) => FUNCION[a].fam === f.k).map(P) })), xs = fams.flatMap((f) => f.xs); return arbol('par', fams, r.tipo, PAR_PRINCIPALES.map((k) => xs.find((x) => x.k === k || FUNCION[x.k].par === k).k), 'lazo');
 }
 /** Todo lo que se decide sobre una flecha, en la ventanita o en el panel. */
 const mandosFlecha = (r) => `${ramas(r)}${punta(r, 'b')}${r.c === 'fun' ? arbolPar(r) : r.c === 'fori' ? (haciaAdelante(r) ? $t`<div class="fila"><span>Al llegar, la espera:</span>${cumple(r.id)}</div>` : '') : arbolRel(r)}${control('rel', { cero: false, rot: $t('Fuerza del vínculo') })}${punta(r, 'a')}${finFlecha(r)}`;
@@ -1658,7 +1662,7 @@ function dibujarFicha() {
   const W = window.innerWidth, H = window.innerHeight, an = d.offsetWidth, baja = H - f.y - 26, sube = f.y - 26, cabe = Math.min(d.scrollHeight + 2, 460);
   const abajo = baja >= cabe || baja >= sube; d.style.maxHeight = `${Math.max(180, Math.min(460, abajo ? baja : sube))}px`;
   d.style.left = `${Math.max(8, Math.min(W - an - 8, f.x - an / 2))}px`; d.style.top = `${abajo ? Math.min(f.y + 18, H - 190) : Math.max(8, f.y - 18 - d.offsetHeight)}px`;
-  if (p === 'destino') { d.style.maxHeight = `${Math.min(620, H - 16)}px`; d.style.top = `${Math.max(8, Math.min(f.y + 18, H - d.offsetHeight - 8))}px`; } // el poema pide lugar
+  if (p === 'destino' || p === 'estructura') { d.style.maxHeight = `${Math.min(620, H - 16)}px`; d.style.top = `${Math.max(8, Math.min(f.y + 18, H - d.offsetHeight - 8))}px`; } // el poema y las dieciséis funciones piden lugar
   if (f.fija) { Object.assign(d.style, f.fija); d.style.maxHeight = `${Math.min(460, H - parseFloat(f.fija.top) - 8)}px`; }
   if (p === 'destino' && !misma) { const q = d.querySelector('.de'); if (q) d.scrollTop = q.offsetTop - d.clientHeight / 2; }
 }
@@ -1709,15 +1713,29 @@ function enVista() {
 // ---------- dibujar ----------
 
 /** La altura del panel, en partes de la pantalla. Sin elegir, la que pida lo que hay adentro. */
-function altoPanel(v) { const p = $('panel'); p.classList.toggle('justo', !!v); if (v) p.style.setProperty('--alto', `${Math.round(v * 100)}dvh`); }
+function altoPanel(v, suelto) {
+  const p = $('panel'); p.classList.toggle('justo', !!v); if (!v) return 0; const m = $('mesa'), h = innerHeight - m.getBoundingClientRect().top, fija = m.querySelector('.fija')?.offsetHeight ?? 0; let pide = Math.min(v * innerHeight, h - (fija || 90)), n = 0;
+  // el borde del panel cae siempre donde termina un carril: se ven enteros, nunca uno por la mitad
+  if (fija && !ui.grafo) { const y0 = m.scrollTop, fs = filasMesa(), finales = [fija, ...fs.map((f) => f.y1 - y0).filter((y) => y > fija + 8)], b = finales.reduce((q, y) => (Math.abs(y - (h - pide)) < Math.abs(q - (h - pide)) ? y : q)); if (!suelto) pide = h - b; n = fs.filter((f) => f.valor && f.y1 - y0 <= b + 1 && f.y1 - y0 > fija + 8).length; }
+  p.style.setProperty('--alto', `${pide}px`); return n;
+}
+/** Los renglones de la mesa, de arriba hacia abajo. valor: es un carril, no un título ni una lista para sumar. */
+const filasMesa = () => [...document.querySelectorAll('#pistas > .pista:not(.fija):not(.mas)')].map((f) => ({ y0: f.offsetTop, y1: f.offsetTop + f.offsetHeight, valor: !f.matches('.zona, .capa, .ausente') }));
+/** Al terminar de recorrer, con el panel a medida, el primer renglón queda justo debajo del poema y el último, justo encima del panel. */
+let asienta = 0, asentado = 0;
+function asentar() {
+  if (!ui.panel || !ui.altoP || ui.grafo || pan || lleva?.va || valor?.va || dedos.size || filo) return; const m = $('mesa'), fija = m.querySelector('.fija')?.offsetHeight || 0, y = m.scrollTop; if (Math.abs(y - asentado) < 2) return;
+  const f = filasMesa().map((q) => q.y0 - fija).reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), 0); if (Math.abs(f - y) < 44) m.scrollTop = f; asentado = m.scrollTop; altoPanel(ui.altoP);
+}
+$('mesa').addEventListener('scroll', () => { clearTimeout(asienta); asienta = setTimeout(asentar, 180); }, { passive: true }); window.addEventListener('resize', () => altoPanel(ui.altoP));
 function dibujarPistas() {
   medir();
   $('titulo').textContent = doc.titulo || $t('Sin título'); decirAvance();
-  document.body.classList.toggle('sinpanel', !ui.panel); altoPanel(ui.altoP); $('verpanel').setAttribute('aria-pressed', ui.panel);
+  document.body.classList.toggle('sinpanel', !ui.panel); $('verpanel').setAttribute('aria-pressed', ui.panel);
   for (const [b, v] of [['vergrafo', 'grafo'], ['verperfil', 'perfil'], ['vercomparar', 'comparar']]) $(b).setAttribute('aria-pressed', ui.grafo === v); $('explorar').setAttribute('aria-pressed', ui.foco === 'explorar'); $('glosas').setAttribute('aria-pressed', ui.explica);
   $('pistas').innerHTML = ui.grafo === 'pagina' ? `<div class="sola">${hoja(Math.min(720, $('mesa').clientWidth - 90), 26)}</div>` : ui.grafo === 'perfil' ? perfilEntero() : ui.grafo === 'comparar' ? vistaComparar() : ui.grafo === 'invisible' ? textoInvisible() : ui.grafo ? grafo() : voz() + carriles() + velos() + columna() + $t('<div class="pista mas"><div class="cab"><button data-a="pistas">Elegir carriles</button></div></div><div id="cursor"></div>');
   $('mCerrar').hidden = !ui.grafo; $('mesa').classList.toggle('vista', !!ui.grafo);
-  dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
+  altoPanel(ui.altoP); dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
   $('deshacer').disabled = !atras.length; $('rehacer').disabled = !adelante.length;
 }
 /**
@@ -2439,13 +2457,16 @@ $('mesa').addEventListener('gesturestart', (e) => e.preventDefault()); // en iPa
 $('mesa').addEventListener('wheel', (e) => { if (!e.ctrlKey || ui.grafo) return; e.preventDefault(); rueda.z = (rueda.z && e.timeStamp - rueda.t < 400 ? rueda.z : ui.U) * Math.exp(-e.deltaY / 160); rueda.z = Math.max(ZOOM[0], Math.min(ZOOM[1], rueda.z)); rueda.t = e.timeStamp; ponerZoom(rueda.z, e.clientX); clearTimeout(rueda.g); rueda.g = setTimeout(guardar, 300); }, { passive: false });
 // El borde de arriba del panel se arrastra: más lugar para la partitura o para lo que se marca. Abajo de todo, se cierra.
 let filo = null, toqueB = 0;
-$('panel').addEventListener('pointerdown', (e) => { if (e.button || !e.target.closest('.tira')) return; e.preventDefault(); $('panel').setPointerCapture(e.pointerId); filo = { id: e.pointerId, y: e.clientY, h: $('panel').offsetHeight, v: null }; });
+// la agarradera se toma también desde un poco más arriba del borde: con el dedo no hace falta acertarle a la raya
+window.addEventListener('pointerdown', (e) => {
+  const r = $('panel').querySelector('.tira')?.getBoundingClientRect(), y = $('panel').getBoundingClientRect().top; if (e.button || !e.isPrimary || !ui.panel || !r || e.clientX < r.left || e.clientX > r.right || e.clientY < y - (e.pointerType === 'mouse' ? 3 : 10) || e.clientY > y + 20 || !e.target.closest('#mesa, #panel') || document.querySelector('dialog[open]')) return;
+  e.stopPropagation(); if (e.target.closest('.tira')) e.preventDefault(); const enTira = !!e.target.closest('.tira'); $('panel').setPointerCapture(e.pointerId); filo = { id: e.pointerId, y: e.clientY, h: $('panel').offsetHeight, v: null, enTira }; }, true);
 $('panel').addEventListener('touchmove', (e) => { if (filo && e.cancelable) e.preventDefault(); }, { passive: false });
-window.addEventListener('pointermove', (e) => { if (e.pointerId !== filo?.id) return; if (filo.v == null && Math.abs(e.clientY - filo.y) < 5) return; filo.v = Math.max(0.04, Math.min(0.75, (filo.h + filo.y - e.clientY) / innerHeight)); altoPanel(filo.v); });
+window.addEventListener('pointermove', (e) => { if (e.pointerId !== filo?.id) return; if (filo.v == null && Math.abs(e.clientY - filo.y) < 5) return; filo.v = Math.max(0.04, (filo.h + filo.y - e.clientY) / innerHeight); const n = altoPanel(filo.v, true), t = $('panel').querySelector('.tira'); if (t && !ui.grafo) t.dataset.n = n === 1 ? $t('1 carril') : n ? $t`${n} carriles` : $t('solo el poema'); });
 for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, (e) => {
-  if (e.pointerId !== filo?.id) return; const { v } = filo; filo = null;
-  if (t === 'pointercancel') return altoPanel(ui.altoP); if (v == null) { if (e.timeStamp - toqueB < 400) { ui.altoP = null; dibujar(); } toqueB = e.timeStamp; return; }
-  if (v < 0.12) { ui.panel = false; avisar($t('El botón Panel lo trae de vuelta.')); } else ui.altoP = v; dibujar();
+  if (e.pointerId !== filo?.id) return; const { v, enTira } = filo; filo = null; if (v != null) { sinClic = true; setTimeout(() => { sinClic = false; }, 60); } asentado = -9; delete $('panel').querySelector('.tira')?.dataset.n;
+  if (t === 'pointercancel') return altoPanel(ui.altoP); if (v == null) { if (enTira && e.timeStamp - toqueB < 400) { ui.altoP = null; dibujar(); } toqueB = e.timeStamp; return; }
+  if (v < 0.12) { ui.panel = false; avisar($t('El botón Panel lo trae de vuelta.')); } else ui.altoP = v; dibujar(); asentar();
 });
 $('cerca').onclick = () => acercar(1.25); $('lejos').onclick = () => acercar(0.8);
 $('panel').addEventListener('input', (e) => { if (e.target.id === 'pulso') { ui.pulso = +e.target.value; guardar(); } });
