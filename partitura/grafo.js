@@ -165,7 +165,7 @@ export function estados(c, carriles) {
   for (const f of c.versos) { silDe.push([g, g + f.v.sil.length]); g += f.v.sil.length; }
   const tono = tonemas(c.frases.frases, c.versos), hayRima = c.rimas.some((r) => r.grupo != null);
   const de = {
-    estructura: (f) => f.fun || null, tension: (f) => f.ten || null, extension: (f) => f.ext || null,
+    estructura: (f) => (f.funs?.length ? conj(f.funs) : f.fun || null), tension: (f) => f.ten || null, extension: (f) => f.ext || null,
     nexos: (f) => conj(f.ws.map((w) => nexo(w.t, f.v.lengua)).filter(Boolean)), recursos: (f) => marcas(c.doc.rec, resumen(f, c.doc.rec)),
     rima: (f, i) => (hayRima ? c.rimas[i].clase : null), cadencia: (f, i) => { const g = silDe[i][1] - 1, t = tono.find((x) => x.de <= g && x.a >= g); return !t ? null : t.a > g ? 'sigue' : t.tono; },
     escala: (f) => pesa(c.doc, 'esc', resumen(f, c.doc.esc)), ambito: (f) => pesa(c.doc, 'amb', resumen(f, c.doc.amb)),

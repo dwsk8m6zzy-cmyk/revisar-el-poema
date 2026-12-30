@@ -2475,4 +2475,7 @@ export default {
   'deja ver algo de lo que todavía no llegó': 'shows something of what has not yet come',
   'Esa tarde el vaso tembló solo.': 'That afternoon the glass trembled by itself.',
   'la nota que suena antes que su acorde; en retórica, la prolepsis': 'the note that sounds before its chord; in rhetoric, prolepsis',
+  'Podés elegir una de cada fila.': 'You can choose one from each row.',
+  'Grado de «{0}»': 'Degree of “{0}”',
+  '{0}: {1}.{2}. Por ejemplo:': '{0}: {1}.{2}. For example:',
 };

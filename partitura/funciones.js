@@ -112,3 +112,5 @@ export const FUNCIONES = TODAS.map((x) => [x.k, x.n]);
 export const ESENCIALES = TODAS.filter((x) => x.mat).map((x) => x.k);
 /** Los pares que se ofrecen primero al unir dos partes con una flecha. */
 export const PAR_PRINCIPALES = ['prepara', 'presenta', 'conserva', 'anticipa', 'expande', 'intensifica', 'abre', 'culmina'];
+/** Todas las funciones de un verso entero: la suya y las que responden las otras preguntas. */
+export const funcionesVerso = (l, d) => [l.fun, ...(d.funs || []).filter((q) => q.u?.v?.length === 1 && q.u.v[0] === l.id).map((q) => q.f)].filter(Boolean);

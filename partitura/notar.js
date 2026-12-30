@@ -20,7 +20,7 @@ export function medidas(c) {
   return {
     n, est, tension: hay ? curvaTension(est.tension, gr) : Array(n).fill(null), dir: est.tension || Array(n).fill(null),
     figuras: por((f) => { const xs = resumen(f, d.pla).map((w) => d.pla[w.id]).filter((x) => x != null); return { p: xs.filter((x) => x === 'p').length, f: xs.filter((x) => x === 'f').length, n: xs.length }; }),
-    animo: por((f) => media(resumen(f, d.val).map((w) => enRecta(d, 'val', w.id)).filter((x) => x != null))), peso: est.relevancia || Array(n).fill(null), densidad: est.densidad || Array(n).fill(null), funcion: est.estructura || Array(n).fill(null),
+    animo: por((f) => media(resumen(f, d.val).map((w) => enRecta(d, 'val', w.id)).filter((x) => x != null))), peso: est.relevancia || Array(n).fill(null), densidad: est.densidad || Array(n).fill(null), funcion: por((f) => f.funs || (f.fun ? [f.fun] : [])),
   };
 }
 
@@ -62,9 +62,9 @@ export function notar(c, { leyendo = false, funcion = (k) => k, carriles = null 
     else if (s(a) && s(z) && s(a) !== s(z)) pon('cambio', ['valencia'], 66, [a, z], s(z) > 0 ? $t`El ánimo empieza pesando (${v(a)}) y termina en claro (${v(z)}).` : $t`El ánimo empieza en claro (${v(a)}) y termina pesando (${v(z)}).`, [$t('¿Se ve en qué momento cambia?'), $t('¿En qué momento cambia?')]);
   }
   // ---- función
-  const fun = m.funcion.flatMap((x, i) => (x ? [i] : [])), cierran = new Set(['cierra', 'completa', 'responde', 'cumple', 'revela', 'resume', 'vuelve', 'apaga', 'estabiliza', 'prolonga', 'desvia']);
-  if (fun.length >= 3 && fun.at(-1) === n - 1 && !cierran.has(m.funcion[n - 1])) pon('sincierre', ['estructura'], 79, [n - 1], $t`El último verso no cierra: ${funcion(m.funcion[n - 1])}.`, [$t('¿Es un final abierto a propósito?'), $t('¿Qué hace el final en lugar de cerrar?')]);
-  for (let i = 0; i < n; i++) { let j = i; while (m.funcion[i] && m.funcion[j + 1] === m.funcion[i]) j++; if (j - i >= 2) { const vs = Array.from({ length: j - i + 1 }, (_, k) => i + k); pon('mismafuncion', ['estructura'], 64, vs, $t`${vs.length} versos seguidos hacen lo mismo: ${funcion(m.funcion[i])}.`, [$t('¿Cada uno suma algo, o alcanza con menos?'), $t('¿Qué suma cada uno?')]); } i = j; }
+  const fun = m.funcion.flatMap((x, i) => (x.length ? [i] : [])), cierran = new Set(['cierra', 'completa', 'responde', 'cumple', 'revela', 'resume', 'vuelve', 'apaga', 'estabiliza', 'prolonga', 'desvia']);
+  if (fun.length >= 3 && fun.at(-1) === n - 1 && !m.funcion[n - 1].some((k) => cierran.has(k))) pon('sincierre', ['estructura'], 79, [n - 1], $t`El último verso no cierra: ${m.funcion[n - 1].map(funcion).join(', ')}.`, [$t('¿Es un final abierto a propósito?'), $t('¿Qué hace el final en lugar de cerrar?')]);
+  for (let i = 0; i < n; i++) { let j = i, k = null; for (const x of m.funcion[i]) { let z = i; while (m.funcion[z + 1]?.includes(x)) z++; if (z > j) { j = z; k = x; } } if (j - i >= 2) { const vs = Array.from({ length: j - i + 1 }, (_, k) => i + k); pon('mismafuncion', ['estructura'], 64, vs, $t`${vs.length} versos seguidos hacen lo mismo: ${funcion(k)}.`, [$t('¿Cada uno suma algo, o alcanza con menos?'), $t('¿Qué suma cada uno?')]); } i = j; }
   const esperan = (c.laz || []).filter((q) => q.c === 'fori' && q.esp === 'd'); if (esperan.length) { const ws = esperan.flatMap((q) => q.Bs || [q.b]); pon('desvio', ['foricidad'], 60, [...new Set(todas.filter((w) => ws.includes(w.id)).map((w) => w.i))], $t('Algo que el poema anuncia llega de otra manera.'), [$t('¿El desvío se siente como hallazgo?'), $t('¿Qué produce ese desvío?')], ws); }
   // ---- lo que sobra
   const pres = todas.filter((w) => d.nec[w.id] === 'p'), enteras = new Map(); for (const w of todas) for (const q of c.en?.get(w.id) || []) if (d.nec[q.id] === 'p') { if (!enteras.has(q.id)) enteras.set(q.id, []); enteras.get(q.id).push(w); }
