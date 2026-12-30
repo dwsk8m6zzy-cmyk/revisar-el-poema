@@ -191,7 +191,11 @@ export function crearBorrador(caja, alCambiar = () => {}) {
 
   const volver = (de, a) => { guardar(); if (!de.length) return dibujar(); a.push(rs); rs = de.pop(); sel = null; dibujar(true); };
   return {
-    abrir(n) { rs = n; sel = null; ed = null; atras = []; adelante = []; dibujar(); caja.scrollTop = 0; },
+    /** w: palabra que ya entra elegida y a la vista. */
+    abrir(n, w) {
+      rs = n; ed = null; atras = []; adelante = []; const i = w ? rs.findIndex((r) => r.ws?.some((x) => x.id === w)) : -1, j = i < 0 ? 0 : rs[i].ws.findIndex((x) => x.id === w);
+      sel = i < 0 ? null : { [i]: [j, j] }; dibujar(); caja.scrollTop = 0; if (i >= 0) fila(i)?.scrollIntoView({ block: 'nearest' });
+    },
     poner(n, foto) { guardar(); if (foto) n.foto = foto; cambiar(n, true); },
     /** Lo mismo que hay, ya guardado: no suma un paso para deshacer. */
     fijar(n, foto) { n.foto = foto; rs = n; dibujar(); },

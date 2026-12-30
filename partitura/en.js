@@ -1723,4 +1723,6 @@ export default {
   'Ya está en lo más alto de la escala: lo que falta está en las palabras o en la voz.': 'It is already at the top of the scale: what is missing is in the words or in the voice.',
   'Ya está en lo más bajo de la escala: lo que sobra está en las palabras o en la voz.': 'It is already at the bottom of the scale: what is too much is in the words or in the voice.',
   'El botón Panel lo trae de vuelta.': 'The Panel button brings it back.',
+  'sin grado': 'no degree',
+  'Sobre un valor, deslizar lo sube o lo baja. Para recorrer la mesa, deslizá desde los nombres, la fila del poema o el espacio entre versos.': 'On a value, sliding raises or lowers it. To move around, slide from the names, the row of the poem or the space between lines.',
 };

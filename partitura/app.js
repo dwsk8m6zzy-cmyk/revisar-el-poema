@@ -14,7 +14,7 @@ import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
 import { posiciones, nexo, tonemas, final, extensiones, curvaTension } from './forma.js';
-import { MODOS, PASOS, POLOS, ESCALONES, paso as pasoDe, celdas, lugarDe, decir, gradoPuesto, ponerGrado, sinGrado } from './escala.js';
+import { MODOS, PASOS, POLOS, ESCALONES, paso as pasoDe, celdas, lugarDe, decir, gradoPuesto, ponerGrado, sinGrado, escalera, lugarEn, peldaño, subirA, ORDEN } from './escala.js';
 import { colocar, correr as correrEn, traerJunto, encuentro } from './mesa.js';
 import { PREGUNTA, SIGNOS, TEORIA, VALOR, NEXOS } from './glosas.js';
 import { FIGURAS, SOLOS, PAREJOS, pasosDe, contraria, espejo, deTantos, nombrar, vuelta, lugares, muestraDe, contorno, margen } from './figuras.js';
@@ -1654,6 +1654,71 @@ $('panel').addEventListener('input', (e) => {
 $('panel').addEventListener('focusout', (e) => { if (e.target.id === 'campo') { base = null; cambiar.ult = null; setTimeout(() => { if (document.activeElement?.id !== 'campo') dibujar(); }, 150); } });
 $('panel').addEventListener('keydown', (e) => { if (e.target.id === 'campo' && e.key === 'Enter') e.target.blur(); });
 
+// ---------- subir y bajar un valor ----------
+// El lugar decide: sobre un valor, el movimiento vertical lo sube o lo baja; en cualquier otra parte (los nombres de los
+// carriles, la fila del poema, el espacio entre versos, un carril sin valores) recorre la mesa. De costado, siempre recorre.
+// Mientras dura el gesto solo se redibuja ese carril; el cambio entra entero al soltar y se deshace de una vez.
+let valor = null;
+const GRADO_VERSO = { estructura: 'fun', lector: 'lec', intencion: 'mot', actos: 'acto' };
+/** El valor que hay bajo el dedo: su escalera, en qué peldaño está y cómo se lo cambia. null si ahí no hay nada que subir. */
+function valorEn(e) {
+  const t = e.target, q = (s) => t.closest(s), p = q('.pista[data-pista]')?.dataset.pista, m = ui.escala; if (!p || !q('.carril') || ui.grafo) return null;
+  const R = q('.cas, .imp, .subc, .rolc, .bloque')?.getBoundingClientRect(); if (R && (e.clientX < R.left || e.clientX > R.right)) return null; // el navegador corre el toque hacia el botón vecino: vale el punto exacto
+  const quita = (o, k) => { const hay = o && k in o, x = o?.[k]; return () => { if (hay) o[k] = x; else if (o) delete o[k]; }; }, alto = m === 'diez' ? 12 : 22;
+  const hecho = (x) => ({ p, px: alto, dice: enEscala, sin: $t('sin marcar'), sub: NOMBRES[p], ...x });
+  const palabra = (campo, w, x = {}) => {
+    const v = POR_PALABRA[p]?.v, nom = (k) => v.find((z) => z[0] === k)[1], s = escalera(campo, m), polo = s[0] != null, suelto = !['imp', 'busco', 'oigo'].includes(campo) && !polo && !ESCALONES[campo] && !ORDEN[campo];
+    if (suelto && doc[campo][w] == null) return null; // falta decir qué es: no hay cuánto
+    doc.gra[campo] ||= {}; const vuelve = [quita(doc[campo], w), quita(doc.gra[campo], w), ...(campo === 'fori' ? [quita(doc.foria, w), quita(doc.esp, w)] : [])];
+    return hecho({ w, l: versoCon(w)?.id, s, i: peldaño(doc, campo, w, m), n: palabraDe(w), ...(suelto ? { sub: nom(doc[campo][w]), sin: $t('sin grado') } : {}),
+      dice: (r) => (typeof r === 'string' ? nom(r) : polo ? (r ? `${nom(POLOS[campo][r > 0 ? 1 : 0])}, ${enEscala(Math.abs(r))}` : nom('0')) : ESCALONES[campo] ? `${nom(ESCALONES[campo][Math.max(1, pasoDe(r)) - 1])}, ${enEscala(r)}` : enEscala(r)),
+      pone: (r) => { const era = doc[campo][w]; subirA(doc, campo, w, r); if (campo === 'fori' && era !== doc.fori[w]) sinDestino(w); }, vuelve: () => vuelve.forEach((f) => f()), ...x });
+  };
+  const cas = q('.cas'); if (cas) return palabra(POR_PALABRA[p].campo, cas.dataset.w); const imp = q('.imp'); if (imp) return palabra('imp', imp.dataset.w);
+  const sub = q('.subc.on'); if (sub) { // carril abierto: la palabra va de un renglón a otro
+    const { campo, v } = POR_PALABRA[p], w = sub.dataset.w, s = v.map((x) => x[0]).reverse(); return palabra(campo, w, { s, i: s.indexOf(sub.dataset.k), px: 50, lleva: sub, sub: NOMBRES[p], dice: (r) => v.find((z) => z[0] === r)[1], pone: (r) => { sinGrado(doc, campo, w); doc[campo][w] = r; if (campo === 'fori') sinDestino(w); } });
+  }
+  const rol = q('.rolc'); if (rol) { const x = doc.micro.find((z) => z.id === rol.dataset.i), w = rol.dataset.w; if (!x?.roles[w]) return null; const g = (x.gra ||= {}), s = [null, ...celdas(m)]; return hecho({ w, l: versoCon(w)?.id, s, i: lugarEn(s, g[w], m), n: palabraDe(w), sub: papel(x.roles[w]), sin: $t('sin grado'), pone: (r) => { if (r == null) delete g[w]; else g[w] = r; }, vuelve: quita(g, w) }); }
+  const bl = q('.bloque'), l = bl && lineaDe(bl.dataset.i); if (l && (p === 'tension' || (GRADO_VERSO[p] && !bl.matches('.vacio')))) {
+    const ten = p === 'tension', k = ten ? 'ten' : GRADO_VERSO[p], g = (l.gra ||= {}), s = ten ? escalera('val', m) : [null, ...celdas(m)], v1 = quita(g, k), v2 = quita(l, 'ten');
+    return hecho({ l: l.id, w: palabrasDe(l)[0]?.id, s, i: lugarEn(s, ten ? leerCapa('tension', l.id) : g[k], m), n: $t`Verso ${vivos().indexOf(l) + 1}`, sin: $t('sin grado'), dice: ten ? (r) => diceCapa('tension', r) : enEscala, pone: (r) => { if (ten) fijarCapa('tension', l.id, null, r); else if (r == null) delete g[k]; else g[k] = r; }, vuelve: () => { v1(); v2(); } });
+  }
+  if (p === 'energia' && !ui.trazo) { // dos curvas: la que esté marcada más cerca del dedo
+    const r = q('.carril').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, w = [...M.caja].find(([, [a, b]]) => x >= a && x <= b)?.[0]; if (!w) return null;
+    const lejos = (k) => (doc[k][w] == null ? 1e3 : Math.abs(118 - doc[k][w] * 1.04 - y)), k = lejos('oigo') < lejos('busco') ? 'oigo' : 'busco'; return palabra(k, w, { sub: k === 'busco' ? $t('Intensidad que busco') : $t('Intensidad que oigo') });
+  }
+  return null;
+}
+/** Redibuja el carril sin rehacer lo que está bajo el dedo. */
+function repintar(z) {
+  if (z.lleva) { z.lleva.style.translate = `0 ${(z.i - z.va) * z.px}px`; z.lleva.style.zIndex = 2; return; }
+  const c = document.querySelector(`.pista[data-pista="${z.p}"] > .carril`), t = document.createElement('div'); t.innerHTML = lateral[z.p]().html;
+  [...c.children].forEach((a, k) => { const b = t.children[k]; if (!b) return; if (a.tagName === 'svg') a.innerHTML = b.innerHTML; else if (a.matches('.bloque') || a.dataset.w === z.w) { a.className = b.className; a.style.cssText = b.style.cssText; if (b.dataset.v != null) a.dataset.v = b.dataset.v; a.innerHTML = b.innerHTML; a.classList.add('enmarcha'); } });
+}
+/** La escalera al lado del dedo: el peldaño de partida queda a la altura del toque. */
+function verEscalera(z) {
+  const G = $('globo'), n = z.s.length, cero = z.s.indexOf(0), [a, b] = cero > 0 && z.s[0] != null ? [Math.min(cero, z.va), Math.max(cero, z.va)] : [z.s[0] == null ? 1 : 0, z.va];
+  G.hidden = false; G.className = z.px === 12 ? 'fina' : z.lleva ? 'sola' : ''; G.innerHTML = `<header><b>${esc(z.n)}</b><small>${esc(z.sub)}</small></header>${z.lleva ? `<p>${esc(z.dice(z.s[z.va]))}</p>` : `<ol style="--px:${z.px}px">${z.s.map((r, i) => `<li class="${i === z.va ? 'aca' : ''} ${r != null && i >= a && i <= b ? 'lleno' : ''}">${i === z.va || z.px > 12 ? esc(r == null ? z.sin : z.dice(r)) : ''}</li>`).reverse().join('')}</ol>`}`;
+  if (z.lado == null) { const w = G.offsetWidth, h = G.offsetHeight, o = z.dedo ? 54 : 26; z.lado = z.x0 - w - o > 8 ? z.x0 - w - o : Math.min(innerWidth - w - 8, z.x0 + o); z.arriba = z.lleva ? z.y0 - h - 40 : z.y0 - (h - n * z.px) - (n - 1 - z.i + 0.5) * z.px + 6; z.arriba = Math.max(8, Math.min(innerHeight - h - 8, z.arriba)); }
+  G.style.left = `${z.lado}px`; G.style.top = `${z.arriba}px`;
+}
+$('pistas').addEventListener('pointerdown', (e) => { if (valor || e.button || !e.isPrimary) return; const z = valorEn(e); if (z) valor = { ...z, va: z.i, id: e.pointerId, x0: e.clientX, y0: e.clientY, dedo: e.pointerType !== 'mouse' }; });
+window.addEventListener('pointermove', (e) => {
+  const z = valor; if (!z || e.pointerId !== z.id) return; const dy = z.y0 - e.clientY, dx = Math.abs(e.clientX - z.x0);
+  if (!z.anda) {
+    if (Math.hypot(dx, dy) < 6) return; if (dx >= Math.abs(dy)) { valor = null; return; } // de costado se recorre
+    z.anda = true; pan = null; gesto = null; sinClic = true; cerrarFicha(); dejar(); try { $('mesa').setPointerCapture(z.id); } catch { /* el puntero ya no está */ } document.body.classList.add('subiendo'); verEscalera(z);
+  }
+  const i = Math.max(0, Math.min(z.s.length - 1, z.i + Math.round(dy / z.px))); if (i === z.va) return;
+  z.va = i; z.vuelve(); if (i !== z.i) z.pone(z.s[i]); navigator.vibrate?.(5); repintar(z); verEscalera(z);
+});
+function soltarValor(si) {
+  const z = valor; valor = null; if (!z?.anda) return; setTimeout(() => { sinClic = false; }, 60); document.body.classList.remove('subiendo'); $('globo').hidden = true; z.vuelve();
+  if (si && z.va !== z.i) cambiar(() => { if (z.l) ui.sel = { l: z.l, w: z.w || ui.sel.w }; z.pone(z.s[z.va]); }); else dibujar();
+  if (z.dedo && !ui.supoSubir) { ui.supoSubir = true; guardar(); avisar($t('Sobre un valor, deslizar lo sube o lo baja. Para recorrer la mesa, deslizá desde los nombres, la fila del poema o el espacio entre versos.')); }
+}
+window.addEventListener('pointerup', (e) => { if (e.pointerId === valor?.id) soltarValor(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === valor?.id) soltarValor(false); });
+
 // ---------- mover un carril con la mano ----------
 // Dedo y lápiz tienen dos gestos que no se confunden: apoyar y quedarse quieto (un tercio de segundo) levanta el carril;
 // deslizar enseguida desplaza la mesa y no levanta nada. Con mouse, que ya tiene rueda, alcanza con arrastrar.
@@ -1717,7 +1782,7 @@ function soltarCarril(si) {
 }
 $('pistas').addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.pista[data-pista]');
-  if (!el || lleva || e.button || !e.isPrimary || !libre(e.target) || (ui.trazo && e.target.closest('.traza .carril'))) return;
+  if (!el || lleva || valor || e.button || !e.isPrimary || !libre(e.target) || (ui.trazo && e.target.closest('.traza .carril'))) return;
   const dedo = e.pointerType !== 'mouse'; if (!dedo && e.target.closest('.asa')) e.preventDefault();
   lleva = { p: el.dataset.pista, el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, dedo };
   if (dedo) { lleva.t = setTimeout(levantar, ESPERA); el.classList.add('porsalir'); }
@@ -1732,9 +1797,9 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', (e) => { if (e.pointerId === lleva?.id) soltarCarril(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === lleva?.id) soltarCarril(false); });
 window.addEventListener('click', (e) => { if (sinClic) { e.stopPropagation(); e.preventDefault(); } }, true);
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (valor?.va) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } });
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
-$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
+$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.va || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
 
 // ---------- recorrer la mesa: de a un eje por vez ----------
@@ -1924,9 +1989,9 @@ $('dVersos').onclick = () => verCorrido(false); $('dCorrido').onclick = () => { 
 const alPaso = (f) => () => { if (!corrido) return f(); const v = $('dTexto').value; if (v !== textoDe(borr.crudo())) borr.poner(deTexto(v, borr.crudo())); f(); $('dTexto').value = textoDe(borr.crudo()); };
 $('dTexto').oninput = () => { $('dAtras').disabled = $('dDescartar').hidden = false; };
 $('dAtras').onclick = alPaso(borr.deshacer); $('dAdelante').onclick = alPaso(borr.rehacer); $('dQuitar').onclick = borr.quitar; $('dTodo').onclick = borr.todo; $('dCortar').onmousedown = (e) => e.preventDefault(); $('dCortar').onclick = borr.cortar; // sin quitarle el cursor al verso
-function abrirBorrador() {
+function abrirBorrador(w) { // w: la palabra desde la que se entró, para llegar con ella elegida
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
-  corrido = false; verCorrido(false); $('dlg').showModal(); recordar(); borr.abrir(deLineas(copia(doc.lineas)));
+  corrido = false; verCorrido(false); $('dlg').showModal(); recordar(); borr.abrir(deLineas(copia(doc.lineas)), typeof w === 'string' ? w : null);
 }
 /** Una palabra vive en un solo lugar: si la versión que vuelve trae una que ahora está en otro verso, recibe identidad propia y las mismas marcas. */
 function separar(l) {
@@ -1941,6 +2006,12 @@ function delBorrador(rs) {
   if ($('dLengua').value) d.lenguaF = $('dLengua').value; else delete d.lenguaF; return d;
 }
 $('borrador').onclick = abrirBorrador;
+// Dos toques seguidos sobre una palabra de la fila del poema abren el borrador en esa palabra. El primero redibuja la fila, así que se cuentan acá.
+let toqueFila = { w: null, t: 0 };
+window.addEventListener('click', (e) => {
+  const w = e.target.closest?.('.pista.fija .s')?.dataset.w, dos = w && toqueFila.w === w && e.timeStamp - toqueFila.t < 380; toqueFila = { w: dos ? null : w, t: e.timeStamp };
+  if (!dos || enlace) return; e.stopImmediatePropagation(); e.preventDefault(); cerrarFicha(); reciente = ''; abrirBorrador(w);
+}, true);
 $('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como la cruz: conserva
 $('dlg').addEventListener('close', () => {
   cerrarAvances();
@@ -2072,12 +2143,12 @@ function leerCapa(k, li, w) {
   const l = lineaDe(li); if (!l) return null; const x = k === 'tension' ? l.ten : doc.val[w]; if (!POLO[k]) return gradoPuesto(doc, k, w); if (x == null) return null;
   const s = 1 - POLO[k].indexOf(x); return s === 0 ? 0 : s * ((k === 'tension' ? gradoVerso(l, 'ten') : gradoPuesto(doc, 'val', w)) ?? 5);
 }
-function ponerCapa(k, li, w, v) {
-  cambiar(() => {
-    const l = lineaDe(li); if (!POLO[k]) return ponerGrado(doc, k, w, v); const x = POLO[k][1 - Math.sign(v)];
-    if (k === 'tension') { l.ten = x; if (v) (l.gra ||= {}).ten = Math.abs(v); else if (l.gra) delete l.gra.ten; } else { sinGrado(doc, 'val', w); doc.val[w] = x; if (v) ponerGrado(doc, 'val', w, Math.abs(v)); }
-  });
+function fijarCapa(k, li, w, v) {
+  if (k !== 'tension') return subirA(doc, k, w, v); const l = lineaDe(li);
+  l.ten = POLO.tension[1 - Math.sign(v)]; if (v) (l.gra ||= {}).ten = Math.abs(v); else if (l.gra) delete l.gra.ten;
 }
+const ponerCapa = (...x) => cambiar(() => fijarCapa(...x));
+const diceCapa = (k, v) => (!POLO[k] ? enEscala(v) : !v ? (k === 'tension' ? $t('sostiene') : $t('neutro')) : `${k === 'tension' ? (v > 0 ? $t('tensa') : $t('relaja')) : v > 0 ? $t('positivo') : $t('negativo')}, ${enEscala(Math.abs(v))}`);
 const lector = crearLectura($('lectura'), {
   poema() {
     const e = estado(avances, doc);
@@ -2088,7 +2159,7 @@ const lector = crearLectura($('lectura'), {
   },
   verso: (i) => { const l = lineaDe(i); return l && { ws: palabrasDe(l) }; }, busca: (i) => { const l = lineaDe(i), g = l ? palabrasDe(l).map((w) => gradoPuesto(doc, 'busco', w.id)).filter((x) => x != null) : []; return g.length ? Math.max(...g) : null; },
   valor: leerCapa, poner: ponerCapa, fijo: leyendo,
-  decir: (k, v) => (!POLO[k] ? enEscala(v) : !v ? (k === 'tension' ? $t('sostiene') : $t('neutro')) : `${k === 'tension' ? (v > 0 ? $t('tensa') : $t('relaja')) : v > 0 ? $t('positivo') : $t('negativo')}, ${enEscala(Math.abs(v))}`),
+  decir: diceCapa,
   /** El valor que sigue en la escala elegida, n pasos más arriba o más abajo. */
   siguiente(k, v, d, n) { const c = [...new Set(celdas(ui.escala))], e = POLO[k] ? [...c.filter((x) => x).map((x) => -x).reverse(), ...c] : c; let i = v == null ? (POLO[k] ? e.indexOf(0) : Math.floor(e.length / 2) - (d > 0 ? 1 : 0)) : e.reduce((m, x, j) => (Math.abs(x - v) < Math.abs(e[m] - v) ? j : m), 0); i = Math.max(0, Math.min(e.length - 1, i + d * n)); return e[i]; },
   reescribir(i, t) { const l = lineaDe(i); if (!l || !palabras(t).length || t.trim() === texto(palabrasDe(l))) return; cambiar(() => { const b = palabrasDe(l); if (!l.act) { l.va.push([]); l.act = l.va.length - 1; } l.va[l.act] = reescribir(b, t.trim(), l.va.flat()); }); },

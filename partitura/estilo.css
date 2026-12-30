@@ -327,11 +327,19 @@ dialog label select { min-height: 40px; border: 1px solid var(--rule); border-ra
 @media (max-width: 760px) { .decido header button:not(:has(> svg)) { font-size: 13px; padding: 0 9px } }
 
 /* la cruz: en todas las ventanas, arriba a la derecha, y no se va al desplazar */
-button.cruz { flex: none; width: 40px !important; min-height: 40px !important; padding: 0 !important; border: 0 !important; border-radius: 10px; background: none; color: var(--ink) } button.cruz:hover { background: light-dark(#0000000d, #ffffff14) } button.cruz svg { width: 22px; height: 22px }
-.alborde { position: sticky; top: 0; left: 0; z-index: 9; height: 0 } .alborde .cruz { position: absolute; top: 8px; right: 10px } .alborde .cruz[hidden] { display: none } #mCerrar { background: var(--paper); box-shadow: 0 0 0 1px var(--rule) }
+button.cruz { flex: none; width: 40px !important; min-height: 40px !important; padding: 0 !important; border: 0 !important; border-radius: 10px; background: none; color: var(--ink) } @media (hover: hover) { button.cruz:hover { background: light-dark(#0000000d, #ffffff14) } } button.cruz:focus-visible { outline: none; text-decoration: none } button.cruz:focus-visible svg { stroke-width: 3 } dialog:focus { outline: none } button.cruz svg { width: 22px; height: 22px }
+.alborde { position: sticky; top: 0; left: 0; z-index: 9; height: 0 } .alborde .cruz { position: absolute; top: 8px; right: 10px } .alborde .cruz[hidden] { display: none } #mCerrar { background: var(--carril) }
 #mesa.vista #pistas > :first-child { padding-top: 56px } #panel { padding-right: 60px } #panel .alborde { grid-column: 1 / -1; margin-bottom: -12px } #panel .alborde .cruz { top: -6px; right: -52px }
 #pagina .mandos:first-child { position: sticky; top: -10px; z-index: 2; margin: -10px 0 0; padding: 10px 0 6px; background: var(--paper) } #pagina .mandos .cruz { margin-left: auto }
 dialog .cabeza { position: sticky; top: 0; z-index: 5; background: var(--paper) }
 @media (max-width: 760px) { #panel { padding-right: 52px } #panel .alborde .cruz { right: -46px } }
 dialog .cabeza { box-shadow: 0 -22px 0 var(--paper) } dialog .cabeza h2 { flex: 1 0 0 }
 @media (max-width: 760px) { #dlg .cabeza h2 { flex: 1 0 calc(100% - 60px) } #dlg .cabeza .cruz { order: 1 } #dlg .cabeza button:not(.cruz) { order: 2 } }
+
+/* subir y bajar un valor: la escalera al lado del dedo */
+.cas:not(.modalidad, .recursos, .sentidos), .imp, .bloque.tension { cursor: ns-resize } :is(.cas, .imp, .bloque.voz) > * { pointer-events: none }
+.cas:not(.on, .modalidad, .recursos, .sentidos)::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 5px; height: 2px; border-radius: 1px; background: var(--rule) }
+.subiendo { cursor: ns-resize } .enmarcha { background: light-dark(#0000000d, #ffffff14) } .bloque.enmarcha { background: none }
+#globo { position: fixed; z-index: 16; min-width: 128px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); box-shadow: 0 10px 30px light-dark(#00000026, #00000080); pointer-events: none } #globo[hidden] { display: none }
+#globo header { padding-bottom: 6px } #globo b { display: block; font: 20px/1.2 var(--serif) } #globo small { font-size: 13px; color: var(--mute) } #globo p { margin: 0; font-size: 16px } #globo ol { list-style: none; margin: 0; padding: 0 }
+#globo li { position: relative; height: var(--px); line-height: var(--px); padding-left: 20px; font-size: 14px; color: var(--mute); white-space: nowrap } #globo li::before { content: ''; position: absolute; left: 0; top: 1px; bottom: 1px; width: 10px; border-radius: 3px; background: var(--rule) } #globo li.lleno::before { background: var(--sello) } #globo li.aca { color: var(--ink); font-weight: 500 } #globo li.aca::before { outline: 2px solid var(--ink) } #globo .aca { font-size: 15px } #globo.fina .aca { font-size: 17px }

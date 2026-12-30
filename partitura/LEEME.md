@@ -65,6 +65,14 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 - Entre un carril y el siguiente, una franja muestra en qué versos cambian los dos y en cuáles uno solo. Al tocarla se ven los dos verso por verso.
 - La palabra elegida se marca de arriba abajo en todos los carriles.
 
+**Subir y bajar un valor.** Sobre un valor, deslizar en vertical lo sube o lo baja, y al lado del dedo aparece una escalera con todos sus pasos. El lugar decide: desde los nombres de los carriles, la fila del poema, el espacio entre versos o un carril sin valores, el mismo movimiento recorre la mesa. De costado siempre recorre.
+
+- Lo que solo aumenta (relevancia, intensidad, figura y fondo, sorpresa) sube desde «sin marcar», y bajando del todo vuelve a quedar sin marcar.
+- Lo que tiene dos lados (ánimo, tensión, foricidad, escala, adentro y afuera, narra y describe) parte del neutro y va hacia arriba o hacia abajo.
+- Lo que no tiene orden (un recurso, un sentido, un papel) primero se elige con un toque; después deslizar cambia cuánto.
+- En un carril abierto, la palabra marcada se lleva de un renglón a otro.
+- Con dedo o lápiz, un carril se levanta desde su nombre o desde un lugar sin valores. Escape, o volver al punto de partida, deja todo como estaba.
+
 **Zoom.** La letra, su casilla y el recuadro de la palabra elegida cambian juntos. De cerca se lee por sílabas; de lejos, por palabras enteras. Una palabra que no entra se angosta un poco en vez de salirse.
 
 ## Explorar
@@ -117,6 +125,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 **Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
 
 **Dos idiomas.** El de la pantalla se elige arriba a la derecha (ES, EN) y queda guardado. El del poema es otra cosa: se reconoce solo, o se fija en el Borrador, y decide cómo se cuentan sílabas, acentos y rimas. En español hay sinalefa y ajuste por el final; en inglés se cuentan las sílabas tal como suenan (pronunciación norteamericana), se nombra el pie que predomina y la rima se busca por el sonido y no por la letra. Un poema en inglés se puede analizar con la pantalla en español, y al revés.
+
+**Entrar.** Dos toques seguidos sobre una palabra de la fila del poema (dedo, lápiz o mouse) abren el borrador con esa palabra ya elegida; un toque más y se escribe.
 
 **Elegir en el borrador.** De costado se eligen partes de uno o varios versos; de arriba hacia abajo, versos enteros. Cada barrido suma a lo ya elegido y un toque empieza de nuevo. Lo elegido se quita, se levanta y se mueve junto. En un poema más largo que la ventana, deslizar desde el número o la zona blanca lo recorre.
 

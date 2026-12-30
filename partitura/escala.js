@@ -48,3 +48,30 @@ export function ponerGrado(d, campo, w, g) {
 }
 /** Al cambiar o quitar la cualidad se olvida el grado anterior. */
 export const sinGrado = (d, campo, w) => { if (d.gra?.[campo]) delete d.gra[campo][w]; };
+
+/** Parámetros de nombres ordenados, de abajo hacia arriba, que en la mesa se recorren sin grado. */
+export const ORDEN = { den: ['c', 's', 'a'], fig: ['l', 'd', 'f'], ind: ['p', 'v', 'a', 'e'] };
+/** La escalera por la que un valor sube y baja, de abajo hacia arriba. null: sin marcar; letras: cualidades; números: grados, con signo si hay dos polos. */
+export function escalera(campo, modo) {
+  const c = [...celdas(modo)];
+  if (POLOS[campo]) return [...c.filter((x) => x).reverse().map((x) => -x), ...c];
+  if (ORDEN[campo]) return [null, ...ORDEN[campo]];
+  return [null, ...(ESCALONES[campo] && modo !== 'diez' ? ESCALONES[campo] : c)];
+}
+/** Lugar de un grado (o de null) en una escalera de números. */
+export const lugarEn = (e, g, modo) => (g == null ? Math.max(0, e.indexOf(e[0] == null ? null : 0)) : e.findIndex((x) => x != null && Math.sign(x) === Math.sign(g) * (lugarDe(Math.abs(g), modo) ? 1 : 0) && lugarDe(Math.abs(x), modo) === lugarDe(Math.abs(g), modo)));
+/** En qué peldaño está una palabra. En los polos, sin marcar arranca desde el medio. */
+export function peldaño(d, campo, w, modo) {
+  const e = escalera(campo, modo), x = d[campo]?.[w];
+  if (x == null) return lugarEn(e, null, modo);
+  if (typeof e.at(-1) === 'string') return e.indexOf(x);
+  return lugarEn(e, POLOS[campo] ? enRecta(d, campo, w) : gradoPuesto(d, campo, w), modo);
+}
+/** Lleva una palabra a un peldaño. Los parámetros sin orden (un recurso, un sentido) conservan su cualidad: solo cambia el grado. */
+export function subirA(d, campo, w, r) {
+  const era = d[campo]?.[w];
+  if (r == null) { sinGrado(d, campo, w); if (ESCALONES[campo] || ORDEN[campo] || ['imp', 'busco', 'oigo'].includes(campo)) delete d[campo][w]; }
+  else if (typeof r === 'string') { if (era !== r) { sinGrado(d, campo, w); d[campo][w] = r; } }
+  else if (POLOS[campo]) { sinGrado(d, campo, w); d[campo][w] = r ? POLOS[campo][r > 0 ? 1 : 0] : '0'; if (r) ponerGrado(d, campo, w, Math.abs(r)); }
+  else ponerGrado(d, campo, w, r);
+}

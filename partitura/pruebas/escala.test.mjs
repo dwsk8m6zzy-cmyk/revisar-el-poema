@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { celdas, decir, enRecta, ESCALONES, gradoDe, gradoPuesto, lugarDe, MODOS, paso, POLOS, ponerGrado } from '../escala.js';
+import { celdas, decir, enRecta, ESCALONES, gradoDe, gradoPuesto, lugarDe, MODOS, paso, POLOS, ponerGrado, escalera, peldaño, subirA } from '../escala.js';
 import { completar, POR_PALABRA } from '../capas.js';
 
 test('los cuatro pasos cubren de 0 a 10 y conservan el orden', () => {
@@ -26,4 +26,13 @@ test('escalones y polos usan valores del catálogo; una fuerza vieja pasa a la e
   for (const [c, ks] of Object.entries({ ...ESCALONES, ...POLOS })) assert.ok(ks.every((k) => v[c].includes(k)), c);
   for (const c in POLOS) assert.ok(v[c].includes('0'), c);
   assert.deepEqual(completar({ isos: [{ fuerza: 3 }] }).isos, [{ g: 8 }]);
+});
+
+test('la escalera: un valor sube, baja y vuelve a quedar sin marcar', () => {
+  const d = completar({ val: { b: '-' }, rec: { m: 'met' }, fori: { x: 'ex' } }), en = (c, w, m) => escalera(c, m)[peldaño(d, c, w, m)];
+  assert.deepEqual(escalera('imp', 'palabras'), [null, 0, 2, 5, 8]); assert.deepEqual(escalera('pla', 'palabras'), [null, 'f', 'm', 'p']); assert.equal(escalera('pla', 'diez').length, 12); assert.deepEqual(escalera('val', 'tres'), [-8, -5, -2, 0, 2, 5, 8]);
+  assert.equal(en('imp', 'a', 'diez'), null); assert.equal(en('val', 'a', 'palabras'), 0); assert.equal(en('val', 'b', 'palabras'), -5); assert.equal(en('fori', 'x', 'palabras'), 0);
+  for (const m of ['palabras', 'tres', 'diez']) for (const c of ['imp', 'busco', 'oigo', 'pla', 'sor', 'val', 'esc', 'den', 'fig', 'ind']) for (const r of escalera(c, m)) { subirA(d, c, 'z', r); assert.equal(en(c, 'z', m), r, `${c} ${m} ${r}`); }
+  subirA(d, 'pla', 'z', null); assert.equal(d.pla.z, undefined);
+  subirA(d, 'rec', 'm', 8); assert.equal(d.rec.m, 'met'); assert.equal(en('rec', 'm', 'palabras'), 8); subirA(d, 'rec', 'm', null); assert.equal(d.rec.m, 'met');
 });
