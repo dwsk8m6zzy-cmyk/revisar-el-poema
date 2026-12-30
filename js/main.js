@@ -2107,8 +2107,12 @@ function sinZoomDobleToque() {
     document.body.classList.toggle('ampliado', acercada);
     if (!acercada) { volver.remove(); return; }
     if (!volver.isConnected) { volver.textContent = t('tamanoNormal'); document.body.append(volver); }
-    // el botón se dibuja a tamaño real, arriba y al centro de lo que se ve
-    volver.style.transform = `translate(${vv.pageLeft + vv.width / 2}px, ${vv.pageTop + 10 / vv.scale}px) translateX(-50%) scale(${1 / vv.scale})`;
+    // el botón se dibuja a tamaño real, al centro de lo que se ve y debajo de la barra de arriba
+    // (si la barra está a la vista): nunca tapa el nombre del poema ni del alumno
+    const barra = document.querySelector('.top');
+    const finBarra = barra ? barra.getBoundingClientRect().bottom + window.scrollY : 0;
+    const y = Math.max(vv.pageTop + 10 / vv.scale, finBarra + 8 / vv.scale);
+    volver.style.transform = `translate(${vv.pageLeft + vv.width / 2}px, ${y}px) translateX(-50%) scale(${1 / vv.scale})`;
   };
   vv.addEventListener('resize', seguir);
   vv.addEventListener('scroll', seguir);
