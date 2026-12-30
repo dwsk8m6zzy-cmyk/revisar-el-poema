@@ -67,22 +67,22 @@ export const TIPOS = {
   semejanza: { n: 'Semejanza', dir: false },
 };
 
-/** Parámetros de una palabra con valores fijos. El orden es el del toque repetido; sin marcar no es lo mismo que neutro. */
+/** Parámetros de una palabra con valores fijos. El orden es el del dibujo, de arriba hacia abajo, y lo neutro va en el medio; sin marcar no es lo mismo que neutro. */
 export const POR_PALABRA = {
-  valencia: { campo: 'val', v: [['+', 'Positiva'], ['-', 'Negativa'], ['0', 'Neutra']] },
-  densidad: { campo: 'den', v: [['c', 'Concreta'], ['s', 'Cargada'], ['a', 'Abstracta']] },
+  valencia: { campo: 'val', v: [['+', 'Positiva'], ['0', 'Neutra'], ['-', 'Negativa']] },
+  densidad: { campo: 'den', v: [['a', 'Abstracta'], ['s', 'Cargada'], ['c', 'Concreta']] },
   sorpresa: { campo: 'sor', v: [['i', 'Inesperada'], ['a', 'Abierta'], ['e', 'Esperada']] },
   necesidad: { campo: 'nec', v: [['n', 'Necesaria'], ['f', 'Favorece'], ['p', 'Prescindible']] },
-  foricidad: { campo: 'fori', v: [['ad', 'Anticipa'], ['at', 'Retoma'], ['ex', 'Fuera del texto'], ['0', 'Neutra']] },
+  foricidad: { campo: 'fori', v: [['ad', 'Anticipa'], ['0', 'Neutra'], ['at', 'Retoma'], ['ex', 'Fuera del texto']] },
   relieve: { campo: 'pla', v: [['p', 'Figura'], ['m', 'Plano medio'], ['f', 'Fondo']] },
-  dinamica: { campo: 'din', v: [['est', 'Describe'], ['din', 'Narra'], ['0', 'Neutra']] },
+  dinamica: { campo: 'din', v: [['din', 'Narra'], ['0', 'Neutra'], ['est', 'Describe']] },
   modalidad: { campo: 'mod', v: [['sabe', 'Saber'], ['cree', 'Creer'], ['quiere', 'Querer'], ['puede', 'Poder'], ['debe', 'Deber']] },
   subtexto: { campo: 'sub', v: [['d', 'Dicho'], ['s', 'Sugerido'], ['c', 'Callado']] },
-  figuracion: { campo: 'fig', v: [['l', 'Literal'], ['f', 'Figurada'], ['d', 'Doble']] },
-  escala: { campo: 'esc', v: [['M', 'Grande'], ['m', 'Mínima'], ['0', 'Neutra']] },
-  ambito: { campo: 'amb', v: [['ext', 'Afuera'], ['int', 'Adentro'], ['0', 'Neutra']] },
+  figuracion: { campo: 'fig', v: [['f', 'Figurada'], ['d', 'Doble'], ['l', 'Literal']] },
+  escala: { campo: 'esc', v: [['M', 'Grande'], ['0', 'Neutra'], ['m', 'Mínima']] },
+  ambito: { campo: 'amb', v: [['ext', 'Afuera'], ['0', 'Neutra'], ['int', 'Adentro']] },
   recursos: { campo: 'rec', v: [['met', 'Metáfora'], ['com', 'Comparación'], ['mtn', 'Metonimia'], ['per', 'Personificación'], ['sin', 'Sinestesia'], ['ant', 'Antítesis'], ['hip', 'Hipérbole'], ['eli', 'Elipsis']] },
-  desvio: { campo: 'des', v: [['n', 'Norma'], ['d', 'Desvío'], ['s', 'Singular']] },
+  desvio: { campo: 'des', v: [['s', 'Singular'], ['d', 'Desvío'], ['n', 'Norma']] },
   indeterminacion: { campo: 'ind', v: [['p', 'Precisa'], ['v', 'Vaga'], ['a', 'Ambigua'], ['e', 'Enigma']] },
   sentidos: { campo: 'sen', v: [['vista', 'Vista'], ['oido', 'Oído'], ['tacto', 'Tacto'], ['olfato', 'Olfato'], ['gusto', 'Gusto'], ['mov', 'Movimiento']] },
 };
@@ -99,7 +99,7 @@ export const VOCES = [['yo', 'yo'], ['vos', 'vos, tú'], ['el', 'él, ella'], ['
 export function completar(d) {
   for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp']) d[k] ||= {};
   d.modo ||= 'revisar'; d.autor ||= '';
-  d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.inf ||= []; d.micro ||= [];
+  d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= [];
   return d;
 }
 

@@ -96,7 +96,15 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
 
-**Página.** El poema de arriba hacia abajo, al lado de los carriles o solo; con *Silueta* queda el dibujo. Guarda la sangría.
+**Página.** El poema de arriba hacia abajo, al lado de los carriles o solo. *Silueta* dibuja el contorno en línea, sin tapar el texto: por verso, por estrofa o todo junto. Guarda la sangría.
+
+**Figuras del margen** (en Explorar y en Extensión). El margen derecho dibuja figuras según el largo de los versos. Se eligen los versos tocándolos, seguidos o a distancia, y aparecen uno pegado al otro con el nombre de lo que dibujan. Hay 3 figuras de dos versos, 9 de tres y 27 de cuatro: son todas las posibles; con más versos se combinan. El nombre calculado se puede cambiar por una lectura propia. El menú dice dónde aparece cada una en el poema, y las guardadas quedan en el carril Extensión.
+
+**Glosas.** Encendidas, tocar una palabra o un signo abre una ventanita que dice qué es, cómo se lee y qué se puede elegir. Apagadas, tocar una casilla la marca directamente.
+
+**Mover un carril.** Con mouse o lápiz se arrastra desde cualquier lugar libre; con el dedo hay que apoyarlo un momento, porque deslizarlo enseguida desplaza la mesa. Desde los puntos de la izquierda se levanta sin esperar.
+
+**Orden de los valores.** Los botones de cada carril siguen el orden del dibujo: arriba, medio, abajo.
 
 **Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
 
@@ -107,9 +115,10 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - `mesa.js`: módulo puro con el orden de los carriles y la comparación entre dos que quedan juntos.
 - `trama.js`: módulo puro con la línea de lectura, las cinco operaciones de orquestación, formas, esperas, fluidez, refuerzo y recorrido emocional.
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
+- `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `escala.js`: módulo puro con la escala única de grados.
-- `glosas.js`: las preguntas de cada carril y la glosa de cada valor.
+- `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
 - `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.
 - `perfil.js`: módulo puro con los puntos, tramos y lectura del perfil.
@@ -125,5 +134,6 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 - La franja entre dos carriles compara verso con verso. Lo que pasa dentro de un verso se mira en los carriles, palabra por palabra.
 - La línea de lectura cuenta como vínculo solo una relación marcada. Las operaciones de orquestación son aproximaciones: que una isotopía cambie de verdad el sentido de otra lo decide quien lee.
 - Los nombres de las formas valen para sucesiones breves; en un poema largo conviene mirarlos por estrofa.
+- El largo de un verso se mide con la letra de la página. Con otra tipografía, una figura muy ajustada puede cambiar.
 - La historia se marca por verso, no por palabra.
 - Las relaciones unen palabras sueltas, todavía no grupos de palabras.
