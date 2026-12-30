@@ -6,7 +6,7 @@ import { completar, POR_PALABRA } from '../capas.js';
 test('los cuatro pasos cubren de 0 a 10 y conservan el orden', () => {
   assert.deepEqual(celdas('diez').map(paso), [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3]);
   for (const [m] of MODOS) celdas(m).forEach((g, i) => assert.equal(lugarDe(g, m), i));
-  assert.deepEqual([0, 3, 5, 10].map((g) => decir(g, 'palabras')), ['neutro', 'bajo', 'medio', 'alto']); assert.equal(decir(9, 'tres'), '3');
+  assert.deepEqual([0, 3, 5, 10].map((g) => decir(g, 'palabras')), ['nada', 'bajo', 'medio', 'alto']); assert.equal(decir(9, 'tres'), '3');
 });
 test('escalones: el grado y el nombre no se contradicen', () => {
   const d = completar({ sor: { a: 'i' } });

@@ -3,12 +3,12 @@
 // 0 es una decisión: se escuchó y no hay. Sin marcar (∅) es que falta escuchar. Lo que se cuenta (sílabas, versos) no usa grados.
 import { $t } from './idioma.js';
 
-export const MODOS = [['palabras', $t('neutro, bajo, medio, alto')], ['tres', '0 a 3'], ['diez', '0 a 10']];
-export const PASOS = [$t('neutro'), $t('bajo'), $t('medio'), $t('alto')];
+export const MODOS = [['palabras', $t('nada, bajo, medio, alto')], ['tres', '0 a 3'], ['diez', '0 a 10']];
+export const PASOS = [$t('nada'), $t('bajo'), $t('medio'), $t('alto')];
 /** Grado que se guarda al elegir un paso: el centro de su tramo. */
 const CENTRO = [0, 2, 5, 8];
 
-/** De grado a paso: 0 neutro; 1 a 3 bajo; 4 a 6 medio; 7 a 10 alto. */
+/** De grado a paso: 0 nada (en los carriles con dos lados, neutro); 1 a 3 bajo; 4 a 6 medio; 7 a 10 alto. */
 export const paso = (g) => { const n = Math.round(g); return n <= 0 ? 0 : n <= 3 ? 1 : n <= 6 ? 2 : 3; };
 export const celdas = (modo) => (modo === 'diez' ? Array.from({ length: 11 }, (_, i) => i) : CENTRO);
 /** En qué lugar de celdas(modo) cae un grado. */

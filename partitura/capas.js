@@ -116,7 +116,7 @@ export const FAM_REL = [
 ];
 export const REL_PRINCIPALES = ['causa', 'condicion', 'antes', 'parte', 'semejanza', 'oposicion', 'transforma'];
 
-/** Parámetros de una palabra con valores fijos. El orden es el del dibujo, de arriba hacia abajo, y lo neutro va en el medio; sin marcar no es lo mismo que neutro. */
+/** Parámetros de una palabra con valores fijos. De arriba hacia abajo van de alto a bajo, con lo neutro en el medio: abajo, siempre, lo más bajo; sin marcar no es lo mismo que neutro. */
 export const POR_PALABRA = {
   valencia: { campo: 'val', v: [['+', $t('Positiva')], ['0', $t('Neutra')], ['-', $t('Negativa')]] },
   densidad: { campo: 'den', v: [['a', $t('Abstracta')], ['s', $t('Cargada')], ['c', $t('Concreta')]] },
@@ -126,13 +126,13 @@ export const POR_PALABRA = {
   relieve: { campo: 'pla', v: [['p', $t('Figura')], ['m', $t('Plano medio')], ['f', $t('Fondo')]] },
   dinamica: { campo: 'din', v: [['din', $t('Narra')], ['0', $t('Neutra')], ['est', $t('Describe')]] },
   modalidad: { campo: 'mod', v: [['sabe', $t('Saber')], ['cree', $t('Creer')], ['quiere', $t('Querer')], ['puede', $t('Poder')], ['debe', $t('Deber')]] },
-  subtexto: { campo: 'sub', v: [['d', $t('Dicho')], ['s', $t('Sugerido')], ['c', $t('Callado')]] },
+  subtexto: { campo: 'sub', v: [['c', $t('Callado')], ['s', $t('Sugerido')], ['d', $t('Dicho')]] },
   figuracion: { campo: 'fig', v: [['f', $t('Figurada')], ['d', $t('Doble')], ['l', $t('Literal')]] },
   escala: { campo: 'esc', v: [['M', $t('Grande')], ['0', $t('Neutra')], ['m', $t('Mínima')]] },
   ambito: { campo: 'amb', v: [['ext', $t('Afuera')], ['0', $t('Neutra')], ['int', $t('Adentro')]] },
   recursos: { campo: 'rec', v: [['met', $t('Metáfora')], ['com', $t('Comparación')], ['mtn', $t('Metonimia')], ['per', $t('Personificación')], ['sin', $t('Sinestesia')], ['ant', $t('Antítesis')], ['hip', $t('Hipérbole')], ['eli', $t('Elipsis')]] },
   desvio: { campo: 'des', v: [['s', $t('Singular')], ['d', $t('Desvío')], ['n', $t('Norma')]] },
-  indeterminacion: { campo: 'ind', v: [['p', $t('Precisa')], ['v', $t('Vaga')], ['a', $t('Ambigua')], ['e', $t('Enigma')]] },
+  indeterminacion: { campo: 'ind', v: [['e', $t('Enigma')], ['a', $t('Ambigua')], ['v', $t('Vaga')], ['p', $t('Precisa')]] },
   sentidos: { campo: 'sen', v: [['vista', $t('Vista')], ['oido', $t('Oído')], ['tacto', $t('Tacto')], ['olfato', $t('Olfato')], ['gusto', $t('Gusto')], ['mov', $t('Movimiento')]] },
 };
 /** Parámetros de un verso entero. */
