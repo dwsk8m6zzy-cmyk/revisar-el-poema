@@ -33,6 +33,7 @@ export const FAMILIAS = [
   { k: 'peso', n: $t('Peso'), d: $t('qué lugar ocupa en la mirada'), pares: [
     [['enfoca', $t('Enfoca'), $t('lleva la mirada a un punto'), $t('Un solo botón, rojo.')], ['sostiene', $t('Sostiene'), $t('hace de fondo para que otra cosa se vea'), $t('La mesa, el mantel, lo de siempre.')]],
     [['ancla', $t('Ancla'), $t('da un cuerpo, un lugar, una cosa'), $t('La taza quemaba.')], ['eleva', $t('Eleva'), $t('lleva de la cosa a la idea'), $t('También lo no dicho quemaba.')]],
+    [['satura', $t('Satura'), $t('carga una parte hasta que no cabe más'), $t('Flores en la mesa, en la cama, en los zapatos.')], ['despoja', $t('Despoja'), $t('quita hasta dejar lo justo'), $t('Una mesa.')]],
     [['equilibra', $t('Equilibra'), $t('compensa lo que pesaba de un lado'), $t('Había, también, naranjas.')], ['respira', $t('Da aire'), $t('ofrece un descanso'), $t('Un rato, nada.')]],
   ] },
   { k: 'energia', n: $t('Energía'), d: $t('cómo mueve la fuerza del poema'), pares: [
@@ -49,5 +50,7 @@ export const FAMILIAS = [
 const TODAS = FAMILIAS.flatMap((f) => f.pares.flatMap((par) => par.map((x, i) => ({ k: x[0], n: x[1], d: x[2], ej: x[3], fam: f.k, par: par[1 - i]?.[0] || null }))));
 export const FUNCION = Object.fromEntries(TODAS.map((x) => [x.k, x]));
 export const FUNCIONES = TODAS.map((x) => [x.k, x.n]);
+/** Los pares que se pueden unir con una flecha: lo que hace la parte de donde sale y lo que hace la parte adonde llega. */
+export const PAR_PRINCIPALES = ['prepara', 'anuncia', 'pregunta', 'presenta', 'acumula', 'expande', 'gira', 'repite'];
 /** Las que alcanzan para empezar. */
 export const PRINCIPALES = ['abre', 'prepara', 'avanza', 'acumula', 'contrasta', 'gira', 'culmina', 'completa', 'cierra'];

@@ -27,7 +27,7 @@ const PARTES = {
   f: { n: $t('Volumen'), d: $t('Arriba del verso. Una línea alta pide más volumen; una baja, menos. Si sube o baja, el volumen crece o decrece: así se marca también un comienzo fuerte o suave.') },
   r: { n: $t('Velocidad'), d: $t('Sobre las palabras. Una línea derecha: de corrido. Una línea en ondas: más lento.') },
   e: { n: $t('Énfasis'), d: $t('Subrayá la palabra que más pesa, o rodeala. Una o dos por verso: si todo pesa, nada pesa.') },
-  p: { n: $t('Pausa'), d: $t('Una barra vertical entre dos palabras o al final: pausa breve. Dos barras: pausa larga.') },
+  p: { n: $t('Pausa'), d: $t('Una barra vertical entre dos palabras o al final: pausa breve. Otra barra encima: pausa larga. Una más: vuelve a breve.') },
   t: { n: $t('Tono'), d: $t('Después de la última palabra. Hacia arriba, el tono sube, como en una pregunta; hacia abajo, cierra; derecha, queda en el aire.') },
   s: { n: $t('Sin cortar'), d: $t('Desde el final de un verso hasta el comienzo del próximo: se leen de una vez.') },
 };
@@ -71,7 +71,7 @@ export function crearLectura(caja, A) {
     }
     return out;
   }
-  const alturaVol = (R, n) => R.b0 + R.em * (0.02 - 0.3 * (n - 1)); // bajo, pegado a las letras; alto, lejos
+  const alturaVol = (R, n) => R.b0 - R.em * 0.4 * (n - 1); // bajo, pegado a las letras; alto, lejos
   /** El mapa dibujado sobre el poema. m: el mapa; p: el poema. */
   function trazos(m, p, Rs, todo = true) { // el énfasis ya puesto lo lleva la palabra, para que se corra con ella
     const de = new Map(Rs.flatMap((R) => R.ws.map((z) => [z.w, { R, z }]))), out = [], T = (R, x, y, d, c = '') => out.push(`<path class="${c}" transform="translate(${x} ${y}) scale(${R.em})" d="${d}"/>`);
@@ -92,7 +92,7 @@ export function crearLectura(caja, A) {
 
   // ---------- Mapa ----------
 
-  let trazoM = null, menuM = null, lapiz = false, borrando = false; // trazoM: {id, pts, Rs, recorre}; menuM: palabra con el menú abierto
+  let trazoM = null, menuM = null, lapiz = false, borrando = false, ultLapiz = -1e4; // trazoM: {id, pts, Rs, recorre}; menuM: palabra con el menú abierto
   function verMapeo() {
     parar(); vista = 'mapa'; menuM = null; borrando = false; const p = A.poema();
     caja.className = 'leo mapa'; caja.innerHTML = `<header>${cerrar()}${pasos()}</header><div class="poema">${hojaDe(p)}</div>
@@ -112,25 +112,30 @@ export function crearLectura(caja, A) {
   }
   const lugarM = (e, r) => ({ x: e.clientX - r.left, y: e.clientY - r.top });
   caja.addEventListener('pointerdown', (e) => {
-    if (vista !== 'mapa' || e.button || e.target.closest('.menum')) return; if (menuM) cerrarMenuM(); const p = e.target.closest('.hojal p'); if (!p || trazoM || !e.isPrimary) return;
-    if (e.pointerType === 'pen') lapiz = true; const z = $('.poema'), caja0 = $('.hojal').getBoundingClientRect();
-    trazoM = { id: e.pointerId, caja0, pts: [lugarM(e, caja0)], Rs: renglones(), x0: e.clientX, y0: e.clientY, tope: z.scrollTop, dedo: e.pointerType === 'touch', recorre: lapiz && e.pointerType === 'touch' }; try { z.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ }
+    if (vista !== 'mapa' || e.button || e.target.closest('.menum')) return; const pluma = e.pointerType === 'pen', dedo = e.pointerType === 'touch';
+    if (dedo && lapiz && performance.now() - ultLapiz < 700) return; if (pluma) { lapiz = true; ultLapiz = performance.now(); if (trazoM?.dedo) trazoM = null; } // la palma apoyada no cuenta ni le quita el lugar al lápiz
+    if (menuM) cerrarMenuM(); if (!e.target.closest('.hojal') || trazoM || !e.isPrimary) return;
+    const z = $('.poema'), caja0 = $('.hojal').getBoundingClientRect(), Rs = renglones(), y = e.clientY - caja0.top, em = Rs[0]?.em || 1, lejos = !Rs.some((R) => y > R.y0 - 0.6 * em && y < R.y1 + 0.6 * em);
+    trazoM = { id: e.pointerId, caja0, pts: [lugarM(e, caja0)], Rs, x0: e.clientX, y0: e.clientY, tope: z.scrollTop, dedo, recorre: dedo && (lapiz || lejos) }; try { z.setPointerCapture(e.pointerId); } catch { /* el puntero ya no está */ }
   });
   caja.addEventListener('pointermove', (e) => {
-    const g = trazoM; if (!g || e.pointerId !== g.id) return; const dy = e.clientY - g.y0;
+    if (vista === 'mapa' && e.pointerType === 'pen' && e.buttons) ultLapiz = performance.now(); const g = trazoM; if (!g || e.pointerId !== g.id) return; const dy = e.clientY - g.y0;
     // con el dedo, un movimiento vertical más largo que un renglón recorre el poema; con el lápiz se dibuja y el dedo queda para recorrer
     if (g.recorre || (g.dedo && Math.abs(dy) > g.Rs[0].em * 3.1 && Math.abs(dy) > 3 * Math.abs(e.clientX - g.x0))) { if (!g.recorre) { g.recorre = true; verMapa(); } $('.poema').scrollTop = g.tope - dy; return; }
-    for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) g.pts.push(lugarM(q, g.caja0)); if (Math.hypot(e.clientX - g.x0, dy) < 7 && !g.anda) return; g.anda = true;
-    g.que = reconocer(g.pts, g.Rs); const d = g.que.length ? muestra(g.que, g.Rs) : ''; $('.signos').innerHTML = `<g class="quieto">${trazos(mapa(), A.poema(), g.Rs, false)}</g>${d}<polyline class="mano" points="${g.pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}"/>`;
+    for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) g.pts.push(lugarM(q, g.caja0)); if (Math.hypot(e.clientX - g.x0, dy) < 6 && !g.anda) return; g.anda = true;
+    g.que = reconocer(g.pts, g.Rs, mapa()); const d = g.que.length ? guias(g) + muestra(g.que, g.Rs) : ''; $('.signos').innerHTML = `<g class="quieto">${trazos(mapa(), A.poema(), g.Rs, false)}</g>${d}<polyline class="mano" points="${g.pts.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}"/>`;
     const t = g.que.map(decirMarca).join('. '); if (t !== g.t) { g.t = t; $('#lAyuda').textContent = t || $t('Seguí el trazo…'); }
   });
+  /** Mientras se marca el volumen, las tres alturas del renglón. */
+  const guias = (g) => { const q = g.que.find((x) => x.k === 'f'), R = q && g.Rs.find((r) => r.ws.some((z) => z.w === q.a)); return R ? `<path class="guia" d="${[1, 2, 3].map((n) => `M${R.ws[0].x0} ${alturaVol(R, n)}H${R.ws.at(-1).x1}`).join('')}"/>` : ''; };
   /** La marca ya prolija, mientras se dibuja. */
   const muestra = (q, Rs) => `<g class="nueva">${trazos(q.reduce((m, x) => poner(m, x, A.poema().versos.filter((v) => !v.corte)), vacio()), A.poema(), Rs)}</g>`;
   function soltarM(si, e) {
     const g = trazoM; trazoM = null; if (!g) return; if (g.recorre || !si) return verMapa();
+    g.pts.push(lugarM(e, g.caja0)); if (g.anda || Math.hypot(e.clientX - g.x0, e.clientY - g.y0) >= 6) { g.anda = true; g.que = reconocer(g.pts, g.Rs, mapa()); } // un trazo rápido termina al levantar
     if (!g.anda) { const p = document.elementFromPoint(e.clientX, e.clientY)?.closest('#lectura .lp'); return p ? abrirMenuM(p.dataset.w) : verMapa(); }
     if (!g.que?.length) { verMapa(); return decirMapa($t('No reconocí ese trazo. Probá otra vez o tocá la palabra para elegir de la lista.')); }
-    const vs = A.poema().versos.filter((v) => !v.corte); navigator.vibrate?.(6); cambiarMapa((m) => { for (const q of g.que) poner(m, q, vs); }); decirMapa(`${g.que.map(decirMarca).join('. ')}.`);
+    const vs = A.poema().versos.filter((v) => !v.corte); navigator.vibrate?.(6); cambiarMapa((m) => { for (const q of g.que) poner(m, q, vs); }); decirMapa(`${g.que.map(decirMarca).join('. ')}.${g.que[0].k === 'p' ? ` ${g.que[0].n === 1 ? $t('Otra barra encima la hace larga.') : $t('Una barra más la vuelve breve.')}` : ''}`);
   }
   caja.addEventListener('pointerup', (e) => { if (e.pointerId === trazoM?.id) soltarM(true, e); }); caja.addEventListener('pointercancel', (e) => { if (e.pointerId === trazoM?.id) soltarM(false, e); });
   /** La lista de valores de una palabra y de su verso. */
@@ -149,7 +154,7 @@ export function crearLectura(caja, A) {
   function valorM(k, x) {
     const w = menuM, vs = A.poema().versos.filter((v) => !v.corte), v = vs.find((q) => q.ws.some((y) => y.id === w)), ids = v.ws.map((y) => y.id);
     cambiarMapa((m) => {
-      if (k === 'e') { if (m.e[w]) delete m.e[w]; else m.e[w] = 1; } else if (k === 'p') { if (m.p[w] === +x) delete m.p[w]; else poner(m, { k, w, n: +x, fija: true }, vs); } else if (k === 't') { if (m.t[w] === x) delete m.t[w]; else { m.t[w] = x; if (ids.at(-1) === w) delete m.s[v.id]; } } else if (k === 's') { if (m.s[v.id]) delete m.s[v.id]; else poner(m, { k, v: v.id }, vs); } else {
+      if (k === 'e') { if (m.e[w]) delete m.e[w]; else m.e[w] = 1; } else if (k === 'p') { if (m.p[w] === +x) delete m.p[w]; else poner(m, { k, w, n: +x }, vs); } else if (k === 't') { if (m.t[w] === x) delete m.t[w]; else { m.t[w] = x; if (ids.at(-1) === w) delete m.s[v.id]; } } else if (k === 's') { if (m.s[v.id]) delete m.s[v.id]; else poner(m, { k, v: v.id }, vs); } else {
         const q = queCubre(m[k], v.id, ids, w), [a, b] = q ? [q.a, q.b] : [ids[0], ids.at(-1)], [i, j] = k === 'f' ? x.split(',').map(Number) : [];
         if (q && (k === 'f' ? q.x === i && q.y === j : q.k === x)) m[k] = m[k].filter((z) => z !== q); else poner(m, k === 'f' ? { k, v: v.id, a, b, x: i, y: j } : { k, v: v.id, a, b, d: x }, vs);
       }

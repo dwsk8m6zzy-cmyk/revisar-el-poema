@@ -3,7 +3,7 @@
 import { $t } from './idioma.js';
 import { plena } from './grafo.js';
 
-export const MEDIDAS = [['palabra', $t('Por palabra'), $t('una palabra')], ['grupo', $t('Por grupo'), $t('su grupo')], ['frase', $t('Por frase'), $t('su frase')], ['verso', $t('Por verso'), $t('su verso')], ['estrofa', $t('Por estrofa'), $t('su estrofa')]];
+export const MEDIDAS = [['palabra', $t('Por palabra'), $t('una palabra'), $t('Palabra')], ['grupo', $t('Por grupo'), $t('su grupo'), $t('Grupo')], ['frase', $t('Por frase'), $t('su frase'), $t('Frase')], ['verso', $t('Por verso'), $t('su verso'), $t('Verso')], ['estrofa', $t('Por estrofa'), $t('su estrofa'), $t('Estrofa')]];
 
 /** Grupos de un verso: cada uno junta las palabras de enlace (la, de, a…) con la que tiene peso, y termina antes del enlace siguiente o en una pausa. */
 function grupos(ws, lengua) {
@@ -53,11 +53,15 @@ export function conPeso(ws, versos, lengua) {
   if (ws.length < 2) return ws; const S = new Set(ws), r = versos.flatMap((f) => f.ws.filter((w) => S.has(w.id) && plena(w, lengua)).map((w) => w.id)); return r.length ? r : ws;
 }
 /**
- * Las relaciones que hoy se pueden ver. Cada extremo (a, b) es una palabra; si abarca más, ua o ub guardan la unidad.
+ * Las flechas que hoy se pueden ver (las relaciones, o las de otra lista). Cada extremo (a, b) es una palabra; si abarca más, ua o ub guardan la unidad.
  * Devuelve copias con las palabras de cada extremo (As, Bs) y una palabra viva que lo representa (a, b).
  */
-export function relVivas(d, versos, ids) {
+export function relVivas(d, versos, ids, lista = d.rel) {
   const vivas = new Set(versos.flatMap((f) => f.ws.map((w) => w.id)));
   const lado = (w, u) => { if (!u) return vivas.has(w) ? [w, [w]] : null; const ws = abrirUnidad(u, versos, ids); return ws.length ? [ws.includes(w) ? w : conPeso(ws, versos, d.lengua)[0], ws] : null; };
-  return d.rel.flatMap((r) => { const A = lado(r.a, r.ua), B = lado(r.b, r.ub); return A && B ? [{ ...r, a: A[0], b: B[0], As: A[1], Bs: B[1] }] : []; });
+  return lista.flatMap((r) => { const A = lado(r.a, r.ua), B = lado(r.b, r.ub); return A && B ? [{ ...r, a: A[0], b: B[0], As: A[1], Bs: B[1] }] : []; });
+}
+/** Qué medida tiene hoy una unidad; si varias coinciden (un verso que es también una frase), la que se eligió o la más clara. */
+export function medidaDe(ws, versos, lengua, elegida) {
+  const u = ws.join(), es = (k) => partir(versos, k, lengua).some((g) => g.join() === u); return [elegida, 'palabra', 'verso', 'estrofa', 'grupo', 'frase'].find((k) => k && es(k)) || null;
 }

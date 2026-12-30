@@ -37,7 +37,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Quien lee (lector) | por verso: estado y pensamiento de un lector posible |
 | Certeza y deseo (modalidad) | por palabra: saber, creer, querer, poder, deber |
 | Literal o figurado (figuración) | por palabra: literal, figurada, doble |
-| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Seis familias (recorrido, espera y respuesta, desarrollo, enlace, peso, energía) con 58 funciones de a pares: prepara y completa, expande y concentra… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
+| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Seis familias (recorrido, espera y respuesta, desarrollo, enlace, peso, energía) con 60 funciones de a pares: prepara y completa, expande y concentra… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
 | Lugares fuertes (posiciones prominentes) | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
 | Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
@@ -102,7 +102,9 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Medida de la columna.** Al lado de «Palabras» se elige con qué unidad se mira: palabra, grupo, frase, verso o estrofa. Los dos bordes de la columna también se estiran a mano, palabra por palabra, a través de los versos. Lo que se marca vale para la unidad entera. Una celda ancha tiene una sola marca; si la unidad está mezclada, se ven sus palabras. Está en `unidades.js`.
 
-**Flechas.** En Relaciones, un toque fija el origen y abre el poema completo: se toca la palabra a la que llega la flecha, esté donde esté. También se puede tocar o barrer sobre la fila hasta el destino, hacia adelante o hacia atrás; con mouse, la flecha sigue al puntero. O se traza de una vez, con lápiz, dedo o mouse. Después se elige el nombre entre ocho familias, una de ellas *Personajes y fuerzas* (quien busca, ayudante, oponente, quien da y quien recibe). Cada punta abarca una unidad, y se puede cambiar después: de una palabra a una estrofa, por ejemplo.
+**Flechas.** El mismo gesto en tres carriles: *Relaciones* (de sentido), *Función* (de composición: una parte prepara y otra completa) y *Anticipa y retoma* (una parte remite a otra; hacia adelante anticipa, hacia atrás retoma). Se apoya donde empieza y se suelta donde llega. A lo largo se elige dónde cae; subiendo o bajando la mano, cuánto abarca ahí: palabra, grupo, frase, verso, estrofa. Empieza abarcando lo mismo que la salida, y una escala al lado de la mano lo va diciendo. También se elige en el poema completo, tocando una palabra o deslizando si son varias partes, por ejemplo tres versos. Después se nombra; ahí mismo se cambia cuánto abarca cada punta, sin volver a trazarla, y la flecha recuerda la palabra justa donde cayó.
+
+En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las partes que no tenían función la reciben; las que tenían otra la conservan. Quitar la flecha se lleva solo lo que había puesto. En *Relaciones* hay ocho familias de nombres. Todo está en `doc.rel` (sentido) y `doc.lazos` (`c: 'fun'` o `'fori'`); los documentos anteriores, con un destino por palabra en `foria`, se convierten al abrir.
 
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 
@@ -147,7 +149,7 @@ El poema vertical, para la voz, en tres momentos: *Mi mapa*, *Leer y grabar*, *D
 | arriba del verso | volumen | bajo, medio, alto; crece o decrece (comienzo suave o fuerte) |
 | sobre las palabras | velocidad | línea derecha, de corrido; en ondas, más lento |
 | debajo, o alrededor | énfasis | la palabra que más pesa |
-| cruzando el verso | pausa | una barra, breve; dos, larga |
+| cruzando el verso | pausa | una barra, breve; otra barra encima, larga; una más, vuelve a breve |
 | después de la última palabra | tono final (tonema) | sube, baja, queda en el aire |
 | hasta el verso próximo | sin cortar | encabalgamiento que se lee de una vez |
 

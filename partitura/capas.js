@@ -148,7 +148,10 @@ export const VOCES = [['yo', $t('yo')], ['vos', $t('vos, tú')], ['el', $t('él,
 export function completar(d) {
   d.lengua ||= detectar((d.lineas || []).filter((l) => !l.corte).map((l) => l.va[l.act].map((w) => (w.pre || '') + w.t).join(' ')).join('\n')) || LENGUA; // la del poema, no la de la pantalla
   for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp']) d[k] ||= {};
-  d.modo ||= 'revisar'; d.lec = { p: {}, t: {}, e: {}, s: {}, f: [], r: [], ...d.lec }; // mapa de lectura d.autor ||= '';
+  d.modo ||= 'revisar'; d.autor ||= '';
+  d.lec = { p: {}, t: {}, e: {}, s: {}, f: [], r: [], ...d.lec }; // mapa de lectura
+  d.lazos ||= []; // flechas de composición (c: 'fun') y de lo que anticipa o retoma (c: 'fori'); antes, una sola por palabra, en foria
+  for (const [a, b] of Object.entries(d.foria)) if (['ad', 'at'].includes(d.fori[a])) { d.lazos.push({ id: `f${a}`, c: 'fori', a, b, ...(d.esp[a] ? { esp: d.esp[a] } : {}) }); delete d.foria[a]; delete d.esp[a]; }
   d.isos ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.inf ||= []; d.micro ||= []; d.figs ||= [];
   return d;
 }

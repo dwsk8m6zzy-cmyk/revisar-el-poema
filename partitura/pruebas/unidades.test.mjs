@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FAMILIAS, FUNCION, FUNCIONES, PRINCIPALES } from '../funciones.js';
-import { partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas } from '../unidades.js';
+import { partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, medidaDe, relVivas } from '../unidades.js';
 import { TIPOS, FAM_REL, REL_PRINCIPALES, completar } from '../capas.js';
 import { palabras } from '../motor.js';
 
@@ -38,4 +38,13 @@ test('una relación entre versos sigue viva aunque cambie la palabra que la repr
   const d = completar({ lengua: 'es', lineas: [], rel: [{ id: 'r', a: 'p1', b: 'p9', ua: { v: ['a'] }, tipo: 'causa' }, { id: 's', a: 'p1', b: 'p2', tipo: 'causa' }] }); assert.deepEqual(d.funs, []);
   assert.equal(relVivas(d, vs, ids).length, 2); const otro = [V('El viento abre la puerta', 0), vs[1], vs[2]], r = relVivas(d, otro, ids);
   assert.equal(r.length, 1); assert.equal(r[0].As.length, 5); assert.ok(r[0].As.includes(r[0].a)); assert.deepEqual(r[0].Bs, ['p9']);
+});
+test('un documento anterior convierte sus destinos en flechas, una sola vez', () => {
+  const d = completar({ lineas: [], fori: { a: 'ad', b: 'at', c: '0' }, foria: { a: 'x', b: 'y', c: 'z' }, esp: { a: 'c' } });
+  assert.deepEqual(d.lazos, [{ id: 'fa', c: 'fori', a: 'a', b: 'x', esp: 'c' }, { id: 'fb', c: 'fori', a: 'b', b: 'y' }]); assert.deepEqual(d.foria, { c: 'z' });
+  assert.equal(completar(d).lazos.length, 2); assert.equal(completar({ lineas: [] }).autor, '');
+});
+test('la medida de una unidad: si coinciden varias, la elegida', () => {
+  const vs = [{ estrofa: 0, ws: ['El', 'mar', 'canta.'].map((t, i) => ({ id: `a${i}`, t: t.replace('.', ''), post: /\./.test(t) ? '.' : '' })) }, { estrofa: 0, ws: [{ id: 'b0', t: 'Llueve', post: '.' }] }], v = ['a0', 'a1', 'a2'];
+  assert.equal(medidaDe(v, vs, 'es'), 'verso'); assert.equal(medidaDe(v, vs, 'es', 'frase'), 'frase'); assert.equal(medidaDe(['a1', 'a2'], vs, 'es', 'verso') === 'verso', false); assert.equal(medidaDe([...v, 'b0'], vs, 'es'), 'estrofa'); assert.equal(medidaDe(['a2', 'b0'], vs, 'es'), null);
 });

@@ -19,7 +19,10 @@ test('arriba del verso, el volumen: la altura dice cuánto', () => {
 test('una línea que pasa el final dice también el tono', () => assert.deepEqual(que([2, 22], [268, 22], [300, 8]).map((q) => [q.k, q.d ?? q.y]), [['f', 2], ['t', 'sube']]));
 test('una barra es una pausa, donde esté más cerca', () => {
   assert.deepEqual(que([66, 26], [64, 62]), [{ k: 'p', w: '00', n: 1 }]); assert.deepEqual(que([275, 84], [276, 118]), [{ k: 'p', w: '13', n: 1 }]);
-  assert.deepEqual(que([134, 28], [135, 60], [141, 29]), [{ k: 'p', w: '01', n: 2 }]);
+  assert.deepEqual(que([134, 28], [135, 60], [141, 29]), [{ k: 'p', w: '01', n: 1 }]); // un solo trazo es una sola barra, aunque tiemble o vuelva
+  assert.deepEqual(que([150, 28], [124, 60]), [{ k: 'p', w: '01', n: 1 }]); // inclinada
+  const tiembla = Array.from({ length: 90 }, (_, i) => ({ x: 134 + azar() * 2, y: 28 + i * 0.36 + azar() * 2 })); assert.deepEqual(reconocer(tiembla, R), [{ k: 'p', w: '01', n: 1 }]);
+  const m = vacio(), barra = (x) => { const q = reconocer(T([x, 28], [x, 60]), R, m); q.forEach((z) => poner(m, z, vs)); return m.p['01']; }; assert.deepEqual([barra(134), barra(143), barra(130)], [1, 2, 1]);
 });
 test('después de la última palabra, el tono', () => { assert.equal(que([262, 48], [290, 30])[0].d, 'sube'); assert.equal(que([262, 38], [290, 54])[0].d, 'baja'); assert.deepEqual(que([262, 44], [292, 45]), [{ k: 't', w: '03', d: 'queda' }]); });
 test('sobre las palabras, la velocidad; debajo o alrededor, el énfasis', () => {
@@ -30,10 +33,9 @@ test('sobre las palabras, la velocidad; debajo o alrededor, el énfasis', () => 
 test('del final de un verso al comienzo del otro: sin cortar', () => assert.deepEqual(que([266, 46], [285, 66], [180, 84], [10, 102]), [{ k: 's', v: 'v0' }]));
 test('un toque no es una marca', () => assert.deepEqual(que([60, 40], [62, 41]), []));
 
-test('un trazo nuevo recorta al anterior, y dos barras hacen una larga', () => {
+test('un trazo nuevo recorta al anterior, y una pausa al final quita el «sin cortar»', () => {
   const m = vacio(); assert.equal(hayMapa(m), false); poner(m, { k: 'f', v: 'v0', a: '00', b: '03', x: 1, y: 3 }, vs); poner(m, { k: 'f', v: 'v0', a: '01', b: '02', x: 2, y: 2 }, vs);
   assert.deepEqual(m.f.map((q) => [q.a, q.b, q.x, q.y]), [['00', '00', 1, 3], ['03', '03', 3, 3], ['01', '02', 2, 2]]); assert.equal(queCubre(m.f, 'v0', ['00', '01', '02', '03'], '02').x, 2);
-  poner(m, { k: 'p', w: '01', n: 1 }, vs); poner(m, { k: 'p', w: '01', n: 1 }, vs); assert.equal(m.p['01'], 2);
   poner(m, { k: 'p', w: '03', n: 1 }, vs); poner(m, { k: 's', v: 'v0' }, vs); assert.equal(m.p['03'], undefined); poner(m, { k: 'p', w: '03', n: 1 }, vs); assert.equal(m.s.v0, undefined);
 });
 test('la puntuación da un punto de partida', () => {

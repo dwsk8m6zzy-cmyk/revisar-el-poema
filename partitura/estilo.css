@@ -76,7 +76,7 @@ input[type=range] { accent-color: var(--boton); height: 40px } .pulso input { wi
 .cas.valencia[data-v="+"] { color: var(--metrica) } .cas.valencia[data-v="-"] { color: var(--energia) } .cas.valencia[data-v="0"] { color: var(--mute) }
 .cas.sentidos span { margin-inline: 2px; border-radius: 5px; background: color-mix(in srgb, var(--sintaxis) 26%, var(--carril)) }
 .mas { border: 0 } .mas .cab { background: none; border: 0 } .mas button { min-height: 36px; padding: 0 12px; font-size: 14px }
-.enlazando .verso { outline: 2px dashed var(--rela); outline-offset: 2px } .sinpanel #panel { display: none }
+.sinpanel #panel { display: none }
 .rot { min-width: 84px } .verso-t { margin: 0 0 8px }
 #listaP { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 20px; margin-bottom: 12px }
 fieldset { border: 0; margin: 0; padding: 0 } legend { padding: 0; font-size: 14px; color: var(--mute) }
@@ -360,9 +360,9 @@ dialog .cabeza { box-shadow: 0 -22px 0 var(--paper) } dialog .cabeza h2 { flex: 
 .fam mark { background: var(--sello); color: #1d1d1f; padding: 1px 7px; border-radius: 6px } .pares { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px 0 10px }
 :is(#panel, #ficha) .pares button { min-height: 52px; padding: 6px 9px; text-align: left; line-height: 1.2 } .pares b { display: block; font-weight: 500; font-size: 15px } .pares small { font-size: 13px; color: var(--mute) } .pares [aria-pressed=true] small { color: inherit }
 .elige { margin-bottom: 10px } #ficha .elige button { color: var(--ink) } #ficha .elige [aria-pressed=true], #ficha .usadas [aria-pressed=true] { color: var(--bg) } #ficha .usadas button:not([aria-pressed=true]) { color: var(--ink) } #ficha em { font: 17px/1.3 var(--serif) }
-.relaciones > .carril { cursor: crosshair } .uni { position: absolute; height: 26px; border-radius: 6px; background: light-dark(#0000000a, #ffffff10); font: 15px/26px var(--serif); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none } .uni.sel { box-shadow: inset 0 0 0 1px var(--mute) }
-.trazo { position: absolute; inset: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke: var(--rela); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round } .trazo circle { fill: var(--rela) } .banda { border: 0; background: color-mix(in srgb, var(--rela) 16%, transparent) } .trazando .columna:not(.banda) { opacity: 0 } .trazando .relaciones .rel { opacity: .35 }
-.mezcla > :not(.previa) { visibility: hidden } .punta { max-width: 9.5em }
+:is(.relaciones, .foricidad) > .carril, .estructura .bloque { cursor: crosshair } .uni { position: absolute; height: 26px; border-radius: 6px; background: light-dark(#0000000a, #ffffff10); font: 15px/26px var(--serif); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none } .uni.sel { box-shadow: inset 0 0 0 1px var(--mute) }
+.trazo { position: absolute; inset: 0; z-index: 3; overflow: visible; pointer-events: none; fill: none; stroke: var(--rela); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round } .trazo circle { fill: var(--rela) } .banda { border: 0; background: color-mix(in srgb, var(--rela) 16%, transparent) } .trazando .columna:not(.banda) { opacity: 0 } .trazando .rel { opacity: .35 }
+.mezcla > :not(.previa) { visibility: hidden }
 /* encabezado: el modo y el botón de avances, cada uno en su renglón y con aire entre los dos */
 .marca { display: grid; gap: 7px } .marca > div { gap: 8px } #barra #modo { min-height: 30px; padding: 0 6px 0 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); font-size: 14px } .tit { align-items: center }
 .bloque.estructura { overflow: clip } .bloque.estructura > span { position: sticky; left: calc(var(--cab) + 8px) }
@@ -383,3 +383,12 @@ dialog .cabeza { box-shadow: 0 -22px 0 var(--paper) } dialog .cabeza h2 { flex: 
 @media (max-width: 760px) { .leo .hojal p { padding: 0 .5em 0 calc(1.3em + var(--sang, 0em)) } .leo h2, .leo .hojal .autor { padding-left: .4em } }
 #lectura.leo .poema { grid-template-columns: minmax(0, 1fr) } #lectura .lp.enf::before { content: ''; position: absolute; left: .1em; right: .1em; bottom: .02em; height: .11em; border-radius: 1em; background: currentColor }
 .mapa footer #lAyuda { min-height: 2.8em } @media (max-width: 760px) { .mapa footer #lAyuda { min-height: 4.2em } }
+
+/* las flechas de función y las de lo que anticipa o retoma; cuánto abarca cada punta */
+.rel.lazo { color: var(--fori); cursor: pointer } .estructura .rel.lazo { color: var(--e, var(--mute)) } .foricidad .trazo { stroke: var(--fori) } .foricidad .trazo circle { fill: var(--fori) } .estructura .trazo { stroke: var(--historia) } .estructura .trazo circle { fill: var(--historia) }
+.rel.lazo span { padding: 0 3px; border-radius: 4px; background: var(--carril) } #globo.mide { min-width: 150px; max-width: 250px } #globo.mide b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #globo.mide li.lleno::before { background: var(--rela) }
+.alcance { margin: 0 0 12px } #ficha .alcance p, .alcance p { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 14px; color: var(--mute) } .alcance b { font: 18px/1.2 var(--serif); color: var(--ink) } .alcance p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.alcance > div { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 430px; border: 1px solid var(--rule); border-radius: 9px; overflow: hidden } :is(#panel, #ficha) .alcance > div button { min-height: 38px; padding: 0 2px; border: 0; border-radius: 0; font-size: 14px; color: var(--ink) } .alcance > div button + button { border-left: 1px solid var(--rule) !important } :is(#panel, #ficha) .alcance [aria-pressed=true] { color: var(--bg) } :is(#panel, #ficha) .alcance .otra { flex: none; min-height: 34px; padding: 0 10px; font-size: 14px; color: var(--ink) }
+div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none } #ficha div.enpoema button.va { background: color-mix(in srgb, var(--rela) 34%, transparent) }
+
+.signos .guia { fill: none; stroke: var(--fori); stroke-width: 1; stroke-dasharray: 2 5; opacity: .7 } .mapa .hojal { touch-action: none }

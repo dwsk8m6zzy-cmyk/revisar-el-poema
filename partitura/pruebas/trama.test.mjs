@@ -57,7 +57,7 @@ test('formas por estrofa y carriles gemelos', () => {
 test('esperas: se cumplen, se desvían, quedan abiertas y se contienen', () => {
   const { c, w } = poema(['uno dos tres cuatro', 'cinco seis siete']), d = c.doc;
   d.fori = { [w('uno')]: 'ad', [w('dos')]: 'ad', [w('cinco')]: 'ad', [w('siete')]: 'at' };
-  d.foria = { [w('uno')]: w('cuatro'), [w('dos')]: w('tres') }; d.esp = { [w('uno')]: 'c', [w('dos')]: 'd' };
+  d.lazos = [{ id: 1, c: 'fori', a: w('uno'), b: w('cuatro'), esp: 'c' }, { id: 2, c: 'fori', a: w('dos'), b: w('tres'), esp: 'd' }];
   const e = esperas(c);
   assert.deepEqual(e.lista.map((q) => q.estado), ['cumplida', 'desviada', 'abierta']);
   assert.deepEqual([e.anidadas, e.paralelas, e.consecutivas], [1, 0, 2]); assert.deepEqual(e.viudas, [w('siete')]);

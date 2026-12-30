@@ -8,6 +8,7 @@ import { acentosDe } from './motor.js';
 import { enRecta, gradoPuesto, paso } from './escala.js';
 import { plenaEn, raizEn } from './ingles.js';
 import { nexo, tonemas } from './forma.js';
+import { FUNCION } from './funciones.js';
 
 const plano = (t) => t.toLowerCase().normalize('NFD').replace(/(?!\u0303)[\u0300-\u036f]/g, '').normalize('NFC').replace(/[^a-zñ0-9]/g, '');
 /** Raíz aproximada, para reconocer «casa» y «casas», «sola» y «solos». */
@@ -37,12 +38,13 @@ export function repeticiones(versos) {
 
 // ---------- vínculos ----------
 
-export const CLASES = { relaciones: $t('Relaciones'), foricidad: $t('Anticipa y retoma'), isos: $t('Campos de sentido'), repeticion: $t('Repetición'), rima: $t('Rima'), eco: $t('Ecos') };
+export const CLASES = { relaciones: $t('Relaciones'), funcion: $t('Función'), foricidad: $t('Anticipa y retoma'), isos: $t('Campos de sentido'), repeticion: $t('Repetición'), rima: $t('Rima'), eco: $t('Ecos') };
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
   for (const r of c.rel || c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
-  for (const [a, b] of Object.entries(c.doc.foria)) if (vivas.has(a) && vivas.has(b) && ['ad', 'at'].includes(c.doc.fori[a])) out.push({ tipo: 'foricidad', nombre: c.doc.fori[a] === 'ad' ? $t('anticipa') : $t('retoma'), id: 'fori' + a, ws: [a, b] });
+  const orden = [...vivas];
+  for (const q of c.laz || c.doc.lazos) if (vivas.has(q.a) && vivas.has(q.b)) out.push(q.c === 'fori' ? { tipo: 'foricidad', nombre: orden.indexOf(q.b) > orden.indexOf(q.a) ? $t('anticipa') : $t('retoma'), id: q.id, ws: [q.a, q.b] } : { tipo: 'funcion', nombre: FUNCION[q.tipo]?.n.toLowerCase() || $t('sin nombrar'), id: q.id, ws: [q.a, q.b] });
   for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
   repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: $t`${$t(r.clase)} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
   const rg = new Map();

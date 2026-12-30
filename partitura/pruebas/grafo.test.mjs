@@ -71,9 +71,9 @@ test('en los carriles de elementos solo cuenta lo que aparece; en los de palabra
 
 test('foricidad y relevancia: vínculo, filtro y cambio', () => {
   const c = poema([['Cuando amanece', 'canta el gallo', 'nada pasa']]);
-  c.doc.fori[c.id('Cuando')] = 'ad'; c.doc.foria[c.id('Cuando')] = c.id('canta');
+  c.doc.fori[c.id('Cuando')] = 'ad'; c.doc.lazos = [{ id: 1, c: 'fori', a: c.id('Cuando'), b: c.id('canta') }, { id: 2, c: 'fun', tipo: 'prepara', a: c.id('gallo'), b: c.id('pasa') }];
   c.doc.imp = { [c.id('canta')]: 9, [c.id('gallo')]: 6, [c.id('nada')]: 2, [c.id('amanece')]: 7 };
-  assert.deepEqual(vinculos(c).find((v) => v.tipo === 'foricidad').nombre, 'anticipa');
+  assert.deepEqual(vinculos(c).find((v) => v.tipo === 'foricidad').nombre, 'anticipa'); assert.equal(vinculos(c).find((v) => v.tipo === 'funcion').nombre, 'prepara');
   assert.equal(c.leer(filtrar(c, 'todo', 'imp:alta')), 'amanece canta');
   assert.equal(c.leer(filtrar(c, 'primera', 'fori:ad')), 'Cuando');
   assert.deepEqual(cambios(estados(c, ['relevancia'])).relevancia, [null, 0, 1]);

@@ -142,18 +142,17 @@ const nivelado = (ls) => { const v = [...new Set(ls)]; return ls.map((x) => Stri
 // ---------- esperas ----------
 
 /**
- * Cada palabra que anticipa abre una espera; el destino la cierra, y ahí se cumple (c) o se desvía (d).
+ * Cada flecha hacia adelante es una espera; el destino la cierra, y ahí se cumple (c) o se desvía (d). Una palabra que anticipa sin flecha queda abierta.
  * Dos esperas pueden ir una tras otra, solaparse o contenerse. → { lista: [{ w, z, estado, versos }], consecutivas, paralelas, anidadas, viudas }
  */
 export function esperas(c) {
   const ps = palabrasDe(c), pos = new Map(ps.map((p, i) => [p.w, i])), d = c.doc;
-  const lista = ps.filter((p) => d.fori[p.w] === 'ad').map((p) => {
-    const z = pos.has(d.foria[p.w]) ? d.foria[p.w] : null, k = d.esp?.[p.w];
-    return { w: p.w, z, estado: !z ? 'abierta' : k === 'c' ? 'cumplida' : k === 'd' ? 'desviada' : 'llega', versos: z ? ps[pos.get(z)].n - p.n : null, i: pos.get(p.w), j: z ? pos.get(z) : Infinity };
-  });
+  const lz = (c.laz || d.lazos).filter((q) => q.c === 'fori' && pos.has(q.a) && pos.has(q.b)), va = lz.filter((q) => pos.get(q.b) > pos.get(q.a)), con = (xs) => new Set(xs.map((q) => q.a)), van = con(va), vuelven = con(lz.filter((q) => !va.includes(q)));
+  const una = (w, z, k, id) => ({ id, w, z, estado: !z ? 'abierta' : k === 'c' ? 'cumplida' : k === 'd' ? 'desviada' : 'llega', versos: z ? ps[pos.get(z)].n - ps[pos.get(w)].n : null, i: pos.get(w), j: z ? pos.get(z) : Infinity });
+  const lista = [...va.map((q) => una(q.a, q.b, q.esp, q.id)), ...ps.filter((p) => d.fori[p.w] === 'ad' && !van.has(p.w)).map((p) => una(p.w, null))].sort((a, b) => a.i - b.i);
   const n = { consecutivas: 0, paralelas: 0, anidadas: 0 };
   lista.forEach((a, k) => lista.slice(k + 1).forEach((b) => { n[b.i >= a.j ? 'consecutivas' : b.j < a.j ? 'anidadas' : 'paralelas']++; }));
-  return { lista, ...n, viudas: ps.filter((p) => d.fori[p.w] === 'at' && !pos.has(d.foria[p.w])).map((p) => p.w) };
+  return { lista, ...n, viudas: ps.filter((p) => d.fori[p.w] === 'at' && !vuelven.has(p.w)).map((p) => p.w) };
 }
 
 // ---------- fluidez ----------
