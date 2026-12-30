@@ -106,6 +106,8 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Borrador.** Tocar un verso lo abre para escribir ahí mismo (Enter, o tocar afuera, lo deja listo y cierra el recuadro; *Partir el verso acá* o Mayúsculas+Enter lo corta donde está el cursor; Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número se levanta el verso entero. Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez.
 
+**Avances.** Fotos del poema a medida que se compone. El botón al lado del título (y el del borrador) dice en cuál se está y si ya cambió; abre la lista para guardar uno nuevo, ponerle nombre, volver a cualquiera o al original. Un avance trae todo: texto, título y marcas. El original trae solo el texto del comienzo y conserva las marcas de ahora. Volver se puede deshacer, y deshacer nunca borra un avance. Si se cambia de poema, el anterior queda en el cuaderno con los suyos.
+
 **Escuchar el ritmo.** Está en el panel del carril Sonido, con el pulso.
 
 **Recorrer la mesa.** De a un eje por vez, vertical u horizontal, según cómo empieza el movimiento. Nunca en diagonal.
@@ -120,6 +122,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 - `idioma.js`: idioma de la pantalla. Los textos se escriben en español en su lugar, dentro de `$t`; `en.js` tiene su versión en inglés. Un texto nuevo sin versión se ve en español.
 - `renglones.js`: módulo puro con las operaciones del borrador (mover, partir, unir, reconocer un verso que cambió); `borrador.js`, sus gestos en pantalla.
+- `avances.js`: módulo puro con los avances guardados. Se guardan en el navegador, aparte del poema (`partitura-avances-1`).
 - `ingles.js`: módulo puro con la prosodia del inglés; `voces-en.js`, sus datos de pronunciación (derivados del CMU Pronouncing Dictionary), que se cargan solo si hay un poema en inglés.
 
 - `motor.js`: módulo puro (sin DOM) con el análisis del verso. Pruebas: `npm test` dentro de esta carpeta.

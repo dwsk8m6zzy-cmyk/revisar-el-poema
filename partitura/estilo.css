@@ -272,7 +272,7 @@ dialog label select { min-height: 40px; border: 1px solid var(--rule); border-ra
 /* borrador: se escribe y se mueve */
 .datos { display: grid; grid-template-columns: 1fr 1fr 190px; gap: 12px } #dlg .datos select { height: 46px }
 #dlg { width: min(780px, calc(100vw - 24px)); position: fixed; overflow: auto } #dlg [hidden] { display: none !important }
-.borr .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px } #dMandos { margin-left: auto; display: flex; gap: 6px } #dMandos button:has(svg) { width: 40px; padding: 0 }
+.borr .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px } #dMandos { margin-left: auto; display: flex; gap: 6px } #dAtras, #dAdelante { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px }
 #dHoja { position: relative; height: min(46vh, 460px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; border: 1px solid var(--rule); border-radius: 9px; background: var(--bg); padding: 8px 10px 10px 0; margin-bottom: 10px; font: 21px/1.5 var(--serif); cursor: text }
 .rg { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline } .rg.corte { min-height: 26px }
 .rg .nr { min-height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; font: 13px/1 var(--sans); color: var(--mute); cursor: grab; touch-action: pan-y } .rg .nr:hover { background: light-dark(#0000000d, #ffffff14); color: var(--ink) }
@@ -283,8 +283,18 @@ dialog label select { min-height: 40px; border: 1px solid var(--rule); border-ra
 .cae { position: absolute; z-index: 2; border-radius: 2px; background: var(--metrica); pointer-events: none; transition: left .12s, top .12s }
 .enmano { position: fixed; left: 0; top: 0; z-index: 30; max-width: min(620px, calc(100vw - 12px)); box-sizing: border-box; padding: 4px 12px; border-radius: 9px; background: var(--sello); color: #1d1d1f; font: 21px/1.4 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 4px #0002, 0 14px 30px #0005; pointer-events: none; animation: enmano .18s ease-out } @keyframes enmano { from { scale: .94; box-shadow: 0 0 0 #0000 } }
 @media (max-width: 760px) { /* en el teléfono, primero el poema; los datos, debajo */
-  #dlg { padding: 14px; width: calc(100vw - 16px); max-height: calc(100dvh - 16px) } #fdlg { display: flex; flex-direction: column } #fdlg > * { order: 3 } #fdlg > h2 { order: 0 } #fdlg > .borr { order: 1 } #fdlg > .grupo { order: 2; margin-bottom: 14px; flex-wrap: wrap }
+  #dlg { padding: 14px; width: calc(100vw - 16px); max-height: calc(100dvh - 16px) } #fdlg { display: flex; flex-direction: column } #fdlg > * { order: 3 } #fdlg > .cabeza { order: 0 } #fdlg > .borr { order: 1 } #fdlg > .grupo { order: 2; margin-bottom: 14px; flex-wrap: wrap }
   #dHoja { height: 46vh; font-size: 19px } .borr .fila > button { padding: 0 10px; font-size: 15px } .datos { grid-template-columns: 1fr 1fr; gap: 0 12px } .datos label:last-child { grid-column: 1 / -1 } #fdlg .modos { gap: 0 20px }
 }
 @media (prefers-reduced-motion: reduce) { .enmano { animation: none } .cae { transition: none } }
 #dHoja:focus { outline: none }
+
+/* avances */
+.tit { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px } #barra #avance, #dAvances { display: inline-flex; align-items: center; gap: 2px; width: auto; min-height: 30px; padding: 0 4px 0 10px; font-size: 14px; color: var(--mute); max-width: 100% } #avance span, #dAvances span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #avance svg, #dAvances svg { width: 18px; height: 18px; flex: none } #avance i, #dAvances i { font-style: normal; color: var(--ink) }
+.cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px } .cabeza h2 { margin: 0 auto 0 0 } #dAvances { min-height: 40px }
+#avances { position: fixed; z-index: 25; width: min(380px, calc(100vw - 16px)); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 14px 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 6px #0002, 0 16px 40px #0004; font-size: 15px } #avances[hidden] { display: none }
+#avances header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 10px 0 6px; background: var(--paper) } #avances header b { font-weight: 500; font-size: 17px } #avances header button { width: 40px; padding: 0; border: 0; background: none } #avances > .fuerte { width: 100% }
+#avances ul { list-style: none; margin: 10px 0 0; padding: 0 } #avances li { padding: 8px 0 8px 12px; border-top: 1px solid var(--rule); border-left: 3px solid transparent } #avances li.aca { border-left-color: var(--sello) } #avances .va { width: 100%; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 500 } #avances .va small { font-size: 13px; font-weight: 400; color: var(--mute) }
+#avances .bajo { font-size: 13px; line-height: 1.35; color: var(--mute) } #avances .bajo em { display: block; font: 16px/1.35 var(--serif); color: var(--ink) } #avances .ops { display: flex; gap: 14px } #avances .ops button { min-height: 36px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px }
+#nomAv { width: 100%; box-sizing: border-box; min-height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); padding: 0 10px; font: 16px var(--sans) }
+@media (max-width: 760px) { #dAtras span, #dAdelante span { display: none } #dAtras, #dAdelante { width: 40px; padding: 0; justify-content: center } }

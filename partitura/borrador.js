@@ -18,7 +18,8 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   const fila = (i) => caja.querySelector(`.rg[data-i="${i}"]`), pals = (i) => [...(fila(i)?.querySelectorAll('.pb') || [])];
   const dentro = (i, j) => sel && sel.i === i && j >= sel.de && j <= sel.a;
 
-  const avisa = () => alCambiar({ atras: atras.length, adelante: adelante.length, sel, escribe: ed != null });
+  const tecleado = () => { const t = campo(); return !!t && ed != null && t.value !== (rs[ed].corte ? '' : texto(rs[ed].ws)); };
+  const avisa = () => alCambiar({ atras: atras.length || tecleado(), adelante: adelante.length, sel, escribe: ed != null });
   const piezas = (r, i) => (r.corte ? '' : r.ws.map((w, j) => `<span class="pb${dentro(i, j) ? ' el' : ''}${dentro(i, j) && !dentro(i, j - 1) ? ' ini' : ''}${dentro(i, j) && !dentro(i, j + 1) ? ' fin' : ''}" data-j="${j}" data-id="${w.id}">${esc(junto(w))}</span>`).join(' ') || '<i class="vacio"></i>');
   function dibujar(volar) {
     const antes = volar && !quieto.matches ? new Map([...caja.querySelectorAll('[data-id]')].map((e) => [e.dataset.id, e.getBoundingClientRect()])) : null, y = caja.scrollTop;
@@ -32,7 +33,9 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     if (antes) for (const e of caja.querySelectorAll('[data-id]')) { const a = antes.get(e.dataset.id), b = e.getBoundingClientRect(); if (a && (Math.abs(a.left - b.left) > 1 || Math.abs(a.top - b.top) > 1)) e.animate({ translate: [`${a.left - b.left}px ${a.top - b.top}px`, '0 0'] }, { duration: 260, easing: CURVA }); }
     avisa();
   }
-  function cambiar(n, volar) { if (n === rs) return dibujar(); atras.push(rs); if (atras.length > 200) atras.shift(); adelante = []; rs = n; sel = null; dibujar(volar); }
+  /** Cada estado recuerda de qué avance viene (foto), también al deshacer. */
+  const pasar = (n) => { n.foto ??= rs.foto; atras.push(rs); if (atras.length > 200) atras.shift(); adelante = []; rs = n; };
+  function cambiar(n, volar) { if (n === rs) return dibujar(); pasar(n); sel = null; dibujar(volar); }
 
   // ---------- escribir ----------
   const campo = () => caja.querySelector('.ed');
@@ -44,7 +47,7 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   /** Pasa al poema lo que se estaba escribiendo. */
   function guardar() {
     const t = campo(), i = ed; ed = null; if (!t || i == null) return;
-    if (rs[i].corte ? t.value.trim() : t.value !== texto(rs[i].ws)) { atras.push(rs); adelante = []; rs = escribir(rs.map((r, x) => (x === i ? { ...r, corte: undefined, ws: r.ws || [] } : r)), i, t.value); }
+    if (rs[i].corte ? t.value.trim() : t.value !== texto(rs[i].ws)) pasar(escribir(rs.map((r, x) => (x === i ? { ...r, corte: undefined, ws: r.ws || [] } : r)), i, t.value));
   }
   /** Cierra el renglón que se escribía sin rehacer los demás: si desaparece lo que el dedo está tocando, el navegador da el gesto por terminado. */
   function cerrar() {
@@ -156,13 +159,15 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   caja.addEventListener('keydown', tecla); caja.addEventListener('paste', pegar);
   // Tocar fuera del recuadro, o guardar el teclado, también deja el verso listo.
   caja.addEventListener('focusout', (e) => { const t = e.target; if (t.classList?.contains('ed')) setTimeout(() => { if (campo() === t && document.activeElement !== t) cerrar(); }); });
-  caja.addEventListener('input', (e) => { if (e.target.classList.contains('ed')) crecer(e.target); });
+  caja.addEventListener('input', (e) => { if (e.target.classList.contains('ed')) { crecer(e.target); avisa(); } });
 
   const volver = (de, a) => { guardar(); if (!de.length) return dibujar(); a.push(rs); rs = de.pop(); sel = null; dibujar(true); };
   return {
     abrir(n) { rs = n; sel = null; ed = null; atras = []; adelante = []; dibujar(); caja.scrollTop = 0; },
-    poner(n) { ed = null; cambiar(n); },
-    leer() { guardar(); dibujar(); return limpiar(rs); },
+    poner(n, foto) { guardar(); if (foto) n.foto = foto; cambiar(n, true); },
+    /** Lo mismo que hay, ya guardado: no suma un paso para deshacer. */
+    fijar(n, foto) { n.foto = foto; rs = n; dibujar(); },
+    leer() { guardar(); dibujar(); const n = limpiar(rs); n.foto = rs.foto; return n; },
     crudo: () => rs, deshacer: () => volver(atras, adelante), rehacer: () => volver(adelante, atras),
     cortar,
     quitar() { if (!sel) return; const { i, de, a } = sel; cambiar(rs.map((r, x) => (x === i ? { ...r, ws: r.ws.filter((_, j) => j < de || j > a) } : r)).filter((r, x) => x !== i || r.ws.length), true); },

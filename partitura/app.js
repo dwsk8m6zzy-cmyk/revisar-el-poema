@@ -8,6 +8,7 @@ import { puntos, tramos, lectura, deAltura, plano, ZONAS } from './perfil.js';
 import { IMPLICITO, CLASES_PRE, NOMBRE_PRE, conSigno, inductores, tresTextos } from './implicito.js';
 import { crearBorrador } from './borrador.js';
 import { deLineas, deTexto, aLineas, comoTexto as textoDe } from './renglones.js';
+import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
 import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
@@ -175,12 +176,23 @@ const gradoVerso = (l, k) => l.gra?.[k] ?? null;
 
 /** Todo cambio del poema pasa por acá, para poder deshacerlo. */
 function cambiar(fn, unir) {
+  recordar();
   if (!unir || cambiar.ult !== unir) { atras.push(JSON.stringify(doc)); if (atras.length > 200) atras.shift(); }
   cambiar.ult = unir || null; adelante = [];
   const era = doc; fn(); if (doc === era) delete doc.muestra; // una muestra tocada ya es un poema propio
+  doc.pid ||= id();
   dibujar();
 }
 function mover(de, a) { if (!de.length) return; a.push(JSON.stringify(doc)); doc = JSON.parse(de.pop()); cambiar.ult = null; if (!lineaDe(ui.sel?.l)) elegir(vivos()[0]?.id); dibujar(); }
+
+// Los avances se guardan aparte del poema: deshacer no los toca.
+const AVANCES = 'partitura-avances-1';
+let avances = (() => { try { return JSON.parse(localStorage.getItem(AVANCES)) || {}; } catch { return {}; } })();
+function escribirAvances() { try { localStorage.setItem(AVANCES, JSON.stringify(avances)); return true; } catch { avisar($t('Este navegador no permitió guardar el avance.')); return false; } }
+/** Antes del primer cambio queda guardado el texto del comienzo. */
+function recordar() { doc.pid ||= id(); if (tomarOriginal(avances, doc)) try { localStorage.setItem(AVANCES, JSON.stringify(avances)); } catch { /* sigue en memoria */ } }
+/** Un poema con avances que sale de la pantalla queda en el cuaderno, para no perder el camino hecho. */
+function alCuaderno() { return !!avances[doc.pid]?.lista.length && anotar(doc); }
 
 function vivos() { return vivosDe(doc); }
 function lineaDe(x) { return doc.lineas.find((l) => l.id === x && !l.corte); }
@@ -972,6 +984,7 @@ function panelPista(p) {
 
 const CUADERNO = 'partitura-cuaderno-1';
 let cuaderno = (() => { try { return JSON.parse(localStorage.getItem(CUADERNO)) || []; } catch { return []; } })();
+podar(avances, new Set([doc.pid, ...cuaderno.map((q) => q.doc.pid)]));
 function anotar(d) {
   d.cid ||= id(); const x = { id: d.cid, doc: copia(d) }, i = cuaderno.findIndex((q) => q.id === d.cid);
   if (i < 0) cuaderno.push(x); else cuaderno[i] = x;
@@ -1314,7 +1327,7 @@ function enVista() {
 
 function dibujarPistas() {
   medir();
-  $('titulo').textContent = doc.titulo || $t('Sin título');
+  $('titulo').textContent = doc.titulo || $t('Sin título'); decirAvance();
   document.body.classList.toggle('sinpanel', !ui.panel); $('verpanel').setAttribute('aria-pressed', ui.panel); document.body.classList.toggle('enlazando', !!enlace);
   for (const [b, v] of [['vergrafo', 'grafo'], ['verperfil', 'perfil'], ['vercomparar', 'comparar']]) $(b).setAttribute('aria-pressed', ui.grafo === v); $('explorar').setAttribute('aria-pressed', ui.foco === 'explorar'); $('glosas').setAttribute('aria-pressed', ui.explica);
   $('pistas').innerHTML = ui.grafo === 'pagina' ? `<div class="sola">${hoja(Math.min(720, $('mesa').clientWidth - 90), 26)}</div>` : ui.grafo === 'perfil' ? perfilEntero() : ui.grafo === 'comparar' ? vistaComparar() : ui.grafo === 'invisible' ? textoInvisible() : ui.grafo ? grafo() : voz() + carriles() + velos() + columna() + $t('<div class="pista mas"><div class="cab"><button data-a="pistas">Elegir carriles</button></div></div><div id="cursor"></div>');
@@ -1355,7 +1368,8 @@ function traer(l) {
   if (f.x < m.scrollLeft || x1 > m.scrollLeft + ve) m.scrollLeft = f.x - 12;
 }
 let reloj;
-function avisar(t, queda) { $('aviso').textContent = t; clearTimeout(reloj); if (!queda) reloj = setTimeout(() => { $('aviso').textContent = ''; }, 2600); }
+function avisar(t, queda) { (document.querySelector('dialog[open]') || document.body).append($('aviso')); // sobre un diálogo abierto, el aviso va adentro
+  $('aviso').textContent = t; clearTimeout(reloj); if (!queda) reloj = setTimeout(() => { $('aviso').textContent = ''; }, 2600); }
 
 // ---------- acciones ----------
 
@@ -1827,40 +1841,113 @@ function abrirPistas() {
 $('verpagina').onclick = () => { ACC.verpagina(); dibujar(); };
 $('listaP').onchange = (e) => { const p = e.target.value; ui.orden = ui.orden.filter((x) => x !== p); if (e.target.checked) { ui.orden.push(p); miMesa()?.ps.push(p); } else { if (ui.foco === p) ui.foco = null; if (ui.solo === p) ui.solo = null; } dibujar(); };
 
+// ---------- avances ----------
+
+const enBorrador = () => $('dlg').open;
+const nombreAv = (e) => (e.id === 'o' ? $t('Original') : e.nombre ? $t`Avance ${e.n}: ${e.nombre}` : $t`Avance ${e.n}`);
+/** El poema de ahora: el del borrador, si está abierto. */
+function deAhora() { if (!enBorrador()) return doc; if (corrido) { verCorrido(false); verCorrido(true); } return delBorrador(borr.leer()); }
+function decirAvance() {
+  const e = estado(avances, doc); $('avance').innerHTML = `<span>${esc(nombreAv(e))}${e.cambio ? `, <i>${$t('con cambios')}</i>` : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
+}
+const cuando = (f) => { const d = new Date(f), hoy = new Date().toDateString() === d.toDateString(), h = d.toLocaleTimeString(LENGUA, { hour: '2-digit', minute: '2-digit' }); return hoy ? $t`hoy, ${h}` : `${d.toLocaleDateString(LENGUA, { day: 'numeric', month: 'short' })}, ${h}`; };
+function queCambio(a, b) {
+  const q = diferencia(a, b); if (q.igual) return $t('mismo texto, otras marcas');
+  const t = q.nuevos.length > 1 ? $t`${q.nuevos.length} versos distintos` : q.nuevos.length ? $t('un verso distinto') : q.menos > 1 ? $t`${q.menos} versos menos` : q.menos ? $t('un verso menos') : $t('otro orden');
+  return t + (q.nuevos.length ? ` <em>${esc(q.nuevos[0].trim())}</em>` : '');
+}
+let nombrando = null, porQuitar = null;
+function verAvances() {
+  const x = avances[doc.pid], d = deAhora(), e = estado(avances, d), ya = igualA(avances, d), fila = (id, nom, bajo, extra = '') => `<li class="${e.id === id ? 'aca' : ''}">${nom}<div class="bajo">${bajo}</div>${extra}</li>`;
+  const ir = (id, t) => `<button type="button" class="va" data-v="ir" data-i="${id}" ${e.id === id ? 'aria-current="true"' : ''}>${esc(t)}${e.id === id ? ` <small>${e.cambio ? $t('de acá venís') : $t('estás acá')}</small>` : ''}</button>`;
+  $('avances').innerHTML = `<header><b>${$t('Avances')}</b><button type="button" data-v="cerrar" aria-label="${$t('Cerrar')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <button type="button" class="fuerte" data-v="guardar" ${ya ? 'disabled' : ''}>${ya ? $t`Guardado como avance ${ya.n}` : $t`Guardar avance ${x.sig}`}</button>
+  <ul>${x.lista.map((a, i) => fila(a.id, nombrando === a.id ? `<input id="nomAv" maxlength="60" enterkeyhint="done" aria-label="${$t('Nombre del avance')}" placeholder="${$t('Por ejemplo: más seco')}" value="${esc(a.nombre)}">` : ir(a.id, nombreAv(a)), `${cuando(a.fecha)} · ${queCambio(i ? x.lista[i - 1].doc : x.original, a.doc)}`, `<div class="ops"><button type="button" data-v="nombrar" data-i="${a.id}">${a.nombre ? $t('Cambiar nombre') : $t('Poner nombre')}</button><button type="button" data-v="quitar" data-i="${a.id}">${porQuitar === a.id ? $t('Tocá otra vez para quitar') : $t('Quitar')}</button></div>`)).reverse().join('')}
+  ${fila('o', ir('o', $t('Original')), $t('El texto del comienzo. Tus marcas se conservan.'))}</ul>`;
+  if (nombrando) { $('nomAv').focus(); $('nomAv').select(); }
+}
+function abrirAvances(ancla) {
+  if (!$('avances').hidden) return cerrarAvances(); recordar(); nombrando = porQuitar = null; (enBorrador() ? $('dlg') : document.body).append($('avances')); $('avances').hidden = false; verAvances();
+  const r = ancla.getBoundingClientRect(), v = $('avances'), arriba = Math.min(r.bottom + 6, innerHeight - 260); v.style.left = `${Math.max(8, Math.min(innerWidth - v.offsetWidth - 8, enBorrador() ? r.right - v.offsetWidth : r.left))}px`; v.style.top = `${arriba}px`; v.style.maxHeight = `${innerHeight - arriba - 12}px`;
+}
+function cerrarAvances() { $('avances').hidden = true; nombrando = porQuitar = null; }
+/** Guarda lo que hay ahora y sigue en el mismo lugar. */
+function guardarAhora() {
+  recordar(); const d = deAhora(), ya = igualA(avances, d); if (!versosEscritos(d)) return avisar($t('El borrador está vacío: no hay qué guardar.')); if (ya) return avisar($t`Está igual que en el avance ${ya.n}.`);
+  const a = guardarAvance(avances, d, Date.now()); if (!escribirAvances()) { quitarAvance(avances, doc.pid, a.id); return; }
+  if (enBorrador()) borr.fijar(deLineas(copia(d.lineas)), a.id), decirEnBorrador(); else { doc.av = a.id; dibujar(); }
+  avisar($t`Guardado: avance ${a.n}.`);
+}
+const versosEscritos = (d) => d.lineas.some((l) => !l.corte);
+function irA(i) {
+  const d = deAhora(), e = estado(avances, d); if (e.id === i && !e.cambio) return cerrarAvances();
+  const q = volverA(avances, d, i); if (!q) return; const nom = nombreAv(i === 'o' ? { id: 'o' } : buscar(avances, doc.pid, i));
+  if (enBorrador()) { const era = corrido; if (era) verCorrido(false); borr.poner(deLineas(q.lineas), i); if (era) verCorrido(true); }
+  else { const s = ui.sel; cambiar(() => { doc = completar(q); elegir(lineaDe(s.l) ? s.l : vivos()[0].id, lineaDe(s.l) && palabrasDe(lineaDe(s.l)).some((w) => w.id === s.w) ? s.w : null); }); }
+  cerrarAvances(); avisar(e.cambio ? $t`${nom}. Deshacer trae lo que tenías.` : $t`${nom}.`);
+}
+$('avances').onclick = (ev) => {
+  const b = ev.target.closest('[data-v]'); if (!b) return; const { v, i } = b.dataset; if (v !== 'quitar') porQuitar = null;
+  if (v === 'cerrar') return cerrarAvances(); if (v === 'guardar') { guardarAhora(); return $('avances').hidden || verAvances(); } if (v === 'ir') return irA(i);
+  if (v === 'nombrar') { nombrando = i; return verAvances(); }
+  if (v === 'quitar') { if (porQuitar !== i) { porQuitar = i; return verAvances(); } porQuitar = null; quitarAvance(avances, doc.pid, i); escribirAvances(); verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }
+};
+$('avances').addEventListener('focusout', (ev) => { if (ev.target.id !== 'nomAv' || !nombrando) return; const a = buscar(avances, doc.pid, nombrando); nombrando = null; if (a) { a.nombre = ev.target.value.trim(); escribirAvances(); } setTimeout(() => { if (!$('avances').hidden) verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }); });
+$('avances').addEventListener('keydown', (ev) => { if (ev.target.id === 'nomAv' && ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('avances').hidden) { ev.preventDefault(); ev.stopPropagation(); cerrarAvances(); } }, true);
+document.addEventListener('pointerdown', (ev) => { if (!$('avances').hidden && !ev.target.closest('#avances, #avance, #dAvances')) cerrarAvances(); }, true);
+$('avance').onclick = () => abrirAvances($('avance')); $('dAvances').onclick = () => abrirAvances($('dAvances')); $('dGuardar').onclick = guardarAhora;
+
 // ---------- borrador ----------
 
-const borr = crearBorrador($('dHoja'), (e) => { $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; $('dCortar').hidden = !e.escribe; });
+/** El botón del borrador dice en qué avance se está y si ya cambió. */
+function decirEnBorrador() {
+  const rs = borr.crudo(), q = volverA(avances, doc, rs.foto || doc.av || 'o') || doc, e = estado(avances, rs.foto ? q : doc), cambio = $('dAtras').disabled ? e.cambio : textoDe(rs) !== textoDe(deLineas(q.lineas)) || (!rs.foto && e.cambio);
+  $('dAvances').innerHTML = `<span>${esc(nombreAv(e))}${cambio ? `, <i>${$t('con cambios')}</i>` : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
+}
+const borr = crearBorrador($('dHoja'), (e) => { queueMicrotask(decirEnBorrador); $('dAtras').disabled = !e.atras; $('dAdelante').disabled = !e.adelante; $('dQuitar').hidden = !e.sel; $('dCortar').hidden = !e.escribe; });
 /** Dos maneras de ver lo mismo: verso por verso, donde todo se mueve, o texto corrido, para pegar o corregir de una vez. */
 let corrido = false;
 function verCorrido(si) {
   if (si && !corrido) $('dTexto').value = textoDe(borr.leer()); else if (!si && corrido) { const v = $('dTexto').value; if (v !== textoDe(borr.crudo())) borr.poner(deTexto(v, borr.crudo())); }
-  corrido = si; $('dHoja').hidden = si; $('dTexto').hidden = !si; $('dMandos').hidden = si; $('dVersos').setAttribute('aria-pressed', !si); $('dCorrido').setAttribute('aria-pressed', si); $('dAyuda').hidden = si; $('dAyudaT').hidden = !si;
+  corrido = si; $('dHoja').hidden = si; $('dTexto').hidden = !si; if (si) { $('dQuitar').hidden = true; $('dCortar').hidden = true; } $('dVersos').setAttribute('aria-pressed', !si); $('dCorrido').setAttribute('aria-pressed', si); $('dAyuda').hidden = si; $('dAyudaT').hidden = !si;
 }
 $('dVersos').onclick = () => verCorrido(false); $('dCorrido').onclick = () => { verCorrido(true); $('dTexto').focus(); $('dTexto').select(); };
-$('dAtras').onclick = borr.deshacer; $('dAdelante').onclick = borr.rehacer; $('dQuitar').onclick = borr.quitar; $('dCortar').onmousedown = (e) => e.preventDefault(); $('dCortar').onclick = borr.cortar; // sin quitarle el cursor al verso
+/** Con el texto corrido a la vista, las flechas recorren los mismos pasos. */
+const alPaso = (f) => () => { if (!corrido) return f(); const v = $('dTexto').value; if (v !== textoDe(borr.crudo())) borr.poner(deTexto(v, borr.crudo())); f(); $('dTexto').value = textoDe(borr.crudo()); };
+$('dTexto').oninput = () => { $('dAtras').disabled = false; };
+$('dAtras').onclick = alPaso(borr.deshacer); $('dAdelante').onclick = alPaso(borr.rehacer); $('dQuitar').onclick = borr.quitar; $('dCortar').onmousedown = (e) => e.preventDefault(); $('dCortar').onclick = borr.cortar; // sin quitarle el cursor al verso
 function abrirBorrador() {
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
-  corrido = false; verCorrido(false); $('dlg').showModal(); borr.abrir(deLineas(copia(doc.lineas)));
+  corrido = false; verCorrido(false); $('dlg').showModal(); recordar(); borr.abrir(deLineas(copia(doc.lineas)));
 }
 /** Una palabra vive en un solo lugar: si la versión que vuelve trae una que ahora está en otro verso, recibe identidad propia y las mismas marcas. */
 function separar(l) {
   const otras = new Set(vivos().filter((x) => x !== l).flatMap(palabrasDe).map((w) => w.id));
   l.va[l.act] = palabrasDe(l).map((w) => { if (!otras.has(w.id)) return w; const n = { ...w, id: 'w' + id() }; for (const k of ['iso', 'busco', 'oigo', 'imp', 'tonica', 'union', ...Object.values(POR_PALABRA).map((q) => q.campo)]) if (doc[k]?.[w.id] != null) doc[k][n.id] = copia(doc[k][w.id]); for (const g of Object.values(doc.gra)) if (g[w.id] != null) g[n.id] = g[w.id]; return n; });
 }
+/** El poema como quedaría con lo que hay en el borrador, sin tocar el de los carriles. */
+function delBorrador(rs) {
+  const d = (rs.foto && volverA(avances, doc, rs.foto)) || copia(doc);
+  d.lineas = aLineas(rs, d.lineas, (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) }));
+  d.titulo = $('dTitulo').value.trim(); d.autor = $('dAutor').value.trim(); d.modo = document.querySelector('[name=dModo]:checked').value;
+  if ($('dLengua').value) d.lenguaF = $('dLengua').value; else delete d.lenguaF; return d;
+}
 $('borrador').onclick = abrirBorrador;
 $('dlg').addEventListener('close', () => {
-  if ($('dlg').returnValue === 'muestra') { cambiar(() => { doc = muestra(); elegir(vivos()[0].id); ui.foco = null; }); $('mesa').scrollLeft = 0; return avisar($t('Poema de muestra. Deshacer trae el tuyo.')); }
+  cerrarAvances();
+  if ($('dlg').returnValue === 'muestra') { const quedo = alCuaderno(); cambiar(() => { doc = muestra(); elegir(vivos()[0].id); ui.foco = null; }); $('mesa').scrollLeft = 0; return avisar(quedo ? $t('Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.') : $t('Poema de muestra. Deshacer trae el tuyo.')); }
   if ($('dlg').returnValue !== 'ok') return;
   verCorrido(false); const rs = borr.leer();
   if (!rs.some((r) => !r.corte)) return avisar($t('El borrador está vacío: no cambió nada.'));
-  const mismo = textoDe(rs) === textoDe(deLineas(doc.lineas)) && doc.titulo === $('dTitulo').value.trim() && (doc.autor || '') === $('dAutor').value.trim() && doc.modo === document.querySelector('[name=dModo]:checked').value && (doc.lenguaF || '') === $('dLengua').value; if (mismo) return;
-  const elegido = ui.sel.l;
+  const d = delBorrador(rs); if (rs.foto && huella(d) === huella(doc)) { doc.av = d.av; return dibujar(); } if (huella(d) === huella(doc)) return;
+  const elegido = ui.sel.l, suyos = new Set([doc, avances[doc.pid]?.original, buscar(avances, doc.pid, rs.foto)?.doc].flatMap((x) => (x ? x.lineas.map((l) => l.id) : []))), otro = !d.lineas.some((l) => !l.corte && suyos.has(l.id)), quedo = otro && alCuaderno();
   cambiar(() => {
-    doc.titulo = $('dTitulo').value.trim(); doc.autor = $('dAutor').value.trim(); doc.modo = document.querySelector('[name=dModo]:checked').value;
-    doc.lineas = aLineas(rs, doc.lineas, (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) }));
-    if ($('dLengua').value) doc.lenguaF = $('dLengua').value; else delete doc.lenguaF; const era = doc.lengua; if (idiomaDe(doc).lengua !== era) doc.metro = 0; // la medida buscada era de otro idioma
+    const era = doc.lengua; doc = d; delete doc.muestra; if (idiomaDe(doc).lengua !== era) doc.metro = 0; // la medida buscada era de otro idioma
+    if (otro) { delete doc.cid; delete doc.av; doc.pid = id(); } // ningún verso en común: es otro poema, con avances propios
     elegir(lineaDe(elegido) ? elegido : vivos()[0].id); ui.foco = null;
   });
+  if (quedo) { $('mesa').scrollLeft = 0; return avisar($t('Poema en los carriles. El anterior quedó en el cuaderno, con sus avances.')); }
   if (!lineaDe(elegido)) $('mesa').scrollLeft = 0; avisar($t('Poema en los carriles. Deshacer trae el anterior.'));
 });
 

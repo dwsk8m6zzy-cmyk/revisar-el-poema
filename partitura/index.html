@@ -9,7 +9,7 @@
 </head>
 <body>
 <header id="barra">
-  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><h1 id="titulo"></h1></div>
+  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><div class="tit"><h1 id="titulo"></h1><button id="avance" title="Avances guardados de este poema"></button></div></div>
   <div class="grupo">
     <button id="deshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
     <button id="rehacer" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button>
@@ -33,12 +33,13 @@
 <section id="panel" aria-label="Parámetros"></section>
 <div id="ficha" role="dialog" aria-label="Qué es esto" hidden></div>
 <div id="aviso" role="status"></div>
+<div id="avances" role="dialog" aria-label="Avances" hidden></div>
 <dialog id="dlg">
   <form method="dialog" id="fdlg">
-    <h2>El poema</h2>
+    <div class="cabeza"><h2>El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button></div>
     <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
     <div class="datos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label><label>Idioma del poema <select id="dLengua"><option value="">Lo reconoce solo</option><option value="es">Español</option><option value="en">Inglés</option></select></label></div>
-    <div class="borr"><div class="fila"><button type="button" id="dVersos" aria-pressed="true">Verso por verso</button><button type="button" id="dCorrido" aria-pressed="false">Texto corrido</button><span id="dMandos"><button type="button" id="dCortar" hidden>Partir el verso acá</button><button type="button" id="dQuitar" hidden>Quitar lo elegido</button><button type="button" id="dAtras" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button><button type="button" id="dAdelante" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></span></div>
+    <div class="borr"><div class="fila"><button type="button" id="dVersos" aria-pressed="true">Verso por verso</button><button type="button" id="dCorrido" aria-pressed="false">Texto corrido</button><span id="dMandos"><button type="button" id="dCortar" hidden>Partir el verso acá</button><button type="button" id="dQuitar" hidden>Quitar lo elegido</button><button type="button" id="dAtras" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg><span>Deshacer</span></button><button type="button" id="dAdelante" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg><span>Rehacer</span></button></span></div>
     <div id="dHoja" tabindex="-1" aria-label="Poema"></div>
     <textarea id="dTexto" rows="11" spellcheck="true" aria-label="Poema" hidden></textarea></div>
     <p id="dAyuda">Tocá para escribir; Enter deja listo el verso. Mantené apretada una palabra, o el número de un verso, para levantarla y moverla; deslizá de costado para elegir un tramo. Lo que movés lleva sus marcas, y el verso que cambia guarda su original.</p>
