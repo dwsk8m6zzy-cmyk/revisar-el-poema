@@ -278,7 +278,8 @@ export class Drive {
     const entrega = entregar && al && al.activo !== false && prev?.entregado !== firma;
     // el PDF de los avances no se rehace en cada «Guardar» (congela la pantalla un momento): va al salir
     // del poema o tras un rato sin tocar nada (`avances`)
-    const faltanAvances = avances && this.avances && saves.length && prev?.av?.n !== saves.length;
+    // también sin ningún «Guardar»: lo que se sube a Drive tiene que poder leerse ahí mismo
+    const faltanAvances = avances && this.avances && prev?.av?.n !== saves.length;
     if (prev && prev.firma === firma && !entrega && !faltanAvances) return 'igual';
     let parent = await this.destino(doc.tipo);
     if (al) parent = await this.carpeta(al.nombre, parent, 'alumno:' + al.id);
@@ -304,7 +305,7 @@ export class Drive {
     // los avances, para leer: un PDF junto al respaldo, con cada guardado como se veía (colores,
     // subrayados, lápiz, conceptos) y el último por capas; se rehace cuando hay un guardado nuevo
     let av = prev?.av || null;
-    if (avances && this.avances && saves.length && (av?.n !== saves.length || av?.parent !== parent || av?.base !== name)) {
+    if (avances && this.avances && (av?.n !== saves.length || av?.parent !== parent || av?.base !== name)) {
       const hecho = await this.avances(doc).catch((e) => { console.warn(e); return null; });
       if (hecho) av = { ...(await this.archivo(av?.id ? av : null, { name: name.replace(/\.json$/, ' · Avances.pdf'), parent, content: hecho.bytes, mime: 'application/pdf' })), base: name, n: saves.length };
     }
@@ -497,7 +498,7 @@ export class Drive {
   /** Primera vez: activa y pide permiso dentro del mismo toque. */
   conectar(doc) {
     const acceso = this.permiso(true);
-    return acceso.then(async () => { await this.setCfg({ on: true }); return this.guardar(doc, { toque: true }); });
+    return acceso.then(async () => { await this.setCfg({ on: true }); return this.guardar(doc, { toque: true, avances: true }); });
   }
 
   async desconectar() {
