@@ -1133,6 +1133,14 @@ function dibujarPistas() {
   dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
   $('deshacer').disabled = !atras.length; $('rehacer').disabled = !adelante.length;
 }
+/**
+ * Después de elegir en un menú la pantalla se redibuja. A quien usa el teclado se le devuelve el foco, para que siga
+ * donde estaba; con el dedo o el mouse no, y en iPhone y iPad nunca: ahí, dar foco a un menú lo vuelve a abrir.
+ */
+let teclado = false;
+const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+window.addEventListener('keydown', () => { teclado = true; }, true); window.addEventListener('pointerdown', () => { teclado = false; }, true);
+const alMenu = (el) => { if (el && teclado && !APPLE) el.focus({ preventScroll: true }); };
 function dibujar() {
   const act = document.activeElement, enCampo = act?.id === 'campo', a = act?.dataset?.a, sel = a && `[data-a="${a}"]${['p', 'i', 'k', 'n'].map((k) => (act.dataset[k] ? `[data-${k}="${act.dataset[k]}"]` : '')).join('')}`, zona = act?.closest?.('#panel') ? '#panel ' : '#pistas ';
   const enPalabra = act?.classList.contains('s') && act.dataset.w;
@@ -1145,7 +1153,7 @@ function dibujar() {
   } else {
     $('panel').innerHTML = ui.foco === 'comparar' ? panelComparar() : ui.foco === 'explorar' ? panelExplorar() : ui.foco === 'union' ? panelUnion() : ui.foco ? panelPista(ui.foco) : panelVerso();
     if ($('campo')) { $('campo').value = texto(palabrasDe(l)); $('campo').dataset.l = `${l.id}/${l.act}`; }
-    if (act?.id === 'nivel') $('nivel')?.focus(); else if (enCampo) $('campo')?.focus();
+    if (act?.id === 'nivel' || act?.id === 'orden') alMenu($(act.id)); else if (enCampo) $('campo')?.focus();
     else if (enPalabra) document.querySelector(`.s[data-w="${ui.sel.w}"]`)?.focus({ preventScroll: true });
     else if (sel) document.querySelector(zona + sel)?.focus({ preventScroll: true });
   }
@@ -1290,7 +1298,7 @@ document.addEventListener('click', (e) => {
   ACC[b.dataset.a](b.dataset); dibujar();
 });
 
-document.addEventListener('change', (e) => { if (!e.target.classList?.contains('elegirescala')) return; ui.escala = e.target.value; if ($('dlgP').open) abrirPistas(); dibujar(); document.querySelector('#panel .elegirescala')?.focus(); });
+document.addEventListener('change', (e) => { if (!e.target.classList?.contains('elegirescala')) return; ui.escala = e.target.value; if ($('dlgP').open) abrirPistas(); dibujar(); alMenu(document.querySelector('#panel .elegirescala')); });
 $('mesa').addEventListener('scroll', enVista, { passive: true });
 $('modo').onchange = (e) => { cambiar(() => { doc.modo = e.target.value; ui.foco = null; }); avisar(leyendo() ? 'Leer: el texto queda fijo y cada carril pregunta cómo lo hizo.' : 'Revisar: podés cambiar el texto y cada carril pregunta si es lo que buscabas.'); };
 $('pistas').addEventListener('change', (e) => {
@@ -1371,10 +1379,10 @@ $('panel').addEventListener('input', (e) => {
     // las pestañas de variantes aparecen al salir del campo
   } else if (t.dataset.campo) {
     const k = t.dataset.campo, w = ui.sel.w, i = t.id;
-    cambiar(() => { sinGrado(doc, k, w); if (t.value === '') delete doc[k][w]; else doc[k][w] = k === 'imp' ? +t.value : t.value; if (k === 'fori') sinDestino(w); }); $(i)?.focus();
+    cambiar(() => { sinGrado(doc, k, w); if (t.value === '') delete doc[k][w]; else doc[k][w] = k === 'imp' ? +t.value : t.value; if (k === 'fori') sinDestino(w); }); alMenu($(i));
   } else if (t.id === 'juntoA') { if (t.value) { juntar(t.dataset.p, t.value); dibujar(); } }
-  else if (['ejeX', 'ejeY', 'pfDonde', 'pfQue'].includes(t.id)) { ui[t.id] = t.value; const i = t.id; dibujar(); $(i)?.focus(); }
-  else if (t.id === 'exDonde') { ui.ex.donde = t.value; dibujar(); $('exDonde').focus(); } else if (t.id === 'exQue') { ui.ex.que = t.value; dibujar(); $('exQue').focus(); }
+  else if (['ejeX', 'ejeY', 'pfDonde', 'pfQue'].includes(t.id)) { ui[t.id] = t.value; const i = t.id; dibujar(); alMenu($(i)); }
+  else if (t.id === 'exDonde') { ui.ex.donde = t.value; dibujar(); alMenu($('exDonde')); } else if (t.id === 'exQue') { ui.ex.que = t.value; dibujar(); alMenu($('exQue')); }
   else if (t.id === 'infT') { const q = doc.inf.find((x) => x.id === ui.inf); if (cambiar.ult !== 'inf' + q.id) atras.push(JSON.stringify(doc)); cambiar.ult = 'inf' + q.id; q.t = t.value; dibujarPistas(); guardar(); }
   else if (['lecT', 'traDe', 'traA'].includes(t.id)) {
     const l = lineaDe(ui.sel.l), k = t.id + l.id; if (cambiar.ult !== k) atras.push(JSON.stringify(doc)); cambiar.ult = k;
@@ -1383,7 +1391,7 @@ $('panel').addEventListener('input', (e) => {
     dibujarPistas(); guardar();
   }
   else if (t.id === 'microNombre') { const m = doc.micro.find((x) => x.id === ui.micro); if (cambiar.ult !== 'micro') atras.push(JSON.stringify(doc)); cambiar.ult = 'micro'; m.nombre = t.value || 'sin nombre'; dibujarPistas(); guardar(); }
-  else if (t.id === 'cmpCon') { ui.cmp = { con: t.value, a: 0, b: t.value ? 0 : 1 }; dibujar(); $('cmpCon').focus(); }
+  else if (t.id === 'cmpCon') { ui.cmp = { con: t.value, a: 0, b: t.value ? 0 : 1 }; dibujar(); alMenu($('cmpCon')); }
   else if (t.id === 'metro') cambiar(() => { doc.metro = +t.value; });
   else if (t.id === 'isoNombre') { const s = doc.isos.find((x) => x.id === ui.iso) || doc.isos[0]; if (cambiar.ult !== 'nombre') atras.push(JSON.stringify(doc)); cambiar.ult = 'nombre'; s.nombre = t.value || 'sin nombre'; dibujarPistas(); guardar(); }
   else if (t.dataset.r) { const k = t.dataset.r; if (cambiar.ult !== k + ui.sel.w) atras.push(JSON.stringify(doc)); cambiar.ult = k + ui.sel.w; doc[k][ui.sel.w] = celdas(ui.escala)[+t.value] * 10; t.parentNode.querySelector('output').textContent = enEscala(doc[k][ui.sel.w] / 10); dibujarPistas(); guardar(); }
