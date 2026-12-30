@@ -93,7 +93,7 @@ function menuMas() {
   const previo = document.querySelector('.rail-mas');
   const b = $('#masRail');
   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const items = [['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
+  const items = [...($('#alMentor').hidden ? [] : [['alMentor', t('am_enviar'), true]]), ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
     const orig = $('#' + id);
     const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));
@@ -126,13 +126,14 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
     b.setAttribute('aria-label', t(k));
     b.title = t(k);
   }
+  $('#alMentor').title = t('am_enviar'); $('#alMentor').setAttribute('aria-label', t('am_enviar'));
 }
 
 // ---------- pantalla de inicio ----------
@@ -146,7 +147,7 @@ async function showStart(tipo = ui.tipo) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = $('#alMentor').hidden = true;
   puntero.poner(false);
   document.body.classList.remove('con-convivio');
   cerrarClase();
@@ -288,6 +289,7 @@ async function receive(e) {
     } else { open(d); toast(t('yaEstaba')); }
     return d;
   }
+  if (e.entrega) await marcarMentor(); // abierto desde el Tablero: este es el navegador del mentor
   const doc = M.createDoc(e.texto, { title: e.titulo, author: e.autor, tipo: e.tipo, origen: 'sitio', materiales: e.materiales, entregaSitio: e.entrega });
   await store.put(doc);
   askPersistence();
@@ -313,12 +315,77 @@ async function desdeConvivio(hash) {
 }
 
 /** «Volver al Convivio»: solo con el poema que vino del Convivio y una vuelta segura. */
+// ---------- Enviar al mentor: un poema trabajado acá va al Tablero, con sus anotaciones (docs/ENVIO.md) ----------
+// Se ofrece en el sitio, para un poema escrito o pegado acá (no uno que llegó del sitio ni del Convivio), y no en
+// el navegador del mentor: el que ya abrió un poema desde el Tablero (ui.esMentor) no lo ve.
+const AL_MENTOR = '/api/entregas/herramienta';
+function mentorUpdate() {
+  const doc = hist && rootDoc();
+  $('#alMentor').hidden = !(doc && envioDisponible() && !ui.esMentor && doc.origen !== 'sitio' && !document.body.classList.contains('con-convivio'));
+}
+const correoValido = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+
+async function enviarAlMentor() {
+  if (!hist) return;
+  if (ui.stack.length) writeBack();
+  const doc = rootDoc();
+  const cfg = (await store.settings()).remitente || {};
+  const nombre = (await pedir(t('am_nombre'), cfg.nombre || doc.author || ''))?.trim().replace(/\s+/g, ' ');
+  if (!nombre) return;
+  let correo = (await pedir(t('am_correo'), cfg.correo || ''))?.trim();
+  if (!correo) return;
+  if (!correoValido(correo)) { toast(t('am_correoMal')); return; }
+  await store.setSettings({ remitente: { nombre, correo } });
+  if (!(await preguntar(t('am_enviarP', { t: doc.title || t('sinTitulo') }), { si: t('am_enviar') }))) return;
+  toast(t('am_enviando'));
+  try {
+    const r = await fetch(AL_MENTOR, {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, correo, titulo: doc.title || '', texto: CV.version(doc), documento: M.clone(doc) }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) return toast(t('am_mal'));
+    toast(t('am_listo'));
+  } catch { toast(t('am_mal')); }
+}
+
+/** #importar=<id>: el Tablero abre un poema que un alumno envió desde la herramienta, con sus anotaciones. */
+async function desdeTablero(hash) {
+  const id = (/(?:^#|&)importar=([A-Za-z0-9_-]{1,80})(?:&|$)/.exec(hash || '') || [])[1];
+  if (!id) return false;
+  let j;
+  try {
+    const r = await fetch(`/api/entregas/${id}/documento`, { credentials: 'same-origin' });
+    if (r.status === 401 || r.status === 403) { toast(t('dv_envioSesion')); return false; }
+    j = await r.json();
+    if (!r.ok || !j?.documento) throw new Error('sin documento');
+  } catch { toast(t('am_noLlego')); return false; }
+  let d;
+  try { d = M.normalize(j.documento); } catch { toast(t('am_noLlego')); return false; }
+  // una copia propia: si ya estaba (el alumno lo mandó de nuevo), no pisa lo que el mentor anotó
+  const previo = await store.load('e-' + id).catch(() => null);
+  d.id = previo ? M.uid('d') : 'e-' + id;
+  d.origen = 'sitio';
+  d.entregaSitio = id;
+  if (j.nombre) d.author = String(j.nombre).slice(0, 120);
+  if (B.tipoValido(j.tipo)) d.tipo = j.tipo;
+  await store.put(d);
+  await marcarMentor();
+  history.replaceState(null, '', location.pathname + location.search);
+  ui.tipo = d.tipo;
+  open(d);
+  toast(previo ? t('am_otraVersion') : t('llegoPoema', { x: t('tp_' + d.tipo) }));
+  return true;
+}
+async function marcarMentor() { if (!ui.esMentor) { ui.esMentor = true; await store.setSettings({ esMentor: true }); } }
+
 function convivioUpdate() {
   const v = vueltaGuardada();
   const doc = hist && rootDoc();
   const si = !!(doc && v && v.id === doc.id && CV.volverSeguro(v.volver));
   $('#alConvivio').hidden = !si;
   document.body.classList.toggle('con-convivio', si);
+  mentorUpdate();
 }
 
 async function volverAlConvivio() {
@@ -2212,11 +2279,13 @@ function wire() {
     toast(t('tachadoAplicado'));
   });
   addEventListener('hashchange', () => {
+    if (/(^#|&)importar=/.test(location.hash)) return desdeTablero(location.hash).catch(report);
     const e = B.entrada(location.hash);
     if (e) receive(e).catch(report);
     else desdeConvivio(location.hash).catch(report);
   });
   $('#alConvivio').onclick = () => volverAlConvivio().catch(report);
+  $('#alMentor').onclick = () => enviarAlMentor().catch(report);
   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
   addEventListener('message', (ev) => {
     if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;
@@ -2436,6 +2505,8 @@ async function boot() {
   else ui.tipo = (await store.list()).length ? B.TIPO_INICIAL : 'visitante';
   tabs = watchTabs(() => toast(t('otraPestana')));
   wire();
+  if (s.esMentor) ui.esMentor = true;
+  if (await desdeTablero(location.hash)) return;
   if (await receive(B.entrada(location.hash))) return;
   if (await desdeConvivio(location.hash)) return;
   const id = decodeURIComponent((location.hash.match(/p=([^&]+)/) || [])[1] || '');

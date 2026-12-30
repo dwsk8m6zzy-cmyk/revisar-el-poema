@@ -32,3 +32,36 @@ Respuestas que entiende:
 - Busca la entrega por `<id>`; si no existe o no tiene correo: 404 `{"ok": false}`.
 - Envía un correo a la dirección de la entrega, con el PDF adjunto. Asunto: «Tu devolución: «Título»». Remitente: Laboratorio del Poeta. Cuerpo breve, sin datos de otros alumnos.
 - Anota en el Tablero «Devolución enviada» con la fecha.
+
+# Enviar al mentor: el poema trabajado por un alumno, al Tablero
+
+Un alumno o visitante que trabaja un poema en `/revisar/` (escrito o pegado ahí, no uno que llegó del sitio) ve «Enviar» en la barra lateral (en el teléfono, en «Más»). En el navegador del mentor no aparece: el que ya abrió un poema desde el Tablero queda marcado como del mentor.
+
+## 4. Envío del alumno al sitio
+Pide nombre y apellido y correo (se recuerdan en ese navegador), pregunta, y hace:
+
+```
+POST /api/entregas/herramienta          (sin sesión: como el formulario de entrega)
+Content-Type: application/json
+{ "nombre": "…", "correo": "…", "titulo": "…", "texto": "el poema en limpio, con sus estrofas",
+  "documento": { …el poema completo con sus anotaciones (formato de la herramienta)… } }
+```
+
+Responde `200 {"ok": true}`; cualquier otra cosa: «No se pudo enviar», y el poema queda en el navegador del alumno.
+
+El sitio lo guarda como una entrega más (con su correo, para la devolución), con un límite de tamaño (2 MB) y de envíos por minuto.
+
+## 5. Del Tablero a la herramienta, con las anotaciones
+Para una entrega que trae `documento`, «Abrir en la herramienta» va a:
+
+```
+/revisar/#importar=<id>
+```
+
+y la herramienta pide, con la sesión del Tablero:
+
+```
+GET /api/entregas/<id>/documento   →  200 {"documento": {…}, "nombre": "…", "tipo": "visitante" | "alumno"}
+```
+
+La herramienta lo guarda como poema propio (con la entrega anotada, para «Enviar al alumno»). Si el alumno lo envió otra vez, la versión nueva queda aparte y no pisa lo que el mentor ya anotó.

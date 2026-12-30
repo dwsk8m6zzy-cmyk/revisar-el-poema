@@ -199,7 +199,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   #devolucion { min-width: 36px; padding: 0 6px; }
   .top .primary { padding: 0 10px; }
   /* la barra de abajo: lo de uso ocasional va en «Más» */
-  .rail #smaller, .rail #bigger, .rail #night, .rail #puntero, .rail #restore { display: none; }
+  .rail #smaller, .rail #bigger, .rail #night, .rail #puntero, .rail #restore, .rail #alMentor { display: none; }
   .rail { justify-content: space-between; overflow: hidden; }
   .rail button { flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; }
   .rail .sep { width: 1px; height: 24px; margin: 0 1px; align-self: center; }
@@ -758,7 +758,7 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 @media (min-width: 641px) and (max-height: 900px) {
   .rail button { padding: 4px 0; }
   .rail .sep { margin: 2px auto; }
-  .rail #smaller span, .rail #bigger span, .rail #night span, .rail #puntero span, .rail #restore span { display: none; }
+  .rail #smaller span, .rail #bigger span, .rail #night span, .rail #puntero span, .rail #restore span, .rail #alMentor span { display: none; }
 }
 
 /* Blanco (js/capas.js): la palabra conserva su lugar y sale de la vista; elegida, se ve su contorno */
