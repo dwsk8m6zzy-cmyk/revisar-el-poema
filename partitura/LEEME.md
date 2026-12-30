@@ -65,7 +65,7 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 - Entre un carril y el siguiente, una franja muestra en qué versos cambian los dos y en cuáles uno solo. Al tocarla se ven los dos verso por verso.
 - La palabra elegida se marca de arriba abajo en todos los carriles.
 
-**Subir y bajar un valor.** Sobre un valor, deslizar en vertical lo sube o lo baja, y al lado del dedo aparece una escalera con todos sus pasos. El lugar decide: desde los nombres de los carriles, la fila del poema, el espacio entre versos o un carril sin valores, el mismo movimiento recorre la mesa. De costado siempre recorre.
+**Subir y bajar un valor.** En la columna elegida, deslizar en vertical sobre un valor lo sube o lo baja, y al lado del dedo aparece una escalera con todos sus pasos. En todo el resto, el mismo movimiento recorre la mesa: con dedo o lápiz se puede apoyar en cualquier parte sin cambiar nada. Para cambiar otro valor, primero se toca. De costado siempre recorre. Con mouse, que ya tiene rueda, se arrastra cualquier valor sin elegirlo antes.
 
 - Lo que solo aumenta (relevancia, intensidad, figura y fondo, sorpresa) sube desde «sin marcar», y bajando del todo vuelve a quedar sin marcar.
 - Lo que tiene dos lados (ánimo, tensión, foricidad, escala, adentro y afuera, narra y describe) parte del neutro y va hacia arriba o hacia abajo.
@@ -76,6 +76,15 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 **Zoom.** La letra, su casilla y el recuadro de la palabra elegida cambian juntos. De cerca se lee por sílabas; de lejos, por palabras enteras. Una palabra que no entra se angosta un poco en vez de salirse.
 
 ## Explorar
+
+**Preguntas.** Es lo primero que se ve en Explorar. Seis recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se arma la imagen, cómo suena) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
+
+**Lo que aparece.** Junto a la pregunta, hasta unas pocas observaciones que salen de cruzar marcas (figura con tensión, ánimo que pesa donde la tensión sube, final sin cierre). Nombran el lugar y devuelven una pregunta: nunca dicen si está bien o mal. Tocar una lleva al verso.
+
+**Notas.** Comentarios de quien acompaña, sobre una palabra, un verso o el poema, con firma. Viajan en la copia del poema: quien la recibe la abre desde *Mis poemas* y, si es el mismo poema, las notas se suman sin tocar lo suyo. Cada nota se marca resuelta o se quita. Volver a un avance no las borra.
+
+**Más herramientas** abre las demás pestañas de Explorar.
+
 
 El poema como grafo: las palabras son vértices; relaciones, isotopías, repeticiones, rimas y ecos son vínculos.
 
@@ -132,6 +141,10 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Avances.** Fotos del poema a medida que se compone. El botón al lado del título (y el del borrador) dice en cuál se está y si ya cambió; abre la lista para guardar uno nuevo, ponerle nombre, volver a cualquiera o al original. Un avance trae todo: texto, título y marcas. El original trae solo el texto del comienzo y conserva las marcas de ahora. Volver se puede deshacer, y deshacer nunca borra un avance. Si se cambia de poema, el anterior queda en el cuaderno con los suyos.
 
+**Antes y después.** En la lista de avances, «Ver al lado» pone un avance (o el original) junto al poema de ahora, verso por verso: lo que salió, lo que entró, y debajo qué cambió en cada carril. Lo que quedó igual va en un solo renglón.
+
+**Lámina.** En *Mis poemas*: el poema con los carriles elegidos en una imagen, para guardar, imprimir o enviar. Se hace en el dispositivo, sin conexión.
+
 **Escuchar el ritmo.** Está en el panel del carril Sonido, con el pulso.
 
 **Recorrer la mesa.** De a un eje por vez, vertical u horizontal, según cómo empieza el movimiento. Nunca en diagonal.
@@ -181,6 +194,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `idioma.js`: idioma de la pantalla. Los textos se escriben en español en su lugar, dentro de `$t`; `en.js` tiene su versión en inglés. Un texto nuevo sin versión se ve en español.
 - `renglones.js`: módulo puro con las operaciones del borrador (mover, partir, unir, reconocer un verso que cambió); `borrador.js`, sus gestos en pantalla.
 - `lectura.js`: la pantalla Leer, de principio a fin; `mapa.js`, módulo puro que reconoce los trazos del mapa de lectura y guarda sus marcas; `voz.js`, módulo puro que ubica los versos en la grabación, mide pausas y fuerza y propone las preguntas
+- `notar.js`: módulo puro con las preguntas de Explorar y las observaciones; `notas.js`, las notas de quien acompaña; `antes.js`, qué cambió entre dos estados del poema; `lamina.js`, la imagen del poema con sus carriles.
 - `avances.js`: módulo puro con los avances guardados. Se guardan en el navegador, aparte del poema (`partitura-avances-1`).
 - `ingles.js`: módulo puro con la prosodia del inglés; `voces-en.js`, sus datos de pronunciación (derivados del CMU Pronouncing Dictionary), que se cargan solo si hay un poema en inglés.
 

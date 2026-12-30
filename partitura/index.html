@@ -70,6 +70,15 @@
     <div class="grupo"><button class="fuerte">Listo</button><button type="button" data-a="todos">Mostrar todos</button></div>
   </form>
 </dialog>
+<dialog id="dlgL" tabindex="-1" autofocus>
+  <form method="dialog">
+    <div class="cabeza"><h2>Lámina para mostrar</h2><button class="cruz" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p>El poema con los carriles que elijas, en una sola imagen. Con uno o dos se entiende mejor que con seis.</p>
+    <div id="lOps"></div>
+    <div class="grupo"><button type="button" id="lGuardar" class="fuerte">Guardar la imagen</button><button type="button" id="lEnviar" hidden>Enviar</button></div>
+    <img id="lImg" alt="" hidden>
+  </form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
