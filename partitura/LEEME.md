@@ -102,7 +102,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Medida de la columna.** Al lado de «Palabras» se elige con qué unidad se mira: palabra, grupo, frase, verso o estrofa. Los dos bordes de la columna también se estiran a mano, palabra por palabra, a través de los versos. Lo que se marca vale para la unidad entera. Una celda ancha tiene una sola marca; si la unidad está mezclada, se ven sus palabras. Está en `unidades.js`.
 
-**Flechas.** En Relaciones se traza con lápiz, dedo o mouse desde donde empieza la relación hasta donde llega, hacia adelante o hacia atrás; al soltar se elige el nombre entre siete familias. Cada punta abarca una unidad, y se puede cambiar después: de una palabra a una estrofa, por ejemplo.
+**Flechas.** En Relaciones, un toque fija el origen y abre el poema completo: se toca la palabra a la que llega la flecha, esté donde esté. También se puede tocar o barrer sobre la fila hasta el destino, hacia adelante o hacia atrás; con mouse, la flecha sigue al puntero. O se traza de una vez, con lápiz, dedo o mouse. Después se elige el nombre entre ocho familias, una de ellas *Personajes y fuerzas* (quien busca, ayudante, oponente, quien da y quien recibe). Cada punta abarca una unidad, y se puede cambiar después: de una palabra a una estrofa, por ejemplo.
 
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 

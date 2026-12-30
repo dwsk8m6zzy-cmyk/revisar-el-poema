@@ -97,10 +97,16 @@ export const TIPOS = {
   ajusta: { n: $t('Corrección'), v: $t('corrige'), a: $t('la corrección'), b: $t('lo corregido'), dir: true },
   contesta: { n: $t('Respuesta y pregunta'), v: $t('responde a'), a: $t('la respuesta'), b: $t('la pregunta'), dir: true },
   prueba: { n: $t('Fundamento'), v: $t('es la prueba de'), a: $t('la prueba'), b: $t('lo que se afirma'), dir: true },
+  actua: { n: $t('Quién y qué hace'), v: $t('hace'), a: $t('quien actúa'), b: $t('lo que hace'), dir: true },
+  desea: { n: $t('Deseo'), v: $t('busca'), a: $t('quien busca'), b: $t('lo buscado'), dir: true },
+  ayuda: { n: $t('Ayudante'), v: $t('ayuda a'), a: $t('el ayudante'), b: $t('lo que recibe la ayuda'), dir: true },
+  opone: { n: $t('Oponente'), v: $t('se opone a'), a: $t('el oponente'), b: $t('lo que encuentra resistencia'), dir: true },
+  da: { n: $t('Da y recibe'), v: $t('le da algo a'), a: $t('quien da'), b: $t('quien recibe'), dir: true },
   contradice: { n: $t('Contradicción'), v: $t('contradice'), a: $t('lo que desmiente'), b: $t('lo desmentido'), dir: true },
 };
 export const FAM_REL = [
   { k: 'causa', n: $t('Causa'), d: $t('por qué ocurre algo'), ks: ['causa', 'condicion', 'finalidad', 'permite', 'impide', 'concesion'] },
+  { k: 'fuerzas', n: $t('Personajes y fuerzas'), d: $t('quién hace, busca, ayuda o se opone'), ks: ['actua', 'desea', 'ayuda', 'opone', 'da'] },
   { k: 'parte', n: $t('Parte y todo'), d: $t('de qué está hecho algo'), ks: ['parte', 'caso', 'rasgo', 'materia', 'pertenece'] },
   { k: 'tiempo', n: $t('Tiempo y lugar'), d: $t('cuándo y dónde'), ks: ['antes', 'simultaneo', 'lugar', 'cercania'] },
   { k: 'compara', n: $t('Comparación'), d: $t('en qué se parecen o difieren'), ks: ['semejanza', 'oposicion', 'contraste', 'complemento', 'equivale', 'paralelo', 'grada'] },
@@ -108,7 +114,7 @@ export const FAM_REL = [
   { k: 'figura', n: $t('Imagen'), d: $t('una cosa dicha con otra'), ks: ['imagen', 'simbolo', 'cercana', 'evoca'] },
   { k: 'dialogo', n: $t('Lo que una dice de la otra'), d: $t('cómo se comentan entre sí'), ks: ['aclara', 'amplia', 'sintetiza', 'ajusta', 'contesta', 'prueba', 'contradice'] },
 ];
-export const REL_PRINCIPALES = ['causa', 'antes', 'parte', 'semejanza', 'oposicion', 'transforma'];
+export const REL_PRINCIPALES = ['causa', 'condicion', 'antes', 'parte', 'semejanza', 'oposicion', 'transforma'];
 
 /** Parámetros de una palabra con valores fijos. El orden es el del dibujo, de arriba hacia abajo, y lo neutro va en el medio; sin marcar no es lo mismo que neutro. */
 export const POR_PALABRA = {
