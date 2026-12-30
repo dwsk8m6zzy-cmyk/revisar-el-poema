@@ -3,6 +3,7 @@
 //   Enter                    deja el verso listo y cierra el recuadro
 //   apoyar y quedarse quieto levanta la palabra, el tramo elegido o, desde el número, el verso
 //   deslizar de costado      elige un tramo del verso
+//   la zona blanca del renglón vale lo mismo que el número: el verso entero
 //   deslizar hacia arriba    recorre el poema
 // En el lugar de origen queda la sombra; una barra muestra dónde va a caer. La lógica está en renglones.js.
 import { $t } from './idioma.js';
@@ -17,6 +18,12 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   let rs = [], sel = null, ed = null, g = null, sinClic = false, toque = { i: -1, t: 0 }, atras = [], adelante = []; // sel: {i, de, a}; ed: renglón que se escribe; g: gesto
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const fila = (i) => caja.querySelector(`.rg[data-i="${i}"]`), pals = (i) => [...(fila(i)?.querySelectorAll('.pb') || [])];
+  /** Qué palabra se tocó: la que está debajo o, entre dos, la más cercana. Fuera del texto, ninguna: es el verso. */
+  function palabraEn(f, e) {
+    const p = e.target.closest('.pb'); if (p) return p; if (e.target.closest('.nr')) return null;
+    const ps = pals(+f.dataset.i).map((q) => [q, q.getBoundingClientRect()]).filter(([, r]) => e.clientY >= r.top - 4 && e.clientY <= r.bottom + 4); if (!ps.length || e.clientX < ps[0][1].left || e.clientX > ps.at(-1)[1].right) return null;
+    return ps.map(([q, r]) => [Math.max(0, r.left - e.clientX, e.clientX - r.right), q]).sort((a, b) => a[0] - b[0])[0][1];
+  }
   const dentro = (i, j) => sel && sel.i === i && j >= sel.de && j <= sel.a;
 
   const tecleado = () => { const t = campo(); return !!t && ed != null && t.value !== (rs[ed].corte ? '' : texto(rs[ed].ws)); };
@@ -129,8 +136,8 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   }
   caja.addEventListener('pointerdown', (e) => {
     sinClic = false; const f = e.target.closest('.rg'); if (!f || g || e.button || !e.isPrimary || e.target.closest('.ed')) return;
-    const p = e.target.closest('.pb'), i = +f.dataset.i, j = p ? +p.dataset.j : null; if (!p && !e.target.closest('.nr')) return;
-    g = { i, j, de: j, a: j, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, dedo: e.pointerType === 'touch' }; if (p && dentro(i, j)) { g.de = sel.de; g.a = sel.a; g.tramo = true; }
+    const p = palabraEn(f, e), i = +f.dataset.i, j = p ? +p.dataset.j : null, blanco = !p && !e.target.closest('.nr') && rs[i].ws?.length;
+    g = { i, j, de: j, a: j, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, dedo: e.pointerType === 'touch', blanco }; if (p && dentro(i, j)) { g.de = sel.de; g.a = sel.a; g.tramo = true; }
     g.t = setTimeout(levantar, ESPERA);
   });
   window.addEventListener('pointermove', (e) => {
@@ -138,6 +145,7 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     const dx = Math.abs(g.x - g.x0), dy = Math.abs(g.y - g.y0);
     if (!g.elige) {
       if (Math.hypot(dx, dy) <= UMBRAL) return; clearTimeout(g.t);
+      if (g.blanco && dx > dy) { const r = pals(g.i)[0].getBoundingClientRect(); g.j = g.x0 < r.left ? 0 : rs[g.i].ws.length - 1; } // barrer desde la zona blanca hacia el texto
       if (e.pointerType === 'mouse' && (g.j == null || g.tramo)) return levantar(); // con mouse, arrastrar lo ya elegido o el número lo levanta
       if (g.j == null || dy > dx) { g = null; return; }
       cerrar(); g.elige = true; sinClic = true;
@@ -152,10 +160,10 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   caja.addEventListener('click', (e) => {
     if (sinClic) { sinClic = false; return; } if (e.target.closest('.ed')) return;
     if (e.target.closest('.otro')) { guardar(); cambiar([...rs, renglon()]); return escribirEn(rs.length - 1, 0); }
-    const f = e.target.closest('.rg'); if (!f) { guardar(); sel = null; return dibujar(); } const i = +f.dataset.i, p = e.target.closest('.pb');
+    const f = e.target.closest('.rg'); if (!f) { guardar(); sel = null; return dibujar(); } const i = +f.dataset.i, p = palabraEn(f, e);
     const elegir = (de, a) => { guardar(); sel = { i, de, a }; dibujar(); }, elegido = (de, a) => sel?.i === i && sel.de === de && sel.a === a, dos = toque.i === i && e.timeStamp - toque.t < 400; toque = { i, t: e.timeStamp };
-    if (e.target.closest('.nr') && !rs[i].corte) return elegido(0, rs[i].ws.length - 1) && rs[i].ws.length ? escribirEn(i) : elegir(0, rs[i].ws.length - 1); // el número elige el verso
-    if (!p) { const x = f.querySelector('.pb')?.getBoundingClientRect().left; if (x == null || dos) return escribirEn(i, x && e.clientX < x ? 0 : undefined); guardar(); sel = null; return dibujar(); }
+    if (!p && rs[i].ws?.length) return dos || elegido(0, rs[i].ws.length - 1) ? escribirEn(i) : elegir(0, rs[i].ws.length - 1); // el número y la zona blanca eligen el verso
+    if (!p) return escribirEn(i);
     if (!dos && !elegido(+p.dataset.j, +p.dataset.j)) return elegir(+p.dataset.j, +p.dataset.j);
     const r = p.getBoundingClientRect(), j = +p.dataset.j, t = junto(rs[i].ws[j]); escribirEn(i, texto(rs[i].ws.slice(0, j)).length + (j ? 1 : 0) + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * t.length));
   });
