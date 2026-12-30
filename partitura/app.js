@@ -1614,10 +1614,10 @@ $('panel').addEventListener('focusout', (e) => { if (e.target.id === 'campo') { 
 $('panel').addEventListener('keydown', (e) => { if (e.target.id === 'campo' && e.key === 'Enter') e.target.blur(); });
 
 // ---------- mover un carril con la mano ----------
-// Se levanta, sigue al dedo y los demás le hacen lugar. Con mouse o lápiz alcanza con arrastrar; con el dedo hay que
-// apoyarlo un momento, porque deslizarlo enseguida desplaza la mesa. De los puntos de la cabecera se levanta sin esperar.
+// Dedo y lápiz tienen dos gestos que no se confunden: apoyar y quedarse quieto (un tercio de segundo) levanta el carril;
+// deslizar enseguida desplaza la mesa y no levanta nada. Con mouse, que ya tiene rueda, alcanza con arrastrar.
 let lleva = null, sinClic = false, gesto = null, volando = false;
-const ESPERA = 260, QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), CURVA = 'cubic-bezier(.2,.8,.2,1)';
+const ESPERA = 320, QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), CURVA = 'cubic-bezier(.2,.8,.2,1)';
 const enLinea = () => [...document.querySelectorAll('#pistas .pista[data-pista]')];
 /** Lugar libre: de ahí se puede levantar el carril. Sobre una palabra o un signo, no. */
 const libre = (t) => (t.closest('.cab') ? !t.closest('select, input') : t.matches('.carril, .carril > svg, .cas, .subc:not(.on), .imp, .i:not(.on), .rolc, .raya, .bloque.vacio, .pf'));
@@ -1639,7 +1639,7 @@ function volar(suelto) {
 }
 function levantar() {
   const l = lleva, m = $('mesa'), hs = [...$('pistas').children].filter((c) => c.matches('.pista:not(.fija, .barra, .mas)')); if (!l || !hs.includes(l.el)) return;
-  clearTimeout(l.t); l.va = true; sinClic = true; gesto = null; cerrarFicha();
+  clearTimeout(l.t); l.el.classList.remove('porsalir'); l.va = true; sinClic = true; gesto = null; cerrarFicha();
   l.filas = hs.map((el) => ({ el, p: el.dataset.pista, y: el.offsetTop, h: el.offsetHeight, k: 0 })); l.i = hs.indexOf(l.el);
   l.top = l.filas[l.i].y; l.h = l.filas[l.i].h; l.sc = m.scrollTop; l.y0 = l.y;
   l.hueco = $('pistas').appendChild(Object.assign(document.createElement('div'), { id: 'hueco' })); l.hueco.style.cssText = `top:${l.top}px;height:${l.h}px`;
@@ -1667,7 +1667,7 @@ function andar() { // cerca del borde, la mesa se desplaza sola
   requestAnimationFrame(andar);
 }
 function soltarCarril(si) {
-  const l = lleva; lleva = null; clearTimeout(l?.t); if (!l?.va) return;
+  const l = lleva; dejar(); if (!l?.va) return;
   setTimeout(() => { sinClic = false; }, 60);
   const m = $('mesa'), y = l.fin - m.scrollTop + m.getBoundingClientRect().top, ps = plana(), cambia = si && l.antes !== (ps[ps.indexOf(l.p) + 1] ?? null);
   volar(l.p);
@@ -1677,21 +1677,23 @@ function soltarCarril(si) {
 $('pistas').addEventListener('pointerdown', (e) => {
   const el = e.target.closest('.pista[data-pista]');
   if (!el || lleva || e.button || !e.isPrimary || !libre(e.target) || (ui.trazo && e.target.closest('.traza .carril'))) return;
-  const asa = !!e.target.closest('.asa'), dedo = e.pointerType === 'touch' && !asa; if (asa) e.preventDefault();
-  lleva = { p: el.dataset.pista, el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, dedo, lapiz: e.pointerType === 'pen' };
-  if (e.pointerType !== 'mouse' && !asa) lleva.t = setTimeout(levantar, ESPERA);
+  const dedo = e.pointerType !== 'mouse'; if (!dedo && e.target.closest('.asa')) e.preventDefault();
+  lleva = { p: el.dataset.pista, el, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, dedo };
+  if (dedo) { lleva.t = setTimeout(levantar, ESPERA); el.classList.add('porsalir'); }
 });
+/** Fue un desliz o un toque: el carril no se levanta. */
+function dejar() { clearTimeout(lleva?.t); lleva?.el.classList.remove('porsalir'); lleva = null; }
 window.addEventListener('pointermove', (e) => {
   if (!lleva || e.pointerId !== lleva.id) return; const l = lleva; l.x = e.clientX; l.y = e.clientY;
   if (l.va) return seguir();
   const dx = Math.abs(l.x - l.x0), dy = Math.abs(l.y - l.y0);
-  if (l.dedo ? Math.hypot(dx, dy) > 9 : dx > 9 && dx > dy) { clearTimeout(l.t); lleva = null; } else if (!l.dedo && dy >= 6) levantar();
+  if (l.dedo ? Math.hypot(dx, dy) > 8 : dx > 9 && dx > dy) dejar(); else if (!l.dedo && dy >= 6) levantar();
 });
 window.addEventListener('pointerup', (e) => { if (e.pointerId === lleva?.id) soltarCarril(true); }); window.addEventListener('pointercancel', (e) => { if (e.pointerId === lleva?.id) soltarCarril(false); });
 window.addEventListener('click', (e) => { if (sinClic) { e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } });
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
-$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || (gesto && !gesto.tap) || (lleva?.lapiz && Math.abs(lleva.y - lleva.y0) >= Math.abs(lleva.x - lleva.x0)))) e.preventDefault(); }, { passive: false });
+$('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
 
 // ---------- recorrer la mesa: de a un eje por vez ----------
@@ -1701,16 +1703,16 @@ let pan = null, inercia = 0;
 const EJES_MESA = { x: ['clientX', 'scrollLeft'], y: ['clientY', 'scrollTop'] };
 $('mesa').addEventListener('pointerdown', (e) => {
   cancelAnimationFrame(inercia); pan = null;
-  if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('select, input, textarea, .asa') || (gesto && !gesto.tap && !gesto.puede)) return;
+  if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('select, input, textarea') || (gesto && !gesto.tap && !gesto.puede)) return;
   pan = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, eje: null };
 });
 window.addEventListener('pointermove', (e) => {
   if (!pan || e.pointerId !== pan.id) return; if (lleva?.va || gesto?.k) { pan = null; return; }
   const m = $('mesa');
   if (!pan.eje) {
-    const dx = Math.abs(e.clientX - pan.clientX), dy = Math.abs(e.clientY - pan.clientY); if (Math.max(dx, dy) < 7) return;
-    const eje = dx > dy ? 'x' : 'y'; if ((eje === 'x' && gesto?.puede) || (eje === 'y' && lleva && !lleva.dedo)) { pan = null; return; } // con lápiz, eso pinta o levanta
-    clearTimeout(lleva?.t); lleva = null; gesto = null; sinClic = true; cerrarFicha();
+    const dx = Math.abs(e.clientX - pan.clientX), dy = Math.abs(e.clientY - pan.clientY); if (Math.hypot(dx, dy) <= 8) return;
+    const eje = dx > dy ? 'x' : 'y'; if (eje === 'x' && gesto?.puede) { pan = null; return; } // con lápiz, eso pinta
+    dejar(); gesto = null; sinClic = true; cerrarFicha();
     const [c, s] = EJES_MESA[eje]; Object.assign(pan, { eje, c, s, de: e[c], base: m[s], pasos: [] });
   }
   m[pan.s] = pan.base - (e[pan.c] - pan.de); pan.pasos.push([e.timeStamp, e[pan.c]]); while (pan.pasos.length > 2 && e.timeStamp - pan.pasos[0][0] > 90) pan.pasos.shift();

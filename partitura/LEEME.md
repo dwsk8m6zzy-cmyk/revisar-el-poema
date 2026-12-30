@@ -102,7 +102,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Glosas.** Encendidas, tocar una palabra o un signo abre una ventanita que dice qué es, cómo se lee y qué se puede elegir. Apagadas, tocar una casilla la marca directamente.
 
-**Mover un carril.** Con mouse o lápiz se arrastra desde cualquier lugar libre; con el dedo hay que apoyarlo un momento, porque deslizarlo enseguida desplaza la mesa. Desde los puntos de la izquierda se levanta sin esperar.
+**Mover un carril.** Con dedo o lápiz son dos gestos distintos: apoyar y quedarse quieto un tercio de segundo lo levanta; deslizar enseguida desplaza la mesa y no mueve ningún carril. Con mouse se arrastra desde cualquier lugar libre.
 
 **Recorrer la mesa.** De a un eje por vez, vertical u horizontal, según cómo empieza el movimiento. Nunca en diagonal.
 
