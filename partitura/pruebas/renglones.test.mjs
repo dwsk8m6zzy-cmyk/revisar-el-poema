@@ -1,22 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { palabras, texto } from '../motor.js';
-import { renglon, moverPalabras, moverRenglon, moverTramos, quitarTramos, escribir, partir, unir, deTexto, comoTexto, aLineas, deLineas, limpiar } from '../renglones.js';
+import { renglon, moverTramos, meterTramos, quitarTramos, escribir, partir, unir, deTexto, comoTexto, aLineas, deLineas, limpiar } from '../renglones.js';
 
 const poema = (t) => t.split('\n').map((x) => (x ? renglon(palabras(x)) : { id: 'c', corte: true })), T = comoTexto;
 const P = 'uno dos tres\ncuatro cinco\n\nseis siete';
 
 test('una palabra o un tramo cambian de lugar con su identidad', () => {
   const r = poema(P), id = r[0].ws[1].id;
-  const a = moverPalabras(r, { i: 0, de: 1, a: 1 }, { k: 1, j: 1 }); assert.equal(T(a), 'uno tres\ncuatro dos cinco\n\nseis siete'); assert.equal(a[1].ws[1].id, id);
-  assert.equal(T(moverPalabras(r, { i: 0, de: 0, a: 1 }, { k: 0, j: 3 })), 'tres uno dos\ncuatro cinco\n\nseis siete');
-  assert.equal(T(moverPalabras(r, { i: 0, de: 2, a: 2 }, { k: 0, j: 0 })), 'tres uno dos\ncuatro cinco\n\nseis siete');
-  assert.equal(T(moverPalabras(r, { i: 1, de: 0, a: 1 }, { k: 3, j: 2 })), 'uno dos tres\n\nseis siete cuatro cinco');
-  assert.equal(T(moverPalabras(r, { i: 0, de: 0, a: 0 }, { k: 4, j: 0 })), 'dos tres\ncuatro cinco\n\nseis siete\nuno');
-  assert.equal(moverPalabras(r, { i: 0, de: 1, a: 1 }, { k: 0, j: 2 }), r);
+  const a = meterTramos(r, { 0: [1, 1] }, { k: 1, j: 1 }); assert.equal(T(a), 'uno tres\ncuatro dos cinco\n\nseis siete'); assert.equal(a[1].ws[1].id, id);
+  assert.equal(T(meterTramos(r, { 0: [0, 1] }, { k: 0, j: 3 })), 'tres uno dos\ncuatro cinco\n\nseis siete');
+  assert.equal(T(meterTramos(r, { 0: [2, 2] }, { k: 0, j: 0 })), 'tres uno dos\ncuatro cinco\n\nseis siete');
+  assert.equal(T(meterTramos(r, { 1: [0, 1] }, { k: 3, j: 2 })), 'uno dos tres\n\nseis siete cuatro cinco');
+  assert.equal(T(moverTramos(r, { 0: [0, 0] }, 4)), 'dos tres\ncuatro cinco\n\nseis siete\nuno');
+  assert.equal(meterTramos(r, { 0: [1, 1] }, { k: 0, j: 2 }), r);
 });
 test('un verso cambia de orden', () => {
-  const r = poema(P); assert.equal(T(moverRenglon(r, 0, 2)), 'cuatro cinco\nuno dos tres\n\nseis siete'); assert.equal(T(moverRenglon(r, 3, 0)), 'seis siete\nuno dos tres\ncuatro cinco\n'); assert.equal(moverRenglon(r, 1, 2), r);
+  const r = poema(P); assert.equal(T(moverTramos(r, { 0: [0, 9] }, 2)), 'cuatro cinco\nuno dos tres\n\nseis siete'); assert.equal(T(moverTramos(r, { 3: [0, 9] }, 0)), 'seis siete\nuno dos tres\ncuatro cinco\n'); assert.equal(moverTramos(r, { 1: [0, 9] }, 2), r);
 });
 test('una selección de varios versos se mueve y se quita junta', () => {
   const r = poema(P), id = r[0].id; assert.equal(T(quitarTramos(r, { 0: [1, 2], 1: [0, 1], 2: [0, -1] })), 'uno\nseis siete'); assert.deepEqual(quitarTramos(r, { 0: [0, 2], 1: [0, 1], 2: [0, -1], 3: [0, 1] }), []);
@@ -36,7 +36,16 @@ test('del texto corrido se reconoce el verso que cambió poco', () => {
 });
 test('al volver al documento el original se guarda y lo que solo se movió queda igual', () => {
   const ls = ['uno dos', 'tres'].map((t, i) => ({ id: 'l' + i, va: [palabras(t)], act: 0, fun: 'abre' })), nueva = (ws) => ({ id: 'n', va: [ws], act: 0 });
-  const q = aLineas(moverPalabras(moverRenglon(deLineas(ls), 1, 0), { i: 1, de: 0, a: 0 }, { k: 2, j: 0 }), ls, nueva);
+  const q = aLineas(moverTramos(moverTramos(deLineas(ls), { 1: [0, 9] }, 0), { 1: [0, 0] }, 2), ls, nueva);
   assert.deepEqual(q.map((l) => texto(l.va[l.act])), ['tres', 'dos', 'uno']); assert.equal(q[0].act, 0); assert.equal(texto(q[1].va[0]), 'uno dos'); assert.equal(q[1].fun, 'abre');
   assert.deepEqual(limpiar([renglon(), renglon(palabras('a')), renglon(), renglon()]).length, 1);
+});
+
+test('partes de varios versos entran entre dos palabras, en su orden', () => {
+  const r = poema(P), id = r[3].id, m = meterTramos(r, { 0: [2, 2], 1: [0, 0] }, { k: 3, j: 1 });
+  assert.equal(T(m), 'uno dos\ncinco\n\nseis tres cuatro siete'); assert.equal(m[3].id, id); assert.equal(m[3].ws[1], r[0].ws[2]);
+  assert.equal(T(meterTramos(r, { 0: [1, 2], 1: [0, 0] }, { k: 0, j: 2 })), 'uno dos tres cuatro\ncinco\n\nseis siete'); // sobre lo mismo elegido: se juntan ahí
+  assert.equal(T(meterTramos(r, { 0: [0, 2], 1: [0, 1] }, { k: 3, j: 2 })), '\nseis siete uno dos tres cuatro cinco'); // versos enteros
+  assert.equal(T(meterTramos(r, { 0: [0, 2], 1: [0, 1] }, { k: 1, j: 0 })), 'uno dos tres cuatro cinco\n\nseis siete');
+  assert.equal(meterTramos(r, { 0: [0, 1] }, { k: 0, j: 1 }), r); assert.equal(meterTramos(r, { 2: [0, -1] }, { k: 0, j: 1 }), r);
 });

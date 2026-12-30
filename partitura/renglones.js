@@ -8,19 +8,6 @@ export const renglon = (ws = [], sang = 0) => ({ id: nid(), ws, sang });
 export const deLineas = (ls) => ls.map((l) => (l.corte ? { id: l.id, corte: true } : { id: l.id, sang: l.sang || 0, ws: l.va[l.act] }));
 const sin = (a, i, n = 1) => [...a.slice(0, i), ...a.slice(i + n)], con = (a, i, ...x) => [...a.slice(0, i), ...x, ...a.slice(i)];
 
-/** Lleva las palabras de..a del renglón i delante de la palabra j del renglón k. k = rs.length: a un renglón nuevo, al final. */
-export function moverPalabras(rs, { i, de, a }, { k, j }) {
-  const n = a - de + 1, ws = rs[i].ws.slice(de, a + 1); if (k === i && j >= de && j <= a + 1) return rs;
-  let out = rs.map((r, x) => (x === i ? { ...r, ws: sin(r.ws, de, n) } : r));
-  if (k >= rs.length) out.push(renglon(ws));
-  else out = out.map((r, x) => (x === k ? { ...r, ws: con(r.ws, k === i && j > a ? j - n : j, ...ws) } : r));
-  return out.filter((r, x) => x !== i || r.ws.length); // un verso que se queda sin palabras no deja un blanco
-}
-/** Lleva el renglón i delante del renglón k (k = rs.length: al final). */
-export function moverRenglon(rs, i, k) {
-  if (k === i || k === i + 1) return rs;
-  return con(sin(rs, i), k > i ? k - 1 : k, rs[i]);
-}
 /** Una selección es { renglón: [de, a] }, tantos renglones como se quiera; un blanco entre estrofas va como [0, -1]. */
 const entero = (r, t) => r.corte || (t[0] <= 0 && t[1] >= r.ws.length - 1);
 export function quitarTramos(rs, sel) {
@@ -30,6 +17,12 @@ export function quitarTramos(rs, sel) {
 export function moverTramos(rs, sel, k) {
   const van = rs.flatMap((r, i) => (!sel[i] ? [] : entero(r, sel[i]) ? [r] : [renglon(r.ws.slice(sel[i][0], sel[i][1] + 1))])), n = [...quitarTramos(rs.slice(0, k), sel), ...van, ...quitarTramos(rs.slice(k), Object.fromEntries(Object.entries(sel).map(([i, t]) => [i - k, t])))];
   return n.length === rs.length && n.every((r, i) => r === rs[i]) ? rs : n;
+}
+/** Lleva lo elegido, en su orden, delante de la palabra j del renglón k: todo pasa a ser parte de ese verso. */
+export function meterTramos(rs, sel, { k, j }) {
+  const van = rs.flatMap((r, i) => (sel[i] && !r.corte ? r.ws.slice(sel[i][0], sel[i][1] + 1) : [])), yendo = new Set(van); if (!van.length) return rs;
+  const n = rs.flatMap((r, i) => (i !== k ? quitarTramos([r], { 0: sel[i] }) : [{ ...r, ws: [...r.ws.slice(0, j).filter((w) => !yendo.has(w)), ...van, ...r.ws.slice(j).filter((w) => !yendo.has(w))] }]));
+  return n.length === rs.length && n[k].ws.every((w, x) => w === rs[k].ws[x]) ? rs : n;
 }
 /** Reescribe un renglón. Los espacios del comienzo suman sangría. */
 export function escribir(rs, i, tx) {

@@ -9,7 +9,7 @@
 // En el lugar de origen queda la sombra; una barra muestra dónde va a caer. La lógica está en renglones.js.
 import { $t } from './idioma.js';
 import { texto } from './motor.js';
-import { moverPalabras, moverRenglon, moverTramos, quitarTramos, escribir, partir, unir, limpiar, renglon } from './renglones.js';
+import { moverTramos, meterTramos, quitarTramos, escribir, partir, unir, limpiar, renglon } from './renglones.js';
 
 const ESPERA = 320, UMBRAL = 8, CURVA = 'cubic-bezier(.2,.8,.2,1)';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -103,27 +103,28 @@ export function crearBorrador(caja, alCambiar = () => {}) {
     g.va = true; g.elige = false; sinClic = true; const i = g.i; if (g.tramo && filas().length > 1) g.varios = { ...sel }; const es = g.varios ? filas().flatMap((x) => (pals(x).length && (sel[x][0] > 0 || sel[x][1] < pals(x).length - 1) ? pals(x).slice(sel[x][0], sel[x][1] + 1) : [fila(x)])) : g.j == null ? [fila(i)] : pals(i).slice(g.de, g.a + 1); if (!es[0]) return soltar(false);
     es.forEach((e) => e.classList.add('sombra')); const r = es[0].getBoundingClientRect();
     g.copia = document.createElement('div'); g.copia.className = `enmano${g.varios ? ' varios' : g.j == null ? ' entero' : ''}`; const lineas = g.varios && filas().filter((x) => !rs[x].corte).map((x) => rs[x].ws.slice(sel[x][0], sel[x][1] + 1).map(junto).join(' ')); g.copia.textContent = g.varios ? [...lineas.slice(0, 4), ...(lineas.length > 4 ? [$t`y ${lineas.length - 4} más`] : [])].join('\n') : g.j == null ? (rs[i].corte ? $t('Blanco entre estrofas') : texto(rs[i].ws)) : rs[i].ws.slice(g.de, g.a + 1).map(junto).join(' ');
-    caja.closest('dialog').append(g.copia); if (g.varios) g.j = null; g.dx = g.j == null ? Math.min(60, Math.max(0, g.x - r.left)) : g.copia.offsetWidth / 2;
-    g.barra = caja.appendChild(Object.assign(document.createElement('div'), { className: `cae${g.j == null ? ' larga' : ''}` }));
+    g.dice = [g.copia.textContent, lineas ? lineas.join(' ') : g.copia.textContent]; g.solo = !g.varios && !!rs[i].corte; caja.closest('dialog').append(g.copia); if (g.varios) g.j = null; g.dx = g.j == null ? Math.min(60, Math.max(0, g.x - r.left)) : g.copia.offsetWidth / 2;
+    g.barra = caja.appendChild(Object.assign(document.createElement('div'), { className: 'cae' }));
     try { caja.setPointerCapture(g.id); } catch { /* el puntero ya no está */ } navigator.vibrate?.(8); seguir(); requestAnimationFrame(andar);
   }
+  /** El lugar decide: sobre las palabras de un verso, entra ahí; en la juntura de dos versos, o al margen, null: va como verso. */
+  function entrePalabras(fs) {
+    if (g.solo) return null;
+    const f = fs.find((q) => { const r = q.getBoundingClientRect(); return g.y >= r.top && g.y < r.bottom; }); if (!f || f.classList.contains('corte')) return null;
+    const R = f.getBoundingClientRect(), k = +f.dataset.i, borde = Math.min(8, R.height / 4) + (g.a_?.j == null ? 2 : -2); if (g.y < R.top + borde || g.y > R.bottom - borde) return null; // el borde cede un poco según de dónde se viene, así no titila
+    const ps = pals(k).map((e, j) => ({ j, r: e.getBoundingClientRect() })), T = f.querySelector('.tx').getBoundingClientRect(); if (g.x < T.left - 10) return null; if (!ps.length) return { k, j: 0, x: T.left, r: T };
+    const lejos = ({ r }) => Math.max(0, r.top - g.y, g.y - r.bottom), cerca = Math.min(...ps.map(lejos)), li = ps.filter((p) => lejos(p) <= cerca + 1), sig = li.find(({ r }) => g.x < r.left + r.width / 2), u = li.at(-1); // en un verso que ocupa dos líneas, la más cercana
+    if (!sig && !g.palabra && g.x > u.r.right + 40) return null; // tomado del margen, por el margen sigue siendo un verso
+    return sig ? { k, j: sig.j, x: sig.r.left - 4, r: sig.r } : { k, j: u.j + 1, x: u.r.right + 1, r: u.r };
+  }
   function seguir() {
-    const alza = g.dedo ? 44 : 20; // más arriba con el dedo, que si no la tapa
-    g.copia.style.translate = `${Math.max(6, Math.min(window.innerWidth - g.copia.offsetWidth - 6, g.x - g.dx))}px ${g.y - alza}px`;
-    const fs = [...caja.querySelectorAll('.rg')], zy = caja.getBoundingClientRect().top - caja.scrollTop, zx = caja.getBoundingClientRect().left; let b;
-    if (g.j == null) {
+    const fs = [...caja.querySelectorAll('.rg')], zy = caja.getBoundingClientRect().top - caja.scrollTop, zx = caja.getBoundingClientRect().left, en = entrePalabras(fs); let b;
+    if (en) { g.a_ = { k: en.k, j: en.j }; b = [en.x - zx, en.r.top - zy + 1, 3, en.r.height - 2]; } else {
       let k = fs.findIndex((f) => { const r = f.getBoundingClientRect(); return g.y < r.top + r.height / 2; }); if (k < 0) k = fs.length; g.a_ = { k };
       const y = k < fs.length ? fs[k].getBoundingClientRect().top : fs.at(-1).getBoundingClientRect().bottom; b = [40, y - zy - 2, caja.clientWidth - 52, 4];
-    } else {
-      const conPal = fs.filter((f) => !f.classList.contains('corte')), ult = fs.at(-1).getBoundingClientRect();
-      if (g.y > ult.bottom + 6) { g.a_ = { k: rs.length, j: 0 }; b = [conPal[0].querySelector('.tx').getBoundingClientRect().left - zx, ult.bottom - zy + 6, 3, 28]; } // a un verso nuevo
-      else {
-        const f = conPal.map((q) => { const r = q.getBoundingClientRect(); return [Math.max(0, r.top - g.y, g.y - r.bottom), q]; }).sort((x, y) => x[0] - y[0])[0][1], k = +f.dataset.i;
-        const ps = pals(k).map((e, j) => ({ j, r: e.getBoundingClientRect() })); // en un verso que ocupa dos líneas, la más cercana
-        const cerca = ps.length ? Math.min(...ps.map(({ r }) => Math.max(0, r.top - g.y, g.y - r.bottom))) : 0, li = ps.filter(({ r }) => Math.max(0, r.top - g.y, g.y - r.bottom) <= cerca + 1), sig = li.find(({ r }) => g.x < r.left + r.width / 2), u = li.at(-1);
-        g.a_ = { k, j: sig ? sig.j : u ? u.j + 1 : 0 }; const r = (sig || u)?.r || f.querySelector('.tx').getBoundingClientRect(); b = [(sig ? r.left - 4 : u ? r.right + 1 : r.left) - zx, r.top - zy + 1, 3, r.height - 2];
-      }
     }
+    const dice = g.dice[en ? 1 : 0]; if (g.copia.textContent !== dice) g.copia.textContent = dice; // lo que se lleva se ve como va a quedar: en versos o corrido
+    g.copia.style.translate = `${Math.max(6, Math.min(window.innerWidth - g.copia.offsetWidth - 6, g.x - g.dx))}px ${Math.max(6, g.y - g.copia.offsetHeight - (g.dedo ? 26 : 18))}px`; // crece hacia arriba: no tapa dónde cae
     const [x, y, w, h] = b; g.barra.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   }
   function andar() { // cerca del borde, el poema se desplaza solo
@@ -133,12 +134,12 @@ export function crearBorrador(caja, alCambiar = () => {}) {
   function soltar(si) {
     const q = g; g = null; clearTimeout(q?.t); if (!q) return; if (q.va || q.elige) setTimeout(() => { sinClic = false; }, 60);
     q.copia?.remove(); if (!q.va) return; if (!si || !q.a_) return dibujar();
-    cambiar(q.varios ? moverTramos(rs, q.varios, q.a_.k) : q.j == null ? moverRenglon(rs, q.i, q.a_.k) : moverPalabras(rs, q, q.a_), true);
+    const va = q.varios || { [q.i]: q.j == null ? [0, (rs[q.i].ws?.length || 0) - 1] : [q.de, q.a] }; cambiar(q.a_.j == null ? moverTramos(rs, va, q.a_.k) : meterTramos(rs, va, q.a_), true);
   }
   caja.addEventListener('pointerdown', (e) => {
     sinClic = false; const f = e.target.closest('.rg'); if (!f || g || e.button || !e.isPrimary || e.target.closest('.ed')) return;
     const p = palabraEn(f, e), i = +f.dataset.i, j = p ? +p.dataset.j : null, numero = !!e.target.closest('.nr'), corto = caja.classList.contains('corto');
-    g = { i, j, de: j, a: j, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, dedo: e.pointerType === 'touch', numero, antes: sel || {}, recorre: !p && !corto }; // recorre: desde ahí, en vertical, se desplaza
+    g = { i, j, de: j, a: j, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, dedo: e.pointerType === 'touch', numero, palabra: !!p, antes: sel || {}, recorre: !p && !corto }; // recorre: desde ahí, en vertical, se desplaza
     if (p ? dentro(i, j) : sel?.[i] && filas().length > 1) { g.tramo = true; if (p) [g.de, g.a] = sel[i]; }
     g.t = setTimeout(levantar, ESPERA);
   });

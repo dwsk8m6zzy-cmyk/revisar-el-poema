@@ -1719,7 +1719,7 @@ export default {
   'El navegador no permitió reproducir el sonido.': 'The browser did not allow the sound to play.',
   'El verso {0} empieza en {1}. Los demás se acomodaron.': 'Line {0} starts at {1}. The others have been adjusted.',
   'Elegir todo': 'Select all',
-  'Tocá una palabra para elegirla y otra vez para escribir. Deslizá para elegir: de costado, partes de uno o varios versos; de arriba hacia abajo, versos enteros. Cada barrido suma y un toque empieza de nuevo. Mantené apretado para levantar y mover.': 'Tap a word to select it and again to write. Slide to select: sideways, parts of one or several lines; downwards, whole lines. Each sweep adds and a tap starts again. Press and hold to lift and move.',
+  'Tocá una palabra para elegirla y otra vez para escribir. Deslizá para elegir: de costado, partes de uno o varios versos; de arriba hacia abajo, versos enteros. Cada barrido suma y un toque empieza de nuevo. Mantené apretado para levantar; soltalo entre dos palabras o entre dos versos.': 'Tap a word to select it and again to write. Slide to select: sideways, parts of one or several lines; downwards, whole lines. Each sweep adds and a tap starts again. Press and hold to lift; drop it between two words or between two lines.',
   'Ya está en lo más alto de la escala: lo que falta está en las palabras o en la voz.': 'It is already at the top of the scale: what is missing is in the words or in the voice.',
   'Ya está en lo más bajo de la escala: lo que sobra está en las palabras o en la voz.': 'It is already at the bottom of the scale: what is too much is in the words or in the voice.',
   'El botón Panel lo trae de vuelta.': 'The Panel button brings it back.',
