@@ -118,10 +118,26 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Dos idiomas.** El de la pantalla se elige arriba a la derecha (ES, EN) y queda guardado. El del poema es otra cosa: se reconoce solo, o se fija en el Borrador, y decide cómo se cuentan sílabas, acentos y rimas. En español hay sinalefa y ajuste por el final; en inglés se cuentan las sílabas tal como suenan (pronunciación norteamericana), se nombra el pie que predomina y la rima se busca por el sonido y no por la letra. Un poema en inglés se puede analizar con la pantalla en español, y al revés.
 
+**Elegir en el borrador.** De costado se eligen partes de uno o varios versos; de arriba hacia abajo, versos enteros. Cada barrido suma a lo ya elegido y un toque empieza de nuevo. Lo elegido se quita, se levanta y se mueve junto. En un poema más largo que la ventana, deslizar desde el número o la zona blanca lo recorre.
+
+**Cerrar.** Todas las ventanas tienen la cruz arriba a la derecha. En el panel, cierra primero lo que se abrió encima del verso y después el panel.
+
+## Leer
+
+El poema vertical, para la voz. Se elige una sola cosa para escuchar (tensión, intensidad, relevancia o ánimo). Tocar una palabra deja una marca; deslizarla hacia arriba pide más y hacia abajo pide menos. Las marcas no cambian nada hasta que se decide.
+
+Se puede grabar. Después, verso por verso, se ven la fuerza de la voz y las pausas, y aparece como mucho una pregunta por verso cuando lo que se buscaba, lo escrito y lo leído no coinciden. Al lado de cada marca están las capas para ajustar el valor, y el campo para reescribir el verso.
+
+- Mide pausas, duración y fuerza; no mide emoción.
+- El lugar donde empieza cada verso es una estimación; se corrige con «El verso empieza donde está sonando ahora».
+- La grabación queda en el dispositivo (IndexedDB), no se envía. Las marcas de cada lectura, en `localStorage`.
+- Si el navegador no abre el micrófono, se lee y se marca igual.
+
 ## Archivos
 
 - `idioma.js`: idioma de la pantalla. Los textos se escriben en español en su lugar, dentro de `$t`; `en.js` tiene su versión en inglés. Un texto nuevo sin versión se ve en español.
 - `renglones.js`: módulo puro con las operaciones del borrador (mover, partir, unir, reconocer un verso que cambió); `borrador.js`, sus gestos en pantalla.
+- `lectura.js`: la pantalla Leer, de principio a fin; `voz.js`, módulo puro que ubica los versos en la grabación, mide pausas y fuerza y propone las preguntas
 - `avances.js`: módulo puro con los avances guardados. Se guardan en el navegador, aparte del poema (`partitura-avances-1`).
 - `ingles.js`: módulo puro con la prosodia del inglés; `voces-en.js`, sus datos de pronunciación (derivados del CMU Pronouncing Dictionary), que se cargan solo si hay un poema en inglés.
 

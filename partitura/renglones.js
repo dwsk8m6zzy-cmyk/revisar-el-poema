@@ -21,6 +21,16 @@ export function moverRenglon(rs, i, k) {
   if (k === i || k === i + 1) return rs;
   return con(sin(rs, i), k > i ? k - 1 : k, rs[i]);
 }
+/** Una selección es { renglón: [de, a] }, tantos renglones como se quiera; un blanco entre estrofas va como [0, -1]. */
+const entero = (r, t) => r.corte || (t[0] <= 0 && t[1] >= r.ws.length - 1);
+export function quitarTramos(rs, sel) {
+  return rs.flatMap((r, i) => (!sel[i] ? [r] : entero(r, sel[i]) ? [] : [{ ...r, ws: r.ws.filter((_, j) => j < sel[i][0] || j > sel[i][1]) }]));
+}
+/** Lleva lo elegido delante del renglón k, en su orden. El verso entero sigue siendo el mismo; una parte pasa a ser un verso. */
+export function moverTramos(rs, sel, k) {
+  const van = rs.flatMap((r, i) => (!sel[i] ? [] : entero(r, sel[i]) ? [r] : [renglon(r.ws.slice(sel[i][0], sel[i][1] + 1))])), n = [...quitarTramos(rs.slice(0, k), sel), ...van, ...quitarTramos(rs.slice(k), Object.fromEntries(Object.entries(sel).map(([i, t]) => [i - k, t])))];
+  return n.length === rs.length && n.every((r, i) => r === rs[i]) ? rs : n;
+}
 /** Reescribe un renglón. Los espacios del comienzo suman sangría. */
 export function escribir(rs, i, tx) {
   const n = tx.match(/^ */)[0].length; return rs.map((r, x) => (x === i ? { id: r.id, sang: (r.sang || 0) + n, ws: reescribir(r.ws || [], tx.trim()) } : r));

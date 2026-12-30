@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { palabras, texto } from '../motor.js';
-import { renglon, moverPalabras, moverRenglon, escribir, partir, unir, deTexto, comoTexto, aLineas, deLineas, limpiar } from '../renglones.js';
+import { renglon, moverPalabras, moverRenglon, moverTramos, quitarTramos, escribir, partir, unir, deTexto, comoTexto, aLineas, deLineas, limpiar } from '../renglones.js';
 
 const poema = (t) => t.split('\n').map((x) => (x ? renglon(palabras(x)) : { id: 'c', corte: true })), T = comoTexto;
 const P = 'uno dos tres\ncuatro cinco\n\nseis siete';
@@ -17,6 +17,11 @@ test('una palabra o un tramo cambian de lugar con su identidad', () => {
 });
 test('un verso cambia de orden', () => {
   const r = poema(P); assert.equal(T(moverRenglon(r, 0, 2)), 'cuatro cinco\nuno dos tres\n\nseis siete'); assert.equal(T(moverRenglon(r, 3, 0)), 'seis siete\nuno dos tres\ncuatro cinco\n'); assert.equal(moverRenglon(r, 1, 2), r);
+});
+test('una selección de varios versos se mueve y se quita junta', () => {
+  const r = poema(P), id = r[0].id; assert.equal(T(quitarTramos(r, { 0: [1, 2], 1: [0, 1], 2: [0, -1] })), 'uno\nseis siete'); assert.deepEqual(quitarTramos(r, { 0: [0, 2], 1: [0, 1], 2: [0, -1], 3: [0, 1] }), []);
+  const m = moverTramos(r, { 0: [0, 2], 1: [0, 1] }, 4); assert.equal(T(m), '\nseis siete\nuno dos tres\ncuatro cinco'); assert.equal(m[2].id, id);
+  assert.equal(T(moverTramos(r, { 0: [2, 2], 3: [0, 0] }, 1)), 'uno dos\ntres\nseis\ncuatro cinco\n\nsiete'); assert.equal(moverTramos(r, { 0: [0, 2], 1: [0, 1] }, 0), r); assert.equal(moverTramos(r, { 0: [0, 2], 1: [0, 1] }, 2), r);
 });
 test('escribir, partir y unir', () => {
   const r = poema('puntada a puntada, sin ruido'), ids = r[0].ws.map((w) => w.id);
