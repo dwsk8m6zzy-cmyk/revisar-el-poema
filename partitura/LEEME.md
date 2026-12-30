@@ -99,7 +99,7 @@ El poema como grafo: las palabras son vértices; relaciones, isotopías, repetic
 
 **Perfil** tiene dos modos. *Recorrido*: el texto en el eje horizontal. *Plano*: un parámetro en cada eje, por ejemplo intensidad y relevancia. Los dos aceptan los filtros de Explorar.
 
-**Orden.** Arriba, las palabras. Debajo, tres zonas y una síntesis: *Forma* (cómo está compuesto), *Existencia* (cómo suena y cómo se ve), *Valor* (qué significa y cuánto importa). Cada zona reúne capas; la capa, carriles; el carril por palabra se abre en subcarriles, uno por valor. El orden está en `ZONAS` (`capas.js`).
+**Orden.** Arriba, las palabras. Debajo, tres zonas que forman una unidad y, aparte, en gris, una síntesis que las reúne: *Forma* (cómo está compuesto), *Existencia* (cómo suena y cómo se ve), *Valor* (qué significa y cuánto importa). Cada zona reúne capas; la capa, carriles; el carril por palabra se abre en subcarriles, uno por valor. El orden está en `ZONAS` (`capas.js`).
 
 **Escala única.** Una marca es una cualidad y un grado. El grado se guarda siempre de 0 a 10 y se dice de tres maneras, a elección: nada, bajo, medio, alto; 0 a 3; 0 a 10. Tramos: 0 nada (neutro, en los carriles con dos lados); 1 a 3 bajo; 4 a 6 medio; 7 a 10 alto. Cambiar la manera de decirlo no cambia lo guardado.
 
@@ -133,6 +133,8 @@ Lo marcado en una palabra se guarda con su nombre, y lo marcado en un verso ente
 En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las partes que no tenían función la reciben; las que tenían otra la conservan. Quitar la flecha se lleva solo lo que había puesto. En *Relaciones* hay ocho familias de nombres. Todo está en `doc.rel` (sentido) y `doc.lazos` (`c: 'fun'` o `'fori'`); los documentos anteriores, con un destino por palabra en `foria`, se convierten al abrir.
 
 **Informe de una capa.** La hojita en la esquina de cada carril abre ese carril solo, para verlo o descargarlo en PDF. *Vertical*: hojas A4 con el poema a la izquierda, los comentarios al costado, las flechas numeradas en el margen y una columna libre para anotar; después, cuánto aparece cada valor y su recorrido en orden de lectura. *Horizontal*: una sola hoja ancha con el poema en un renglón y debajo una calle por valor, como los andariveles de una pileta; sirve sobre todo cuando hay muchas flechas. Cada carril propone una de las dos y recuerda la que se elija. Una capa sin marcas da la hoja limpia, para marcar a mano. El texto del PDF se busca y se copia. Un poema muy largo en horizontal se reparte en varias hojas. Los datos salen de `datosInforme` en `app.js`; la composición está en `informe.js`, el archivo se escribe en `pdf.js` y las letras incluidas están en `letras.js`.
+
+**Dibujar solo lo que cambia.** `remendar.js` compara cada carril con lo que ya está en pantalla y rehace únicamente los que cambiaron o fueron tocados por un gesto. El resultado es el mismo que dibujar todo; en un poema de más de cien versos con todos los carriles abiertos, cada toque responde unas seis veces más rápido.
 
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 
@@ -244,5 +246,4 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - Los nombres de las formas valen para sucesiones breves; en un poema largo conviene mirarlos por estrofa.
 - El largo de un verso se mide con la letra de la página. Con otra tipografía, una figura muy ajustada puede cambiar.
 - La historia se marca por verso, no por palabra.
-- Una marca puesta sobre un sintagma, un verso o una estrofa se guarda en sus palabras con peso propio: no hay un ánimo «del verso» distinto del de sus palabras. Las funciones y las relaciones, en cambio, sí pertenecen a la parte entera.
 - Los sintagmas y las cláusulas se proponen por palabras de enlace, conectores y puntuación; no son un análisis sintáctico. Se corrigen estirando la columna.

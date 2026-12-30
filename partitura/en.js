@@ -2546,4 +2546,8 @@ export default {
   'Poema horizontal': 'Horizontal poem',
   'Descargar PDF': 'Download PDF',
   'Forma de la hoja': 'Sheet layout',
+  'las tres, miradas juntas': 'the three, seen together',
+  'Un renglón vacío separa estrofas y los espacios del comienzo son sangría.': 'An empty line separates stanzas, and spaces at the start are indentation.',
+  'Ver en los carriles': 'See it in the tracks',
+  'Poema nuevo. La métrica, el sonido y las pausas ya están leídos; lo demás se marca tocando.': 'New poem. Meter, sound and pauses are already read; mark the rest by tapping.',
 };

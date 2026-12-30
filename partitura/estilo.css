@@ -176,6 +176,8 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
 }
 
 /* zonas y niveles */
+/* Forma, Existencia y Valor son tres; Síntesis no es una cuarta: queda separada, en gris y con letra más chica */
+.zona.aparte { margin-top: 20px; border-top: 1px solid var(--rule) } .zona.aparte, .zona.aparte .cab { background: var(--carril) } .zona.aparte b { font-weight: 400; font-size: 15px; color: var(--mute) } .zona.aparte span { font-size: 13px }
 .zona { background: var(--bg) } .zona .cab { background: var(--bg); padding-block: 5px } .zona b { font-weight: 500; font-size: 17px } .zona span { position: sticky; left: calc(var(--cab) + 12px); display: inline-block; font-size: 14px; line-height: 34px; color: var(--mute) }
 .ausente { background: var(--carril) } .ausente .cab { background: var(--carril); padding-block: 4px; color: var(--mute) } .ausente .cab span { font-size: 15px; padding-left: 24px } .ausente .carril { min-height: 38px }
 .grises { position: sticky; left: calc(var(--cab) + 6px); display: inline-flex; gap: 4px; padding: 3px 0 } .grises button { min-height: 32px; padding: 0 10px; font-size: 14px; background: none; border: 0; color: var(--mute) } .grises button:hover { color: var(--ink); background: var(--paper) }
@@ -413,7 +415,7 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 #lista ul { list-style: none; margin: 10px 0 0; padding: 0 } #lista li { padding: 8px 0 8px 12px; border-top: 1px solid var(--rule); border-left: 3px solid transparent } #lista li.aca { border-left-color: var(--sello) } #lista .va { display: block; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; font-size: 16px; font-weight: 500; line-height: 36px } #lista .va small { font-size: 13px; font-weight: 400; color: var(--mute) }
 #lista .bajo { font-size: 13px; line-height: 1.35; color: var(--mute) } #lista .bajo em { display: block; font: 16px/1.35 var(--serif); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #lista .ops button { min-height: 36px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--mute); text-decoration: underline; text-underline-offset: 3px }
 .resg { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--rule) } .resg p { margin: 4px 0 10px; font-size: 14px; color: var(--mute) }
-#dlg.nuevo :is(#dAvances, #dGuardar, #fdlg > .grupo, .borr > .fila, #dAyudaT) { display: none } #dlg:not(.nuevo) #dAyudaN { display: none }
+#dlg.nuevo :is(#dAvances, #dGuardar, #fdlg > .grupo, .borr > .fila, #dAyudaT) { display: none } #dlg:not(.nuevo) :is(#dAyudaN, #dVer) { display: none } #dVer { min-height: 44px; padding: 0 20px } #dVer:disabled { opacity: .45 }
 /* el panel: su borde de arriba se arrastra */
 .tira { position: absolute; top: -12px; left: calc(50% - 60px); width: 170px; height: 32px; cursor: row-resize; touch-action: none } .tira[data-n]::before { content: attr(data-n); position: fixed; bottom: calc(var(--alto) + 12px); left: 50%; translate: -50% 0; padding: 6px 12px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: 14px; white-space: nowrap; pointer-events: none } .tira::after { content: ''; position: absolute; top: 5px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--mute); opacity: .45 } @media (hover: hover) { .tira:hover::after { opacity: 1 } }
 #panel.justo { height: var(--alto); max-height: none; box-sizing: border-box; align-content: start }
@@ -447,3 +449,6 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 #dlgL { width: min(880px, calc(100vw - 24px)) } #lImg { display: block; width: 100%; margin-top: 14px; border: 1px solid var(--rule); border-radius: 6px; -webkit-touch-callout: default; user-select: auto } #lImg[hidden], #lEnviar[hidden] { display: none } #lOps .fila { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px }
 @media (max-width: 760px) { .gpasos li { grid-template-columns: minmax(0, 1fr) } .gpasos li button { justify-self: start } .pregs { grid-template-columns: minmax(0, 1fr) } }
 .deorden b { align-self: center }
+/* en el celular, deshacer y acercar comparten el renglón del título: queda más lugar para los carriles */
+@media (max-width: 760px) { #fdlg > #dVer { order: 2; margin: 0 0 14px }
+  #barra .grupo:nth-child(2) { position: absolute; right: 12px; top: 50px; gap: 3px; flex-wrap: nowrap } #barra .grupo:nth-child(2) button { width: 32px } .tit { margin-right: 56px; gap: 4px; flex-wrap: nowrap; min-width: 0 } .marca > div { min-width: 0 } #barra h1 { min-width: 0; flex: 0 1 auto; font-size: 20px } #titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #barra #avance { flex: 0 0 auto; max-width: 80px; padding: 0 2px 0 7px; font-size: 13px } }

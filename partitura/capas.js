@@ -23,7 +23,7 @@ export const ZONAS = [
     ['Atención', ['relevancia', 'foricidad', 'sorpresa', 'necesidad']],
     ['Efecto', ['intencion', 'lector']],
   ]],
-  [$t('Síntesis'), $t('todo junto'), [['Conjunto', ['perfil', 'cruces', 'fluidez']]]],
+  [$t('Síntesis'), $t('las tres, miradas juntas'), [['Conjunto', ['perfil', 'cruces', 'fluidez']]]],
 ];
 /** Cómo se llama en pantalla una capa de nombre técnico. La clave no cambia: es la que está guardada. */
 export const CAPA = { Semántica: 'Significado', 'Semántica profunda': 'Entre líneas', Enunciación: 'Quién habla', Afecto: 'Emoción', Efecto: 'Lo que produce' };

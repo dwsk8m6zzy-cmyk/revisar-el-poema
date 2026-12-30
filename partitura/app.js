@@ -20,6 +20,7 @@ import { notar, RECORRIDOS, avanceDe } from './notar.js';
 import { alinear, palabrasDif, retrato, cambio } from './antes.js';
 import { ponerNota, ubicar } from './notas.js';
 import { componer, pintar } from './lamina.js';
+import { crearRemiendo, renglonesDe } from './remendar.js';
 import { vertical, horizontal } from './informe.js';
 import { leerLetra, medidor, escribirPdf, enSvg } from './pdf.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
@@ -126,7 +127,7 @@ let doc = completar(guardado?.doc || muestra());
 /** El poema con sus palabras numeradas en lugar de sus identificadores, para saber si dos son el mismo. */
 // Si en pantalla está la muestra sin tocar, sigue el idioma elegido; cualquier otro poema queda como está.
 if (doc.muestra ? doc.muestra !== LENGUA : LENGUA === 'en' && doc.titulo === 'La costurera' && doc.lineas.length === 9) doc = muestra();
-const ui = Object.assign({ orden: [...INICIO], capas: 8, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: true, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, guia: null, lam: { ps: null, est: '', obs: true }, ex: { tab: 'preguntas', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', medida: 'palabra', niveles: [], tramo: null, solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
+const ui = Object.assign({ orden: [...INICIO], capas: 8, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: !matchMedia('(max-width: 760px)').matches, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, guia: null, lam: { ps: null, est: '', obs: true }, ex: { tab: 'preguntas', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', medida: 'palabra', niveles: [], tramo: null, solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
 if (!('guia' in (guardado?.ui || { guia: 1 }))) ui.ex.tab = 'preguntas'; // quien ya la usaba conoce las preguntas la próxima vez que abra Explorar
 if (guardado?.ui && (guardado.ui.capas || 1) < 3) { // venía de una versión con menos carriles: se suman solo los que no existían
   const nuevos = guardado.ui.capas === 2 ? ['repeticion', 'sorpresa', 'necesidad'] : INICIO.filter((p) => p !== 'cruces');
@@ -361,6 +362,7 @@ function medir() {
   M = { versos, sil, ancho: x };
   M.rimas = rimas(versos.map((f) => f.v)); M.ecos = ecos(versos.map((f) => f.v)); M.frases = frases(versos.map((f) => f.v));
   M.hist = historia(versos.map((f) => f.l.hist?.m ?? null));
+  M.tx = new Map(vivos().flatMap((l) => l.va.flatMap((v) => v.map((x) => [x.id, x]))));
   M.caja = new Map(); // palabra → [x inicial, x final]
   for (const c of sil) c.s.partes.forEach((p, i, a) => {
     const u = U / a.length, x0 = c.x + i * u, b = M.caja.get(p.w);
@@ -908,7 +910,7 @@ function alturaPerfil(e, w, llave) {
   }, llave);
 }
 
-const palabraDe = (w) => { for (const l of vivos()) for (const v of l.va) { const x = v.find((q) => q.id === w); if (x) return x.t; } const q = M?.c && planoCon(w); return q ? decirU(q.ws).replace(/[«»]/g, '') : ''; };
+const palabraDe = (w) => { const y = M?.tx?.get(w); if (y) return y.t; for (const l of vivos()) for (const v of l.va) { const x = v.find((q) => q.id === w); if (x) return x.t; } const q = M?.c && planoCon(w); return q ? decirU(q.ws).replace(/[«»]/g, '') : ''; };
 /** Una relación dicha en una oración. Una palabra se cita; una unidad más larga se nombra. */
 function diceRel(r) {
   const v = r.As ? r : relViva(r.id) || { ...r, As: [r.a], Bs: [r.b] }, a = decirU(v.As), b = decirU(v.Bs), t = TIPOS[r.tipo];
@@ -954,7 +956,7 @@ function carriles() {
   const propia = miMesa();
   if (propia) { if (capaDe(ui.foco) && ui.orden.includes(ui.foco) && !propia.ps.includes(ui.foco)) propia.ps.unshift(ui.foco); return mesaPropia(propia); }
   if (ui.foco && capaDe(ui.foco)) ui.cerradas = ui.cerradas.filter((g) => g !== capaDe(ui.foco)[0]);
-  const ps1 = plana(), zona = Object.fromEntries(ZONA.map(([z, q, gs]) => [gs[0][0], `<div class="pista zona"><div class="cab"><b>${z}</b></div><div class="carril" style="width:${M.ancho}px"><span>${q}</span></div></div>`]));
+  const ps1 = plana(), zona = Object.fromEntries(ZONA.map(([z, q, gs], i) => [gs[0][0], `<div class="pista zona ${i > 2 ? 'aparte' : ''}"><div class="cab"><b>${z}</b></div><div class="carril" style="width:${M.ancho}px"><span>${q}</span></div></div>`]));
   const gris = (ps) => `<div class="grises">${ps.map((p) => `<button data-a="sumar" data-p="${p}" title="${DICE[p]}">${NOMBRES[p]}</button>`).join('')}</div>`;
   return GRUPOS.map(([g, ps]) => (zona[g] || '') + (() => {
     const mios = ui.orden.filter((p) => ps.includes(p)), faltan = ps.filter((p) => !mios.includes(p));
@@ -1434,7 +1436,7 @@ function panelRefuerzo() {
 /** El poema fuera de la línea: palabras en círculo, en el orden del texto, y sus vínculos como cuerdas. */
 function grafo() {
   const m = $('mesa'), en = new Set(M.vin.flatMap((v) => v.ws)), ws = M.versos.flatMap((f) => palabrasDe(f.l).filter((w) => plena(w, doc.lengua) || en.has(w.id)).map((w) => ({ w, f })));
-  const T = Math.max(330, Math.min(m.clientWidth - 16, Math.max(m.clientHeight, 520))), c = T / 2, R = c - 84, cam = ui.foco === 'explorar' && ui.ex.tab === 'caminos' ? elCamino() : null;
+  const T = Math.max(330, Math.min(m.clientWidth - 16, Math.max(m.clientHeight - 88, 370))), c = T / 2, R = c - 84, cam = ui.foco === 'explorar' && ui.ex.tab === 'caminos' ? elCamino() : null;
   const huecos = ws.map((x, i) => (i && ws[i - 1].f !== x.f ? 0.8 : 0)), total = ws.length + huecos.reduce((a, b) => a + b, 0) + 0.8;
   let q = 0; const pos = new Map(ws.map((x, i) => { q += huecos[i]; const a = (q++ / total) * Math.PI * 2 - Math.PI / 2; return [x.w.id, { a, x: c + R * Math.cos(a), y: c + R * Math.sin(a) }]; }));
   const buscando = ui.foco === 'explorar' && ui.ex.tab === 'caminos' && !cam, visto = (w) => !M.luz || M.luz.has(w), COL = { relaciones: 'var(--rela)', funcion: 'var(--historia)', foricidad: 'var(--fori)', repeticion: 'var(--repe)', rima: 'var(--sonido)', eco: 'var(--sonido)' };
@@ -1755,12 +1757,13 @@ function asentar() {
   const f = filasMesa().map((q) => q.y0 - fija).reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), 0); if (Math.abs(f - y) < 44) m.scrollTop = f; asentado = m.scrollTop; altoPanel(ui.altoP);
 }
 $('mesa').addEventListener('scroll', () => { clearTimeout(asienta); asienta = setTimeout(asentar, 180); }, { passive: true }); window.addEventListener('resize', () => altoPanel(ui.altoP));
+const remendar = crearRemiendo($('pistas'));
 function dibujarPistas() {
   medir();
   $('titulo').textContent = doc.titulo || $t('Sin título'); decirAvance();
   document.body.classList.toggle('sinpanel', !ui.panel); $('verpanel').setAttribute('aria-pressed', ui.panel);
   for (const [b, v] of [['vergrafo', 'grafo'], ['verperfil', 'perfil'], ['vercomparar', 'comparar']]) $(b).setAttribute('aria-pressed', ui.grafo === v); $('explorar').setAttribute('aria-pressed', ui.foco === 'explorar'); $('glosas').setAttribute('aria-pressed', ui.explica);
-  $('pistas').innerHTML = ui.grafo === 'pagina' ? `<div class="sola">${hoja(Math.min(720, $('mesa').clientWidth - 90), 26)}</div>` : ui.grafo === 'perfil' ? perfilEntero() : ui.grafo === 'comparar' ? vistaComparar() : ui.grafo === 'invisible' ? textoInvisible() : ui.grafo ? grafo() : voz() + carriles() + velos() + columna() + $t('<div class="pista mas"><div class="cab"><button data-a="pistas">Elegir carriles</button></div></div><div id="cursor"></div>');
+  remendar(ui.grafo ? [ui.grafo === 'pagina' ? `<div class="sola">${hoja(Math.min(720, $('mesa').clientWidth - 90), 26)}</div>` : ui.grafo === 'perfil' ? perfilEntero() : ui.grafo === 'comparar' ? vistaComparar() : ui.grafo === 'invisible' ? textoInvisible() : grafo()] : [voz(), ...renglonesDe(carriles()), velos(), columna(), $t('<div class="pista mas"><div class="cab"><button data-a="pistas">Elegir carriles</button></div></div><div id="cursor"></div>')].filter(Boolean));
   $('mCerrar').hidden = !ui.grafo; $('mesa').classList.toggle('vista', !!ui.grafo);
   altoPanel(ui.altoP); dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
   $('deshacer').disabled = !atras.length; $('rehacer').disabled = !adelante.length;
@@ -2537,7 +2540,7 @@ $('panel').addEventListener('input', (e) => { if (e.target.id === 'pulso') { ui.
 $('explorar').onclick = () => { ui.foco = ui.foco === 'explorar' ? null : 'explorar'; ui.panel = true; dibujar(); };
 const verComo = (v) => { ui.grafo = ui.grafo === v ? false : v; if (v !== 'grafo') { ui.foco = ui.grafo ? v : v === 'comparar' ? null : ui.foco; if (ui.grafo) ui.panel = true; } else if (ui.foco === 'comparar') ui.foco = null; dibujar(); $('mesa').scrollTo(0, 0); };
 $('vergrafo').onclick = () => verComo('grafo'); $('verperfil').onclick = () => verComo('perfil'); $('vercomparar').onclick = () => verComo('comparar');
-new ResizeObserver(() => { if (ui.grafo && Math.abs($('mesa').clientWidth - (dibujar.an || 0)) > 8) { dibujar.an = $('mesa').clientWidth; dibujarPistas(); } }).observe($('mesa'));
+new ResizeObserver(() => { const m = $('mesa'); if (ui.grafo && (Math.abs(m.clientWidth - (dibujar.an || 0)) > 8 || (ui.grafo === 'grafo' && Math.abs(m.clientHeight - (dibujar.al || 0)) > 8))) { dibujar.an = m.clientWidth; dibujar.al = m.clientHeight; dibujarPistas(); } }).observe($('mesa'));
 $('glosas').onclick = () => { ACC.glosas(); dibujar(); };
 $('mCerrar').onclick = () => { if (ui.foco === ui.grafo) ui.foco = null; ui.grafo = false; dibujar(); $('mesa').scrollTo(0, 0); };
 $('mCruz').onclick = () => $('dlgM').close('no');
@@ -2801,13 +2804,13 @@ $('dAtras').onclick = alPaso(borr.deshacer); $('dAdelante').onclick = alPaso(bor
 let nuevo = false; // el borrador es de un poema que todavía no existe
 function poemaNuevo() {
   nuevo = true; $('dTitulo').value = $('dAutor').value = $('dLengua').value = ''; document.querySelector('[name=dModo][value=revisar]').checked = true; $('dNombre').textContent = $t('Poema nuevo'); $('dlg').classList.add('nuevo');
-  corrido = false; $('dlg').showModal(); borr.abrir([], null); verCorrido(true); $('dTexto').focus();
+  corrido = false; $('dlg').showModal(); borr.abrir([], null); verCorrido(true); $('dVer').disabled = true; $('dTexto').focus();
 }
 /** El poema que se escribió de cero: sin nada del anterior, que queda en Mis poemas. */
 function estrenar(rs) {
   const de = doc.muestra ? false : anotar(doc), d = completar({ pid: id(), titulo: $('dTitulo').value.trim(), autor: $('dAutor').value.trim(), modo: document.querySelector('[name=dModo]:checked').value, ...($('dLengua').value ? { lenguaF: $('dLengua').value } : {}), lineas: [] });
   d.lineas = aLineas(rs, [], (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) })); idiomaDe(d);
-  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; }); recordar(); $('mesa').scrollTo(0, 0); avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo.'));
+  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; }); recordar(); $('mesa').scrollTo(0, 0); avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo. La métrica, el sonido y las pausas ya están leídos; lo demás se marca tocando.'));
 }
 function abrirBorrador(w) { // w: la palabra desde la que se entró, para llegar con ella elegida
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
@@ -2832,6 +2835,7 @@ window.addEventListener('click', (e) => {
   const w = e.target.closest?.('.pista.fija .s')?.dataset.w, dos = w && toqueFila.w === w && e.timeStamp - toqueFila.t < 380; toqueFila = { w: dos ? null : w, t: e.timeStamp };
   if (!dos) return; e.stopImmediatePropagation(); e.preventDefault(); cerrarFicha(); reciente = ''; abrirBorrador(w);
 }, true);
+$('dTexto').addEventListener('input', () => { $('dVer').disabled = !palabras($('dTexto').value).length; });
 $('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como la cruz: conserva
 $('dlg').addEventListener('close', () => {
   cerrarAvances(); const era = nuevo; nuevo = false; $('dlg').classList.remove('nuevo'); $('dNombre').textContent = $t('El poema');
