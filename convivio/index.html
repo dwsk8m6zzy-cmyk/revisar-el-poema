@@ -317,11 +317,13 @@ function apiSupabase() {
     async grupo(id) { return ok(await sb.from('grupos').select('*').eq('id', id).single()); },
     async crearGrupo(nombre, descripcion) { return ok(await sb.rpc('crear_grupo', { p_nombre: nombre, p_descripcion: descripcion || null })); },
     async miembros(g) { return ok(await sb.from('miembros').select('rol, unido_en, perfiles!miembros_usuario_id_fkey(id,nombre,foto_url,frase,micro,espera)').eq('grupo_id', g).order('unido_en')); },
-    async invitar(g) {
-      const vence = new Date(Date.now() + 30 * 864e5).toISOString();
+    async invitar(g, permanente) {
+      const vence = permanente ? null : new Date(Date.now() + 30 * 864e5).toISOString();
       return ok(await sb.from('invitaciones').insert({ grupo_id: g, creado_por: yo.id, vence }).select('codigo').single()).codigo;
     },
     async usarInvitacion(codigo) { return ok(await sb.rpc('usar_invitacion', { p_codigo: codigo })); },
+    async permanentes(g) { return ok(await sb.from('invitaciones').select('codigo, usos, creado_en').eq('grupo_id', g).is('vence', null).order('creado_en')); },
+    async anularInvitacion(codigo) { ok(await sb.from('invitaciones').delete().eq('codigo', codigo)); },
     async poemas(g) {
       const d = ok(await sb.from('poemas').select('*, perfiles!poemas_autor_fkey(nombre,foto_url), versiones(numero,texto,creado_en), comentarios!comentarios_poema_id_fkey(count)').eq('grupo_id', g).order('creado_en', { ascending: false }));
       return d.map((p) => {
@@ -451,7 +453,9 @@ function apiDemo() {
     grupo: (g) => t(D.grupos.find((x) => x.id === g)),
     async crearGrupo(nombre, descripcion) { const g = { id: id(), nombre, descripcion }; D.grupos.push(g); D.miembros.push({ grupo_id: g.id, usuario_id: yoId, rol: 'coordinador', unido_en: new Date().toISOString() }); save(); return g.id; },
     miembros: (g) => t(D.miembros.filter((m) => m.grupo_id === g).map((m) => ({ rol: m.rol, unido_en: m.unido_en, perfiles: pf(m.usuario_id) }))),
-    async invitar(g) { const c = id() + id(); D.invitaciones.push({ codigo: c, grupo_id: g }); save(); return c; },
+    async invitar(g, permanente) { const c = id() + id(); D.invitaciones.push({ codigo: c, grupo_id: g, permanente: !!permanente, usos: 0, creado_en: new Date().toISOString() }); save(); return c; },
+    permanentes: (g) => t(D.invitaciones.filter((i) => i.grupo_id === g && i.permanente)),
+    async anularInvitacion(c) { D.invitaciones = D.invitaciones.filter((i) => i.codigo !== c); save(); },
     async usarInvitacion(c) { const i = D.invitaciones.find((x) => x.codigo === c); if (!i) throw new Error('El enlace no es válido'); return i.grupo_id; },
     poemas: (g) => t(D.poemas.filter((p) => p.grupo_id === g).sort((a, b) => b.creado_en.localeCompare(a.creado_en)).map((p) => {
       const vs = D.versiones.filter((v) => v.poema_id === p.id).sort((a, b) => a.numero - b.numero);
@@ -695,7 +699,9 @@ async function pantallaGrupo(gid, tab) {
   } else if (tab === 'convites') {
     cuerpo = await htmlConvites(gid);
   } else {
-    cuerpo = `${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p><button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div></div>` : ''}
+    cuerpo = `${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p>
+      <label class="check"><input type="checkbox" id="invPerm"> <span>Que no venza (para una página o un correo automático). Lo podés anular cuando quieras.</span></label>
+      <button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div><div id="invPerms"></div></div>` : ''}
     <div class="people">${ms.map((m) => { const p = m.perfiles || {}; return `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${m.rol === 'participante' ? '' : m.rol}</span></div></div>
       ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}
       ${p.id === S.yo.id && !p.frase && !p.micro ? `<p class="small"><a ${enlace('perfil')}>Completá tu presentación</a></p>` : ''}</div>`; }).join('')}</div>`;
@@ -705,9 +711,16 @@ async function pantallaGrupo(gid, tab) {
     <nav class="tabs">${tabs.map(([k, t]) => `<a ${enlace('g/' + gid + (k === 'poemas' ? '' : '/' + k))} class="${tab === k ? 'on' : ''}">${t}</a>`).join('')}</nav>${cuerpo}`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
   const inv = $('#invitar');
+  const pintarPermanentes = async () => {
+    const box = $('#invPerms'); if (!box) return; let ls = [];
+    try { ls = await api.permanentes(gid); } catch (e) { return; }
+    box.innerHTML = ls.length ? `<p class="small" style="margin-top:14px"><b>Enlaces que no vencen</b></p>${ls.map((i) => `<div class="row small" style="margin:4px 0"><span class="sp" style="overflow-wrap:anywhere">…/i/${esc(i.codigo.slice(0, 6))}… · ${i.usos || 0} ${i.usos === 1 ? 'entrada' : 'entradas'}</span><button class="link" data-anular="${esc(i.codigo)}">Anular</button></div>`).join('')}` : '';
+    $$('[data-anular]').forEach((b) => b.onclick = async () => { if (!confirm('¿Anular este enlace? Quien ya entró sigue en el grupo; el enlace deja de servir.')) return; try { await api.anularInvitacion(b.dataset.anular); toast('Enlace anulado.'); pintarPermanentes(); } catch (e) { error(e); } });
+  };
+  pintarPermanentes();
   if (inv) inv.onclick = async () => {
     try {
-      const c = await api.invitar(gid); const url = location.origin + BASE + '/i/' + c;
+      const c = await api.invitar(gid, $('#invPerm').checked); if ($('#invPerm').checked) pintarPermanentes(); const url = location.origin + BASE + '/i/' + c;
       $('#invEnlace').innerHTML = `<p class="small" style="margin-top:10px;overflow-wrap:anywhere"><b>${esc(url)}</b></p><button id="copiarInv">Copiar el enlace</button>`;
       $('#copiarInv').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado.'); } catch (e) { toast('Mantené apretado el enlace para copiarlo.'); } };
     } catch (e) { error(e); }
