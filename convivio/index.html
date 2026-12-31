@@ -59,6 +59,7 @@ main{padding:12px 0 40px}
 .vers button.on{background:var(--act);color:#fff;border-color:var(--act)}
 .poem{font-family:Georgia,'Times New Roman',serif;font-size:var(--tam-poema,19px);line-height:1.75;margin:8px 0}
 .tam{display:inline-flex;gap:2px;margin-left:auto}.tam button{min-height:30px;padding:0 9px;font-size:13px;font-family:Georgia,serif}
+#micro,#comparar{scroll-margin-top:70px;scroll-margin-bottom:200px}
 .ayuda summary{cursor:pointer;color:var(--mute);font-size:13px}.ayuda[open] summary{margin-bottom:4px}
 .poem .ln{display:flex;gap:10px}
 .poem .gap{height:.8em}
@@ -81,7 +82,7 @@ a.chip{text-decoration:none;color:inherit}
 .sug{background:var(--g1);border-radius:10px;padding:8px 10px;margin-top:6px}
 a.ext{overflow-wrap:anywhere;word-break:break-word}
 .btn.suave{background:var(--yel2);border-color:var(--yel2);color:var(--ink);font-weight:400;font-size:14px;min-height:34px;padding:4px 12px}
-.poem .w.prot{color:var(--g4);text-decoration:line-through dotted var(--g4);cursor:not-allowed}
+.poem .w.prot{color:var(--g4);background:var(--g1);box-shadow:inset 0 -1px 0 var(--g3);cursor:not-allowed}
 .pide{border:1px solid var(--g2);border-radius:12px;padding:10px 12px;margin:10px 0}
 .pide b{font-weight:600}
 .asp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -642,7 +643,7 @@ function pantallaEntrar() {
 const COMO = `<dl class="como">
 <dt>Grupo</dt><dd>Un círculo cerrado. Lo que se sube lo leen solo sus miembros; se entra por invitación.</dd>
 <dt>Poema y Hoja</dt><dd>Subís un poema y se abre su Hoja: el lugar donde se conversa sobre él.</dd>
-<dt>Señalar</dt><dd>Tocás palabras o versos y dejás una señal: <i>funciona</i>, <i>no funciona</i>, <i>interesante</i>, <i>pregunta</i>… Se comenta el poema, no a la persona; y, cuando se puede, se dice por qué.</dd>
+<dt>Señalar</dt><dd>Tocás o deslizás sobre palabras o versos y dejás una señal: <i>funciona</i>, <i>no funciona</i>, <i>interesante</i>, <i>pregunta</i>… Se comenta el poema, no a la persona; y, cuando se puede, se dice por qué.</dd>
 <dt>Qué buscás</dt><dd>El autor puede decir en qué quiere que se centren y qué no se toca.</dd>
 <dt>Versión y Huella</dt><dd>El autor decide y sube versiones nuevas. Cada versión lleva una Huella: una línea que cuenta por qué cambió.</dd>
 <dt>Convite</dt><dd>Una invitación a hacer algo juntos: revisar, leer a un autor, escribir, investigar. Lo propone cualquiera; quien quiere, se suma.</dd>
@@ -721,7 +722,7 @@ async function pantallaGrupo(gid, tab) {
     <div class="list">${ps.map((p) => {
       const pv = versos(p.ultima?.texto).slice(0, 2).map((v) => v.t).join(' / ');
       return `<a class="card" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${firma(p)}</span><span class="sp"></span><span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
-        <p style="font-family:Georgia,serif;font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:Georgia,serif">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? ' …' : ''}</p>
+        <p style="font-family:Georgia,serif;font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:Georgia,serif">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? '\u00a0…' : ''}</p>
         <p class="tiny muted">${p.nVersiones > 1 ? p.nVersiones + ' versiones · ' : ''}${p.nComentarios} ${p.nComentarios === 1 ? 'comentario' : 'comentarios'}${p.reservado ? ' · reservado' : ''}</p></a>`;
     }).join('')}</div>`;
   } else if (tab === 'convites') {
@@ -839,6 +840,7 @@ async function pantallaSubir(gid) {
 /* ---------- la Hoja ---------- */
 async function pantallaHoja(pid, conservar) {
   const d = await api.poema(pid);
+  if (!S.grupos?.length) { try { S.grupos = await api.grupos(); } catch (e) { /* sin nombre de grupo */ } }
   try { (await api.miembros(d.poema.grupo_id)).forEach((m) => { if (m.perfiles) S.cache['n-' + m.perfiles.id] = m.perfiles.nombre; }); } catch (e) {}
   const prev = S.h && S.h.id === pid ? S.h : null;
   const ultima = d.versiones[d.versiones.length - 1];
@@ -896,7 +898,7 @@ function pintarHoja() {
   app.innerHTML = marco(`
     <div class="poem-head" id="poemHead">
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
-      <div class="row small muted">${avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
+      <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
         <button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
       <div class="poem" id="poema">${poema}</div>
@@ -911,7 +913,7 @@ function pintarHoja() {
     ${H.entrantes?.length ? `<section aria-label="Comparaciones desde otros poemas"><p class="small muted" style="margin:14px 0 0">Otros poemas lo traen a la conversación:</p>${H.entrantes.map(htmlEntrante).join('')}</section>` : ''}
     <section aria-label="Comentarios" id="hilo">${top.length ? top.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
     ${htmlComposer()}
-  `, `<a ${enlace('g/' + H.g)}>Grupo</a> · ${esc(P.titulo)}`);
+  `, `<a ${enlace('g/' + H.g)}>${esc((S.grupos || []).find((g) => g.id === H.g)?.nombre || 'Grupo')}</a> · ${esc(P.titulo)}`);
   ligarMarco(); ligarHoja();
 }
 function htmlComentario(c, V) {
@@ -1062,7 +1064,7 @@ function htmlComparar() {
 }
 function htmlComposer() {
   const H = S.h, b = (k) => `<button type="button" data-tipo="${k}" class="${H.tipo === k ? 'on' : ''}" aria-pressed="${H.tipo === k}">${TIPOS[k][0]}</button>`;
-  return `<div class="composer" id="composer">
+  return `<div class="composer" id="composer" ${H.responder ? 'hidden' : ''}>
     ${H.poema.pauta?.aspectos?.length && H.tipo && !['micropoema'].includes(H.tipo) ? `<div class="asp" id="cAsp"><span class="tiny muted" style="align-self:center">¿A qué aspecto responde?</span>${H.poema.pauta.aspectos.map((a) => `<button type="button" data-casp="${esc(a)}" class="${H.aspecto === a ? 'on' : ''}" aria-pressed="${H.aspecto === a}">${esc(a)}</button>`).join('')}</div>` : ''}
     <div class="types">${b('funciona')}${b('no_funciona')}${b('interesante')}${b('pregunta')}${b('explicacion')}${b('comparacion')}${b('micropoema')}</div>
     ${H.tipo === 'explicacion' ? `<input id="cRecurso" maxlength="60" placeholder="¿Qué recurso? (imagen, encabalgamiento, anáfora…)" style="margin-bottom:6px">` : ''}
@@ -1152,7 +1154,12 @@ function ligarHoja() {
     H.ver = c.version_num; H.sel = seleccion((H.versiones.find((v) => v.numero === c.version_num) || V).texto, fragmentos(c));
     repintar(); $('#poemHead').scrollIntoView({ block: 'start' });
   });
-  $$('[data-tipo]').forEach((b) => b.onclick = () => { H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar(); const t = $('#cTexto'); if (t && H.tipo && H.tipo !== 'funciona') t.focus(); });
+  $$('[data-tipo]').forEach((b) => b.onclick = () => {
+    H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar();
+    const panel = H.tipo === 'comparacion' ? $('#comparar') : H.tipo === 'micropoema' ? $('#micro') : null;
+    if (panel) { panel.scrollIntoView({ block: 'nearest' }); return; }
+    const t = $('#cTexto'); if (t && H.tipo && H.tipo !== 'funciona') t.focus();
+  });
   $('#cEnviar').onclick = enviarComentario;
   $('#abrirRevisar').onclick = () => {
     sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
