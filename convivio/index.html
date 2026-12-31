@@ -66,6 +66,9 @@ main{padding:12px 0 40px}
 .poem .w{cursor:pointer;border-radius:3px;padding:0 1px}
 .poem .w.c{text-decoration:underline dotted var(--g4);text-underline-offset:4px}
 .poem .w.sel{background:var(--yel)}
+#poema{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#poema .vn{touch-action:none}
+#poema.barriendo{cursor:crosshair}
 .poem .w.hl{background:var(--yel2)}
 .cmp{border-top:1px solid var(--g2);padding-top:10px;margin-top:10px}
 .cmpPoema{font-size:16px;margin:6px 0}
@@ -895,7 +898,7 @@ function pintarHoja() {
       <div class="poem" id="poema">${poema}</div>
       ${V.huella ? `<div class="huella"><b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)}</div>` : ''}
       ${htmlPide(P, V, esAutor, top)}
-      <p class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : 'Tocá las palabras que querés comentar, de uno o de varios versos; tocá de nuevo para quitar una. El número de la izquierda marca el verso entero.'}</p>
+      <p class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : 'Tocá palabras o deslizá sobre ellas para marcar varias de una vez (con el dedo, mantené apretado un instante y después deslizá). Deslizá sobre los números para marcar versos enteros. Lo marcado se suma; tocá de nuevo para quitar. Sin marcas, comentás el poema entero.'}</p>
     </div>
     ${vuelta}${editor}
     ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
@@ -948,6 +951,62 @@ function htmlEntrante(e, i) {
     <div class="acts"><a class="link" ${enlace('h/' + c.poema_id)}>Ver la conversación en «${esc(c.casaTitulo)}»</a></div>
   </div></article>`;
 }
+/**
+ * Barrido: marcar deslizando, con el mouse, el lápiz o el dedo (con el dedo, tras mantener apretado
+ * un instante, para no confundirlo con desplazar la página). Sobre las palabras marca el tramo
+ * entre la primera y la actual; sobre los números, versos enteros. Siempre suma a lo ya marcado.
+ */
+function barrido(V, prot, repintar) {
+  const H = S.h, poema = $('#poema'); if (!poema) return;
+  const palabras = $$('#poema .w'), orden = palabras.map((w) => w.dataset.v + ':' + w.dataset.w);
+  const deVerso = (v) => orden.filter((k) => k.startsWith(v + ':'));
+  let st = null, espera = null;
+  const destino = () => (H.protegiendo ? (H.prot = H.prot || new Set()) : (H.sel = H.sel || new Set()));
+  const libre = (k) => H.protegiendo || !prot.has(k);
+  const pintar = (set) => palabras.forEach((w, i) => w.classList.toggle(H.protegiendo ? 'prot' : 'sel', set.has(orden[i])));
+  const objetivo = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#poema .w, #poema .vn'); };
+  const rango = (el) => {
+    if (!el) return null;
+    if (st.verso) { const v = +(el.dataset.vn || el.dataset.v); const [a, b] = [Math.min(st.ini, v), Math.max(st.ini, v)]; let ks = []; for (let i = a; i <= b; i++) ks = ks.concat(deVerso(i)); return ks; }
+    if (!el.classList.contains('w')) return null;
+    const j = orden.indexOf(el.dataset.v + ':' + el.dataset.w); const [a, b] = [Math.min(st.ini, j), Math.max(st.ini, j)]; return orden.slice(a, b + 1);
+  };
+  const empezar = (el) => {
+    const base = new Set(destino());
+    st = el.classList.contains('vn') ? { verso: true, ini: +el.dataset.vn, base, movio: false } : { verso: false, ini: orden.indexOf(el.dataset.v + ':' + el.dataset.w), base, movio: false };
+    poema.classList.add('barriendo');
+  };
+  const mover = (x, y) => {
+    const ks = rango(objetivo(x, y)); if (!ks) return;
+    if (ks.length > 1) st.movio = true;
+    const set = new Set(st.base); ks.filter(libre).forEach((k) => set.add(k)); st.set = set; pintar(set);
+  };
+  const terminar = () => {
+    clearTimeout(espera); espera = null; poema.classList.remove('barriendo');
+    if (!st) return; const s = st; st = null;
+    if (!s.movio || !s.set) return;
+    if (H.protegiendo) H.prot = s.set; else H.sel = s.set;
+    barrido.recien = true; setTimeout(() => { barrido.recien = false; }, 400);
+    repintar();
+  };
+  poema.onpointerdown = (e) => {
+    const el = e.target.closest('#poema .w, #poema .vn'); if (!el || e.button > 0) return;
+    if (e.pointerType !== 'touch' || el.classList.contains('vn')) { empezar(el); return; }
+    const x0 = e.clientX, y0 = e.clientY;
+    espera = setTimeout(() => { espera = null; empezar(el); if (navigator.vibrate) navigator.vibrate(10); }, 280);
+    poema.dataset.x0 = x0; poema.dataset.y0 = y0;
+  };
+  poema.onpointermove = (e) => {
+    if (espera && Math.hypot(e.clientX - poema.dataset.x0, e.clientY - poema.dataset.y0) > 10) { clearTimeout(espera); espera = null; }
+    if (st) mover(e.clientX, e.clientY);
+  };
+  poema.onpointerup = poema.onpointercancel = terminar;
+  // Con el dedo, mientras se barre, la página no se desplaza.
+  poema.ontouchmove = null;
+  if (!poema.dataset.tm) { poema.dataset.tm = '1'; poema.addEventListener('touchmove', (e) => { if (st) { e.preventDefault(); const t = e.touches[0]; mover(t.clientX, t.clientY); } }, { passive: false }); }
+}
+barrido.recien = false;
+
 /** «Lo que pide el autor»: la pauta a la vista, con cuántos comentarios tiene cada aspecto. */
 function htmlPide(P, V, esAutor, top) {
   const H = S.h, pa = P.pauta;
@@ -1010,7 +1069,9 @@ function ligarHoja() {
   const repintar = () => { guardarBorrador(); if (H.editPauta && $('#paNota')) H.pautaTmp = { ...(H.poema.pauta || {}), ...(leerFormPauta() || { aspectos: [], nota: '', consejo: true }) }; const y = window.scrollY; pintarHoja(); window.scrollTo(0, y); };
   $$('[data-ver]').forEach((b) => b.onclick = () => { H.ver = +b.dataset.ver; H.sel = null; repintar(); });
   const prot = H.poema.autor === S.yo.id ? new Set() : protegidas(H.poema, V);
+  barrido(V, prot, repintar);
   $$('#poema .w').forEach((w) => w.onclick = () => {
+    if (barrido.recien) return;
     const k = w.dataset.v + ':' + w.dataset.w;
     if (H.protegiendo) { H.prot = H.prot || new Set(); if (H.prot.has(k)) H.prot.delete(k); else H.prot.add(k); repintar(); return; }
     if (prot.has(k)) return toast('El autor pidió que esa parte no se toque.');
@@ -1019,6 +1080,7 @@ function ligarHoja() {
     repintar();
   });
   $$('#poema .vn').forEach((n) => n.onclick = () => {
+    if (barrido.recien) return;
     const v = +n.dataset.vn, todas = versos(V.texto)[v - 1].ws.map((_, j) => v + ':' + (j + 1));
     if (H.protegiendo) { H.prot = H.prot || new Set(); if (todas.every((k) => H.prot.has(k))) todas.forEach((k) => H.prot.delete(k)); else todas.forEach((k) => H.prot.add(k)); repintar(); return; }
     const ks = todas.filter((k) => !prot.has(k)); if (!ks.length) return toast('El autor pidió que ese verso no se toque.'); H.sel = H.sel || new Set();
