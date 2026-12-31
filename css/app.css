@@ -806,3 +806,26 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 @media (min-width: 641px) and (max-height: 780px) { .rail #llevar span { display: none; } }
 @media (min-width: 641px) and (max-height: 800px) { .rail button { padding: 3px 0; } } /* lugar para el botón nuevo en el iPad acostado */
 @media (min-width: 641px) and (max-height: 760px) { .rail button { padding: 1px 0; } .rail .sep { margin: 1px auto; } } /* notebooks bajas (720): toda la barra entra */
+
+/* ---------- etapas de la barra lateral: Leer · Marcar · Devolver (js/main.js, ponerEtapa) ---------- */
+/* en el iPad y la computadora cada etapa muestra solo sus herramientas; lo demás queda en «Más».
+   En el teléfono la barra de abajo ya va reducida y no cambia. */
+.etapas { display: grid; gap: 2px; }
+.etapas button { padding: 4px 0; font-size: 10.5px; }
+.etapas button svg { width: 18px; height: 18px; }
+.rail .etapas button[aria-pressed=true] { background: var(--ink); color: var(--bg); box-shadow: none; }
+@media (min-width: 701px) {
+  .rail[data-etapa=leer] [data-e]:not([data-e~=leer]),
+  .rail[data-etapa=marcar] [data-e]:not([data-e~=marcar]),
+  .rail[data-etapa=devolver] [data-e]:not([data-e~=devolver]) { display: none; }
+  #masRail { display: grid; }
+  .rail-mas { position: fixed; z-index: 40; display: grid; gap: 2px; min-width: 210px; padding: 6px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 8px 24px #0002; }
+  .rail-mas button { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 14px var(--sans); text-align: left; cursor: pointer; }
+  .rail-mas button:hover { background: var(--rule); }
+  .rail-mas button[aria-pressed=true] { background: var(--rule); }
+  .rail-mas svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+}
+@media (max-width: 700px) {
+  .rail .etapas, .rail .etapas-sep, .rail #devRail { display: none; }
+}
