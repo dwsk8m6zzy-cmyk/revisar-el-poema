@@ -20,7 +20,7 @@ import * as TR from './trayectoria.js';
 import * as B from './biblioteca.js';
 import { attachGestures } from './gestures.js';
 import { createPencil } from './pencil.js';
-import { Drive, CARPETAS, alumnoDe, fechaLarga } from './drive.js';
+import { Drive, CARPETAS, fechaLarga } from './drive.js';
 import { PICKER_KEY } from './config.js';
 import { preguntar, pedir, elegir } from './dialogo.js';
 import * as MAT from './materiales.js';
@@ -1191,20 +1191,13 @@ function dibujar() {
 
 /**
  * Tipo del poema, en la barra: cerrado muestra solo el tipo y, debajo, muy chico, el nombre de
- * quien lo escribió. Abierto, debajo de «Alumno» están los alumnos con carpeta compartida.
+ * quien lo escribió. Abierto: Visitante, Alumno, Propio y Autor.
  */
 function tipoMenu(doc) {
   const sel = $('#tipo');
-  const al = drive?.on ? (ui.alumnos || []).filter((a) => a.activo !== false || a.id === doc.alumno) : [];
-  const auto = doc.tipo === 'alumno' && !doc.alumno ? alumnoDe(doc, ui.alumnos || []) : null;
-  sel.replaceChildren(...B.TIPOS.map((x) => {
-    if (x !== 'alumno' || !drive?.on) return h('option', { value: x, text: t('tp_' + x) });
-    return h('optgroup', { label: t('tps_alumno') },
-      h('option', { value: 'alumno', text: auto ? t('alumnoPorNombre', { x: auto.nombre }) : t('alumnoSinCarpeta') }),
-      al.map((a) => h('option', { value: 'alumno:' + a.id, text: a.nombre })),
-      h('option', { value: 'alumno:+', text: t('agregarAlumno') }));
-  }));
-  sel.value = doc.tipo === 'alumno' && doc.alumno && drive?.on ? 'alumno:' + doc.alumno : doc.tipo;
+  // Solo los cuatro tipos: lo que entrega un alumno llega por el Campus; las carpetas compartidas quedan en Biblioteca › Drive
+  sel.replaceChildren(...B.TIPOS.map((x) => h('option', { value: x, text: t('tp_' + x) })));
+  sel.value = doc.tipo;
   $('#tipoLbl').textContent = t('tp_' + doc.tipo);
   const quien = doc.author || (doc.alumno && (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre) || '';
   $('#autor').textContent = quien || t('sinAutor');
