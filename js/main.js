@@ -29,6 +29,7 @@ import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF, cargarLibreria, revisionTieneAlgo } from './entregapdf.js';
 import { lecturaVisual, escritoPorMentor, lecturaTexto, tareasDevolucion } from './lectura.js';
 import { agregarTarea } from './lista.js';
+import { repeticiones } from './repeticiones.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
@@ -165,7 +166,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase', devRail: 'devolucion' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', repesRail: 'repeticiones', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase', devRail: 'devolucion' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -1368,6 +1369,7 @@ function dibujar() {
   $('#undo').disabled = !hist.canUndo;
   $('#redo').disabled = !hist.canRedo;
   $('#veil').setAttribute('aria-pressed', String(ui.veil));
+  $('#repesRail').setAttribute('aria-pressed', String(!!ui.repes));
   $('#pen').setAttribute('aria-pressed', String(pencil.pen.on));
   $('#marcar').setAttribute('aria-pressed', String(ui.mk.on));
   $('#conceptoRail').setAttribute('aria-pressed', String(ui.cc.on));
@@ -1428,8 +1430,36 @@ function dibujar() {
   cuaderno.panel(inElab ? null : doc);
   $('#cuadernoRail').setAttribute('aria-pressed', String(cuaderno.ui.on));
   applyVeil();
+  verRepeticiones(doc);
   if (!inElab) tipoMenu(doc);
   scrollTo(0, scroll);
+}
+
+/**
+ * Repeticiones a la vista: cada palabra con contenido que vuelve en el poema, con un recuadro de
+ * color (no se confunde con resaltados ni subrayados), y debajo del poema la lista «agua ×3»; tocar
+ * una la ilumina en todos sus lugares. Solo se mira: el poema no cambia.
+ */
+const TONOS_REP = ['#c2410c', '#0f766e', '#7c3aed', '#b45309', '#be185d', '#1d4ed8', '#4d7c0f', '#9f1239'];
+function verRepeticiones(doc) {
+  main.querySelector('.repes')?.remove();
+  main.querySelectorAll('.w.rep').forEach((e) => { e.classList.remove('rep'); e.style.removeProperty('--rep'); });
+  if (!ui.repes || ui.view === 'orig') return;
+  const R = repeticiones(doc);
+  const poema = main.querySelector('.poem[data-which=cur]');
+  if (!poema) return;
+  R.forEach((g, i) => {
+    const c = TONOS_REP[i % TONOS_REP.length];
+    for (const w of g.ws) { const e = poema.querySelector(`.w[data-w="${w}"]`); if (e) { e.classList.add('rep'); e.style.setProperty('--rep', c); } }
+  });
+  const lista = h('section', { class: 'repes', 'aria-label': t('repeticiones') },
+    h('p', { class: 'repes-cab' }, h('b', { text: t('repeticiones') }), ' ', h('small', { text: R.length ? t('repes_ayuda') : t('repes_ninguna') })),
+    R.length ? h('div', { class: 'repes-lista' }, R.map((g, i) => {
+      const b = h('button', { class: 'chip', style: `--rep:${TONOS_REP[i % TONOS_REP.length]}` }, h('span', { class: 'repes-p', text: g.palabra }), ' ', h('small', { text: '×' + g.n }));
+      b.onclick = () => destello(g.ws);
+      return b;
+    })) : null);
+  poema.after(lista);
 }
 
 /**
@@ -2614,6 +2644,7 @@ function wire() {
   $('#undo').onclick = () => hist?.undo();
   $('#redo').onclick = () => hist?.redo();
   $('#veil').onclick = () => { sinPuntero(); ui.veil = !ui.veil; draw(); };
+  $('#repesRail').onclick = () => { sinPuntero(); ui.repes = !ui.repes; draw(); if (ui.repes) main.querySelector('.repes')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   $('#pen').onclick = () => { sinPuntero(); if (ui.view === 'orig') ui.view = 'cur'; if (!pencil.pen.on) mostrarCapas(['lapiz']); pencil.toggle(); };
   $('#capasRail').onclick = () => { sinPuntero(); panelCapas(); };
   $('#lecturaRail').onclick = () => alternarLectura();

@@ -846,3 +846,15 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 @media (max-width: 700px) {
   .rail .etapas, .rail .etapas-sep, .rail #devRail { display: none; }
 }
+
+/* Repeticiones a la vista: recuadro punteado del color de cada palabra (no tapa resaltados ni subrayados) */
+.poem .w.rep { outline: 1.5px dashed var(--rep); outline-offset: 1px; border-radius: 3px; }
+.repes { margin: 14px 0 6px; padding: 10px 0 4px; border-top: 1px solid var(--rule); }
+.repes-cab { margin: 0 0 8px; }
+.repes-cab small { color: var(--mute); }
+.repes-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+.repes-lista .chip { border-color: var(--rep); }
+.repes-lista .repes-p { color: var(--rep); font-weight: 500; }
+:root[data-theme=dark] .repes-lista .repes-p { filter: brightness(1.6); }
+:root[data-theme=dark] .poem .w.rep { outline-color: color-mix(in srgb, var(--rep) 60%, white); }
+@media (max-width: 700px) { #repesRail { display: none; } } /* en el celular va en «Más» */
