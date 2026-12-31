@@ -52,6 +52,7 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo o espacio.
 |---|---|
 | **leer un poema** | elegilo en tu Grupo; queda fijo arriba mientras bajás por los comentarios |
 | **señalar algo** | tocá las palabras que querés comentar o deslizá sobre ellas para marcar varias de una vez (con el dedo, mantené apretado un instante y deslizá); deslizá sobre los números de la izquierda para marcar versos enteros. Lo marcado se suma, aunque esté en versos distintos. Para borrar, tocá o empezá a deslizar sobre algo ya marcado; **↶ deshacer** y **rehacer ↷** recorren tus marcas. Para un comentario sobre todo el poema, tocá **Comentar el poema entero** y después **Funciona**, **No funciona** o **Interesante** |
+| **ver dónde comentaron** | a la derecha de cada verso, unos puntos dicen qué recibió: verde, «funciona»; rojo, «no funciona»; gris, otras señales; el número cuenta los comentarios. Tocalos para ver solo los de ese verso; **Ver todos** vuelve. Tocá el amarillo de un comentario para ver su lugar en el poema |
 | **comparar poemas** | marcá lo de este poema, tocá **Comparar**, elegí otro poema del grupo y marcá ahí lo que querés poner al lado; escribí qué ves al compararlos. El comentario aparece en los dos poemas |
 | **sacar un micropoema** | tocá **Micropoema** y elegí en el poema las palabras que forman tu micropoema; si querés, tocá **Sortear 12 palabras** para jugar con el azar |
 | **traer un poema de otro autor** | al subirlo, marcá **Es de otro autor** y escribí su nombre (y, si querés, de dónde lo tomaste) |
