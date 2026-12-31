@@ -31,7 +31,7 @@ const PARTES = {
   r: { n: $t('Velocidad'), d: $t('Sobre las palabras; en la vista horizontal, debajo. En ondas, más lento; derecha, más rápido. Si en un mismo trazo pasa de ondas a recta, o al revés, la velocidad cambia de a poco.') },
   e: { n: $t('Énfasis'), d: $t('Subrayá la palabra que más pesa, o rodeala. Una o dos por verso: si todo pesa, nada pesa.') },
   p: { n: $t('Pausa y unión'), d: $t('Una barra vertical entre dos palabras o al final: pausa breve. Otra barra encima: pausa larga. Una más: vuelve a breve.') },
-  t: { n: $t('Cadencia'), d: $t('Cómo termina la voz en una palabra. Una línea inclinada que la atraviesa: hacia arriba, sube, como en una pregunta; hacia abajo, baja y cierra. Acostada, queda en el aire. También se dibuja después de la última palabra.') },
+  t: { n: $t('Cadencia'), d: $t('Cómo termina la voz en una palabra. Cruzala con una línea inclinada: hacia arriba, sube, como en una pregunta; hacia abajo, baja y cierra. Con una línea recta, queda en el aire. El signo aparece al lado, sin tapar la palabra.') },
   u: { n: $t('Unir'), d: $t('Una curva por debajo, de una palabra a otra: se leen de una vez, sin separarlas. Puede ser dentro de un verso, o del final de uno al comienzo del próximo.') },
 };
 const VEL = { lenta: $t('más lento'), rapida: $t('más rápido'), acelera: $t('de lento a rápido'), frena: $t('de rápido a lento') };
@@ -54,8 +54,8 @@ function suave(ps) {
   return (x) => { let i = z.findIndex((p) => p[0] >= x); if (i < 0) i = n - 1; i = Math.max(1, i); const [a, y] = z[i - 1], [b, w] = z[i], h = b - a, t = Math.max(0, Math.min(1, (x - a) / h)), u = t * t, c = u * t; return (2 * c - 3 * u + 1) * y + (c - 2 * u + t) * h * m[i - 1] + (3 * u - 2 * c) * w + (c - u) * h * m[i]; };
 }
 /** Cada signo, en una unidad de letra (em) con origen a la izquierda, en la línea media de la palabra. */
-/** La cadencia, al final de la palabra, donde se decide: la que sube o baja la atraviesa; la que queda en el aire va encima, para que no parezca una tachadura. a: ancho. */
-const cadencia = (d, a) => (d === 'queda' ? `M0 -.52H${a + 0.1}` : ((s) => `M0 ${0.5 * s}L${a} ${-0.6 * s}M${a - 0.33} ${-0.56 * s}L${a} ${-0.6 * s} ${a - 0.13} ${-0.28 * s}`)(d === 'sube' ? 1 : -1));
+/** La cadencia se dibuja atravesando la palabra, pero su signo va después, sin tocarla. */
+const curva = { sube: 'M0 .3C.45 .3 .8 .1 1 -.45M.72 -.3L1 -.45 1.1 -.14', baja: 'M0 -.3C.45 -.3 .8 -.1 1 .45M.72 .3L1 .45 1.1 .14', queda: 'M0 0H1.1' };
 const cuna = (x0, x1, y0, y1, a, b) => { const g = [0, 0.05, 0.11, 0.19]; const h = (z) => g[Math.floor(z)] + (g[Math.ceil(z)] - g[Math.floor(z)]) * (z % 1); return `M${x0} ${y0 - h(a) / 2}L${x1} ${y1 - h(b) / 2}V${y1 + h(b) / 2}L${x0} ${y0 + h(a) / 2}Z`; };
 /** La velocidad es una sola línea: cuanto más ondea, más lento. De i a j: qué parte del recorrido entero es, si pasa por varios renglones. */
 const ONDEA = { lenta: () => 1, rapida: () => 0, acelera: (t) => Math.max(0, 1 - 1.5 * t), frena: (t) => Math.max(0, 1.5 * t - 0.5) };
@@ -65,7 +65,7 @@ function rapidez(k, x0, x1, y, i = 0, j = 1, paso = 0.42) {
   return c + (a <= 0.06 && j === 1 ? `M${x1 - 0.42} ${y - 0.14}l.17 .14-.17 .14M${x1 - 0.2} ${y - 0.14}l.2 .14-.2 .14` : '');
 }
 /** El dibujo chico de un botón. */
-const chico = (k, v) => `<svg class="sg" viewBox="-.2 -.75 2.2 1.5">${k === 'h' ? `<path d="M0 ${0.8 - v[0] * 0.4}L1.8 ${0.8 - v[1] * 0.4}"/><path class="pt" d="M0 ${0.8 - v[0] * 0.4}h0M1.8 ${0.8 - v[1] * 0.4}h0"/>` : k === 'f' ? `<path class="ll" d="${cuna(0, 1.8, 0.7 - v[0] * 0.35, 0.7 - v[1] * 0.35, v[0], v[1])}"/>` : k === 'r' ? `<path d="${rapidez(v, 0, 1.8, 0, 0, 1, 0.36)}"/>` : k === 'e' ? '<path d="M.1 .1H1.7" style="stroke-width:.16"/>' : k === 'p' ? `<path d="${v === 2 ? 'M.75 -.5V.5M1.05 -.5V.5' : 'M.9 -.5V.5'}"/>`  : k === 't' ? `<path d="M.1 .02H1.7" style="opacity:.28;stroke-width:.34"/><path transform="translate(.4 0)" d="${cadencia(v, 1)}"/>` : '<path d="M0 -.35H.65M1.15 -.35H1.8" style="opacity:.45"/><path d="M.3 -.08C.5 .5 1.3 .5 1.5 -.08"/>'}</svg>`;
+const chico = (k, v) => `<svg class="sg" viewBox="-.2 -.75 2.2 1.5">${k === 'h' ? `<path d="M0 ${0.8 - v[0] * 0.4}L1.8 ${0.8 - v[1] * 0.4}"/><path class="pt" d="M0 ${0.8 - v[0] * 0.4}h0M1.8 ${0.8 - v[1] * 0.4}h0"/>` : k === 'f' ? `<path class="ll" d="${cuna(0, 1.8, 0.7 - v[0] * 0.35, 0.7 - v[1] * 0.35, v[0], v[1])}"/>` : k === 'r' ? `<path d="${rapidez(v, 0, 1.8, 0, 0, 1, 0.36)}"/>` : k === 'e' ? '<path d="M.1 .1H1.7" style="stroke-width:.16"/>' : k === 'p' ? `<path d="${v === 2 ? 'M.75 -.5V.5M1.05 -.5V.5' : 'M.9 -.5V.5'}"/>`  : k === 't' ? `<path transform="translate(.35 0)" d="${curva[v]}"/>` : '<path d="M0 -.35H.65M1.15 -.35H1.8" style="opacity:.45"/><path d="M.3 -.08C.5 .5 1.3 .5 1.5 -.08"/>'}</svg>`;
 
 // ---------- las grabaciones quedan en este dispositivo ----------
 
@@ -140,13 +140,13 @@ export function crearLectura(caja, A) {
       T(R, x, y, rapidez(q.k, 0.1, (b - x) / R.em - 0.1, 0, i, Math.abs(j - 1) < 1e-6 ? 1 : j), 'vel');
     }); }
     if (todo) for (const w in m.e) { const q = de.get(w); if (q) T(q.R, q.z.x0, q.R.b1 - q.R.em * 0.02, `M.1 0H${(q.z.x1 - q.z.x0) / q.R.em - 0.1}`, 'enf'); }
-    for (const w in m.t) { const q = de.get(w); if (q) { const em = q.R.em, a = Math.max(0.75, Math.min(1.35, (q.z.x1 - q.z.x0) / em)); T(q.R, q.z.x1 + (0.1 - a) * em, (q.R.b0 + q.R.b1) / 2, cadencia(m.t[w], a), 'ton'); } }
-    for (const w in m.p) { const q = de.get(w); if (q) T(q.R, q.z.x1 + (q.R.fila ? hueco(q.R, q.z) - (m.p[w] === 2 ? 0.11 * q.R.em : 0) : q.R.em * (0.2 + (m.t[w] ? 0.12 : 0))), (q.R.b0 + q.R.b1) / 2, m.p[w] === 2 ? 'M0 -.62V.62M.22 -.62V.62' : 'M0 -.62V.62', 'pau'); }
+    for (const w in m.t) { const q = de.get(w); if (q) T(q.R, q.z.x1 + q.R.em * 0.14, (q.R.b0 + q.R.b1) / 2, curva[m.t[w]], 'ton'); }
+    for (const w in m.p) { const q = de.get(w); if (q) T(q.R, q.z.x1 + (q.R.fila && !m.t[w] ? hueco(q.R, q.z) - (m.p[w] === 2 ? 0.11 * q.R.em : 0) : q.R.em * (0.2 + (m.t[w] ? 1.22 : 0))), (q.R.b0 + q.R.b1) / 2, m.p[w] === 2 ? 'M0 -.62V.62M.22 -.62V.62' : 'M0 -.62V.62', 'pau'); }
     return out.join('');
   }
   function verMapa(m = mapa()) {
     const h = $('.hojal'), g = h && $('.signos'); if (!g) return; const p = A.poema(), orden = enOrden(p.versos), acostada = h.classList.contains('fila'); // acostado, el hueco ya está: una pausa no corre las palabras
-    for (const e of caja.querySelectorAll('.hojal .lp')) { const w = e.dataset.w, v = queCubre(m.r, orden, w); e.classList.toggle('lenta', v?.k === 'lenta'); e.classList.toggle('rapida', v?.k === 'rapida'); e.classList.toggle('enf', !!m.e[w]); e.style.marginRight = `${acostada ? 0.14 : (m.p[w] ? (m.p[w] === 2 ? 0.5 : 0.3) : 0) + (m.t[w] ? 0.12 : 0) - 0.02}em`; }
+    for (const e of caja.querySelectorAll('.hojal .lp')) { const w = e.dataset.w, v = queCubre(m.r, orden, w); e.classList.toggle('lenta', v?.k === 'lenta'); e.classList.toggle('rapida', v?.k === 'rapida'); e.classList.toggle('enf', !!m.e[w]); e.style.marginRight = `${acostada ? (m.t[w] && e.nextElementSibling ? 1.3 : 0.14) : (m.p[w] ? (m.p[w] === 2 ? 0.5 : 0.3) : 0) + (m.t[w] ? 1.25 : 0) - 0.02}em`; }
     h.classList.toggle('conh', !h.classList.contains('fila') && (m.h.length > 0 || (vista === 'mapa' && sello?.k === 'h'))); g.setAttribute('width', h.scrollWidth); g.setAttribute('height', h.offsetHeight); const Rs = renglones(p); g.innerHTML = pauta(Rs) + trazos(m, p, Rs, false);
     const al = $('.alturas'); if (al && Rs[0]) ROTULOS.forEach(([k, n], i) => { al.children[i].style.top = `${(k === 'r' ? Rs[0].b1 + 0.62 * Rs[0].em : altura(Rs[0], k, n)) - al.offsetTop}px`; });
     if (vista === 'mapa' && fila) pintarTira(m, Rs);

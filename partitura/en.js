@@ -2706,4 +2706,5 @@ export default {
   'Cómo termina la voz en una palabra. Una línea inclinada que la atraviesa: hacia arriba, sube, como en una pregunta; hacia abajo, baja y cierra. Acostada, queda en el aire. También se dibuja después de la última palabra.': 'How the voice ends on a word. A slanted line across it: upwards, it rises, as in a question; downwards, it falls and closes. Flat, it stays in the air. It can also be drawn after the last word.',
   'Tocá la palabra donde la voz sube, baja o queda en el aire.': 'Tap the word where the voice rises, falls or stays in the air.',
   '¿Era otra cosa?': 'Something else?',
+  'Cómo termina la voz en una palabra. Cruzala con una línea inclinada: hacia arriba, sube, como en una pregunta; hacia abajo, baja y cierra. Con una línea recta, queda en el aire. El signo aparece al lado, sin tapar la palabra.': 'How the voice ends on a word. Cross it with a slanted line: upwards, it rises, as in a question; downwards, it falls and closes. With a flat line, it stays in the air. The sign appears beside it, without covering the word.',
 };
