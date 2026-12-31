@@ -38,7 +38,7 @@ export const NOMBRES = {
   metrica: $t('Métrica'), sonido: $t('Sonido'), sintaxis: $t('Sintaxis'), isos: $t('Campos de sentido'), relaciones: $t('Relaciones'), densidad: $t('Concreto o abstracto'),
   sentidos: $t('Sentidos'), historia: $t('Historia'), enunciacion: $t('Voz'), energia: $t('Intensidad'), valencia: $t('Ánimo'),
   repeticion: $t('Repetición'), sorpresa: $t('Sorpresa'), necesidad: $t('Necesidad'), cruces: $t('Cruces'), perfil: $t('Perfil'),
-  foricidad: $t('Anticipo y retoma'), respuesta: $t('Pregunta y respuesta'), resolucion: $t('Discrepancia y resolución'), vacio: $t('Vacío y saturación'), revelacion: $t('Ocultamiento y revelación'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión y distensión'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
+  foricidad: $t('Anticipo y retoma'), respuesta: $t('Pregunta y respuesta'), resolucion: $t('Discrepancia y resolución'), vacio: $t('Vacío y saturación'), revelacion: $t('Ocultamiento y revelación'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión y relajación'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
 };
 export const DICE = {
   clase: $t('sustantivo, adjetivo, verbo, conjunción…'), funsin: $t('sujeto, complementos, circunstanciales…'), oracional: $t('enunciativa, interrogativa, desiderativa…'), diatesis: $t('quién hace y quién recibe'), foco: $t('qué se pone delante y qué se destaca'),
@@ -75,7 +75,7 @@ export const INICIO = NIVELES[0][2];
 
 /** Qué hace una parte en el poema (el catálogo está en funciones.js), y lo que un verso hace con la tensión. */
 export const ESTRUCTURA = FUNCIONES;
-export const TENSION = [['sube', $t('↑ Tensa')], ['igual', $t('Sostiene')], ['baja', $t('↓ Distiende')]];
+export const TENSION = [['sube', $t('↑ Tensa')], ['igual', $t('Sostiene')], ['baja', $t('↓ Relaja')]];
 
 /** Relaciones entre dos partes del texto. Con dirección, de a hacia b: v es el verbo, a y b lo que es cada una. Sin dirección, d dice qué comparten. */
 export const TIPOS = {

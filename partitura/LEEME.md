@@ -48,7 +48,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
 | Rima | automática: finales que se responden, consonante o asonante |
 | Cadencia | automática, según la puntuación: la voz sube, baja o queda en el aire; final agudo, llano o esdrújulo |
-| Tensión y distensión | por verso: tensa, sostiene, distiende; la línea suma; el panel dice qué pares siguen abiertos |
+| Tensión y relajación | por verso: tensa, sostiene, relaja; la línea suma; el panel dice qué pares siguen abiertos |
 | Extensión | automática: ancho del verso en la página. Es el margen derecho, girado |
 | Tamaño (escala) | por palabra: grande (macro) o mínima (micro) |
 | Afuera o adentro (ámbito) | por palabra: afuera o adentro |
