@@ -4,7 +4,7 @@ import { CAMPO } from './gramatica.js';
 import { resumen } from './planos.js';
 
 /** Carriles cuya firma es un conjunto; el resto es un número o una sola clase. */
-const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'siembra', 'problema', 'posible', 'presenta', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'emocion', 'nucleo', 'sentidos', 'modalidad', 'implicito', 'personajes', 'actantes', 'nexos', 'recursos', 'indeterminacion', 'estructura', ...Object.keys(CAMPO)]);
+const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'siembra', 'problema', 'posible', 'presenta', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'emocion', 'nucleo', 'sentidos', 'modalidad', 'implicito', 'personajes', 'actantes', 'nexos', 'recursos', 'indeterminacion', 'estructura', 'operaciones', ...Object.keys(CAMPO)]);
 const RANGO = { energia: 100, relevancia: 10, cuanto: 6 };
 const SIN_FIRMA = new Set(['cruces', 'perfil', 'transiciones', 'repeticion', 'posicion', 'hilo', 'fluidez']);
 const lista = (x) => [...new Set(x)].sort();

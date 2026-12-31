@@ -338,6 +338,21 @@ dialog .cabeza { position: sticky; top: 0; z-index: 5; background: var(--paper) 
 dialog .cabeza { box-shadow: 0 -22px 0 var(--paper) } dialog .cabeza h2 { flex: 1 0 0 }
 @media (max-width: 760px) { #dlg .cabeza h2 { flex: 1 0 calc(100% - 60px) } #dlg .cabeza .cruz { order: 1 } #dlg .cabeza button:not(.cruz) { order: 2 } }
 
+/* operaciones: nueve familias, cada una con su color, en el carril, en el menú y en el análisis */
+.o-gen { --e: var(--sonido) } .o-act { --e: var(--energia) } .o-per { --e: var(--metrica) } .o-var { --e: var(--pres) } .o-rel { --e: var(--rela) } .o-com { --e: var(--vaci) } .o-tra { --e: var(--reve) } .o-con { --e: var(--prob) } .o-ces { --e: var(--mute) }
+.bloque.operaciones { font-size: 14px; border-color: var(--e); background: color-mix(in srgb, var(--e) 18%, var(--carril)); overflow: clip; color: var(--ink) } .bloque.operaciones.vacio { border-color: var(--rule); border-style: dashed; background: none; color: var(--mute) } .bloque.operaciones.libre { border-color: transparent; font-size: 13px } .bloque.operaciones > span { position: sticky; left: calc(var(--cab) + 8px); white-space: nowrap } .bloque.operaciones.corta { padding: 0; text-align: center; font-size: 12px; letter-spacing: -.02em } .bloque.operaciones.sel { outline: 2px solid var(--ink); outline-offset: -1px } .bloque.operaciones.libre.sel { outline: 0; border-color: var(--mute) }
+.opes .grupo { margin: 6px 0 2px; font-size: 13px; color: var(--mute) } .opes i { font: 500 12px/1 var(--sans, inherit); font-style: normal; padding: 1px 6px; border-radius: 9px; background: color-mix(in srgb, var(--e, var(--ink)) 24%, transparent) } .opes mark { white-space: nowrap; font-size: 13px } .opes .pares:last-child { padding-bottom: 12px } .opes.pares { max-height: none; margin-top: 8px }
+#opeBusca { width: 100%; box-sizing: border-box; min-height: 40px; margin: 2px 0 8px; font-size: 16px } .modos { margin-bottom: 6px }
+@media (min-width: 761px) { .alado { position: sticky; top: 0; align-self: start; max-height: calc(46vh - 28px); overflow: auto; overscroll-behavior: contain; padding-right: 44px } .justo .alado { max-height: calc(var(--alto) - 28px) } }
+.chipo i, .pasoo i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--e) }
+.ficho { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; border-left: 5px solid var(--e); padding-left: 10px } .ficho small { font-size: 14px; font-weight: 400; color: var(--mute) }
+.cambio { display: grid; gap: 6px; margin: 8px 0 12px; line-height: 1.4; font: 18px/1.4 var(--serif) } .cambio .antes, .ensayo .antes { color: var(--mute) } .cambio .luego { border-left: 3px solid var(--sello); padding-left: 10px } .cambio .antes { padding-left: 13px }
+.hechade { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 6px 10px; align-items: center; margin: 12px 0 } .hechade dt { font-size: 14px; color: var(--mute) } .hechade dd { margin: 0 } .hechade dd > span { align-self: center; font-size: 13px; color: var(--mute) }
+.teo summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--mute); font-size: 14px } .teo summary::before { content: '+'; width: 1em } .teo[open] summary::before { content: '–' } .teo .formula { font: 18px/1 var(--serif); color: var(--ink); white-space: nowrap }
+.cuentao { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px } #panel .cuentao p { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 1.6em; gap: 8px; align-items: center; margin: 0 0 4px } .cuentao b { font-weight: 500 } .cuentao p i { height: 10px; border-radius: 5px; background: var(--e) } .cuentao p span { text-align: right; font-variant-numeric: tabular-nums; color: var(--mute) }
+.pasoo { list-style: none; margin: 0; padding: 0 } .pasoo li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; border-top: 1px solid var(--rule); padding: 3px 0 } .pasoo li > span { display: flex; flex-wrap: wrap; gap: 2px 14px }
+.ensayo { border-left: 5px solid var(--e); padding: 2px 0 2px 12px; margin: 8px 0 10px } .ensayo p { margin: 0 0 6px } .ensayo span { font: 17px/1.35 var(--serif) }
+
 /* subir y bajar un valor: la escalera al lado del dedo */
 .cas:not(.modalidad, .recursos, .sentidos, .nucleo), .imp, .bloque.tension { cursor: ns-resize } :is(.cas, .imp, .bloque.voz) > * { pointer-events: none }
 .cas:not(.on, .modalidad, .recursos, .sentidos)::after { content: ''; position: absolute; left: 3px; right: 3px; bottom: 5px; height: 2px; border-radius: 1px; background: var(--rule) }
@@ -472,7 +487,7 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 .gramatica > p { margin: 6px 0 4px }
 /* la ficha de una parte: lo suyo y, debajo, lo que dicen sus palabras y lo que la abarca */
 .sabe span small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35 } .sabe span small i { font-style: normal; font-weight: 500; color: var(--ink) }
-:is(#panel, #ficha) .gramatica .fam summary { padding-left: 10px }
+:is(#panel, #ficha) :is(.gramatica, .arbol) .fam summary { padding-left: 10px }
 /* el título del poema, siempre entero: si es largo baja de renglón, nunca se corta ni queda detrás de los botones */
 #barra #titulo { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere } .hoja h2 { width: 0; min-width: calc(100% - 40px); text-wrap: balance; overflow-wrap: anywhere }
 #dlg .datos { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) }

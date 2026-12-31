@@ -49,7 +49,11 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Quien lee (lector) | por verso: estado y pensamiento de un lector posible |
 | Certeza y deseo (modalidad) | por palabra: saber, creer, querer, poder, deber |
 | Literal o figurado (figuración) | por palabra: literal, figurada, doble |
-| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Dieciséis funciones esenciales en cuatro preguntas: camino (abre, transita, culmina, cierra), idea (establece, conserva, transforma, contrasta), tensión (prepara, intensifica, suspende, completa), alcance (concentra, expande, retorna, anticipa). Una parte responde a lo sumo una vez cada pregunta, porque son independientes: un verso puede abrir y preparar, cada una con su grado. Cuando algún verso responde más de una, el carril muestra un renglón por pregunta, con los lugares libres a la vista. En los datos, la primera función de un verso está en `l.fun` y las demás en `doc.funs`. Al elegir una aparecen sus matices (48 en total: responde, cumple o revela son maneras de completar) y su equivalente en una fuga y en la retórica. Cada función tiene un par, para unir dos partes con una flecha: prepara y resuelve, establece y desarrolla, conserva y transforma… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
+| Función (función compositiva) | por verso, y también por palabra, grupo de palabras, grupo de versos o estrofa. Veinte funciones esenciales en cinco preguntas: camino (abre, transita, culmina, cierra), idea (establece, conserva, transforma, contrasta), tensión (prepara, intensifica, suspende, completa), alcance (concentra, expande, retorna, anticipa) y cantidad (suma, resta, sustituye, reordena). Una parte responde a lo sumo una vez cada pregunta, porque son independientes: un verso puede abrir y preparar, cada una con su grado. Cuando algún verso responde más de una, el carril muestra un renglón por pregunta, con los lugares libres a la vista. En los datos, la primera función de un verso está en `l.fun` y las demás en `doc.funs`. Al elegir una aparecen sus matices (58 en total: responde, cumple o revela son maneras de completar) y su equivalente en una fuga y en la retórica. Cada función tiene un par, para unir dos partes con una flecha: prepara y resuelve, establece y desarrolla, conserva y transforma… El catálogo, con una glosa y un ejemplo por función, está en `funciones.js` |
+| Operaciones (operadores) | por verso, y también por palabra, grupo de palabras o estrofa; varias en la misma parte. Función dice para qué está el verso; Operaciones, qué se le hizo al material para llegar a él. Un renglón por familia presente. Ver «Operaciones», más abajo |
+| Inicio, medio y final | por verso. Un inicio o un final que no están en el primer o el último verso se marcan igual |
+| Núcleo y adjuntos | por palabra, grupo o verso: núcleo, complemento, lo que va antes, lo que va después, prescindible |
+| Densidad (densidad informativa) | automática: cuántas cosas distintas nombra cada verso y, con campos y personajes marcados, qué entra, qué sigue y qué calla |
 | Lugares fuertes (posiciones prominentes) | automática, de 0 a 5: acento, comienzo y final de verso y de estrofa, pausa. Convención propia. Se cruza con Relevancia |
 | Nexos | automático, por lista de palabras: subordinante, coordinante, preposición, marcador |
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
@@ -104,9 +108,18 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 
 ## Explorar
 
-**Preguntas.** Es lo primero que se ve en Explorar. Siete recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se arma la imagen, cómo suena, quién sostiene la acción) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
+**Preguntas.** Es lo primero que se ve en Explorar. Diez recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se hace la imagen, cómo suena, quién sostiene la acción, por dónde crece, qué verso sostiene a los demás, cómo está hecho) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
 
 **Lo que aparece.** Junto a la pregunta, hasta unas pocas observaciones que salen de cruzar marcas (figura con tensión, ánimo que pesa donde la tensión sube, final sin cierre). Nombran el lugar y devuelven una pregunta: nunca dicen si está bien o mal. Tocar una lleva al verso.
+
+**Operaciones.** El menú completo: 157 operaciones en nueve familias, cada una con su color. Hacer aparecer, hacer que pase, sostener, cambiar, vincular, unir y separar, trasladar, preparar el terreno, sacar y terminar. Se busca por el nombre, por lo que hace o por el término de la teoría. Tiene dos modos:
+
+- *Para componer*: se elige una y aparece un antes y un después, con qué se hace, su contraria y el carril donde se ve. «Probarla en el verso» abre una variante nueva y deja a la vista lo que se está probando; el original queda como estaba. «Proponeme una» elige entre las familias que el poema usa menos.
+- *Para analizar*: se tocan las que se reconocen en la parte elegida. Al lado, con qué está hecho el poema: cuántas de cada familia, cuáles faltan y el recorrido verso por verso. Tocar una alumbra dónde está. Cuenta también lo marcado en Función y en las flechas (`DE_FUNCION` y `DE_FLECHA`).
+
+Cada operación guarda su fórmula con los nueve operadores (G generar, U actualizar, P persistir, V variar, R relacionar, C componer y separar, T transferir, K condicionar, Z cesar), que se lee en «En teoría» de derecha a izquierda: acumular es C ∘ P ∘ T. El orden importa. Las fórmulas son una propuesta para discutir, no un resultado. Lo marcado está en `doc.opes` (`{ id, u: parte, k: operación }`).
+
+**Probar.** Ejercicios breves, con un antes y un después, para buscar un efecto, y preguntas que llevan al carril donde se responden.
 
 **Notas.** Comentarios de quien acompaña, sobre una palabra, un verso o el poema, con firma. Viajan en la copia del poema: quien la recibe la abre desde *Mis poemas* y, si es el mismo poema, las notas se suman sin tocar lo suyo. Cada nota se marca resuelta o se quita. Volver a un avance no las borra.
 
@@ -169,7 +182,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Primero, lo que se ve.** Al tocar algo se dibujan en el momento los carriles que están en pantalla; los de afuera quedan como estaban y se ponen al día en la fracción de segundo siguiente, de a pocos y del más cercano al más lejano (`noSeVen`, `seguirDibujando`). Si alguien los trae a la vista antes, se dibujan ahí mismo (`alEntrar`). Lo que se está mirando no se corre, aunque cambie el alto de algo que quedó más arriba (`enSuLugar`). Con `content-visibility`, el navegador tampoco calcula lo que está fuera de la pantalla.
 
-**Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
+**Niveles.** Inicial, 8 carriles; Intermedio, 34; Avanzado, 51; Experto, 64. Lo que falta se ve en gris y se suma tocándolo.
 
 **Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
 
@@ -294,6 +307,8 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `enunciado.js`: módulo puro con formas de la oración, actos y pausas.
 - `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
+- `operaciones.js`: el catálogo de operaciones por familia, con la búsqueda, el recuento y la propuesta. Su prueba comprueba que cada comportamiento del inventario del que salió tenga su lugar.
+- `probar.js`: los ejercicios de «Probar».
 - `planos.js`: módulo puro con las marcas de cada escala.
 - `busca.js`: módulo puro con las dos lecturas de una capa, lo que se busca y lo que se oye, y la distancia entre las dos.
 - `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte

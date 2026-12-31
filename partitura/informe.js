@@ -172,7 +172,7 @@ export function horizontal(d, medir, tope = ANCHA) {
     const ms = marcas.filter((m) => m.f === f.k).map((m) => ({ m, c: caja(m) })), en = renglones(ms.map(({ c }) => ({ x0: c[0], x1: c[1] })), 1), n = Math.max(1, ...en.map((k) => k + 1)), yy = calle(f.n, f.c, n * 25 + 7);
     ms.forEach(({ m, c: [a, b] }, k) => {
       const y1 = yy + 5 + en[k] * 25; centro.set(m, [(a + b) / 2, y1 + 11]); rects.push({ k: 'r', x: a, y: y1, w: Math.max(4, b - a), h: 22, c: '#ffffff', rx: 5 }, { k: 'r', x: a, y: y1, w: Math.max(4, b - a), h: 22, c: f.c, rx: 5, o: m.tr ? 0.7 : 0.32 }); if (m.tr) return; rects.push({ k: 'r', x: a, y: y1, w: 3, h: 22, c: f.c, rx: 1.5 });
-      const s = [`${f.n}${m.t ? sep(m.t) + m.t : ''}`, m.vs[0] !== m.vs[1] ? m.d : ''].filter(Boolean).join(' · '), cabe = b - a - 10, e = medir(s, 'texto', 10.5) <= cabe ? s : corto(m.t || s, 'texto', 10.5, cabe, medir); if (e) rects.push({ k: 't', x: a + 7, y: y1 + 15, t: e, f: 'texto', q: 10.5, c: TIN });
+      const s = [f.sola && m.t ? `${m.t[0].toUpperCase()}${m.t.slice(1)}` : `${f.n}${m.t ? sep(m.t) + m.t : ''}`, m.vs[0] !== m.vs[1] ? m.d : ''].filter(Boolean).join(' · '), cabe = b - a - 10, e = medir(s, 'texto', 10.5) <= cabe ? s : corto(m.t || s, 'texto', 10.5, cabe, medir); if (e) rects.push({ k: 't', x: a + 7, y: y1 + 15, t: e, f: 'texto', q: 10.5, c: TIN });
     });
   }
   if ((d.orden && !d.suelta) || d.sigue) for (const nv of new Set(marcas.map((m) => m.nivel))) { const ps = marcas.filter((m) => m.nivel === nv && centro.has(m)).map((m) => centro.get(m)); if (ps.length > 1) ops.push({ k: 'l', ps, c: TEN, an: 1.4, o: 0.5 }); }

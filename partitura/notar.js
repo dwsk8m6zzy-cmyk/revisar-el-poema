@@ -5,6 +5,7 @@ import { densidades, estados, repeticiones } from './grafo.js';
 import { enRecta } from './escala.js';
 import { curvaTension, final } from './forma.js';
 import { resumen } from './planos.js';
+import { FAM_OPE, OPERACION } from './operaciones.js';
 
 const v = (i) => $t`verso ${i + 1}`;
 const varios = (is) => (is.length === 1 ? $t`el verso ${is[0] + 1}` : $t`los versos ${is.slice(0, -1).map((i) => i + 1).join(', ')} y ${is.at(-1) + 1}`);
@@ -101,6 +102,9 @@ export function notar(c, { leyendo = false, funcion = (k) => k, carriles = null 
     if (is[0] === 0 && is.at(-1) === n - 1 && is.length < n - 1) pon(`circulo${s.id}`, ['isos'], 58, [0, n - 1], $t`«${s.nombre}» está en el primer verso y en el último: el poema vuelve a su comienzo.`, [$t('¿Vuelve igual, o vuelve cambiado?'), $t('¿Vuelve igual, o vuelve cambiado?')]);
     else if (n >= 5 && n - 1 - is.at(-1) >= Math.ceil(n / 3)) pon(`calla${s.id}`, ['isos'], 56, is, $t`«${s.nombre}» deja de aparecer después del ${v(is.at(-1))}.`, [$t('¿Ya cumplió su parte, o queda suelto?'), $t('¿Qué ocupa su lugar?')]);
   }
+  // ---- las operaciones: si casi todas son de la misma familia
+  const ops = c.versos.flatMap((f, i) => (f.opes || []).map((k) => ({ i, f: OPERACION[k].fam }))), masF = FAM_OPE.map((f) => ({ f, is: ops.filter((q) => q.f === f.k).map((q) => q.i) })).sort((a, b) => b.is.length - a.is.length)[0];
+  if (ops.length >= 4 && masF.is.length / ops.length >= 0.75) pon('unafamilia', ['operaciones'], 63, [...new Set(masF.is)], $t`Casi todas las operaciones son de una familia: ${masF.f.n.toLowerCase()}.`, [$t('¿Qué pasaría con una sola de otra familia?'), $t('¿Qué logra el poema con esa insistencia?')]);
   // ---- el relato: quién sostiene la acción, y qué funciones se juntan en uno
   const partes = new Map([...todas.map((w) => [w.id, [w]]), ...(c.abiertos || []).map(({ p, ws }) => [p.id, todas.filter((w) => ws.includes(w.id))])]), dicen = (ws) => `«${ws.map((w) => w.t).join(' ')}»`, donde = (ws) => [...new Set(ws.map((w) => w.i))];
   const JUNTAS = [['destinatario', $t('sujeto y destinatario: actúa para sí'), [$t('¿Lo sabe, o cree que actúa para otro?'), $t('¿Lo sabe, o cree que actúa para otro?')]], ['oponente', $t('sujeto y oponente: se opone a sí mismo'), [$t('¿Qué parte de sí quiere que gane?'), $t('¿Qué parte de sí termina ganando?')]], ['destinador', $t('sujeto y destinador: se mueve por impulso propio'), [$t('¿Lo mueve un deseo o un deber?'), $t('¿Lo mueve un deseo o un deber?')]]];
@@ -145,6 +149,10 @@ export const RECORRIDOS = [
     ['personajes', 'palabra', $t('Marcá quién o qué aparece, también cuando cambia de nombre o queda sobreentendido en un verbo.')],
     ['actantes', 'palabra', $t('En una historia mínima: ¿quién transforma algo, qué está en juego, quién ayuda y quién se opone? Uno solo puede cumplir varias funciones.')],
     ['enunciacion', 'verso', $t('¿Quién habla en cada verso? Mirá si coincide con quien actúa.')]]],
+  ['hecho', $t('¿Cómo lo estoy haciendo?'), $t('¿Cómo está hecho?'), [
+    ['operaciones', 'verso', $t('En cada verso: ¿qué se le hizo a lo que ya había? Elegí primero la familia y después la operación.')],
+    ['estructura', 'verso', $t('Y eso, ¿para qué sirve en el poema? Una misma operación puede abrir, preparar o cerrar.')],
+    ['cuanto', null, $t('Esto se lee solo: cuántas cosas nombra cada verso. ¿Las operaciones agregan o sacan?')]]],
   ['crece', $t('¿Por dónde crece?'), $t('¿Por dónde crece?'), [
     ['cuanto', null, $t('Esto se lee solo: cuántas cosas nombra cada verso. ¿Va sumando, o se va quedando con menos?')],
     ['energia', 'palabra', $t('Marcá la palabra más intensa de cada verso. ¿Coincide con donde hay más cosas?')],

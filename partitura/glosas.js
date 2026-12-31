@@ -1,6 +1,7 @@
 // Glosas para quien aprende. Módulo puro.
 import { $t } from './idioma.js';
 import { FUNCION } from './funciones.js';
+import { OPERACIONES } from './operaciones.js';
 import { GRAMATICA } from './gramatica.js';
 import { EMOCIONES, partesEmo, primaria } from './emociones.js';
 
@@ -11,6 +12,7 @@ export const PREGUNTA = {
   oracional: [$t('¿Afirma, pregunta, pide o desea? ¿En qué verso cambia?'), $t('¿Qué pasaría si esa afirmación fuera una pregunta, o un deseo?')],
   diatesis: [$t('¿Quien aparece como sujeto hace algo, o le ocurre?'), $t('¿Querés que se sepa quién lo hizo?')],
   foco: [$t('¿Qué puso adelante, y qué se guarda para el final?'), $t('¿Lo más importante está en el lugar donde más se oye?')],
+  operaciones: [$t('¿Qué hizo quien escribió para llegar a este verso?'), $t('¿Qué le estás haciendo acá a lo que ya tenías?')],
   estructura: [$t('¿En qué verso cambia todo?'), $t('¿Hay algún verso que no haga avanzar el poema?')],
   fases: [$t('¿En qué verso deja de presentar y empieza a pasar algo? ¿Dónde empieza a despedirse?'), $t('¿Cuánto tarda tu texto en empezar? ¿El final llega preparado?')],
   nucleo: [$t('Si quedara un solo verso, ¿cuál sería? ¿Qué hacen los demás alrededor?'), $t('¿Qué parte sostiene a las otras? ¿Hay algo suelto, que no prepara, no completa ni une?')],
@@ -96,6 +98,7 @@ export const VALOR = {
   recursos: { met: $t('una cosa es otra: el tiempo es un río'), com: $t('una cosa es como otra'), mtn: $t('una cosa por otra cercana: beber una copa'), per: $t('una cosa actúa como persona'), sin: $t('mezcla sentidos: voz áspera'), ant: $t('junta contrarios: hielo que quema'), hip: $t('exagera'), eli: $t('calla una palabra que se repone sola') },
   actantes: { destinador: $t('mueve al sujeto a actuar, por deseo o por deber'), destinatario: $t('recibe el resultado'), sujeto: $t('realiza la transformación'), objeto: $t('lo que está en juego'), ayudante: $t('favorece la transformación'), oponente: $t('se opone a la transformación') },
   estructura: Object.fromEntries(Object.values(FUNCION).map((x) => [x.k, x.d])),
+  operaciones: Object.fromEntries(OPERACIONES.map((x) => [x.k, x.d])),
   tension: { sube: $t('algo queda pendiente'), igual: $t('se mantiene'), baja: $t('algo se suelta') },
   actos: { asertivo: $t('dice cómo son las cosas'), directivo: $t('quiere que otro haga o conteste'), compromisivo: $t('promete'), expresivo: $t('muestra lo que siente'), declarativo: $t('crea lo que dice: te nombro') },
 };
@@ -106,6 +109,7 @@ export const TEORIA = {
   diatesis: [$t('diátesis'), $t('la relación entre el sujeto y lo que dice el verbo; la voz es la forma que toma')],
   foco: [$t('periferia izquierda'), $t('el borde de la oración, delante del sujeto y del verbo, donde caben un enlace, uno o más temas y un foco')],
   oracional: [$t('modalidad de la enunciación'), $t('no es lo mismo que el acto: una pregunta puede ser un ruego')],
+  operaciones: [$t('operadores'), $t('acciones sobre un material: nueve de base, que combinadas y en cierto orden producen todas las demás')],
   estructura: [$t('función compositiva'), $t('el papel de una parte dentro del todo; el conjunto de funciones es la estructura del poema')],
   fases: [$t('exposición, desarrollo y desenlace'), $t('todo lo que transcurre los tiene, a cualquier tamaño: un poema, una estrofa, una oración')],
   nucleo: [$t('núcleo y satélites'), $t('en el relato, núcleos y catálisis (Barthes); en la oración, núcleo, complementos y adjuntos; en música, lo que va antes es anacrusa y lo que va después, coda')],
@@ -154,6 +158,7 @@ export const SIGNOS = {
   resolucion: $t('Una flecha de lo que no encaja a lo que lo resuelve: dos ideas que chocan, un ritmo que se corta, un tono fuera de lugar.'),
   relaciones: $t('Una línea entre dos partes del texto, con el nombre del vínculo. La flecha va de la primera a la segunda; el largo de cada punta dice cuánto texto abarca.'),
   transiciones: $t('Una ficha entre dos versos: de qué se pasa a qué.'),
+  operaciones: $t('Un renglón por familia de operaciones; en cada verso, las que se reconocen en él. Función dice para qué está el verso; acá se ve cómo está hecho.'),
   estructura: $t('Un bloque por verso, con lo que hace en el poema. Arriba, las funciones de una parte más larga; abajo, las de una palabra o un grupo.'),
   tension: $t('La línea sube cuando un verso tensa y baja cuando relaja. Cada paso parte de donde quedó el anterior.'),
   relieve: $t('Más alta, más adelante está la palabra. Baja, es fondo.'),
