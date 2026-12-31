@@ -118,3 +118,25 @@ export function repetido(docs, { texto, autor }) {
   const t0 = firma(texto);
   return docs.find((d) => d.firma && firma(d.firma) === t0 && (d.author || '') === (autor || '')) || null;
 }
+
+const DIA = 86400000;
+
+/**
+ * Si conviene recordar una copia: los poemas con cambios que solo están en este navegador (sin la
+ * copia de Drive al día ni una copia descargada después) y que llevan más de 3 días así. Safari
+ * puede borrar lo guardado de una página que pasa días sin abrirse.
+ * @returns {null | { n: number, dias: number | null }} cuántos poemas y hace cuántos días fue la última copia
+ */
+export function avisoCopia(index, { files = {}, driveOn = false, ultimaCopia = null, posponer = null, ahora = Date.now() } = {}) {
+  if (posponer && ahora < Date.parse(posponer)) return null;
+  const solo = (index || []).filter((d) => {
+    const u = Date.parse(d.updated || d.created || 0) || 0;
+    if (driveOn && Date.parse(files[d.id]?.at || 0) >= u) return false;
+    if (ultimaCopia && Date.parse(ultimaCopia) >= u) return false;
+    return true;
+  });
+  if (!solo.length) return null;
+  const masViejo = Math.min(...solo.map((d) => Date.parse(d.updated || d.created || 0) || ahora));
+  if (ahora - masViejo < 3 * DIA) return null;
+  return { n: solo.length, dias: ultimaCopia ? Math.floor((ahora - Date.parse(ultimaCopia)) / DIA) : null };
+}

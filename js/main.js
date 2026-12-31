@@ -178,7 +178,7 @@ function labels() {
 
 // ---------- pantalla de inicio ----------
 
-async function showStart(tipo = ui.tipo) {
+async function showStart(tipo = ui.tipo, elegido = false) {
   hist = null;
   ui.lectura = false; document.body.classList.remove('lectura', 'enfoque');
   // el Cuaderno es del poema: en la Biblioteca no se muestra (vuelve al abrir un poema si estaba abierto)
@@ -204,6 +204,8 @@ async function showStart(tipo = ui.tipo) {
     index = await store.list();
   }
   const n = B.cuenta(index);
+  // si la pestaña recordada está vacía y hay poemas en otra, se abre la primera que tenga (salvo que se haya tocado)
+  if (!elegido && !n[ui.tipo] && index.length) { ui.tipo = B.TIPOS.find((x) => n[x]) || ui.tipo; store.setSettings({ tipo: ui.tipo }); }
   const cnt = (k) => (k === 1 ? t('unPoema') : t('nPoemas', { n: k }));
   const arrow = (paso, label, d) => {
     const b = h('button', { class: 'ib', 'aria-label': label, title: label });
@@ -213,7 +215,7 @@ async function showStart(tipo = ui.tipo) {
   };
   void arrow; void cnt; // la ronda ‹ › se quitó: las pestañas hacen lo mismo con un toque
   const chips = h('div', { class: 'tipos', role: 'group', 'aria-label': t('tipoDelPoema') },
-    B.TIPOS.map((x) => { const b = h('button', { 'aria-pressed': String(x === ui.tipo) }, t('tps_' + x), h('small', { text: String(n[x]) })); b.onclick = () => showStart(x); return b; }));
+    B.TIPOS.map((x) => { const b = h('button', { 'aria-pressed': String(x === ui.tipo) }, t('tps_' + x), h('small', { text: String(n[x]) })); b.onclick = () => showStart(x, true); return b; }));
 
   // «31 dic.», y la hora solo si es de hoy
   const fechaCorta = (iso) => {
@@ -239,6 +241,22 @@ async function showStart(tipo = ui.tipo) {
   const ult = index.find((d) => d.id === cfgIni.ultimo);
   const seguir = ult ? h('button', { class: 'btn seguir' }, t('seguirCon'), ' ', h('b', { text: '«' + (ult.title || '—') + '»' })) : null;
   if (seguir) seguir.onclick = async () => open(await store.load(ult.id));
+  // la copia de seguridad: aviso solo si hay cambios que llevan días guardados únicamente en este navegador
+  const dcfg = cfgIni.drive || {};
+  const av = B.avisoCopia(index, { files: dcfg.files, driveOn: !!dcfg.on, ultimaCopia: cfgIni.ultimaCopia, posponer: cfgIni.copiaPosponer });
+  let zonaCopia = null;
+  if (av) {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const instalada = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const ya = h('button', { class: 'btn primary', text: t('copia_descargar') });
+    const luego = h('button', { class: 'btn', text: t('copia_luego') });
+    ya.onclick = async () => { await descargarCopia(); zonaCopia.remove(); };
+    luego.onclick = async () => { await store.setSettings({ copiaPosponer: new Date(Date.now() + 3 * 86400000).toISOString() }); zonaCopia.remove(); };
+    zonaCopia = h('section', { class: 'aviso-copia', role: 'status' },
+      h('p', { text: av.dias == null ? t(av.n === 1 ? 'copia_sinNunca1' : 'copia_sinNunca', { n: av.n }) : t(av.n === 1 ? 'copia_vieja1' : 'copia_vieja', { n: av.n, d: av.dias }) }),
+      ios && !instalada ? h('p', { class: 'hint', text: t('copia_inicio') }) : null,
+      h('div', { class: 'row' }, ya, luego));
+  }
   const pend = B.pendientes(index); // la copia que recibe el alumno llega con devueltoAt: no figura acá
   const zonaPend = pend.length ? h('section', { class: 'pendientes' },
     h('h2', {}, t('pendientes'), ' ', h('small', { text: String(pend.length) })),
@@ -271,7 +289,7 @@ async function showStart(tipo = ui.tipo) {
   const rend = h('button', { class: 'btn', text: t('rendCopiar') });
   rend.onclick = informeRendimiento;
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
-  dl.onclick = async () => download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
+  dl.onclick = descargarCopia;
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
   const up = h('button', { class: 'btn', text: t('recuperarCopia') });
   up.onclick = () => file.click();
@@ -284,6 +302,7 @@ async function showStart(tipo = ui.tipo) {
   };
 
   main.replaceChildren(h('div', { class: 'start' },
+    zonaCopia,
     seguir ? h('div', { class: 'row' }, seguir) : null,
     zonaPend,
     h('h2', { text: t('todosLosPoemas'), style: zonaPend ? 'margin-top:28px' : '' }),
@@ -999,6 +1018,13 @@ const latex = {
     } catch { toast(t('dv_sinCopiar')); }
   },
 };
+
+/** La copia de todo en un archivo, y se anota cuándo (para el recordatorio de la Biblioteca). */
+async function descargarCopia() {
+  download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
+  await store.setSettings({ ultimaCopia: new Date().toISOString(), copiaPosponer: null });
+  toast(t('copia_lista'));
+}
 
 function download(name, data) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));

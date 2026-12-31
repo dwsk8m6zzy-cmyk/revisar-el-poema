@@ -88,3 +88,17 @@ test('estadoDe y pendientes: lo de otros que todavía no se devolvió, el que m�
   ];
   assert.deepEqual(B.pendientes(idx).map((x) => x.id), ['b', 'a']);
 });
+
+test('avisoCopia: solo con cambios fuera de Drive y de la última copia, de más de 3 días', async () => {
+  const { avisoCopia } = await import('../../js/biblioteca.js');
+  const ahora = Date.parse('2027-01-10T12:00:00Z');
+  const idx = [{ id: 'a', updated: '2027-01-02T10:00:00Z' }, { id: 'b', updated: '2027-01-09T10:00:00Z' }];
+  assert.deepEqual(avisoCopia(idx, { ahora }), { n: 2, dias: null });
+  assert.equal(avisoCopia([idx[1]], { ahora }), null, 'cambios recientes: no molesta');
+  assert.equal(avisoCopia(idx, { ahora, driveOn: true, files: { a: { at: '2027-01-03T00:00:00Z' } } }), null, 'el viejo está en Drive y el que queda es reciente');
+  assert.deepEqual(avisoCopia(idx, { ahora, driveOn: false, files: { a: { at: '2027-01-03T00:00:00Z' } } }), { n: 2, dias: null }, 'sin Drive conectado no cuenta');
+  assert.equal(avisoCopia(idx, { ahora, ultimaCopia: '2027-01-09T11:00:00Z' }), null);
+  assert.deepEqual(avisoCopia(idx, { ahora, ultimaCopia: '2027-01-01T00:00:00Z' }), { n: 2, dias: 9 });
+  assert.equal(avisoCopia(idx, { ahora, posponer: '2027-01-12T00:00:00Z' }), null);
+  assert.equal(avisoCopia([], { ahora }), null);
+});
