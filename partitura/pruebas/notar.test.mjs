@@ -70,3 +70,9 @@ test('la lámina entra en su ancho y crece hacia abajo', () => {
   const L = componer(d, 1600, medir), L1 = componer({ ...d, versos: d.versos.slice(0, 1) }, 1600, medir); assert.ok(L.h > L1.h); for (const o of L.ops) { const x = o.k === 'l' ? Math.max(...o.ps.map((p) => p[0])) : o.x + (o.w || 0); assert.ok(x <= 1600 && x >= 0, JSON.stringify(o)); if (o.k === 't' && o.al === 'left') assert.ok(o.x + medir(o.t, o.font) <= 1600); assert.ok((o.y ?? 0) <= L.h); }
   assert.ok(partirTexto('uno dos tres', 40, '10px x', medir).length > 1); assert.match(entrar('palabralarguísima', 30, medir).t, /…$/);
 });
+
+test('el relato: funciones que se juntan, relato sin oponente y personaje que no vuelve', () => {
+  const { vs, d } = nuevo(), m = w(vs, 1, 'madre'), r = w(vs, 1, 'ropa'); d.micro = [{ id: 'a', nombre: 'x', roles: { [m]: ['destinatario', 'sujeto'], [r]: ['objeto'] } }]; d.pers = [{ id: 'p', nombre: 'La madre' }]; d.per = { [m]: ['p'] };
+  const o = notar(ctx(d, vs)); assert.deepEqual(['doblea', 'librea', 'sevap'].map((k) => o.find((x) => x.id === k)?.vs), [[1], [1], [1]]);
+  d.micro[0].roles[w(vs, 3, 'frío')] = ['oponente']; d.per[w(vs, 4, 'color')] = ['p']; const q = ids(ctx(d, vs)); assert.ok(!q.includes('librea') && !q.includes('sevap'));
+});

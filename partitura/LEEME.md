@@ -102,7 +102,7 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 
 ## Explorar
 
-**Preguntas.** Es lo primero que se ve en Explorar. Seis recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se arma la imagen, cómo suena) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
+**Preguntas.** Es lo primero que se ve en Explorar. Siete recorridos (dónde está el centro, qué sobra, cómo termina, qué cambia, cómo se arma la imagen, cómo suena, quién sostiene la acción) piden dos o tres marcas cada uno, muestran solo los carriles que hacen falta y dicen cuánto falta por marcar. «Volver a mis carriles» deja la mesa como estaba.
 
 **Lo que aparece.** Junto a la pregunta, hasta unas pocas observaciones que salen de cruzar marcas (figura con tensión, ánimo que pesa donde la tensión sube, final sin cierre). Nombran el lugar y devuelven una pregunta: nunca dicen si está bien o mal. Tocar una lleva al verso.
 

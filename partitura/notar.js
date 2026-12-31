@@ -83,6 +83,18 @@ export function notar(c, { leyendo = false, funcion = (k) => k, carriles = null 
     if (is[0] === 0 && is.at(-1) === n - 1 && is.length < n - 1) pon(`circulo${s.id}`, ['isos'], 58, [0, n - 1], $t`«${s.nombre}» está en el primer verso y en el último: el poema vuelve a su comienzo.`, [$t('¿Vuelve igual, o vuelve cambiado?'), $t('¿Vuelve igual, o vuelve cambiado?')]);
     else if (n >= 5 && n - 1 - is.at(-1) >= Math.ceil(n / 3)) pon(`calla${s.id}`, ['isos'], 56, is, $t`«${s.nombre}» deja de aparecer después del ${v(is.at(-1))}.`, [$t('¿Ya cumplió su parte, o queda suelto?'), $t('¿Qué ocupa su lugar?')]);
   }
+  // ---- el relato: quién sostiene la acción, y qué funciones se juntan en uno
+  const partes = new Map([...todas.map((w) => [w.id, [w]]), ...(c.abiertos || []).map(({ p, ws }) => [p.id, todas.filter((w) => ws.includes(w.id))])]), dicen = (ws) => `«${ws.map((w) => w.t).join(' ')}»`, donde = (ws) => [...new Set(ws.map((w) => w.i))];
+  const JUNTAS = [['destinatario', $t('sujeto y destinatario: actúa para sí'), [$t('¿Lo sabe, o cree que actúa para otro?'), $t('¿Lo sabe, o cree que actúa para otro?')]], ['oponente', $t('sujeto y oponente: se opone a sí mismo'), [$t('¿Qué parte de sí quiere que gane?'), $t('¿Qué parte de sí termina ganando?')]], ['destinador', $t('sujeto y destinador: se mueve por impulso propio'), [$t('¿Lo mueve un deseo o un deber?'), $t('¿Lo mueve un deseo o un deber?')]]];
+  for (const r of d.micro) {
+    const con = Object.entries(r.roles).map(([k, rs]) => ({ ws: partes.get(k) || [], rs })).filter((q) => q.ws.length), de = (k) => con.filter((q) => q.rs.includes(k));
+    for (const { ws, rs } of de('sujeto').slice(0, 1)) { const J = JUNTAS.find((q) => rs.includes(q[0])); if (J) pon(`doble${r.id}`, ['actantes'], 68, donde(ws), $t`En «${r.nombre}», ${dicen(ws)} es ${J[1]}.`, J[2], ws.map((w) => w.id)); }
+    if (de('sujeto').length && de('objeto').length && !de('oponente').length) { const ws = [...de('sujeto')[0].ws, ...de('objeto')[0].ws]; pon(`libre${r.id}`, ['actantes'], 64, donde(ws).sort((a, b) => a - b), $t`En «${r.nombre}» hay sujeto y objeto, y nada se opone.`, [$t('¿Qué podría oponerse? ¿O conviene que todo fluya?'), $t('¿Qué gana el relato sin oponente?')], ws.map((w) => w.id)); }
+  }
+  for (const s of d.pers) {
+    const ws = Object.entries(d.per).flatMap(([k, a]) => (a.includes(s.id) ? partes.get(k) || [] : [])), is = donde(ws).sort((a, b) => a - b);
+    if (is.length && n >= 5 && n - 1 - is.at(-1) >= Math.ceil(n / 3)) pon(`seva${s.id}`, ['personajes'], 57 + Math.min(4, is.length), is, $t`«${s.nombre}» no vuelve a aparecer después del ${v(is.at(-1))}.`, [$t('¿Sigue ahí, sobreentendido, o dejó su lugar a otro?'), $t('¿Sigue ahí, sobreentendido, o dejó su lugar a otro?')], ws.map((w) => w.id));
+  }
   const abs = m.densidad.flatMap((x, i) => (x > 0 ? [i] : [])), conc = m.densidad.filter((x) => x < 0).length; if (abs.length >= 2 && abs.length > conc) pon('idea', ['densidad'], 65, abs, $t`En ${varios(abs)} pesan más las ideas que las cosas.`, [$t('¿Qué se podría ver o tocar ahí?'), $t('¿Qué sostiene esas ideas?')]);
   const quiere = carriles && new Set(carriles); return out.filter((o) => o.vs.length && (!quiere || o.carriles.some((p) => quiere.has(p)))).sort((a, b) => b.peso - a.peso);
 }
@@ -111,6 +123,10 @@ export const RECORRIDOS = [
     ['densidad', 'palabra', $t('Marcá lo que se puede tocar (concreta) y lo que solo se piensa (abstracta).')],
     ['sentidos', 'palabra', $t('¿Por dónde entra cada cosa: vista, oído, tacto?')],
     ['relieve', 'palabra', $t('De todo eso, ¿qué se ve primero?')]]],
+  ['quien', $t('¿Quién sostiene la acción?'), $t('¿Quién sostiene la acción?'), [
+    ['personajes', 'palabra', $t('Marcá quién o qué aparece, también cuando cambia de nombre o queda sobreentendido en un verbo.')],
+    ['actantes', 'palabra', $t('En una historia mínima: ¿quién transforma algo, qué está en juego, quién ayuda y quién se opone? Uno solo puede cumplir varias funciones.')],
+    ['enunciacion', 'verso', $t('¿Quién habla en cada verso? Mirá si coincide con quien actúa.')]]],
   ['suena', $t('¿Cómo suena?'), $t('¿Cómo suena?'), [
     ['metrica', null, $t('Esto se lee solo: las barras altas son los acentos. Leelo en voz alta y mirá si coincide.')],
     ['sonido', null, $t('Esto se lee solo: los sonidos que vuelven. ¿Se juntan donde el sentido lo pide?')],
