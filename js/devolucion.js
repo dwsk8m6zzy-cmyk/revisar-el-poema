@@ -132,7 +132,7 @@ export function marcasCalculadas(doc) {
     if (!ws.length) continue;
     const vs = [...new Set(ws.map((w) => verso.get(w)))];
     out.push({
-      id: s.id, tipo,
+      id: s.id, tipo, ws,
       // la cita sin la puntuación del borde del poema (RAE: el punto va fuera de las comillas)
       cita: ws.map((w) => text(doc, w)).join(' ').replace(/^[\s¡¿«"'“‘(—–-]+|[\s.,;:!?»"'”’)…—–-]+$/gu, '') || ws.map((w) => text(doc, w)).join(' '),
       v: vs.length > 1 ? `${vs[0]}-${vs.at(-1)}` : String(vs[0]),

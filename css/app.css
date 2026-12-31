@@ -184,6 +184,8 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 
 /* avisos */
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; box-shadow: 0 6px 20px #0003; }
+/* sobre una ventana abierta, el aviso va arriba y por encima: así no tapa sus botones y el suyo se puede tocar */
+.dlg-fondo ~ .toast { z-index: 200; bottom: auto; top: calc(16px + env(safe-area-inset-top)); }
 .toast button { margin-left: 10px; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
 
 /* ---------- teléfono: sin barra lateral, una barra deslizable abajo ---------- */
@@ -550,7 +552,7 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 #cuaderno .fundamentos { margin-top: 12px; padding: 0; border-top: 0; }
 .cu-tareas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .cu-tarea { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--rule); }
-.cu-ttx { flex: 1; min-width: 12em; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink); font: 16px var(--sans); }
+.cu-ttx { flex: 1 1 100%; order: -1; min-width: 0; min-height: 30px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink); font: 16px/1.4 var(--sans); resize: none; overflow: hidden; }
 .cu-ttx:focus { border-color: var(--ink); outline: 0; }
 .cu-ttx.hecha { color: var(--mute); }
 .chip.estado.hecha { background: #3c8c5a; border-color: #3c8c5a; color: #fff; }

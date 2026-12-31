@@ -175,13 +175,46 @@ export const GUIA_CONCEPTO = {
   contraste: { es: 'la oposición de dos elementos (luz y sombra, quietud y movimiento) que se iluminan mutuamente.', ejercicio: 'escribí un verso que haga más visible el polo más débil del contraste.' },
 };
 
+/**
+ * La devolución como tareas para la Lista del Cuaderno (js/lista.js): una por consigna, enganchada a
+ * las palabras marcadas con ese sentido, para que el alumno vaya al verso, lo trabaje y la tilde.
+ * Respeta las vistas que el mentor sacó del PDF (doc.entrega.sinCapas). Devuelve [{ texto, ws }].
+ */
+export function tareasDevolucion(doc, legend) {
+  const fuera = (c) => doc.entrega?.sinCapas?.[c] === true;
+  const out = [];
+  const add = (texto, ws) => { const xs = [...new Set(ws)].filter((w) => doc.words?.[w]); if (xs.length) out.push({ texto: texto[0].toUpperCase() + texto.slice(1), ws: xs }); };
+  for (const tipo of ['resaltado', 'subrayado']) {
+    if (fuera(tipo)) continue;
+    for (const k of sentidos(doc, legend, tipo)) {
+      const ws = (doc.marks || []).filter((m) => m.type === tipo && claveSentido(legend, m.color) === k).flatMap((m) => m.ws || []);
+      add(CONSIGNAS[k], ws);
+    }
+  }
+  if (!fuera('lapiz')) {
+    const ms = marcasCalculadas(doc);
+    for (const d of ['conservar', 'explorar', 'reparar']) add(CONSIGNAS[d], ms.filter((m) => DIRECCION[m.tipo] === d).flatMap((m) => m.ws || []));
+  }
+  if (!fuera('conceptos')) {
+    for (const c of Object.keys(GUIA_CONCEPTO)) {
+      const ns = (doc.notes || []).filter((n) => n.concepto === c);
+      if (ns.length) add(`${nombreConcepto(c)}: ${GUIA_CONCEPTO[c].ejercicio}`, ns.flatMap((n) => [...(n.ws || []), ...(n.ws2 || [])]));
+    }
+  }
+  return out.filter((x) => x.ws.length);
+}
+
+const claveSentido = (legend, color) => {
+  const lg = legend?.colors?.[color] || {};
+  return lg.kind === 'isotopia' ? 'isotopia' : String(lg.label || '').trim().toLowerCase();
+};
+
 /** Los sentidos con consigna presentes en una capa, en el orden de CONSIGNAS y sin repetir. */
 function sentidos(doc, legend, tipo) {
   const hay = new Set();
   for (const m of doc.marks || []) {
     if (m.type !== tipo || !(m.ws || []).length) continue;
-    const lg = legend?.colors?.[m.color] || {};
-    const k = lg.kind === 'isotopia' ? 'isotopia' : String(lg.label || '').trim().toLowerCase();
+    const k = claveSentido(legend, m.color);
     if (CONSIGNAS[k]) hay.add(k);
   }
   return Object.keys(CONSIGNAS).filter((k) => hay.has(k));

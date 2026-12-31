@@ -94,3 +94,24 @@ test('consignas: cada concepto del menú trae su definición y su ejercicio, una
   assert.ok(g[0].startsWith('Imagen: ' + GUIA_CONCEPTO.imagen.es));
   assert.ok(!lecturaVisual(d, null).conceptos.some((x) => x.includes('Para trabajar')));
 });
+
+test('tareasDevolucion: una tarea por consigna, con las palabras marcadas; respeta las vistas fuera del PDF', async () => {
+  const { tareasDevolucion, CONSIGNAS } = await import('../../js/lectura.js');
+  const M = await import('../../js/model.js');
+  const C = await import('../../js/conceptos.js');
+  const d = M.createDoc('uno dos tres\ncuatro cinco');
+  const ws = d.cur.flatMap((l) => l.ws || []);
+  d.marks = [
+    { id: 'm1', type: 'subrayado', color: 'rojo', style: 'continuo', ws: [ws[0]] },
+    { id: 'm2', type: 'subrayado', color: 'rojo', style: 'continuo', ws: [ws[3]] },
+  ];
+  C.agregarConcepto(d, { kind: 'titulillo', concepto: 'contraste', ws: [ws[1]] });
+  const lg = { colors: { rojo: { label: 'problema de construcción', kind: 'libre' } } };
+  const ts = tareasDevolucion(d, lg);
+  assert.equal(ts.length, 2);
+  assert.equal(ts[0].texto, CONSIGNAS['problema de construcción'][0].toUpperCase() + CONSIGNAS['problema de construcción'].slice(1));
+  assert.deepEqual(ts[0].ws, [ws[0], ws[3]]);
+  assert.ok(ts[1].texto.startsWith('Contraste: '));
+  d.entrega = { sinCapas: { subrayado: true } };
+  assert.equal(tareasDevolucion(d, lg).length, 1);
+});

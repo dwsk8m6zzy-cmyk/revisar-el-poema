@@ -246,7 +246,13 @@ export function createCuaderno(api) {
     const hacer = (fn) => api.apply(t('op_tarea'), fn);
     const items = ts.map((x) => {
       const lugar = L.lugarTarea(doc, x);
-      const tx = h('input', { value: x.texto, 'aria-label': t('tarea'), class: 'cu-ttx' + (x.estado === 'hecha' ? ' hecha' : '') });
+      // la tarea entera a la vista: un texto que crece con lo que dice (las consignas de la devolución son largas)
+      const tx = h('textarea', { rows: '1', 'aria-label': t('tarea'), class: 'cu-ttx' + (x.estado === 'hecha' ? ' hecha' : '') });
+      tx.value = x.texto;
+      const alto = () => { tx.style.height = 'auto'; tx.style.height = tx.scrollHeight + 'px'; };
+      tx.oninput = alto;
+      requestAnimationFrame(alto);
+      tx.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); tx.blur(); } };
       tx.onchange = () => hacer((d) => L.editarTarea(d, x.id, tx.value));
       return h('li', { class: 'cu-tarea' },
         boton(t('est_' + x.estado), () => hacer((d) => L.alternarEstado(d, x.id)), { class: 'chip estado ' + x.estado, 'aria-pressed': String(x.estado === 'hecha') }),

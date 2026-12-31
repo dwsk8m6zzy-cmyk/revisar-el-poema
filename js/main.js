@@ -27,7 +27,8 @@ import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF, cargarLibreria, revisionTieneAlgo } from './entregapdf.js';
-import { lecturaVisual, escritoPorMentor, lecturaTexto } from './lectura.js';
+import { lecturaVisual, escritoPorMentor, lecturaTexto, tareasDevolucion } from './lectura.js';
+import { agregarTarea } from './lista.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
@@ -66,7 +67,7 @@ function toast(msg, action) {
   const el = h('div', { class: 'toast', role: 'status' }, msg);
   if (action) {
     const b = h('button', { text: action.label });
-    b.onclick = action.run;
+    b.onclick = () => { el.remove(); action.run(); }; // el aviso se cierra al usar su botón
     el.append(b);
   }
   document.body.append(el);
@@ -577,9 +578,31 @@ function verClase(pestana = null) {
 }
 
 /** El botón de Drive entrega: además del respaldo, la versión que se lee va a la carpeta del alumno. */
+/**
+ * Las consignas de la devolución pasan a la Lista del Cuaderno, como tareas enganchadas a las palabras
+ * marcadas: el alumno va al verso, lo trabaja y la tilda. Las que ya estaban no se repiten.
+ * Devuelve cuántas se sumaron.
+ */
+function pasarALista() {
+  const d0 = rootDoc();
+  const ya = new Set((d0.lista || []).map((x) => x.texto));
+  const nuevas = tareasDevolucion(M.normalize(M.clone(d0)), legendOf(d0)).filter((x) => !ya.has(x.texto));
+  if (!nuevas.length) return 0;
+  let n = 0;
+  apply(t('op_tarea'), (d) => { for (const x of nuevas) if (agregarTarea(d, x)) n++; return n > 0; });
+  return n;
+}
+function aLista() {
+  const n = pasarALista();
+  const ver = { label: t('lista_ver'), run: () => { document.querySelector('.dv-fondo')?.remove(); cuaderno.ui.tab = 'lista'; cuaderno.toggle(true); } };
+  toast(n ? t(n === 1 ? 'lista_sumada1' : 'lista_sumadas', { n }) : t('lista_yaEstaban'), ver);
+}
+
 async function entregarDrive() {
   drive.preparar();
+  pasarALista(); // el alumno encuentra la devolución como tareas en su Cuaderno
   const doc = M.clone(rootDoc());
+  doc.devueltoAt = new Date().toISOString(); // la copia del alumno llega como devuelta (acá se anota si la entrega sale bien)
   const ida = drive.guardar(doc, { toque: true, entregar: true });
   await store.flush(rootDoc());
   ida.then((r) => {
@@ -902,6 +925,7 @@ async function verDevolucion({ entregar = false } = {}) {
       else copiar();
     })),
     b('dv_copiar', copiar),
+    b('dv_aLista', aLista),
     rootDoc()?.entregaSitio && envioDisponible() ? b('dv_enviar', () => enviarAlAlumno(cerrar), 'btn primary') : '',
     entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn contorno') : '');
   fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
@@ -1005,6 +1029,16 @@ function open(doc) {
   if (drive.on || doc.tipo !== 'visitante') drive.cargar().catch(() => {});
   drive.cfg().then((c) => driveState(!c.on ? 'off' : (c.pending || []).includes(doc.id) ? 'pendiente' : 'ok'));
   draw();
+  // el alumno que abre su poema devuelto ve primero las tareas de la devolución (una sola vez por poema)
+  if (!ui.esMentor && doc.devueltoAt && (doc.lista || []).some((x) => x.estado === 'pendiente')) {
+    store.settings().then((c) => {
+      const vistos = c.listaVista || [];
+      if (vistos.includes(doc.id)) return;
+      store.setSettings({ listaVista: [...vistos, doc.id].slice(-200) });
+      cuaderno.ui.tab = 'lista'; cuaderno.toggle(true);
+      toast(t('lista_llego'));
+    });
+  }
   // el índice se pone al día antes de calcular el anterior y el siguiente
   convivioUpdate();
   store.put(M.clone(doc)).then(navUpdate).catch(report);
