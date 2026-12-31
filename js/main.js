@@ -544,6 +544,12 @@ const ENVIO = '/api/devoluciones/enviar';
 const envioDisponible = () => location.hostname === 'laboratoriodelpoeta.com' || localStorage.getItem('rp-envio-prueba') === '1';
 
 /** «Devolucion - Titulo del poema.pdf»: sin acentos ni signos, para que llegue legible en cualquier correo. */
+/** El botón dice a quién va: «Enviar a Ana» (alumno o visitante, sin categoría); sin nombre, «Enviar por correo». */
+function etiquetaEnviar(doc) {
+  const nombre = String(doc?.author || '').trim().split(/\s+/)[0];
+  return nombre ? t('dv_enviarA', { x: nombre.slice(0, 24) }) : t('dv_enviarCorreo');
+}
+
 function nombreAdjunto(titulo) {
   const base = String(titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
   return (base ? 'Devolucion - ' + base : 'Devolucion') + '.pdf';
@@ -553,7 +559,7 @@ async function enviarAlAlumno(cerrar) {
   const doc = rootDoc();
   if (!doc?.entregaSitio) return;
   const quien = doc.author?.trim() || t('dv_quienDejo');
-  if (!(await preguntar(t('dv_enviarP', { x: quien, t: doc.title || '' }), { si: t('dv_enviar') }))) return;
+  if (!(await preguntar(t('dv_enviarP', { x: quien, t: doc.title || '' }), { si: etiquetaEnviar(doc) }))) return;
   const x = await prepararPDF();
   if (!x) return;
   const datos = new FormData();
@@ -733,7 +739,7 @@ async function verDevolucion({ entregar = false } = {}) {
       else copiar();
     })),
     b('dv_copiar', copiar),
-    rootDoc()?.entregaSitio && envioDisponible() ? b('dv_enviar', () => enviarAlAlumno(cerrar), 'btn primary') : '',
+    rootDoc()?.entregaSitio && envioDisponible() ? (() => { const x = b('dv_enviar', () => enviarAlAlumno(cerrar), 'btn primary'); x.textContent = etiquetaEnviar(rootDoc()); return x; })() : '',
     entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn primary') : '');
   fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
     h('div', { class: 'cl-cab' }, h('h2', { class: 'dv-tit', text: t('devolucion') }), h('label', { class: 'dv-foco' }, h('span', { text: t('dv_foco') }), foco), b('cerrar', cerrar)),
