@@ -27,7 +27,7 @@ import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
 import { cargarPDF, nombrePDF, cargarLibreria, revisionTieneAlgo } from './entregapdf.js';
-import { lecturaVisual, escritoPorMentor } from './lectura.js';
+import { lecturaVisual, escritoPorMentor, lecturaTexto } from './lectura.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
@@ -677,6 +677,26 @@ async function ordenarCategorias(listo) {
  * que se puede deshacer y queda con el poema (doc.entrega). Abajo: PDF, Compartir, Copiar y,
  * si viene de Drive, Entregar.
  */
+/**
+ * Arriba de la vista previa de la Devolución: lo que el alumno ve primero en el PDF (las vistas del
+ * poema y su lectura automática, js/lectura.js). Así el mentor sabe qué va a decir sin generar el PDF.
+ */
+function visualPrevia(doc) {
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const d = M.normalize(M.clone(doc));
+  const n = CA.cuantas(d);
+  const hay = CA.CAPAS.filter((c) => n[c]);
+  const L = lecturaVisual(d, legendOf(d));
+  const conRevision = L.cambios.length > 0;
+  const secciones = hay.map((c) => [nombreCapa(c), L[c]]);
+  if (!secciones.length && !conRevision) return `<section class="hoja visual"><p class="vp-nada">${esc(t('vp_nada'))}</p></section>`;
+  const css = '<style>.visual{min-height:0!important;font-family:Outfit,system-ui,sans-serif}.visual h1,.visual h2{text-align:left}.visual h1{font:600 20px Outfit,system-ui,sans-serif;margin:0 0 4px}.visual .vp-sub{color:#6e6e73;font-size:14px;margin:0 0 18px}.visual h2{font:600 15px Outfit,system-ui,sans-serif;margin:16px 0 6px;padding-top:10px;border-top:1px solid #e6e2da}.visual ul{margin:0;padding-left:18px}.visual li{font-size:14px;line-height:1.5;margin:3px 0}.visual .vp-vacia{color:#6e6e73;font-size:14px;font-style:italic}.visual .vp-pie{color:#6e6e73;font-size:13px;margin-top:18px}.vp-nada{font-family:Outfit,system-ui,sans-serif;color:#6e6e73}</style>';
+  const lista = (xs) => (xs.length ? `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="vp-vacia">${esc(t('vp_soloVista'))}</p>`);
+  return `${css}<section class="hoja visual"><h1>${esc(t('vp_titulo'))}</h1><p class="vp-sub">${esc(t('vp_sub'))}</p>${
+    secciones.map(([nom, xs]) => `<h2>${esc(nom)}</h2>${lista(xs)}`).join('')}${
+    conRevision ? `<h2>${esc(t('dvv_cambios'))}</h2>${lista(L.cambios)}` : ''}<p class="vp-pie">${esc(t('vp_pie'))}</p></section>`;
+}
+
 async function verDevolucion({ entregar = false } = {}) {
   if (!hist) return;
   if (ui.stack.length) writeBack();
@@ -725,7 +745,7 @@ async function verDevolucion({ entregar = false } = {}) {
         E = null; // se recalcula al copiar, compartir o imprimir
       });
     };
-    marco.srcdoc = entregaHTML(E, { editable: true });
+    marco.srcdoc = entregaHTML(E, { editable: true }).replace('<body>', '<body>' + visualPrevia(rootDoc()));
   };
   const elegirFoco = async (v) => {
     const cfg = await store.settings();
@@ -757,14 +777,23 @@ async function verDevolucion({ entregar = false } = {}) {
   const b = (k, fn, cls = 'btn') => { const x = h('button', { class: cls, text: t(k) }); x.onclick = fn; return x; };
   const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', ajustarHoja); };
   const tecla = (e) => { if (e.key === 'Escape' && !e.target.closest?.('input, select')) { e.preventDefault(); cerrar(); } };
-  const texto = async () => DV.devolucionTexto(await actual());
+  // el texto empieza, como el PDF, por lo que muestran las marcas; después, lo escrito
+  const conVisual = (x) => {
+    const d = M.normalize(M.clone(rootDoc()));
+    const vis = lecturaTexto(lecturaVisual(d, legendOf(d)), { ...Object.fromEntries(CA.CAPAS.map((c) => [c, nombreCapa(c)])), cambios: t('dvv_cambios') });
+    const base = DV.devolucionTexto(x);
+    if (!vis) return base;
+    const i = base.indexOf('\n\n');
+    return i < 0 ? base + '\n\n' + vis + '\n' : base.slice(0, i + 2) + vis + '\n\n' + base.slice(i + 2);
+  };
+  const texto = async () => conVisual(await actual());
   const copiar = async () => { try { await navigator.clipboard.writeText(await texto()); toast(t('dv_copiado')); } catch { toast(t('dv_sinCopiar')); } };
   const pie = h('div', { class: 'dv-pie' },
     h('p', { class: 'dv-ayuda', text: t('dv_ayuda') }),
     b('dv_pdf', () => verPDF()),
     b('dv_compartir', () => compartirPDF(async () => {
       const x = await actual();
-      const datos = { title: `Devolución de «${x.titulo}»`, text: DV.devolucionTexto(x) };
+      const datos = { title: `Devolución de «${x.titulo}»`, text: conVisual(x) };
       if (navigator.share) navigator.share(datos).catch((e) => { if (e?.name !== 'AbortError') copiar(); });
       else copiar();
     })),

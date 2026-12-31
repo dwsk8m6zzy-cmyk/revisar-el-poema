@@ -140,3 +140,16 @@ export function escritoPorMentor(entrega) {
   const textos = (o, ks) => Object.values(o || {}).some((x) => ks.some((k) => lleno(x?.[k])));
   return textos(e.notas, ['texto', 'utilidad']) || textos(e.marcas, ['nota', 'pregunta']);
 }
+
+/**
+ * La lectura visual como texto, para Copiar y Compartir: un título por capa (en mayúsculas, como el
+ * resto de la devolución en texto) y sus renglones. titulos: { resaltado: 'Resaltados', … }.
+ */
+export function lecturaTexto(L, titulos) {
+  const out = [];
+  for (const k of ['resaltado', 'subrayado', 'lapiz', 'conceptos', 'cambios']) {
+    if (!L?.[k]?.length || !titulos?.[k]) continue;
+    out.push(titulos[k].toUpperCase(), ...L[k].map((x) => `· ${x}`), '');
+  }
+  return out.join('\n').trim();
+}

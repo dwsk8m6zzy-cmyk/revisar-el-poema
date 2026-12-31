@@ -53,3 +53,10 @@ test('escritoPorMentor: solo cuenta lo que el mentor escribió', () => {
   assert.equal(escritoPorMentor({ lectura: { imagine: 'una pileta' } }), true);
   assert.equal(escritoPorMentor({ marcas: { k1: { pregunta: '¿Y si…?' } } }), true);
 });
+
+test('lecturaTexto: un título por capa con algo, en mayúsculas, y sus renglones', async () => {
+  const { lecturaTexto } = await import('../../js/lectura.js');
+  const L = { resaltado: ['A.', 'B.'], subrayado: [], lapiz: ['C.'], conceptos: [], cambios: [] };
+  assert.equal(lecturaTexto(L, { resaltado: 'Resaltados', subrayado: 'Subrayados', lapiz: 'Lápiz', conceptos: 'Conceptos', cambios: 'Cambios' }), 'RESALTADOS\n· A.\n· B.\n\nLÁPIZ\n· C.');
+  assert.equal(lecturaTexto({ resaltado: [] }, { resaltado: 'R' }), '');
+});

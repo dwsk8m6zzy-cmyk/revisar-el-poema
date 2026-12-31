@@ -429,9 +429,10 @@ export function notasVista(doc) {
   const ns = numerarNotas(doc);
   if (!ns.length) return null;
   const lang = getLang();
+  const orden = new Map([...(doc.tit?.ws || []), ...(doc.cur || []).flatMap((l) => l.ws || [])].map((w, i) => [w, i]));
   return h('ol', { class: 'notas', 'aria-label': t('notas') }, ns.map((x) => h('li', { 'data-concepto': x.id },
     h('span', { class: 'nn', text: String(x.n) }),
-    h('span', { class: 'nq', text: x.nota.ws.filter((w) => doc.words[w]).map((w) => '«' + text(doc, w) + '»').join(' ') }),
+    h('span', { class: 'nq', text: '«' + x.nota.ws.filter((w) => doc.words[w]).sort((a, b) => (orden.get(a) ?? 0) - (orden.get(b) ?? 0)).map((w) => text(doc, w)).join(' ').replace(/^[\s¡¿«"'“‘(—–-]+|[\s.,;:!?»"'”’)…—–-]+$/gu, '') + '»' }), // la cita de corrido, sin la puntuación del poema
     x.nota.concepto ? h('span', { class: 'nc', text: ' (' + nombreConcepto(x.nota.concepto, lang) + ')' }) : null,
     h('span', { class: 'nt', text: x.nota.texto }))));
 }
