@@ -10,11 +10,12 @@ import { busDe, mostrar } from './busca.js';
 export const ZONAS = [
   [$t('Forma'), $t('cómo está compuesto'), [
     ['Composición', ['estructura', 'relieve', 'posicion', 'relaciones', 'transiciones']],
+    ['Arcos de la forma', ['tension', 'foricidad', 'respuesta', 'resolucion', 'vacio']],
     ['Construcción', ['repeticion', 'recursos', 'desvio']],
     ['Gramática', ['sintaxis', 'nexos', 'clase', 'funsin', 'oracional', 'diatesis', 'foco']],
   ]],
   [$t('Existencia'), $t('cómo suena y cómo se ve'), [
-    ['Musicalidad', ['metrica', 'sonido', 'rima', 'cadencia', 'tension', 'pausas']],
+    ['Musicalidad', ['metrica', 'sonido', 'rima', 'cadencia', 'pausas']],
     ['Página', ['extension']],
   ]],
   [$t('Valor'), $t('qué significa y cuánto importa'), [
@@ -23,7 +24,7 @@ export const ZONAS = [
     ['Relato', ['historia', 'actantes']],
     ['Enunciación', ['enunciacion', 'actos', 'modalidad']],
     ['Afecto', ['energia', 'valencia']],
-    ['Atención', ['relevancia', 'foricidad', 'sorpresa', 'necesidad']],
+    ['Atención', ['relevancia', 'sorpresa', 'necesidad']],
     ['Efecto', ['intencion', 'lector']],
   ]],
   [$t('Síntesis'), $t('las tres, miradas juntas'), [['Conjunto', ['perfil', 'cruces', 'fluidez']]]],
@@ -37,7 +38,7 @@ export const NOMBRES = {
   metrica: $t('Métrica'), sonido: $t('Sonido'), sintaxis: $t('Sintaxis'), isos: $t('Campos de sentido'), relaciones: $t('Relaciones'), densidad: $t('Concreto o abstracto'),
   sentidos: $t('Sentidos'), historia: $t('Historia'), enunciacion: $t('Voz'), energia: $t('Intensidad'), valencia: $t('Ánimo'),
   repeticion: $t('Repetición'), sorpresa: $t('Sorpresa'), necesidad: $t('Necesidad'), cruces: $t('Cruces'), perfil: $t('Perfil'),
-  foricidad: $t('Anticipa y retoma'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
+  foricidad: $t('Anticipo y retoma'), respuesta: $t('Pregunta y respuesta'), resolucion: $t('Discrepancia y resolución'), vacio: $t('Vacío y saturación'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión y relajación'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
 };
 export const DICE = {
   clase: $t('sustantivo, adjetivo, verbo, conjunción…'), funsin: $t('sujeto, complementos, circunstanciales…'), oracional: $t('enunciativa, interrogativa, desiderativa…'), diatesis: $t('quién hace y quién recibe'), foco: $t('qué se pone delante y qué se destaca'),
@@ -45,14 +46,25 @@ export const DICE = {
   isos: $t('familias de palabras que vuelven'), relaciones: $t('causa y efecto, oposición, semejanza…'), densidad: $t('lo que se puede tocar y lo que se piensa'), sentidos: $t('vista, oído, tacto…'),
   historia: $t('orden y velocidad de lo narrado'), enunciacion: $t('quién habla en cada verso'), energia: $t('cuánto sube o baja la emoción'), valencia: $t('qué atrae o alivia, y qué pesa o inquieta'),
   repeticion: $t('lo que vuelve, igual o cambiado'), sorpresa: $t('¿se veía venir?'), necesidad: $t('¿qué se pierde si la saco?'), cruces: $t('dónde cambian varios carriles a la vez'), perfil: $t('varias capas en una sola figura'),
-  foricidad: $t('qué empuja hacia adelante y qué hacia atrás'), relevancia: $t('cuánto importa'), relieve: $t('qué se destaca y qué lo sostiene'), estructura: $t('qué hace cada parte en el poema'), posicion: $t('qué palabras se destacan por el lugar que ocupan'), nexos: $t('con qué se une una cosa con otra'), recursos: $t('metáfora, comparación, antítesis…'), rima: $t('qué finales se responden'), cadencia: $t('dónde la voz sube o baja'), tension: $t('qué queda pendiente y qué se resuelve'), extension: $t('el dibujo del margen, acostado'), escala: $t('lo inmenso y lo mínimo'), ambito: $t('dónde está cada cosa'), subtexto: $t('dicho, sugerido o callado'), pausas: $t('puntuación, cortes de verso y blancos'), dinamica: $t('dónde se detiene a mirar y dónde algo pasa'), actantes: $t('quién hace qué en cada microrrelato'), actos: $t('qué hace el verso al decir'), modalidad: $t('saber, creer, querer, poder, deber'), transiciones: $t('qué pasa a qué entre un verso y el siguiente'), intencion: $t('para qué está cada verso'), lector: $t('qué siente y qué piensa quien lee'), implicito: $t('presuposiciones, implicaturas y alusiones'), figuracion: $t('si dice lo que dice, u otra cosa'), hilo: $t('cómo se salta de una isotopía a otra, y qué une cada salto'), desvio: $t('cuánto se aparta de lo que se diría normalmente'), indeterminacion: $t('cuánto deja sin precisar'), fluidez: $t('qué continúa y qué se corta entre un verso y el siguiente'),
+  foricidad: $t('lo mismo asoma y más adelante vuelve'), respuesta: $t('una parte propone y otra, distinta, le contesta'), resolucion: $t('algo no encaja y después encuentra su lugar'), vacio: $t('lo que estaba vacío se llena, o al revés'), relevancia: $t('cuánto importa'), relieve: $t('qué se destaca y qué lo sostiene'), estructura: $t('qué hace cada parte en el poema'), posicion: $t('qué palabras se destacan por el lugar que ocupan'), nexos: $t('con qué se une una cosa con otra'), recursos: $t('metáfora, comparación, antítesis…'), rima: $t('qué finales se responden'), cadencia: $t('dónde la voz sube o baja'), tension: $t('qué queda pendiente y qué se resuelve'), extension: $t('el dibujo del margen, acostado'), escala: $t('lo inmenso y lo mínimo'), ambito: $t('dónde está cada cosa'), subtexto: $t('dicho, sugerido o callado'), pausas: $t('puntuación, cortes de verso y blancos'), dinamica: $t('dónde se detiene a mirar y dónde algo pasa'), actantes: $t('quién hace qué en cada microrrelato'), actos: $t('qué hace el verso al decir'), modalidad: $t('saber, creer, querer, poder, deber'), transiciones: $t('qué pasa a qué entre un verso y el siguiente'), intencion: $t('para qué está cada verso'), lector: $t('qué siente y qué piensa quien lee'), implicito: $t('presuposiciones, implicaturas y alusiones'), figuracion: $t('si dice lo que dice, u otra cosa'), hilo: $t('cómo se salta de una isotopía a otra, y qué une cada salto'), desvio: $t('cuánto se aparta de lo que se diría normalmente'), indeterminacion: $t('cuánto deja sin precisar'), fluidez: $t('qué continúa y qué se corta entre un verso y el siguiente'),
 };
+/**
+ * Las capas que unen dos partes, una y otra: c es la clase de flecha en doc.lazos. En «Anticipo y retoma» las dos son lo mismo repartido;
+ * en las otras son dos cosas distintas. como: de qué manera llega la segunda; v: cómo se dice en una oración, de la segunda a la primera.
+ */
+export const PAREJAS = {
+  fori: { p: 'foricidad', rot: $t('Cómo vuelve:'), como: [['igual', $t('Igual')], ['cambia', $t('Con un cambio')], ['crece', $t('Más amplio')], ['mengua', $t('Más breve')], ['reves', $t('Al revés')]] },
+  res: { p: 'respuesta', v: $t('responde a'), va: $t('responde'), a: $t('la pregunta'), b: $t('la respuesta'), rot: $t('Cómo responde:'), como: [['cierra', $t('La cierra')], ['amplia', $t('La amplía')], ['contradice', $t('La contradice')], ['esquiva', $t('La esquiva')], ['abre', $t('Abre otra pregunta')]] },
+  dis: { p: 'resolucion', v: $t('resuelve'), va: $t('resuelve'), a: $t('la discrepancia'), b: $t('la resolución'), rot: $t('Cómo se resuelve:'), como: [['todo', $t('Del todo')], ['parte', $t('En parte')], ['golpe', $t('De golpe')], ['poco', $t('Poco a poco')], ['otra', $t('Con otra discrepancia')]] },
+  vac: { p: 'vacio', v: $t('transforma'), va: $t('se transforma'), a: $t('cómo estaba'), b: $t('cómo quedó'), rot: $t('Qué cambió:'), como: [['llena', $t('Se llena')], ['colma', $t('Se satura')], ['vacia', $t('Se vacía')], ['invierte', $t('Se invierte')]] },
+};
+export const comoLlega = (q) => PAREJAS[q.c]?.como.find((x) => x[0] === q.como)?.[1] || '';
 export const TODAS = GRUPOS.flatMap((g) => g[1]);
 /** Cada nivel suma carriles a los del anterior. Los que faltan se siguen viendo, en gris. */
 const SUMA = [
   ['inicial', $t('Inicial'), ['estructura', 'relieve', 'metrica', 'sonido', 'extension', 'isos', 'energia', 'valencia']],
-  ['intermedio', $t('Intermedio'), ['posicion', 'relaciones', 'sintaxis', 'repeticion', 'rima', 'pausas', 'densidad', 'sentidos', 'enunciacion', 'relevancia', 'perfil']],
-  ['avanzado', $t('Avanzado'), ['transiciones', 'nexos', 'recursos', 'cadencia', 'tension', 'dinamica', 'escala', 'subtexto', 'implicito', 'historia', 'actantes', 'intencion', 'lector', 'cruces', 'hilo', 'fluidez']],
+  ['intermedio', $t('Intermedio'), ['posicion', 'relaciones', 'tension', 'foricidad', 'respuesta', 'resolucion', 'vacio', 'sintaxis', 'repeticion', 'rima', 'pausas', 'densidad', 'sentidos', 'enunciacion', 'relevancia', 'perfil']],
+  ['avanzado', $t('Avanzado'), ['transiciones', 'nexos', 'recursos', 'cadencia', 'dinamica', 'escala', 'subtexto', 'implicito', 'historia', 'actantes', 'intencion', 'lector', 'cruces', 'hilo', 'fluidez']],
   ['experto', $t('Experto'), TODAS],
 ];
 export const NIVELES = SUMA.map(([k, n], i) => { const hay = new Set(SUMA.slice(0, i + 1).flatMap((q) => q[2])); return [k, n, TODAS.filter((p) => hay.has(p))]; });
@@ -168,7 +180,7 @@ export function completar(d) {
 /** Capas que puede reunir el perfil, y qué parte del dibujo ocupa cada una. */
 export const PERFIL = [
   ['signo', $t('Ánimo'), $t('lado del eje')], ['distancia', $t('Intensidad'), $t('distancia al cero')], ['trama', $t('Concreto o abstracto'), $t('sombreado o rayado')], ['tam', $t('Relevancia'), $t('tamaño del punto')],
-  ['causa', $t('Causa y efecto'), $t('arcos por arriba')], ['fori', $t('Anticipa y retoma'), $t('flechas por abajo')], ['plano', $t('Figura y fondo'), $t('nitidez del punto')], ['punto', $t('Sorpresa'), $t('corona del punto')],
+  ['causa', $t('Causa y efecto'), $t('arcos por arriba')], ['fori', $t('Anticipo y retoma'), $t('flechas por abajo')], ['plano', $t('Figura y fondo'), $t('nitidez del punto')], ['punto', $t('Sorpresa'), $t('corona del punto')],
   ['sub', $t('Subtexto'), $t('borde del punto')], ['inf', $t('Implícito'), $t('raíces y brotes en el eje')], ['color', $t('Campos de sentido'), $t('color del punto')], ['otras', $t('Otras relaciones'), $t('arcos cortados')], ['busco', $t('Lo que busco'), $t('línea cortada')],
 ];
 /** Parámetros que pueden ser eje del plano: [clave, nombre, extremo bajo, extremo alto]. */

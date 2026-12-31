@@ -24,7 +24,10 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Sorpresa | por palabra: inesperada, abierta, esperada |
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
-| Anticipa y retoma (foricidad) | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
+| Pregunta y respuesta | flecha entre dos partes distintas: una propone y otra le contesta; cómo responde |
+| Discrepancia y resolución | flecha de lo que no encaja a lo que lo acomoda; cómo se resuelve |
+| Vacío y saturación | flecha del antes al después: algo se llena, se satura, se vacía o se invierte |
+| Anticipo y retoma (foricidad) | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
 | Relevancia | por palabra, con grado. Es independiente de la intensidad |
 | Figura y fondo | por palabra: figura, plano medio, fondo (figura y fondo) |
 | Subtexto | por palabra: dicho, sugerido, callado |
@@ -44,7 +47,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
 | Rima | automática: finales que se responden, consonante o asonante |
 | Cadencia | automática, según la puntuación: la voz sube, baja o queda en el aire; final agudo, llano o esdrújulo |
-| Tensión | por verso: tensa, sostiene, relaja; la línea suma |
+| Tensión y relajación | por verso: tensa, sostiene, relaja; la línea suma |
 | Extensión | automática: ancho del verso en la página. Es el margen derecho, girado |
 | Tamaño (escala) | por palabra: grande (macro) o mínima (micro) |
 | Afuera o adentro (ámbito) | por palabra: afuera o adentro |
@@ -81,7 +84,7 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 **Marcar.** Cada capa que se marca a mano tiene un botón en su cabecera que deja el lápiz en ella. Mientras está encendido, todo lo que se hace en esa capa marca y el poema no se mueve; las demás capas, a media luz, solo se recorren. Una por vez. Se suelta con el mismo botón, con Escape o al abrir otra vista.
 
 - Hacia arriba o abajo, el valor sube o baja, en cualquier palabra y sin elegirla antes. De costado, la marca de la primera parte se repite en las que se tocan; todo el recorrido se deshace de una vez.
-- En Relaciones, Función y Anticipa y retoma la flecha sale enseguida, sin sostener.
+- En Relaciones, Función, Anticipo y retoma y los demás arcos la flecha sale enseguida, sin sostener.
 - Para recorrer: otra fila o dos dedos juntos. Si se marca con lápiz, el dedo recorre también en la capa fijada.
 - Las capas que la aplicación calcula sola (métrica, rima, sonido) no tienen botón.
 

@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PAREJAS, GRUPOS, NIVELES, NOMBRES, DICE, comoLlega, completar } from '../capas.js';
+import { PREGUNTA, SIGNOS, TEORIA } from '../glosas.js';
+
+test('las parejas están juntas en Arcos de la forma y desde el nivel intermedio, con nombre, explicación y pregunta', () => {
+  const comp = GRUPOS.find((g) => g[0] === 'Arcos de la forma')[1], medio = NIVELES.find((n) => n[0] === 'intermedio')[2];
+  for (const { p, como } of Object.values(PAREJAS)) { assert.ok(comp.includes(p) && medio.includes(p) && NOMBRES[p] && DICE[p] && PREGUNTA[p].length === 2 && SIGNOS[p] && TEORIA[p], p); assert.equal(new Set(como.map((x) => x[0])).size, como.length); }
+});
+test('cómo llega la segunda parte: vale solo lo que la capa ofrece', () => {
+  assert.ok(comoLlega({ c: 'res', como: 'cierra' })); assert.equal(comoLlega({ c: 'res', como: 'golpe' }), ''); assert.equal(comoLlega({ c: 'fun', como: 'cierra' }), ''); assert.equal(comoLlega({ c: 'dis' }), '');
+});

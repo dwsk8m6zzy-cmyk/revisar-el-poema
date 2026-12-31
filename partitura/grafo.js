@@ -5,6 +5,7 @@
 
 import { $t } from './idioma.js';
 import { CAMPO } from './gramatica.js';
+import { PAREJAS } from './capas.js';
 import { acentosDe } from './motor.js';
 import { enRecta, gradoPuesto, paso } from './escala.js';
 import { resumen } from './planos.js';
@@ -40,13 +41,13 @@ export function repeticiones(versos) {
 
 // ---------- vínculos ----------
 
-export const CLASES = { relaciones: $t('Relaciones'), funcion: $t('Función'), foricidad: $t('Anticipa y retoma'), isos: $t('Campos de sentido'), repeticion: $t('Repetición'), rima: $t('Rima'), eco: $t('Ecos') };
+export const CLASES = { relaciones: $t('Relaciones'), funcion: $t('Función'), foricidad: $t('Anticipo y retoma'), respuesta: $t('Pregunta y respuesta'), resolucion: $t('Discrepancia y resolución'), vacio: $t('Vacío y saturación'), isos: $t('Campos de sentido'), repeticion: $t('Repetición'), rima: $t('Rima'), eco: $t('Ecos') };
 
 export function vinculos(c, nombreRel = (r) => r.tipo) {
   const vivas = new Set(c.versos.flatMap((f) => f.ws.map((w) => w.id))), out = [];
   for (const r of c.rel || c.doc.rel) if (vivas.has(r.a) && vivas.has(r.b)) out.push({ tipo: 'relaciones', nombre: nombreRel(r), id: r.id, ws: [r.a, r.b] });
   const orden = [...vivas];
-  for (const q of c.laz || c.doc.lazos) if (vivas.has(q.a) && vivas.has(q.b)) out.push(q.c === 'fori' ? { tipo: 'foricidad', nombre: orden.indexOf(q.b) > orden.indexOf(q.a) ? $t('anticipa') : $t('retoma'), id: q.id, ws: [q.a, q.b] } : { tipo: 'funcion', nombre: FUNCION[q.tipo]?.n.toLowerCase() || $t('sin nombrar'), id: q.id, ws: [q.a, q.b] });
+  for (const q of c.laz || c.doc.lazos) if (vivas.has(q.a) && vivas.has(q.b)) out.push(q.c === 'fori' ? { tipo: 'foricidad', nombre: orden.indexOf(q.b) > orden.indexOf(q.a) ? $t('anticipa') : $t('retoma'), id: q.id, ws: [q.a, q.b] } : PAREJAS[q.c] ? { tipo: PAREJAS[q.c].p, nombre: PAREJAS[q.c].va, id: q.id, ws: [q.a, q.b] } : { tipo: 'funcion', nombre: FUNCION[q.tipo]?.n.toLowerCase() || $t('sin nombrar'), id: q.id, ws: [q.a, q.b] });
   for (const s of c.doc.isos) { const ws = [...vivas].filter((w) => c.doc.iso[w]?.includes(s.id)); if (ws.length > 1) out.push({ tipo: 'isos', nombre: s.nombre, id: s.id, ws }); }
   repeticiones(c.versos).forEach((r) => out.push({ tipo: 'repeticion', nombre: $t`${$t(r.clase)} de «${r.nombre}»`, id: 'rep' + r.ws[0], ws: r.ws }));
   const rg = new Map();
@@ -158,7 +159,7 @@ export const QUE_CAMBIA = {
   estructura: $t('lo que hace el verso en el recorrido'), nexos: $t('el modo de unir, porque entra una clase de nexo nueva'), recursos: $t('el recurso, porque entra uno nuevo'), rima: $t('la clase de rima'), cadencia: $t('el tono final'), tension: $t('la dirección de la tensión'), extension: $t('la extensión: breve, mediano o largo'), escala: $t('lo que predomina, grande o mínimo'), ambito: $t('lo que predomina, afuera o adentro'),
   metrica: $t('la medida'), sonido: $t('el juego de ecos, porque entra una consonante nueva'), sintaxis: $t('el modo de cerrar el verso (pausa larga, breve o la frase sigue)'), repeticion: $t('lo que se repite, porque entra una palabra que vuelve'), isos: $t('el campo de sentido, porque entra uno que no estaba en el verso anterior'), relaciones: $t('la red, porque se abre una relación nueva'),
   densidad: $t('lo que predomina, concreto o abstracto'), sentidos: $t('el sentido, porque entra uno nuevo'), sorpresa: $t('el grado que predomina'), necesidad: $t('el grado que predomina'), historia: $t('el momento'), enunciacion: $t('quién habla'), energia: $t('la curva que oigo, en 2 grados o más'), valencia: $t('el ánimo que predomina'),
-  foricidad: $t('la dirección que predomina, adelante o atrás'), relevancia: $t('la relevancia media del verso, en 2 grados o más'), relieve: $t('el plano que predomina'), subtexto: $t('el grado que predomina'), pausas: $t('cuántas pausas hay dentro del verso'), dinamica: $t('lo que predomina, describir o narrar'), actantes: $t('los microrrelatos, porque entra uno nuevo'), actos: $t('lo que hace al decir'), modalidad: $t('la certeza o el deseo, porque entra una actitud nueva'), intencion: $t('la intención del verso'), lector: $t('el estado de quien lee'), implicito: $t('lo implícito, porque entra una clase que no estaba en el verso anterior'), figuracion: $t('lo que predomina, literal o figurado'), desvio: $t('el grado que predomina'), indeterminacion: $t('lo que queda sin precisar, porque entra una clase nueva'),
+  respuesta: $t('si pregunta o responde'), resolucion: $t('si algo no encaja o se resuelve'), vacio: $t('si es el antes o el después de una transformación'), foricidad: $t('la dirección que predomina, adelante o atrás'), relevancia: $t('la relevancia media del verso, en 2 grados o más'), relieve: $t('el plano que predomina'), subtexto: $t('el grado que predomina'), pausas: $t('cuántas pausas hay dentro del verso'), dinamica: $t('lo que predomina, describir o narrar'), actantes: $t('los microrrelatos, porque entra uno nuevo'), actos: $t('lo que hace al decir'), modalidad: $t('la certeza o el deseo, porque entra una actitud nueva'), intencion: $t('la intención del verso'), lector: $t('el estado de quien lee'), implicito: $t('lo implícito, porque entra una clase que no estaba en el verso anterior'), figuracion: $t('lo que predomina, literal o figurado'), desvio: $t('el grado que predomina'), indeterminacion: $t('lo que queda sin precisar, porque entra una clase nueva'),
 };
 
 /** Estado de cada carril en cada verso; null si ahí no hay dato. */
@@ -178,6 +179,7 @@ export function estados(c, carriles) {
     repeticion: (f) => conj(vs.filter((v) => v.tipo === 'repeticion' && f.ws.some((w) => v.ws.includes(w.id))).map((v) => v.id)),
     isos: (f) => conj(f.ws.flatMap((w) => c.doc.iso[w.id] || [])),
     relaciones: (f, i) => conj(vs.filter((v) => v.tipo === 'relaciones' && f.ws.some((w) => v.ws.includes(w.id)) && !c.versos.slice(0, i).some((g) => g.ws.some((w) => v.ws.includes(w.id)))).map((v) => v.id)),
+    ...Object.fromEntries(['respuesta', 'resolucion', 'vacio'].map((p) => [p, (f) => conj(vs.filter((v) => v.tipo === p).flatMap((v) => v.ws.flatMap((w, k) => (f.ws.some((x) => x.id === w) ? [k ? 'llega' : 'sale'] : []))))])),
     densidad: (f) => inclina(c.doc.den, resumen(f, c.doc.den), ESCALA), sentidos: (f) => marcas(c.doc.sen, resumen(f, c.doc.sen)), sorpresa: (f) => inclina(c.doc.sor, resumen(f, c.doc.sor), GRADO), necesidad: (f) => inclina(c.doc.nec, resumen(f, c.doc.nec), GRADO), valencia: (f) => pesa(c.doc, 'val', resumen(f, c.doc.val)),
     historia: (f) => (f.hist?.m == null ? null : String(f.hist.m)), enunciacion: (f) => f.voz || null, energia: (f) => media(c.doc.oigo, resumen(f, c.doc.oigo)),
     foricidad: (f) => pesa(c.doc, 'fori', resumen(f, c.doc.fori)), relevancia: (f) => media(c.doc.imp, resumen(f, c.doc.imp)), relieve: (f) => inclina(c.doc.pla, resumen(f, c.doc.pla), PLANO), pausas: (f) => String(f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length), dinamica: (f) => pesa(c.doc, 'din', resumen(f, c.doc.din)), actantes: (f) => conj(c.doc.micro.filter((m) => f.ws.some((w) => m.roles[w.id])).map((m) => m.id)), actos: (f) => f.acto || null, modalidad: (f) => marcas(c.doc.mod, resumen(f, c.doc.mod)), intencion: (f) => f.mot || null, lector: (f) => f.lec || null, implicito: (f) => conj(c.doc.inf.filter((q) => f.ws.some((w) => w.id === q.w)).map((q) => q.tipo)), subtexto: (f) => inclina(c.doc.sub, resumen(f, c.doc.sub), SUB), figuracion: (f) => inclina(c.doc.fig, resumen(f, c.doc.fig), FIG), desvio: (f) => inclina(c.doc.des, resumen(f, c.doc.des), DESVIO), indeterminacion: (f) => marcas(c.doc.ind, resumen(f, c.doc.ind)),
