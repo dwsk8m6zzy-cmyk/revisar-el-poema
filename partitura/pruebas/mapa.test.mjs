@@ -57,17 +57,17 @@ test('ondas que se estiran, acelera; una línea que se ondula, frena; en cualqui
   assert.equal(que(...onda(4, 130, 45), [268, 46])[0].d, 'acelera'); assert.equal(que([4, 45], [138, 46], ...onda(140, 268, 45))[0].d, 'frena');
   assert.equal(que([268, 45], [134, 46], ...onda(132, 4, 45))[0].d, 'acelera'); assert.equal(que(...onda(4, 268, 45, 12))[0].d, 'lenta'); assert.equal(que([4, 45], [268, 46])[0].d, 'rapida');
 });
-test('un trazo que sube y baja son dos reguladores', () => {
-  assert.deepEqual(que([2, 32], [105, 8], [268, 32]).map((q) => [q.a, q.b, q.x, q.y]), [['00', '01', 1, 3], ['02', '03', 3, 1]]);
+test('un trazo que sube y baja se guarda entero, con el lugar donde dobla', () => {
+  const [q, ...mas] = que([2, 32], [105, 8], [268, 32]); assert.equal(mas.length, 0); assert.deepEqual([q.a, q.b, q.x, q.y, q.c.length], ['00', '03', 1, 1, 1]); assert.ok(Math.abs(q.c[0][0] - 1.5) < 0.4 && q.c[0][1] > 2.7);
 });
 // el poema acostado: los dos versos en un solo renglón, con un hueco de 50 entre uno y otro
-const F = [{ v: null, em: 20, b0: 80, b1: 107, y0: 20, y1: 130, fin: false, paso: 0.75, ws: [0, 1].flatMap((n) => [0, 1, 2, 3].map((i) => ({ w: `${n}${i}`, v: `v${n}`, fin: i === 3, x0: n * 330 + i * 70, x1: n * 330 + i * 70 + 60 }))) }], fila = (...ps) => reconocer(T(...ps), F);
+const F = [{ v: null, em: 20, b0: 80, b1: 107, y0: -18, y1: 130, fin: false, fila: true, ws: [0, 1].flatMap((n) => [0, 1, 2, 3].map((i) => ({ w: `${n}${i}`, v: `v${n}`, fin: i === 3, x0: n * 330 + i * 70, x1: n * 330 + i * 70 + 60 }))) }], fila = (...ps) => reconocer(T(...ps), F);
 test('acostado, un regulador abarca varios versos', () => {
-  assert.deepEqual(fila([2, 78], [590, 45]), [{ k: 'f', v: 'v0', a: '00', b: '13', x: 1, y: 3 }]);
-  assert.deepEqual(fila([144, 95], [450, 96]), [{ k: 'r', v: 'v0', a: '02', b: '11', d: 'rapida' }]);
+  assert.deepEqual(fila([2, 74], [590, 38]), [{ k: 'f', v: 'v0', a: '00', b: '13', x: 1, y: 3 }]);
+  assert.deepEqual(fila([144, 95], [450, 96]), [{ k: 'r', v: 'v0', a: '02', b: '11', d: 'rapida' }]); assert.deepEqual(fila([144, 119], [450, 120]), [{ k: 'r', v: 'v0', a: '02', b: '11', d: 'rapida' }]);
 });
 test('acostado, la altura de la punta no depende de cuántos puntos tenga el trazo', () => {
-  const ps = [...T([2, 78], [590, 48]), ...Array.from({ length: 80 }, (_, i) => ({ x: 590, y: 48 }))]; assert.deepEqual(reconocer(ps, F).map((q) => [q.x, q.y]), [[1, 3]]);
+  const ps = [...T([2, 74], [590, 38]), ...Array.from({ length: 80 }, (_, i) => ({ x: 590, y: 38 }))]; assert.deepEqual(reconocer(ps, F).map((q) => [q.x, q.y]), [[1, 3]]);
 });
 test('acostado, en el hueco entre dos versos van el tono, la pausa y el sin cortar', () => {
   assert.deepEqual(fila([275, 98], [312, 82]), [{ k: 't', w: '03', d: 'sube' }]); assert.deepEqual(fila([284, 78], [285, 112]), [{ k: 'p', w: '03', n: 1 }]); assert.deepEqual(fila([262, 104], [300, 112], [345, 104]), [{ k: 's', v: 'v0' }]);
@@ -76,4 +76,24 @@ test('una marca que cruza versos se recorta, se borra y se reparte entre ellos',
   const m = vacio(); poner(m, { k: 'f', a: '00', b: '13', x: 1, y: 3 }, vs); assert.ok(pideVerso(m, vs[0], vs).f < pideVerso(m, vs[1], vs).f); assert.equal(m.f[0].v, 'v0');
   poner(m, { k: 'r', a: '02', b: '11', d: 'acelera' }, vs); poner(m, { k: 'e', w: '10' }, vs); poner(m, { k: 's', v: 'v0' }, vs); poner(m, { k: 'x', a: '03', b: '10' }, vs);
   assert.deepEqual(m.f.map((q) => [q.v, q.a, q.b]), [['v0', '00', '02'], ['v1', '11', '13']]); assert.deepEqual(m.r.map((q) => [q.a, q.b]), [['02', '02'], ['11', '11']]); assert.deepEqual([m.e, m.s], [{}, {}]);
+});
+
+test('acostado, una cordillera es una sola línea: cada cumbre y cada valle en su lugar', () => {
+  const [q, ...mas] = fila([2, 74], [150, 40], [260, 70], [430, 38], [590, 72]); assert.equal(mas.length, 0); assert.deepEqual([q.k, q.a, q.b, q.c.length], ['f', '00', '13', 3]);
+  assert.ok(q.c[0][1] > 2.6 && q.c[1][1] < 1.5 && q.c[2][1] > 2.6, JSON.stringify(q)); const alreves = fila([590, 72], [430, 38], [260, 70], [150, 40], [2, 74])[0]; assert.ok(Math.abs(alreves.c[1][0] - q.c[1][0]) < 0.3);
+});
+test('acostado, cada franja es lo suyo: arriba el tono, después el volumen, debajo la velocidad', () => {
+  const [q] = fila([2, 18], [300, -12], [590, 18]); assert.deepEqual([q.k, q.x, q.y, q.c.length], ['h', 1, 1, 1]);
+  assert.equal(fila(...onda(4, 260, 118, 12))[0].d, 'lenta'); assert.equal(fila(...onda(4, 260, 118, 10), [500, 118])[0].d, 'acelera');
+  assert.deepEqual(fila([72, 112], [128, 112]), [{ k: 'e', w: '01' }]); assert.equal(fila([130, 74], [142, 40])[0].k, 'f'); assert.deepEqual(fila([134, 50], [135, 112]), [{ k: 'p', w: '01', n: 1 }]);
+});
+test('ondas, recta y ondas: tres velocidades seguidas', () => {
+  assert.deepEqual(fila(...onda(4, 190, 118, 10), [400, 118], ...onda(410, 590, 118, 10)).map((q) => q.d), ['lenta', 'rapida', 'lenta']);
+});
+test('una pausa al lado de otra es otra pausa, no una doble', () => {
+  const C = [{ ...R[0], ws: [{ w: '00', x0: 0, x1: 60 }, { w: '01', x0: 66, x1: 74 }, { w: '02', x0: 80, x1: 140 }, { w: '03', x0: 150, x1: 200 }] }], m = vacio(); m.p['00'] = 1; assert.deepEqual(reconocer(T([77, 28], [77, 60]), C, m), [{ k: 'p', w: '01', n: 1 }]);
+});
+test('una cordillera se corta, se borra por franja y se compara con la voz', () => {
+  const m = vacio(); poner(m, { k: 'f', a: '00', b: '13', x: 1, y: 1, c: [[4, 3]] }, vs); poner(m, { k: 'h', a: '00', b: '13', x: 2, y: 3 }, vs); assert.ok(Math.abs(pideVerso(m, vs[0], vs).f - 2) < 0.01);
+  poner(m, { k: 'x', a: '01', b: '01', solo: 'f' }, vs); assert.deepEqual(m.f, [{ v: 'v0', a: '00', b: '00', x: 1, y: 1.5 }, { v: 'v0', a: '02', b: '13', x: 2, y: 1, c: [[2, 3]] }]); assert.equal(m.h.length, 1); poner(m, { k: 'x', a: '00', b: '13' }, vs); assert.equal(hayMapa(m), false);
 });

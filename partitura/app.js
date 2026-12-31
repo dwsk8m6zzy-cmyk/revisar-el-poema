@@ -3247,7 +3247,7 @@ const lector = crearLectura($('lectura'), {
   siguiente(k, v, d, n) { const c = [...new Set(celdas(ui.escala))], e = POLO[k] ? [...c.filter((x) => x).map((x) => -x).reverse(), ...c] : c; let i = v == null ? (POLO[k] ? e.indexOf(0) : Math.floor(e.length / 2) - (d > 0 ? 1 : 0)) : e.reduce((m, x, j) => (Math.abs(x - v) < Math.abs(e[m] - v) ? j : m), 0); i = Math.max(0, Math.min(e.length - 1, i + d * n)); return e[i]; },
   reescribir(i, t) { const l = lineaDe(i); if (!l || !palabras(t).length || t.trim() === texto(palabrasDe(l))) return; cambiar(() => { const b = palabrasDe(l); if (!l.act) { l.va.push([]); l.act = l.va.length - 1; } l.va[l.act] = reescribir(b, t.trim(), l.va.flat()); }); },
   lecturas: () => lecturas[doc.pid] || [], guardarLecturas(x) { recordar(); if (x.length) lecturas[doc.pid] = x; else delete lecturas[doc.pid]; try { localStorage.setItem(LECTURAS, JSON.stringify(lecturas)); } catch { avisar($t('Este navegador no permitió guardar la lectura.')); } },
-  acostado: (x) => { if (x != null) { ui.leeFila = x; guardar(); } return !!ui.leeFila; }, mapa: () => doc.lec, mapear: (f) => cambiar(() => f(doc.lec)),
+  acostado: (x) => { if (x != null) { ui.leeFila = x; guardar(); } return !!ui.leeFila; }, conLapiz: (x) => { if (x != null && x !== !!ui.leeLapiz) { ui.leeLapiz = x; guardar(); } return !!ui.leeLapiz; }, mapa: () => doc.lec, mapear: (f) => cambiar(() => f(doc.lec)),
   recordar(x) { ui.lee = x; guardar(); }, avisar, avance: guardarAhora, cuando, hayAtras: () => !!atras.length, deshacer: () => mover(atras, adelante), alSalir: () => $('leerpoema').focus({ preventScroll: true }),
 });
 $('leerpoema').onclick = () => { parar(); ancla = null; cerrarFicha(); lector.abrir({ capa: lector.capa || 'tension', marcas: [] }); };

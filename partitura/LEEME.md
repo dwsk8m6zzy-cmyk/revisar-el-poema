@@ -204,20 +204,25 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 El poema vertical, para la voz, en tres momentos: *Mi mapa*, *Leer y grabar*, *Decidir*.
 
-**Mi mapa.** Cómo se quiere decir el poema. Hay tres maneras de marcar: tocar un signo del **glosario**, que está siempre a la vista, y deslizar por las palabras (tocarlo otra vez lo suelta; pasar dos veces por el mismo lugar quita la marca); dibujar encima con lápiz, dedo o mouse, y el trazo se reemplaza por un signo prolijo; o tocar una palabra y elegir de una lista. Al dibujar a mano, el lugar del trazo dice qué se marca; la forma, cuánto:
+**Mi mapa.** Cómo se quiere decir el poema. Arriba están las **herramientas**, que gobiernan todo: dibujar, mover, borrar, deshacer, borrar todo, empezar desde la puntuación y la ayuda. Al costado o abajo, los **parámetros**, cada familia en su bloque: volumen, tono (grave a agudo), velocidad, pausa, énfasis y cómo termina.
 
-| Dónde | Qué | Valores |
-|---|---|---|
-| arriba del verso | volumen | bajo, medio, alto; crece o decrece (comienzo suave o fuerte); un trazo que sube y baja son dos reguladores |
-| sobre las palabras | velocidad | en ondas, más lento; línea derecha, más rápido; ondas que se estiran, acelera; línea que se ondula, frena. La palabra va escrita al lado del signo |
-| debajo, o alrededor | énfasis | la palabra que más pesa |
-| cruzando el verso | pausa | una barra, breve; otra barra encima, larga; una más, vuelve a breve |
-| después de la última palabra | tono final (tonema) | sube, baja, queda en el aire |
-| hasta el verso próximo | sin cortar | encabalgamiento que se lee de una vez |
+Hay tres maneras de marcar. *A mano*, con lápiz, dedo o mouse: el trazo se reemplaza por un signo prolijo que pasa por donde pasó la mano. *Con un signo*: se toca y se desliza por las palabras; pasar dos veces por el mismo lugar quita la marca. *Con la lista* que se abre al tocar una palabra. Con un signo en la mano también se puede dibujar en las franjas.
 
-El poema se ve de dos maneras. *Vertical*, verso sobre verso. *Horizontal*, todos los versos en una sola línea, con las tres alturas del volumen marcadas: ahí se ve si un regulador sube o baja a lo largo de varios versos. Al llegar al borde con el trazo, el poema corre solo; con `−` y `+` entran más o menos versos. El volumen y la velocidad pueden ir de un verso a otro en las dos vistas; en la vertical el regulador sigue, renglón por renglón, desde la altura en la que venía.
+El poema se ve de dos maneras. *Vertical*, verso sobre verso. *Horizontal*, todos los versos en una sola línea, con una franja para cada cosa que se dibuja de corrido:
 
-*Empezar desde la puntuación* propone pausas, tonos y versos que siguen. Con el dedo, un movimiento vertical largo recorre el poema; si se usa lápiz, el dedo solo recorre. En la vista horizontal se recorre con dos dedos, con el dedo fuera del renglón o con las flechas. El mapa se guarda con el poema (`doc.lec`), entra en los avances y se ve al leer. Después de grabar, las preguntas también comparan el mapa con lo que hizo la voz: pausas, volumen y velocidad. Acelerar, frenar, el tono y el énfasis no se miden. Al leer se ve abajo la clave de los signos que hay en el mapa.
+| Dónde (horizontal) | Dónde (vertical) | Qué | Valores |
+|---|---|---|---|
+| franja de arriba | con su signo; si ya hay tono, arriba del volumen | tono | de grave a agudo; sube y baja las veces que se quiera en un solo trazo |
+| franja del medio | arriba del verso | volumen | de bajo a alto; igual, como una cordillera |
+| franja de abajo | sobre las palabras | velocidad | en ondas, más lento; línea derecha, más rápido; ondas que se estiran, acelera; línea que se ondula, frena; varias alternadas, cada una en su lugar |
+| cruzando el verso | igual | pausa | una barra, breve; otra encima, larga; una más, vuelve a breve |
+| alrededor, o un subrayado corto | igual | énfasis | la palabra que más pesa |
+| después de la última palabra | igual | cómo termina (tonema) | sube, baja, queda en el aire |
+| de un verso al próximo | igual | sin cortar | encabalgamiento que se lee de una vez |
+
+La franja la decide el lugar donde empieza el trazo. La goma, en una franja, borra solo esa línea; sobre las palabras, todo. En la vista horizontal las palabras no se corren al marcar. Para recorrerla: *Mover*, dos dedos, la rueda del mouse, el dedo fuera de las franjas o la tira de abajo, que muestra el poema entero en chico con sus líneas. Cuando se usa lápiz, el dedo solo recorre; tocar *Dibujar* con el dedo le devuelve el dibujo. Al llegar al borde con el trazo, el poema corre solo.
+
+*Desde la puntuación* propone pausas, finales y versos que siguen. El mapa se guarda con el poema (`doc.lec`), entra en los avances y se ve al leer, con la clave de los signos que tiene. Después de grabar, las preguntas también comparan el mapa con lo que hizo la voz: pausas, volumen y velocidad. El tono, el énfasis, acelerar y frenar no se miden.
 
 **Leer y grabar.** Se elige una sola cosa para escuchar (tensión, intensidad, relevancia o ánimo). Tocar una palabra deja una marca; deslizarla hacia arriba pide más y hacia abajo pide menos. Las marcas no cambian nada hasta que se decide.
 
