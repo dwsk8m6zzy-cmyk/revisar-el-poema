@@ -59,7 +59,7 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Tercera parte de la base de datos corrida en Supabase (26 de diciembre de 2026): anclas de varios versos, comparación de poemas, micropoemas, poemas de otros autores y convites con foco.
 - [x] Cuarta parte de la base de datos corrida en Supabase (26 de diciembre de 2026): «Qué buscás con este poema».
 - [x] Quinta parte de la base de datos corrida en Supabase (31 de diciembre de 2026): cerradura de los enlaces. Nota: en el plan gratuito, Supabase pausa el proyecto tras una semana sin uso; se reanuda desde el panel (Resume).
-- [ ] Sexta parte de la base de datos: «Me sirvió» y cambio de roles en el grupo (`supabase/06-sirvio-y-roles.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta correrla, el Convivio funciona igual; solo «Me sirvió» y el cambio de rol avisan que falta.
+- [ ] Sexta parte de la base de datos: «Me sirvió», cambio de roles en el grupo, marca «editado» y permisos por columna (`supabase/06-sirvio-y-roles.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta correrla, el Convivio funciona igual; solo «Me sirvió» y el cambio de rol avisan que falta.
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional

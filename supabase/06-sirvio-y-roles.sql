@@ -1,4 +1,4 @@
--- El Convivio — sexta parte: «Me sirvió» y roles en el grupo.
+-- El Convivio — sexta parte: «Me sirvió», roles en el grupo, editar comentarios y permisos más finos.
 -- Se puede correr más de una vez sin problema.
 
 -- 1. «Me sirvió»: el autor del poema le avisa a quien comentó que su lectura lo ayudó.
@@ -38,5 +38,48 @@ drop policy if exists miembros_rol on public.miembros;
 create policy miembros_rol on public.miembros for update to authenticated
   using (es_coordinador(grupo_id) and usuario_id <> auth.uid())
   with check (es_coordinador(grupo_id) and usuario_id <> auth.uid());
+
+-- Permisos finos: cada tabla deja cambiar solo las columnas que la aplicación cambia.
+-- Antes, quien podía modificar una fila podía cambiar también a qué poema, grupo o autor pertenecía.
+alter table public.comentarios add column if not exists editado_en timestamptz;
+revoke update on public.comentarios from authenticated;
+grant update (estado, cuerpo) on public.comentarios to authenticated;
+-- El texto de un comentario solo lo cambia quien lo escribió; queda la fecha del cambio.
+create or replace function public.al_editar_comentario() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.cuerpo is distinct from old.cuerpo then
+    if auth.uid() is not null and old.autor <> auth.uid() then
+      raise exception 'Solo quien escribió el comentario puede cambiar su texto';
+    end if;
+    new.editado_en := now();
+  end if;
+  return new;
+end $$;
+revoke all on function public.al_editar_comentario() from public, anon;
+drop trigger if exists al_editar_comentario on public.comentarios;
+create trigger al_editar_comentario before update on public.comentarios
+  for each row execute function public.al_editar_comentario();
+
+revoke update on public.poemas from authenticated;
+grant update (titulo, pauta) on public.poemas to authenticated;
+revoke update on public.convites from authenticated;
+grant update (estado, horario_elegido) on public.convites to authenticated;
+revoke update on public.avisos from authenticated;
+grant update (leido) on public.avisos to authenticated;
+revoke update on public.invitaciones from authenticated;
+grant update (activa) on public.invitaciones to authenticated;
+revoke update on public.grupos from authenticated;
+grant update (nombre, descripcion) on public.grupos to authenticated;
+-- Sumarse a un convite: la respuesta queda siempre en un convite del propio grupo.
+drop policy if exists respuestas_editar on public.convite_respuestas;
+create policy respuestas_editar on public.convite_respuestas for update to authenticated
+  using (usuario_id = auth.uid())
+  with check (usuario_id = auth.uid() and es_miembro(grupo_de_convite(convite_id)));
+
+-- Índices para cuando los grupos crezcan: «mis grupos» busca por persona y «Tu forma de leer» por autor.
+create index if not exists miembros_usuario_idx    on public.miembros (usuario_id);
+create index if not exists comentarios_autor_idx   on public.comentarios (autor);
+create index if not exists comentarios_responde_idx on public.comentarios (responde_a);
 
 select 'El Convivio: sexta parte lista' as resultado;

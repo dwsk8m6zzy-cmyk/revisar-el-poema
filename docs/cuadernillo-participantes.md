@@ -63,6 +63,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **leer a ciegas** | si el autor lo pidió, no ves las lecturas de los demás hasta dejar la tuya. Así cada uno lee con sus propios ojos. Si solo querés leer, **Ver las lecturas igual** |
 | **no olvidarte de responder** | arriba de la Hoja, **Te queda por responder** junta las preguntas que te hicieron, los «no funciona» sin resolver de tus poemas y los «¿por qué?» que te pidieron. Tocá uno para ir al comentario |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
+| **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |
+| **enterarte en el momento** | si estás mirando un poema y alguien comenta o sube una versión, aparece arriba **Llegó un comentario nuevo · Ver**; tocalo y se suma sin perder tu lugar |
 | **ver tu forma de leer** | en tu perfil, **Tu forma de leer** cuenta cuántas lecturas dejaste y de qué tipo, cuántas le sirvieron a los autores y te sugiere hacia dónde crecer |
 
 ### Si sos el autor
@@ -139,6 +141,7 @@ Debajo de cada comentario hay estos botones:
 | **¿Por qué?** | pedirle a quien comentó que desarrolle la idea | Luis puso «Funciona» sin decir más; tocás «¿Por qué?» y le llega una invitación a contarlo. |
 | **A mí también** | coincidir con una lectura sin repetirla | Tres personas tocan «A mí también» en «No funciona»: el autor sabe que ahí tropiezan varios. |
 | **Me sirvió** | (solo el autor del poema) avisar que esa lectura lo ayudó | Ana toca «Me sirvió» en el «No funciona» de Luis: a Luis le llega el aviso. |
+| **Editar** | (solo en tus comentarios) corregir lo que escribiste; queda marcado «editado» | Escribiste «aca» sin tilde: Editar, corregís, Guardar. |
 | **Resuelto** | (solo el autor del poema) marcar que ya trabajó ese comentario | Después de la versión 2, Ana marca resuelto el «No funciona» sobre «melodía». |
 
 Las respuestas son de un solo nivel: se responde al comentario, no a otra respuesta. Así la conversación queda junto al verso del que habla.
