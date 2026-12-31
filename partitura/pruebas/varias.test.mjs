@@ -25,3 +25,8 @@ test('una marca de varios versos se ve en cada uno; una flecha lejana dice a qu�
 test('lo ajeno nunca es marcado en la miniatura ni en la vista, y sale un PDF', async () => {
   const vs = versos(4), d = capa('<i>x</i>', vs), hs = variasVertical([d], medir); assert.ok(!enSvg(hs[0], medir).includes('<b>') && !enSvg(hs[0], medir).includes('<i>')); assert.ok(enChico(d, medir).h > 5); const f = await escribirPdf(hs, L); assert.equal(new TextDecoder().decode(f.slice(0, 5)), '%PDF-');
 });
+test('una capa en blanco deja su lugar con los renglones y las opciones, sin mostrar ninguna marca', () => {
+  const vs = versos(3), ops = [{ k: 'a', n: 'Bajo', c: '#356aac' }, { k: 'b', n: 'Alto', c: '#c8443a' }], b = { blanco: true, marcas: [], flechas: [], porVerso: null, serie: null, opciones: ops, pregunta: '¿Dónde sube?' };
+  for (const d of [capa('Una', vs, b), capa('Dos', vs, { ...b, orden: false }), capa('Tres', vs, { ...b, sub: { 0: 'busco', 1: 'oigo' } }), capa('Nada', vs, { ...b, opciones: [] })]) for (const f of [variasVertical, variasHorizontal]) { const hs = f([d], medir), t = hs.flatMap((h) => h.ops.filter((o) => o.k === 't').map((o) => o.t)); dentro(hs); assert.ok(t.includes('¿Dónde sube?') || t.join(' ').includes('Dónde')); assert.ok(!t.some((s) => s.includes('7'))); assert.ok(!t.includes('El poema entero')); }
+  const t = variasVertical([capa('Una', vs), capa('Dos', vs, b)], medir).flatMap((h) => h.ops.filter((o) => o.k === 't').map((o) => o.t)); assert.equal(t.filter((s) => s === 'El poema entero').length, 1);
+});

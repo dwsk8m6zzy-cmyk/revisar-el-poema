@@ -11,11 +11,17 @@ const linea = (ps, c, an, o, raya) => ({ k: 'l', ps, c, an, ...(o ? { o } : {}),
 
 /**
  * La franja de una capa en un tramo del poema. X: palabra → [x0, x1, texto]; versos: [{ i, x0, x1, abre }] (abre: ahí empieza el verso).
+ * Una capa en blanco (d.blanco) deja su lugar para completar a mano: si va de menos a más, un renglón por valor.
  * Devuelve lo dibujado, contando desde arriba, su alto y los nombres que van al costado: { ops, h, cab: [{ y, t }], hay }.
  */
 export function franja(d, P, X, versos, medir, z = FINA) {
   const ops = [], cab = [], { L, marcas, flechas, F } = P, mini = !z.letra, der = Math.max(...versos.map((v) => v.x1)); let y = z.aire;
   const t = (x, yy, s, q = z.letra, c = TIN, al = 'left', f = 'texto') => ops.push({ k: 't', x, y: yy, t: s, f, q, c, al });
+  if (d.blanco) {
+    const fs = d.orden && !d.suelta ? d.opciones || d.filas : [], paso = z.paso * (fs.length > 5 ? 1.1 : 1.5); if (fs.length < 2) return { ops, cab, hay: true, h: z.alto * 2.6 };
+    for (const n of d.sub ? Object.values(d.sub) : ['']) { const y0 = y + 5; fs.forEach((f, i) => { const yy = y0 + (fs.length - 1 - i) * paso; ops.push(linea([[versos[0].x0, yy], [der, yy]], REG, 0.6)); if (fs.length <= 5 || !i || i === fs.length - 1) cab.push({ y: yy, t: f.n }); }); if (n) cab.push({ y: y0 + ((fs.length - 1) * paso) / 2, t: n, f: true }); y = y0 + (fs.length - 1) * paso + 6 + z.aire; }
+    return { ops, cab, hay: true, h: y };
+  }
   // lo de cada verso entero, dicho con palabras
   if (d.porVerso && !mini) {
     let alto = 0; versos.forEach((v, k) => { const s = d.porVerso[v.i]; if (!s || !v.abre) return; const ls = repartir([[s, 'texto']], Math.max(60, (versos[k + 1]?.x0 ?? Math.max(der, v.x0 + 260)) - v.x0 - 8), z.letra, medir).slice(0, 3); ls.forEach((l, j) => { for (const r of l) t(v.x0 + 2 + r.x, y + z.letra + 1 + j * (z.letra + 2.5), r.t.trimEnd()); }); alto = Math.max(alto, ls.length * (z.letra + 2.5) + 4); }); y += alto;
@@ -72,10 +78,11 @@ const rotulo = (ds) => (ds.length > 6 ? $t`${ds.length} capas` : ds.map((d) => d
 /** El nombre de cada capa y qué quiere decir cada color. */
 function claves(ds, Ps, x, w, y, medir, t, ops, q = 9, cortes = []) {
   const col = Math.min(118, w * 0.25); ds.forEach((d, k) => {
-    if (k) cortes.push(y - q - 3); const { marcas, flechas } = Ps[k], fs = d.filas.filter((f) => f.n && (d.orden || marcas.some((m) => m.f === f.k) || flechas.some((r) => r.f === f.k))); let xx = x + col, y1 = y;
+    if (k) cortes.push(y - q - 3); const { marcas, flechas } = Ps[k], fs = d.blanco ? (d.opciones || d.filas).filter((f) => f.n) : d.filas.filter((f) => f.n && (d.orden || marcas.some((m) => m.f === f.k) || flechas.some((r) => r.f === f.k))); let xx = x + col, y1 = y;
     repartir([[d.carril, 'fuerte']], col - 10, q, medir).forEach((l, j) => { for (const r of l) t(x + r.x, y + j * (q + 3), r.t, r.f, q); y1 = y + j * (q + 3); });
     if (!fs.length) t(xx, y, corto(mayus(d.dice), 'texto', q, w - col, medir), 'texto', q, TEN);
     for (const f of fs) { const s = corto(f.n, 'texto', q, w - col - 14, medir), an = medir(s, 'texto', q) + q + 14; if (xx > x + col && xx + an - 10 > x + w) { xx = x + col; y += q + 5; } ops.push({ k: 'r', x: xx, y: y - q * 0.82, w: q, h: q, c: f.c, rx: 2, o: 0.75 }); t(xx + q + 4, y, s, 'texto', q); xx += an; }
+    if (d.blanco && d.pregunta) for (const l of repartir([[d.pregunta, 'poema']], w - col, q * 1.25, medir)) { y += q * 1.6; for (const r of l) t(x + col + r.x, y, r.t, r.f, q * 1.25); }
     y = Math.max(y, y1) + q + 8;
   }); return y;
 }
@@ -91,9 +98,9 @@ export function variasVertical(ds, medir) {
   t(M, y + 9, `${d0.titulo}${d0.autor ? `, ${d0.autor}` : ''}`, 'texto', 10, TEN); y += 32; for (const l of repartir([[rotulo(ds), 'poema']], W, 20, medir)) { for (const r of l) t(M + r.x, y, r.t, r.f, 20); y += 24; }
   y += 2; y = claves(ds, Ps, M, W, y, medir, t, ops, 9, cortes); y += 2; ops.push(linea([[M, y], [M + W, y]], REG, 0.8)); y += 20;
   // el poema entero, de un vistazo
-  if (d0.versos.length > 1) {
+  const llenas = ds.map((d, k) => [d, k]).filter(([d]) => !d.blanco); if (d0.versos.length > 1 && llenas.length) {
     const abre = { y: y - 14, alto: 0 }; cortes.push(abre); t(M, y, $t('El poema entero'), 'fuerte', 10); const { X, versos } = apretado(d0, xp, wp), y0 = y + 3; let u = -99; versos.forEach((v, i) => { if (v.x0 - u > 17) { t(v.x0, y, `v${d0.versos[i].n}`, 'texto', 7, TEN); u = v.x0; } }); y += 6;
-    ds.forEach((d, k) => { const f = franja(d, Ps[k], X, versos, medir, CHICA); cortes.push(y - 1); ops.push({ k: 'r', x: xp, y, w: wp, h: f.h, c: CAL }); suma(f.ops, y); t(M, y + f.h / 2 + 3, corto(d.carril, 'texto', 8.5, CAB - 10, medir), 'texto', 8.5); y += f.h + 3; });
+    llenas.forEach(([d, k]) => { const f = franja(d, Ps[k], X, versos, medir, CHICA); cortes.push(y - 1); ops.push({ k: 'r', x: xp, y, w: wp, h: f.h, c: CAL }); suma(f.ops, y); t(M, y + f.h / 2 + 3, corto(d.carril, 'texto', 8.5, CAB - 10, medir), 'texto', 8.5); y += f.h + 3; });
     abre.alto = Math.min(y - abre.y, A4.h - 100); const rayas = versos.flatMap((v, i) => (i && d0.versos[i].blanco ? [linea([[v.x0 - 0.4, y0], [v.x0 - 0.4, y - 3]], TEN, 0.6, 0.6)] : [])); ops.push(...rayas); y += 16;
   }
   // cada verso con sus capas debajo; el que no entra a lo ancho sigue en otro renglón
