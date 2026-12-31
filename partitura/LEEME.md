@@ -27,6 +27,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Pregunta y respuesta | flecha entre dos partes distintas: una propone y otra le contesta; cómo responde |
 | Discrepancia y resolución | flecha de lo que no encaja a lo que lo acomoda; cómo se resuelve |
 | Emociones | por palabra o por parte: ocho simples con tres grados y sus 28 compuestas (rueda de Plutchik); el color dice cuál y la altura, cuánta |
+| Presentación y modificación | flechas de lo que aparece a cada vez que vuelve cambiado; cuánto cambia: repetición, variación, desarrollo, transformación |
 | Ocultamiento y revelación | flecha de lo que se guarda a lo que lo muestra; cómo se revela |
 | Vacío y saturación | flecha del antes al después: algo se llena, se satura, se vacía o se invierte |
 | Anticipo y retoma (foricidad) | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
