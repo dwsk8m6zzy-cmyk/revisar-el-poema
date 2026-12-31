@@ -16,7 +16,7 @@ export const CLIENT_ID = '657825494685-8kisbgg6og1n92kn7uhjtoeequb7gp5k.apps.goo
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const RAIZ = 'Revisar el poema';
 /** Nombre fijo de cada carpeta (no cambia con el idioma de la interfaz). */
-export const CARPETAS = { visitante: 'Visitantes', alumno: 'Alumnos', mentor: 'Mentor', autor: 'Autores' };
+export const CARPETAS = { visitante: 'Visitantes', alumno: 'Alumnos', mentor: 'Propios', autor: 'Autores' };
 const FOLDER = 'application/vnd.google-apps.folder';
 const API = 'https://www.googleapis.com/drive/v3/files';
 const UP = 'https://www.googleapis.com/upload/drive/v3/files';
