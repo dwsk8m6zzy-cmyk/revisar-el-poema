@@ -413,6 +413,13 @@ svg.ink .cruce path:not(.hit) { stroke-dasharray: none; }
 .dv-hoja { flex: 1; width: 100%; border: 0; background: #ccc; }
 .dv-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
 .dv-ayuda { flex: 1; min-width: 14rem; margin: 0; font-size: 13px; color: var(--mute); }
+/* en el celular la ayuda ocupa dos renglones; un toque la abre entera */
+@media (max-width: 640px) {
+  .dv-pie { gap: 6px; padding: 8px 10px; }
+  .dv-ayuda { flex: 1 1 100%; min-width: 0; font-size: 12px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .dv-ayuda.abierta { display: block; }
+  .dv-pie .btn { flex: 1 1 auto; }
+}
 .dv-imprimir { position: fixed; right: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; }
 
 /* ---------- marcar: resaltado y subrayado (js/marcas.js) ---------- */

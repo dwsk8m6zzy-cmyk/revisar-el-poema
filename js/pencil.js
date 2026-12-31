@@ -496,7 +496,13 @@ export function createPencil(api) {
       const lb = rel(le.getBoundingClientRect());
       const ws = [...le.querySelectorAll('.w')];
       const fuente = ws.length ? fuenteDe(ws[0]) : '';
-      const boxes = ws.map((w) => ({ id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect()), fuente) }));
+      const boxes = ws.map((w) => {
+        const b = { id: w.dataset.w, line: le.dataset.id, ...tinta(w, rel(w.getBoundingClientRect()), fuente) };
+        // hasta dónde bajan sus subrayados: los signos del verso de abajo no se les montan encima
+        const subs = w.querySelectorAll('.sub');
+        if (subs.length) b.sub = Math.max(...[...subs].map((x) => rel(x.getBoundingClientRect()).y1));
+        return b;
+      });
       for (const b of boxes) { words.push(b); byWord.set(b.id, b); }
       const wsEl = le.querySelector('.ws');
       const left = wsEl ? rel(wsEl.getBoundingClientRect()).x0 : lb.x0;
@@ -1074,7 +1080,14 @@ export function createPencil(api) {
       if (!w) return false;
       const g = group(svg, s);
       if (judge.length) row(g, judge.slice().reverse(), w.x0 + 2, w.y0 + 5, -1, color(s), '', 0.85);
-      if (rest.length) row(g, rest, w.x0, w.y0 - 7, 1, color(s));
+      if (rest.length) {
+        // encima de la palabra; si arriba baja un subrayado del verso anterior, más chicos y más cerca de la letra
+        const x1 = w.x0 + rowWidth(rest);
+        const piso = Math.max(-Infinity, ...geo.ctx.words.filter((o) => o.sub != null && o.line !== w.line && o.y1 < w.y0 + 2 && o.x1 > w.x0 - 4 && o.x0 < x1 + 4).map((o) => o.sub));
+        let y = w.y0 - 7, k = 1;
+        if (piso + 8 > y) { y = Math.min(piso + 8, w.y0 + geo.em * 0.25); k = 0.8; } // la onda del subrayado dibuja un poco más abajo que su caja
+        row(g, rest, w.x0 + (k < 1 && judge.length ? 3 : 0), y, 1, color(s), '', k); // más abajo, un poco a la derecha del juicio
+      }
       return g;
     }
     if (s.type === 'recorte' && s.ws) {

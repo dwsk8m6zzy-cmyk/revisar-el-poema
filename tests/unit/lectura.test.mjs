@@ -60,3 +60,21 @@ test('lecturaTexto: un título por capa con algo, en mayúsculas, y sus renglone
   assert.equal(lecturaTexto(L, { resaltado: 'Resaltados', subrayado: 'Subrayados', lapiz: 'Lápiz', conceptos: 'Conceptos', cambios: 'Cambios' }), 'RESALTADOS\n· A.\n· B.\n\nLÁPIZ\n· C.');
   assert.equal(lecturaTexto({ resaltado: [] }, { resaltado: 'R' }), '');
 });
+
+test('consignas: una por sentido de la leyenda presente, solo si se piden', async () => {
+  const { lecturaVisual, CONSIGNAS } = await import('../../js/lectura.js');
+  const M = await import('../../js/model.js');
+  const d = M.createDoc('uno dos tres\ncuatro cinco');
+  const ws = d.cur.flatMap((l) => l.ws || []);
+  d.marks = [
+    { id: 'm1', type: 'subrayado', color: 'rojo', style: 'continuo', ws: [ws[0]] },
+    { id: 'm2', type: 'subrayado', color: 'rojo', style: 'continuo', ws: [ws[3]] },
+    { id: 'm3', type: 'resaltado', color: 'verde', ws: [ws[1]] },
+  ];
+  const lg = { colors: { rojo: { label: 'Problema de construcción', kind: 'libre' }, verde: { label: 'acierto', kind: 'libre' } } };
+  const sin = lecturaVisual(d, lg);
+  assert.ok(!sin.subrayado.some((x) => x.startsWith('Para trabajar')));
+  const con = lecturaVisual(d, lg, { consignas: true });
+  assert.deepEqual(con.subrayado.filter((x) => x.startsWith('Para trabajar')), ['Para trabajar: ' + CONSIGNAS['problema de construcción']]);
+  assert.deepEqual(con.resaltado.filter((x) => x.startsWith('Para trabajar')), ['Para trabajar: ' + CONSIGNAS.acierto]);
+});

@@ -118,15 +118,52 @@ function cambios(doc) {
  * La lectura de cada capa, lista para ir debajo de su vista en el PDF.
  * @returns {{ resaltado: string[], subrayado: string[], lapiz: string[], conceptos: string[], cambios: string[] }}
  */
-export function lecturaVisual(doc, legend) {
+export function lecturaVisual(doc, legend, { consignas = false } = {}) {
   const L = lugares(doc);
-  return {
+  const out = {
     resaltado: marcas(doc, legend, 'resaltado', L),
     subrayado: marcas(doc, legend, 'subrayado', L),
     lapiz: lapiz(doc),
     conceptos: conceptos(doc, L),
     cambios: cambios(doc),
   };
+  if (consignas) {
+    for (const tipo of ['resaltado', 'subrayado']) out[tipo].push(...sentidos(doc, legend, tipo).map((k) => `${PARA_TRABAJAR}: ${CONSIGNAS[k]}`));
+    const dirs = new Set(marcasCalculadas(doc).map((m) => DIRECCION[m.tipo]));
+    out.lapiz.push(...['conservar', 'explorar', 'reparar'].filter((d) => dirs.has(d)).map((d) => `${PARA_TRABAJAR}: ${CONSIGNAS[d]}`));
+  }
+  return out;
+}
+
+const PARA_TRABAJAR = 'Para trabajar';
+
+/**
+ * Las consignas fijas que acompañan cada sentido de marca: no opinan sobre el poema, proponen un
+ * ejercicio para lo que el mentor ya marcó. Se corrigen acá. La clave es el nombre de la leyenda
+ * (sin mayúsculas), «isotopia», o la dirección del lápiz.
+ */
+export const CONSIGNAS = {
+  'problema de construcción': 'probá dos maneras distintas de decir cada parte marcada como problema de construcción y quedate con la que sostiene mejor el verso.',
+  'observación': 'leé en voz alta lo marcado como observación y anotá qué te detiene al leerlo.',
+  'acierto': 'lo marcado como acierto funciona: fijate qué lo hace funcionar, para poder llevarlo a otros versos.',
+  'sugerencia': 'probá cada sugerencia en una copia del poema y compará las dos versiones.',
+  'posibilidad compositiva': 'escribí una versión en la que la posibilidad compositiva marcada ocupe más lugar.',
+  isotopia: 'buscá si otra palabra del poema podría sumarse a cada red, o si alguna la interrumpe.',
+  conservar: 'revisá el resto del poema sin perder lo que está para conservar.',
+  explorar: 'escribí tres versiones distintas de lo que está para explorar, sin corregir ninguna.',
+  reparar: 'reescribí lo que está para revisar sin mirar la versión anterior y después compará.',
+};
+
+/** Los sentidos con consigna presentes en una capa, en el orden de CONSIGNAS y sin repetir. */
+function sentidos(doc, legend, tipo) {
+  const hay = new Set();
+  for (const m of doc.marks || []) {
+    if (m.type !== tipo || !(m.ws || []).length) continue;
+    const lg = legend?.colors?.[m.color] || {};
+    const k = lg.kind === 'isotopia' ? 'isotopia' : String(lg.label || '').trim().toLowerCase();
+    if (CONSIGNAS[k]) hay.add(k);
+  }
+  return Object.keys(CONSIGNAS).filter((k) => hay.has(k));
 }
 
 /**
