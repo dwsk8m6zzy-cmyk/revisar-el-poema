@@ -77,7 +77,9 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 - Entre un carril y el siguiente, una franja muestra en qué versos cambian los dos y en cuáles uno solo. Al tocarla se ven los dos verso por verso.
 - La palabra elegida se marca de arriba abajo en todos los carriles.
 
-**Subir y bajar un valor.** En la columna elegida, deslizar en vertical sobre un valor lo sube o lo baja, y al lado del dedo aparece una escalera con todos sus pasos. En todo el resto, el mismo movimiento recorre la mesa: con dedo o lápiz se puede apoyar en cualquier parte sin cambiar nada. Para cambiar otro valor, primero se toca. De costado siempre recorre. Con mouse, que ya tiene rueda, se arrastra cualquier valor sin elegirlo antes.
+**Subir y bajar un valor.** Con dedo o lápiz: mantener apretada una marca (un cuarto de segundo) y subir o bajar; al lado del dedo aparece una escalera con todos sus pasos. En la columna elegida vale también para lo que está sin marcar. Deslizar enseguida siempre recorre la mesa y no cambia nada; lo mismo rige para los puntos del Perfil. Con la capa fijada («Marcar») o con mouse no hace falta esperar.
+
+**Deshacer con dos dedos.** Un toque breve con dos dedos, sin moverlos, deshace lo último. No vale si se acaba de usar el lápiz, por si es la palma. La hoja *Gestos* (en Explorar y al pie de la mesa) reúne todos.
 
 - Lo que solo aumenta (relevancia, intensidad, figura y fondo, sorpresa) sube desde «sin marcar», y bajando del todo vuelve a quedar sin marcar.
 - Lo que tiene dos lados (ánimo, tensión, foricidad, escala, adentro y afuera, narra y describe) parte del neutro y va hacia arriba o hacia abajo.
@@ -179,7 +181,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Glosas.** Encendidas, tocar una palabra o un signo abre una ventanita que dice qué es, cómo se lee y qué se puede elegir. Apagadas, tocar una casilla la marca directamente.
 
-**Mover un carril.** Con dedo o lápiz son dos gestos distintos: apoyar y quedarse quieto un tercio de segundo lo levanta; deslizar enseguida desplaza la mesa y no mueve ningún carril. Con mouse se arrastra desde cualquier lugar libre.
+**Mover un carril.** Con dedo o lápiz son dos gestos distintos: apoyar y quedarse quieto un tercio de segundo lo levanta; deslizar enseguida desplaza la mesa y no mueve ningún carril. Sobre una marca puesta, sostener toma la marca y no el carril. Con mouse se arrastra desde cualquier lugar libre.
 
 **Borrador.** Un toque elige la palabra (o el verso, desde el número o desde la zona blanca del renglón); tocar lo elegido lo abre para escribir ahí mismo (Enter, o tocar afuera, lo deja listo y cierra el recuadro; *Partir el verso acá* o Mayúsculas+Enter lo corta donde está el cursor; Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número, o desde la zona blanca, se levanta el verso entero. **El lugar decide cómo cae lo que se lleva**, sea una palabra, un verso o partes de varios: sobre las palabras de un verso, entra ahí, todo seguido y en su orden (barra vertical); en la juntura de dos versos, queda como verso o versos aparte (barra horizontal). Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez. La cruz cierra y conserva los cambios; *Descartar los cambios* sale sin tocarlos.
 
