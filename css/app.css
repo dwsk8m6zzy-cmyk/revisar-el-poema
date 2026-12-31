@@ -786,5 +786,6 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 .lleva button { height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 15px var(--sans); text-align: left; }
 .tambien { margin-top: 28px; } .tambien a { color: inherit; }
 @media (max-width: 640px) { .lleva { right: 8px; bottom: calc(56px + env(safe-area-inset-bottom)); min-width: 200px; } }
-@media (min-width: 641px) and (max-height: 760px) { .rail #llevar span { display: none; } }
+@media (min-width: 641px) and (max-height: 780px) { .rail #llevar span { display: none; } }
 @media (min-width: 641px) and (max-height: 800px) { .rail button { padding: 3px 0; } } /* lugar para el botón nuevo en el iPad acostado */
+@media (min-width: 641px) and (max-height: 760px) { .rail button { padding: 1px 0; } .rail .sep { margin: 1px auto; } } /* notebooks bajas (720): toda la barra entra */

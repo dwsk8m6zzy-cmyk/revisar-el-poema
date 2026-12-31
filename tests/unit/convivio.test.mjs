@@ -59,3 +59,16 @@ test('vuelta: ida y vuelta completa, con las estrofas intactas', () => {
   assert.equal(C.vuelta('https://otro.com', d), '');
   assert.equal(C.vuelta('/convivio/h/9#hoja=2', d).split('#')[1].split('&')[0], 'hoja=2');
 });
+
+test('llevar: texto, título y autor después del #; sin marcas; vuelta solo si es segura; vacío, null', () => {
+  const d = M.createDoc('la sal\ndel mar', { title: 'Mar', author: 'Ana' });
+  d.marks.push({ id: 'm', at: 1, type: 'resaltado', color: 'amarillo', ws: [d.cur[0].ws[0]] });
+  const u = C.llevar(d);
+  assert.equal(u.partitura, '/partitura/#texto=' + encodeURIComponent('la sal\ndel mar') + '&titulo=Mar&autor=Ana');
+  assert.equal(u.convivio, '/convivio/#nuevo=' + encodeURIComponent('la sal\ndel mar') + '&titulo=Mar&autor=Ana');
+  assert.ok(!/marcas|resaltado/.test(u.partitura + u.convivio), 'las marcas no viajan');
+  const v = C.llevar(d, '/convivio/?g=1#h=2');
+  assert.match(v.partitura, /^\/partitura\/#poema=.+&volver=/);
+  assert.ok(!/volver=/.test(C.llevar(d, 'https://otro.sitio/convivio').partitura), 'una vuelta de afuera no viaja');
+  assert.equal(C.llevar(M.createDoc('', {})), null);
+});
