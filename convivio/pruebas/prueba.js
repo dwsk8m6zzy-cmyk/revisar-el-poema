@@ -26,7 +26,7 @@ await p.click('article:has-text("Luis Ferrer") [data-t="coincido"] >> nth=0');aw
 await p.click('#poema .vn[data-vn="1"]');await p.click('[data-tipo="explicacion"]');await p.fill('#cRecurso','imagen');await p.fill('#cTexto','El verbo en presente enciende la escena.');await p.click('#cEnviar');await p.waitForTimeout(500);
 console.log('9 explicación:',(await txt()).includes('El verbo en presente'));
 // Revisar ida y vuelta simulada
-await p.click('#abrirRevisar');await p.waitForTimeout(1200);t=await txt();console.log('10 vuelta:',t.includes('Volvió de Revisar el poema'),t.includes('2 marcas'));await sh('d4');
+await p.click('#abrirRevisar');await p.waitForTimeout(1200);t=await txt();console.log('10 vuelta:',t.includes('Volvió con cambios o notas'),t.includes('2 marcas'));await sh('d4');
 await p.click('#vMarcas');await p.waitForTimeout(500);console.log('11 marcas:',(await txt()).includes('Imagen de luz'));
 await p.fill('#vHuella','El amor se mueve, no grita.');await p.click('#vPub');await p.waitForTimeout(600);
 t=await txt();console.log('12 versión 3:',t.includes('v3'),t.includes('cuando sale de los cuerpos?'),t.includes('Huella v2→v3'));

@@ -18,6 +18,8 @@ Una lista para retomar sin buscar en los chats. Se tacha lo hecho; no se borra.
 
 ## Del Convivio (Lisandro)
 
+- **Sexta parte de la base de datos** (cuando puedas, son dos minutos): abrir https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq, tocar Copiar, pegar en el SQL Editor de Supabase y tocar Run. Tiene que decir «El Convivio: sexta parte lista». Activa «Me sirvió» y el cambio de roles.
+
 - Cuando termine la inscripción del desafío, **cerrar la cerradura** del enlace fijo (botón «Cerrar»). Quien ya entró sigue entrando.
 - Si el Convivio no carga: Supabase pausa el proyecto tras una semana sin uso. Entrar a Supabase y tocar «Resume».
 - Maqueta: mostrarla la primera semana de enero de 2027.

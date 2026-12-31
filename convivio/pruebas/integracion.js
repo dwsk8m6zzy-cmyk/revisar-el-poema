@@ -55,7 +55,7 @@ const T=p=>p.evaluate(()=>document.body.innerText);const W=p=>p.waitForTimeout(7
  await ana.goto(B+'/h/'+pid);await W(ana);await ana.click('#nuevaVersion');await ana.fill('#nvTexto','Brilla en mi habitación,\nla lámpara de tu piel.\n\n¿Hacia dónde va el amor\ncuando sale de los cuerpos?');await ana.fill('#nvHuella','Que el amor se mueva, no que grite.');await ana.click('#nvPub');await W(ana);
  console.log('13 versión 2:',(await T(ana)).includes('Huella v1→v2'));
  const vuelta=new URLSearchParams({version:'Brilla en mi habitación,\nla lámpara de tu piel.\n\n¿Adónde va el amor\ncuando sale de los cuerpos?',marcas:JSON.stringify([{verso:2,palabra:'lámpara',tipo:'resaltar amarillo',nota:'imagen'},{verso:4,palabra:'',tipo:'nota',nota:'¿dirección?'}])});
- await ana.goto(B+'/h/'+pid+'#'+vuelta.toString());await W(ana);console.log('14 vuelta:',(await T(ana)).includes('Volvió de Revisar el poema'),!ana.url().includes('#'));
+ await ana.goto(B+'/h/'+pid+'#'+vuelta.toString());await W(ana);console.log('14 vuelta:',(await T(ana)).includes('Volvió con cambios o notas'),!ana.url().includes('#'));
  await ana.click('#vMarcas');await W(ana);await ana.fill('#vHuella','«Adónde», más corto.');await ana.click('#vPub');await W(ana);const t=await T(ana);console.log('15 marcas y v3:',t.includes('resaltar amarillo'),t.includes('Huella v2→v3'));
  // comparación entre poemas
  await lis.goto(B+'/g/'+gid);await W(lis);await lis.click('text=Subir un poema');await W(lis);await lis.fill('#st','Agua');await lis.fill('#sx','El agua no pregunta\nadónde se va.');await lis.check('#sext');await lis.fill('#sa','Autor de prueba');await lis.fill('#sf','Libro de prueba');await lis.click('text=Publicar');await lis.waitForTimeout(1200);
