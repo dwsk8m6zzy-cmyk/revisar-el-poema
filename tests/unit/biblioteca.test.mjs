@@ -70,3 +70,21 @@ test('la entrega del sitio viaja en el enlace, solo si es un identificador', asy
   assert.equal(B.entregaValida('../x'), false);
   assert.doesNotMatch(B.enlace('/', { texto: 'uno', entrega: 'a b' }), /entrega=/);
 });
+
+test('estadoDe y pendientes: lo de otros que todavía no se devolvió, el que más espera arriba', async () => {
+  const B = await import('../../js/biblioteca.js');
+  const M = await import('../../js/model.js');
+  const d = M.createDoc('uno dos');
+  assert.equal(B.estadoDe(d), 'nuevo');
+  d.marks = [{ id: 'm', type: 'resaltado', color: 'azul', ws: [d.cur[0].ws[0]] }];
+  assert.equal(B.estadoDe(d), 'revision');
+  d.devueltoAt = '2026-12-31';
+  assert.equal(B.estadoDe(d), 'devuelto');
+  const idx = [
+    { id: 'a', tipo: 'alumno', created: '2026-12-02', estado: 'nuevo' },
+    { id: 'b', tipo: 'alumno', created: '2026-12-01', estado: 'revision' },
+    { id: 'c', tipo: 'mentor', created: '2026-11-01', estado: 'nuevo' },
+    { id: 'd', tipo: 'visitante', created: '2026-11-05', estado: 'devuelto' },
+  ];
+  assert.deepEqual(B.pendientes(idx).map((x) => x.id), ['b', 'a']);
+});

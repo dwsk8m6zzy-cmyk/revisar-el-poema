@@ -158,7 +158,12 @@ async function showStart(tipo = ui.tipo) {
   document.title = t('app');
 
   // tipo de participante: ‹ › en ronda, o directo
-  const index = await store.list();
+  let index = await store.list();
+  // los poemas guardados antes de que el índice anotara su estado: se mira cada uno una sola vez
+  if (index.some((d) => !d.estado)) {
+    for (const d of index.filter((x) => !x.estado)) { const doc = await store.load(d.id); if (doc) await store.put(doc); }
+    index = await store.list();
+  }
   const n = B.cuenta(index);
   const cnt = (k) => (k === 1 ? t('unPoema') : t('nPoemas', { n: k }));
   const arrow = (paso, label, d) => {
@@ -167,31 +172,49 @@ async function showStart(tipo = ui.tipo) {
     b.onclick = () => showStart(B.otroTipo(ui.tipo, paso));
     return b;
   };
-  const nav = h('div', { class: 'tiponav' },
-    arrow(-1, t('tipoAnterior'), 'M15 5l-7 7 7 7'),
-    h('h2', {}, t('tps_' + ui.tipo), h('small', { text: cnt(n[ui.tipo]) })),
-    arrow(1, t('tipoSiguiente'), 'M9 5l7 7-7 7'));
+  void arrow; void cnt; // la ronda ‹ › se quitó: las pestañas hacen lo mismo con un toque
   const chips = h('div', { class: 'tipos', role: 'group', 'aria-label': t('tipoDelPoema') },
     B.TIPOS.map((x) => { const b = h('button', { 'aria-pressed': String(x === ui.tipo) }, t('tps_' + x), h('small', { text: String(n[x]) })); b.onclick = () => showStart(x); return b; }));
 
-  const list = h('ul', { class: 'list' });
-  for (const d of B.deTipo(index, ui.tipo)) {
-    const b = h('button', { class: 'open' }, d.title || '—', ' ', h('small', { text: (d.author ? d.author + ' · ' : '') + new Date(d.updated).toLocaleString() }));
+  // «31 dic.», y la hora solo si es de hoy
+  const fechaCorta = (iso) => {
+    const f = new Date(iso), hoy = new Date();
+    if (isNaN(f)) return '';
+    const lang = getLangSafe();
+    return f.toDateString() === hoy.toDateString() ? f.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
+      : f.toLocaleDateString(lang, { day: 'numeric', month: 'short', ...(f.getFullYear() !== hoy.getFullYear() ? { year: 'numeric' } : {}) });
+  };
+  const fila = (d, conTipo = false) => {
+    const est = h('span', { class: 'estado e-' + (d.estado || 'nuevo'), text: t('est_' + (d.estado || 'nuevo')) });
+    const b = h('button', { class: 'open' }, d.title || '—', ' ', est, ' ', h('small', { text: (conTipo ? t('tp_' + (B.tipoValido(d.tipo) || B.TIPO_INICIAL)) + ' · ' : '') + (d.author ? d.author + ' · ' : '') + fechaCorta(d.updated) }));
     b.onclick = async () => open(await store.load(d.id));
     // abrirlo directo en Lectura, para la clase o para mostrárselo al alumno
     const leer = h('button', { type: 'button', class: 'leer', title: t('abrirEnLectura'), 'aria-label': t('abrirEnLectura') + ': ' + (d.title || '—') });
     leer.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 6.5c-2-1.6-4.7-2-8-1.5v13c3.3-.5 6 0 8 1.5 2-1.5 4.7-2 8-1.5V5c-3.3-.5-6-.1-8 1.5z"/><path d="M12 6.5V19.5" opacity=".5"/></svg>';
     leer.onclick = async () => { ui.lectura = true; ui.view = 'cur'; open(await store.load(d.id)); };
-    list.append(h('li', {}, b, leer));
-  }
+    return h('li', {}, b, leer);
+  };
+  const list = h('ul', { class: 'list' }, B.deTipo(index, ui.tipo).map((d) => fila(d)));
+  // arriba: seguir con el último poema abierto, y lo que espera devolución (el que más espera, primero)
+  const cfgIni = await store.settings();
+  const ult = index.find((d) => d.id === cfgIni.ultimo);
+  const seguir = ult ? h('button', { class: 'btn seguir' }, t('seguirCon'), ' ', h('b', { text: '«' + (ult.title || '—') + '»' })) : null;
+  if (seguir) seguir.onclick = async () => open(await store.load(ult.id));
+  const pend = B.pendientes(index);
+  const zonaPend = pend.length ? h('section', { class: 'pendientes' },
+    h('h2', {}, t('pendientes'), ' ', h('small', { text: String(pend.length) })),
+    h('ul', { class: 'list' }, pend.map((d) => fila(d, true)))) : null;
 
   const ta = h('textarea', { 'aria-label': t('pegaPoema'), placeholder: t('pegaPoema') });
   const ti = h('input', { class: 'btn', style: 'flex:1;min-width:180px', placeholder: t('tituloOpc') });
   const au = h('input', { class: 'btn', style: 'flex:1;min-width:180px', placeholder: t('autorOpc') });
+  // el tipo del poema nuevo se elige acá (Propio, salvo que se cambie), no depende de la pestaña de arriba
+  const tipoNuevo = h('select', { class: 'btn', 'aria-label': t('tipoDelPoema') }, B.TIPOS.map((x) => h('option', { value: x, text: t('tp_' + x) })));
+  tipoNuevo.value = 'mentor';
   const go = h('button', { class: 'btn primary', text: t('empezar') });
   go.onclick = async () => {
     if (!ta.value.trim()) return toast(t('poemaVacio'));
-    const doc = M.createDoc(ta.value, { title: ti.value.trim(), author: au.value.trim(), tipo: ui.tipo, origen: 'pegado' });
+    const doc = M.createDoc(ta.value, { title: ti.value.trim(), author: au.value.trim(), tipo: tipoNuevo.value, origen: 'pegado' });
     await store.put(doc);
     askPersistence();
     open(doc);
@@ -222,9 +245,12 @@ async function showStart(tipo = ui.tipo) {
   };
 
   main.replaceChildren(h('div', { class: 'start' },
-    nav, chips,
+    seguir ? h('div', { class: 'row' }, seguir) : null,
+    zonaPend,
+    h('h2', { text: t('todosLosPoemas'), style: zonaPend ? 'margin-top:28px' : '' }),
+    chips,
     n[ui.tipo] ? list : h('p', { style: 'color:var(--mute)', text: t('ningunoDeTipo') }),
-    h('h2', { text: t('nuevoDeTipo', { x: t('tp_' + ui.tipo) }), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, go),
+    h('h2', { text: t('poemaNuevo'), style: 'margin-top:32px' }), ta, h('div', { class: 'row' }, ti, au), h('div', { class: 'row' }, h('label', { class: 'tipo-nuevo' }, h('span', { text: t('tipoDelPoema') }), tipoNuevo), go),
     h('h2', { text: t('ej_nombre'), style: 'margin-top:32px' }),
     h('p', { class: 'hint', text: t('ej_ayuda') }),
     h('div', { class: 'row' }, abrirEj),
@@ -284,7 +310,8 @@ async function receive(e) {
   if (dup) {
     const d = await store.load(dup.id);
     // abierto desde el Tablero: la entrega queda anotada, para poder enviarle la devolución
-    if (e.entrega && d.entregaSitio !== e.entrega) { d.entregaSitio = e.entrega; await store.put(d); }
+    // una entrega nueva del mismo poema vuelve a quedar pendiente de devolución
+    if (e.entrega && d.entregaSitio !== e.entrega) { d.entregaSitio = e.entrega; delete d.devueltoAt; await store.put(d); }
     // el mismo poema puede llegar otra vez con su nota de intención, su ensayo o su diario
     if (e.materiales && MAT.firma(e.materiales) !== MAT.firma(d.materiales)) {
       d.materiales = MAT.limpiar({ ...d.materiales, ...e.materiales });
@@ -519,6 +546,7 @@ async function entregarDrive() {
   const ida = drive.guardar(doc, { toque: true, entregar: true });
   await store.flush(rootDoc());
   ida.then((r) => {
+    if (r === 'entregado') apply(t('dv_entregar'), (d) => { d.devueltoAt = new Date().toISOString(); return true; });
     if (r === 'entregado') toast(t('driveEntregado', { x: (ui.alumnos || []).find((a) => a.id === doc.alumno)?.nombre || doc.author || t('tp_alumno') }));
     else if (r === 'ok') toast(t('driveListo', { x: 'Revisar el poema › ' + driveCarpeta(doc.tipo) }));
   }).catch(driveError);
@@ -628,6 +656,7 @@ async function enviarAlAlumno(cerrar) {
     // 404: la entrega no tiene correo (anterior al campo de correo) o ya no está
     if (r.status === 404) return toast(t('dv_sinCorreo'));
     if (!r.ok || !j.ok) return toast(t('dv_envioMal'));
+    apply(t('dv_enviar'), (d) => { d.devueltoAt = new Date().toISOString(); return true; }); // en la Biblioteca pasa a «Devuelto»
     toast(t('dv_enviada', { x: j.para || quien }));
     cerrar?.();
   } catch { toast(t('dv_envioMal')); }
@@ -921,6 +950,7 @@ function download(name, data) {
 
 function open(doc) {
   if (!doc) return showStart();
+  store.setSettings({ ultimo: doc.id }); // «Seguí con…» en la Biblioteca
   ui.stack = [];
   hist = makeHist(doc);
   clearSel();

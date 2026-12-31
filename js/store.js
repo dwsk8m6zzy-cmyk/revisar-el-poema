@@ -10,6 +10,7 @@
 //   ejemplario     las fichas del Ejemplario abierto { fichas, borradas } (de la persona, no de un poema)
 
 import { clone, normalize, FORMAT, plain } from './model.js';
+import { estadoDe } from './biblioteca.js';
 import { firma } from './biblioteca.js';
 import { limpiar as limpiarFichas, juntar as juntarFichas } from './ejemplario.js';
 
@@ -109,7 +110,7 @@ export class Store {
   async put(doc) {
     await this.b.set('doc:' + doc.id, doc);
     const idx = (await this.list()).filter((x) => x.id !== doc.id);
-    idx.unshift({ id: doc.id, title: doc.title, author: doc.author, updated: doc.updated, created: doc.created, tipo: doc.tipo, firma: firmaDe(doc) });
+    idx.unshift({ id: doc.id, title: doc.title, author: doc.author, updated: doc.updated, created: doc.created, tipo: doc.tipo, firma: firmaDe(doc), estado: estadoDe(doc) });
     await this.b.set('index', idx);
   }
 

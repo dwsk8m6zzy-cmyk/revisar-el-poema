@@ -47,6 +47,28 @@ export function vecinos(index, id) {
   return { prev: lista[i - 1]?.id || null, next: lista[i + 1]?.id || null, pos: i + 1, total: lista.length };
 }
 
+/**
+ * En qué está un poema: 'nuevo' (todavía sin tocar), 'revision' (con marcas, conceptos, lápiz,
+ * cambios o algo escrito en la devolución) o 'devuelto' (se envió o se entregó la devolución).
+ */
+export function estadoDe(doc) {
+  if (!doc) return 'nuevo';
+  if (doc.devueltoAt) return 'devuelto';
+  const algo = (doc.marks || []).length || (doc.strokes || []).length || (doc.notes || []).length
+    || (doc.entrega && Object.keys(doc.entrega).length)
+    || JSON.stringify((doc.cur || []).map((l) => l.ws || [])) !== JSON.stringify((doc.orig || []).map((l) => l.ws || []));
+  return algo ? 'revision' : 'nuevo';
+}
+
+/**
+ * Lo que espera devolución: los poemas de otros (visitantes, alumnos, autores) que todavía no se
+ * devolvieron, del que llegó primero al último (el que más espera, arriba).
+ */
+export function pendientes(index) {
+  const k = (d) => d.created || d.updated || '';
+  return index.filter((d) => tipoDe(d) !== 'mentor' && d.estado !== 'devuelto').sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
+}
+
 const MAXTEXTO = 20000;
 
 /**

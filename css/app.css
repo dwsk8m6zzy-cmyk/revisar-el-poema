@@ -165,6 +165,15 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .list li { display: flex; gap: 8px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--rule); }
 .list li button.open { flex: 1; text-align: left; border: 0; background: none; cursor: pointer; padding: 0; }
 .list small { color: var(--mute); }
+/* Biblioteca: el estado de cada poema, «Seguí con…» y lo que espera devolución */
+.estado { display: inline-block; font: 500 11px var(--sans); letter-spacing: .02em; padding: 1px 7px; border-radius: 999px; vertical-align: 2px; border: 1px solid var(--rule); color: var(--mute); }
+.estado.e-revision { border-color: var(--seal); color: var(--ink); }
+.estado.e-devuelto { background: var(--rule); border-color: transparent; }
+.btn.seguir { border: 2px solid var(--seal); background: transparent; }
+.btn.seguir b { font-weight: 500; }
+.pendientes h2 small { font-size: 14px; color: var(--mute); font-weight: 400; margin-left: 4px; }
+.start h2 + .tipos { justify-content: flex-start; }
+.tipo-nuevo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
 .btn { border: 1px solid var(--rule); background: var(--paper); border-radius: 10px; padding: 9px 14px; cursor: pointer; }
 .btn.primary { background: var(--seal); color: var(--ink); border-color: var(--seal); font-weight: 500; }
 /* la segunda acción principal: mismo amarillo, solo el borde (Devolución: «Entregar en Drive» junto a «Enviar al alumno») */
