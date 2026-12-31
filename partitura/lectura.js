@@ -31,8 +31,8 @@ const enMemoria = new Map();
 const base = () => new Promise((si, no) => { const r = indexedDB.open('partitura', 1); r.onupgradeneeded = () => r.result.createObjectStore('lecturas'); r.onsuccess = () => si(r.result); r.onerror = () => no(r.error); });
 async function pedir(modo, f) { const b = await base(); try { return await new Promise((si, no) => { const t = b.transaction('lecturas', modo), r = f(t.objectStore('lecturas')); t.oncomplete = () => si(r.result); t.onerror = t.onabort = () => no(t.error); }); } finally { b.close(); } }
 /** true si quedó guardada; si el navegador no lo permite, dura hasta cerrar la página. */
-async function guardarAudio(k, x) { try { await pedir('readwrite', (s) => s.put(x, k)); return true; } catch { enMemoria.set(k, x); return false; } }
-async function traerAudio(k) { try { return (await pedir('readonly', (s) => s.get(k))) || enMemoria.get(k); } catch { return enMemoria.get(k); } }
+export async function guardarAudio(k, x) { try { await pedir('readwrite', (s) => s.put(x, k)); return true; } catch { enMemoria.set(k, x); return false; } }
+export async function traerAudio(k) { try { return (await pedir('readonly', (s) => s.get(k))) || enMemoria.get(k); } catch { return enMemoria.get(k); } }
 async function borrarAudio(k) { enMemoria.delete(k); try { await pedir('readwrite', (s) => s.delete(k)); } catch { /* no estaba */ } }
 
 export function crearLectura(caja, A) {

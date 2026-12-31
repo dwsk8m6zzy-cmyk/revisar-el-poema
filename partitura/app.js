@@ -7,7 +7,7 @@ import { DONDE, CLASES, QUE_CAMBIA, repeticiones, vinculos, camino, islas, nudos
 import { puntos, tramos, lectura, deAltura, plano, ZONAS } from './perfil.js';
 import { IMPLICITO, CLASES_PRE, NOMBRE_PRE, conSigno, inductores, tresTextos } from './implicito.js';
 import { crearBorrador } from './borrador.js';
-import { crearLectura } from './lectura.js';
+import { crearLectura, guardarAudio, traerAudio } from './lectura.js';
 import { deLineas, deTexto, aLineas, renglon as filaNueva, comoTexto as textoDe } from './renglones.js';
 import { hayMapa, trasladar } from './mapa.js';
 import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
@@ -138,14 +138,14 @@ let doc = completar(guardado?.doc || muestra());
 /** El poema con sus palabras numeradas en lugar de sus identificadores, para saber si dos son el mismo. */
 // Si en pantalla está la muestra sin tocar, sigue el idioma elegido; cualquier otro poema queda como está.
 if (doc.muestra ? doc.muestra !== LENGUA : LENGUA === 'en' && doc.titulo === 'La costurera' && doc.lineas.length === 9) doc = muestra();
-const ui = Object.assign({ orden: [...INICIO], capas: 17, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: !matchMedia('(max-width: 760px)').matches, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, guia: null, lam: { ps: null, est: '', obs: true }, ex: { tab: 'preguntas', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', medida: 'palabra', niveles: [], tramo: null, solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
+const ui = Object.assign({ orden: [...INICIO], capas: 18, pagina: false, silueta: false, explica: true, fig: { vs: [], tol: 'medio', n: 3, k: null }, panel: false, fijo: false, grafo: false, pf: ['signo', 'distancia', 'trama', 'causa', 'tam', 'fori'], plano: false, ejeX: 'intensidad', ejeY: 'relevancia', pfDonde: 'todo', pfQue: '', cerradas: [], abiertas: [], micro: null, cmp: { con: '', a: 0, b: 1 }, guia: null, lam: { ps: null, est: '', obs: true }, ex: { tab: 'preguntas', donde: 'extremos', que: '', inv: false, a: null, b: null, tipos: Object.keys(CLASES), marca: null }, mudas: [], escala: 'palabras', medida: 'palabra', niveles: [], tramo: null, solo: null, mesas: [], mesa: null, uniones: true, par: null, U: 44, pulso: 230, sonido: 'consonantes', rel: null, trazo: null, iso: null, sel: null, foco: null }, guardado?.ui);
 if (!('guia' in (guardado?.ui || { guia: 1 }))) ui.ex.tab = 'preguntas'; // quien ya la usaba conoce las preguntas la próxima vez que abra Explorar
 if (guardado?.ui && (guardado.ui.capas || 1) < 3) { // venía de una versión con menos carriles: se suman solo los que no existían
   const nuevos = guardado.ui.capas === 2 ? ['repeticion', 'sorpresa', 'necesidad'] : INICIO.filter((p) => p !== 'cruces');
   ui.orden = ['cruces', ...ui.orden, ...nuevos.filter((p) => !ui.orden.includes(p) && p !== 'perfil')];
 }
 ui.U = Math.max(22, Math.min(72, ui.U)); if (ui.silueta === true) ui.silueta = 'estrofa';
-const antes = guardado?.ui ? guardado.ui.capas || 1 : 17;
+const antes = guardado?.ui ? guardado.ui.capas || 1 : 18;
 if (antes < 4) ui.orden.unshift('perfil');
 if (antes < 5) {
   ui.orden.push(...['foricidad', 'relevancia', 'relieve', 'subtexto', 'figuracion'].filter((p) => !ui.orden.includes(p)));
@@ -186,12 +186,62 @@ if (antes < 17 && !ui.orden.includes('personajes')) { // arriba de Actantes o, s
   if (ui.orden.includes('actantes')) ui.orden.splice(ui.orden.indexOf('actantes'), 0, 'personajes');
   else if (nivelDe([...ui.orden, 'personajes'])) { const sig = TODAS.slice(TODAS.indexOf('personajes')).find((p) => ui.orden.includes(p)); ui.orden.splice(sig ? ui.orden.indexOf(sig) : ui.orden.length, 0, 'personajes'); }
 }
-ui.capas = 17; ui.marca = ui.trazo = ui.dist = null; // el lápiz siempre empieza suelto
+if (antes < 18) ui.panel = false; // la ventanita de la palabra ya dice lo suyo: el panel se abre cuando se lo pide
+ui.capas = 18; ui.marca = ui.trazo = ui.dist = null; // el lápiz siempre empieza suelto
 let sacando = null; // poema cuyo Quitar espera una segunda pulsación
 if (!lineaDe(ui.sel?.l)) ui.sel = { l: vivos()[0]?.id, w: vivos()[0]?.va[0][2]?.id };
 let atras = [], adelante = [];
 
-function guardar() { try { derecho(doc, (d) => localStorage.setItem(CLAVE, JSON.stringify({ doc: d, ui: { ...ui, marca: null, trazo: null } }))); } catch { /* sin almacenamiento, sigue andando */ } }
+// ---------- guardar sin perder nada ----------
+// Todo se escribe por acá. Si el navegador no deja, lo dice en la pantalla. Con Partitura abierta en dos pestañas, cada una se entera de
+// lo que guardó la otra por un turno: un número que cambia con cada cambio. Antes de tocar los poemas guardados, se vuelven a leer.
+const TURNO = 'partitura-turno-1', fallan = new Set(), traerDe = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, verTurno = () => { try { return localStorage.getItem(TURNO); } catch { return null; } };
+let turno = verTurno(), porTraer = false, seguro = false;
+const serie = (d) => derecho(d, (x) => JSON.stringify(x));
+let escrito = guardado?.doc ? serie(doc) : ''; // el poema como quedó guardado la última vez
+function escribir(k, v) {
+  let lleno = false, ok = true; try { localStorage.setItem(k, v); } catch (e) { ok = false; lleno = /quota/i.test(e?.name || '') || e?.code === 22; }
+  if (ok) { if (fallan.delete(k) && !fallan.size) cerrarFranja('falla'); } else { const era = fallan.size; fallan.add(k); if (!era) abrirFranja('falla', lleno ? $t('No queda lugar en este navegador: lo que cambies ahora no se está guardando. Sacá una copia y después quitá de Mis poemas lo que ya no uses.') : $t('Este navegador no está guardando lo que hacés. Sacá una copia antes de cerrar la página.')); }
+  return ok;
+}
+function pasarTurno() { turno = id(); try { localStorage.setItem(TURNO, turno); } catch { /* ya se avisó */ } }
+/** Si otra pestaña guardó algo, los poemas, los avances y las lecturas se vuelven a leer. Lo que acá no se pudo guardar no se pisa. */
+function releer() {
+  const t = verTurno(); if (t === turno) return; turno = t; porTraer = true;
+  if (!fallan.has(CUADERNO)) cuaderno = traerDe(CUADERNO) || []; if (!fallan.has(AVANCES)) avances = traerDe(AVANCES) || {}; if (!fallan.has(LECTURAS)) lecturas = traerDe(LECTURAS) || {};
+}
+function guardar() {
+  const d = serie(doc), nuevo = d !== escrito; releer();
+  if (porTraer) { // la otra pestaña cambió algo que acá todavía no se ve
+    const g = traerDe(CLAVE)?.doc, otro = g && serie(completar(g)) !== escrito;
+    if (otro && !nuevo) return; // acá no hay nada propio que guardar: vale lo de la otra
+    porTraer = false; if (otro) cuidar(g);
+  }
+  if (escribir(CLAVE, `{"doc":${d},"ui":${JSON.stringify({ ...ui, marca: null, trazo: null })}}`) && nuevo) { escrito = d; pasarTurno(); if (!seguro && !doc.muestra && !/Firefox/.test(navigator.userAgent)) { seguro = true; navigator.storage?.persist?.().catch(() => {}); } } // se le pide al navegador que no lo borre por su cuenta
+}
+/** Cambió en las dos pestañas a la vez: lo de la otra queda en Mis poemas, aparte. */
+function cuidar(g) {
+  if (g.muestra) return; const x = g; if (x.pid === doc.pid) { delete x.cid; delete x.av; x.pid = id(); x.titulo = $t`${nombreDe(x)} (de la otra pestaña)`; }
+  if (anotar(x)) avisar($t('Había cambios en otra pestaña: quedaron en Mis poemas, aparte.'), true);
+}
+/** Trae a la pantalla lo que se hizo en la otra pestaña. Con algo abierto o a medio escribir, espera. */
+let espera = 0;
+function alDia() {
+  releer(); clearTimeout(espera); if (!porTraer || fallan.has(CLAVE)) return; const g = traerDe(CLAVE)?.doc;
+  if (document.querySelector('dialog[open]') || !$('lectura').hidden || document.activeElement?.matches?.('input, textarea') || gesto || lleva || valor) { espera = setTimeout(alDia, 700); return; }
+  porTraer = false; if (!$('lista').hidden) verPoemas(); if (!g || serie(completar(g)) === escrito) return;
+  const mismo = g.pid && g.pid === doc.pid; cerrarFicha(); cerrarAvances(); doc = g; escrito = serie(doc); atras = []; adelante = []; cambiar.ult = null;
+  if (!mismo || !lineaDe(ui.sel?.l)) { ui.tramo = null; ui.cmp = { con: '', a: 0, b: 1 }; elegir(vivos()[0].id); } if (!mismo) { ui.grafo = false; $('mesa').scrollTo(0, 0); }
+  dibujar(); if (!document.hidden) avisar($t('Al día con lo que hiciste en la otra pestaña.'));
+}
+window.addEventListener('storage', (e) => { if (e.key === TURNO) alDia(); }); window.addEventListener('pageshow', () => alDia()); window.addEventListener('focus', () => alDia()); document.addEventListener('visibilitychange', () => { if (!document.hidden) alDia(); });
+/** Un aviso que espera respuesta, al pie. k: por qué está; uno solo a la vez, y el de que no se guarda va primero. */
+let franja = '';
+function abrirFranja(k, t) {
+  if (franja === 'falla' && k !== 'falla') return; franja = k;
+  $('franja').innerHTML = `<p>${esc(t)}</p><div class="grupo"><button type="button" data-f="copia" class="fuerte">${$t('Sacar una copia')}</button><button type="button" data-f="luego">${k === 'falla' ? $t('Cerrar') : $t('Ahora no')}</button></div>`; $('franja').hidden = false;
+}
+function cerrarFranja(k) { if (k && franja !== k) return; franja = ''; $('franja').hidden = true; }
 window.claude?.hot?.snapshot?.(() => ({ doc, ui }));
 
 // ---------- grado ----------
@@ -240,14 +290,15 @@ function cambiar(fn, unir) {
   doc.pid ||= id();
   dibujar();
 }
-function mover(de, a) { if (!de.length) return; a.push(JSON.stringify(doc)); doc = JSON.parse(de.pop()); cambiar.ult = null; if (!lineaDe(ui.sel?.l)) elegir(vivos()[0]?.id); dibujar(); }
+function mover(de, a) { if (!de.length) return; const va = JSON.parse(de.pop()); if (va.pid !== doc.pid && !doc.muestra) anotar(doc); a.push(JSON.stringify(doc)); doc = va; // si se vuelve a otro poema, este queda en Mis poemas
+  cambiar.ult = null; if (!lineaDe(ui.sel?.l)) elegir(vivos()[0]?.id); dibujar(); }
 
 // Los avances se guardan aparte del poema: deshacer no los toca.
 const AVANCES = 'partitura-avances-1';
 let avances = (() => { try { return JSON.parse(localStorage.getItem(AVANCES)) || {}; } catch { return {}; } })();
-function escribirAvances() { try { localStorage.setItem(AVANCES, JSON.stringify(avances)); return true; } catch { avisar($t('Este navegador no permitió guardar el avance.')); return false; } }
+function escribirAvances() { if (escribir(AVANCES, JSON.stringify(avances))) { pasarTurno(); return true; } avisar($t('Este navegador no permitió guardar el avance.')); return false; }
 /** Antes del primer cambio queda guardado el texto del comienzo. */
-function recordar() { doc.pid ||= id(); if (tomarOriginal(avances, doc)) try { localStorage.setItem(AVANCES, JSON.stringify(avances)); } catch { /* sigue en memoria */ } }
+function recordar() { releer(); doc.pid ||= id(); if (tomarOriginal(avances, doc) && escribir(AVANCES, JSON.stringify(avances))) pasarTurno(); }
 /** Un poema con avances que sale de la pantalla queda en el cuaderno, para no perder el camino hecho. */
 function alCuaderno() { return !!avances[doc.pid]?.lista.length && anotar(doc); }
 
@@ -257,7 +308,9 @@ const palabrasDe = (l) => l.va[l.act];
 /** Con un toque entre los versos no queda nada elegido a la vista; el lugar se recuerda y vuelve al tocar una palabra. */
 let suelta = '';
 const claveSel = () => `${ui.sel?.l}/${ui.sel?.w}`, nadaElegido = () => suelta === claveSel(), elegido = () => (nadaElegido() ? {} : ui.sel);
-function soltarSeleccion() { if (nadaElegido()) return; cerrarFicha(); suelta = claveSel(); ui.tramo = varias = null; if (!['explorar', 'comparar', 'perfil', 'union'].includes(ui.foco)) ui.foco = null; dibujar(); }
+/** Deja de mirar un carril o Explorar. El panel se va con él, salvo que se lo haya abierto con su botón. */
+function soltarFoco() { ui.foco = null; if (ui.explica && !ui.fijo) ui.panel = false; }
+function soltarSeleccion() { if (nadaElegido()) return; cerrarFicha(); suelta = claveSel(); ui.tramo = varias = null; if (!['explorar', 'comparar', 'perfil', 'union'].includes(ui.foco)) soltarFoco(); dibujar(); }
 function elegir(l, w) { suelta = ''; varias = null; const u = w && M?.uni?.find((g) => g.length > 1 && g.includes(w)); if (u) { const pl = conPeso(u, M.c.versos, doc.lengua); if (!pl.includes(w)) { w = pl[0]; l = versoCon(w)?.id || l; } } // en un grupo, la palabra que lo representa tiene peso propio
   ui.sel = { l, w: w || palabrasDe(lineaDe(l) || vivos()[0])?.[0]?.id }; if (ui.tramo && !ui.tramo.includes(ui.sel.w)) ui.tramo = null; cambiar.ult = null; }
 
@@ -1454,11 +1507,11 @@ const CUADERNO = 'partitura-cuaderno-1';
 let cuaderno = (() => { try { return JSON.parse(localStorage.getItem(CUADERNO)) || []; } catch { return []; } })();
 podar(avances, new Set([doc.pid, ...cuaderno.map((q) => q.doc.pid)]));
 function anotar(d) {
-  d.cid ||= id(); const x = { id: d.cid, doc: copia(d) }, i = cuaderno.findIndex((q) => q.id === d.cid);
+  releer(); d.cid ||= id(); const x = { id: d.cid, doc: copia(d) }, i = cuaderno.findIndex((q) => q.id === d.cid);
   if (i < 0) cuaderno.push(x); else cuaderno[i] = x;
   return escribirCuaderno();
 }
-function escribirCuaderno() { try { localStorage.setItem(CUADERNO, JSON.stringify(cuaderno)); return true; } catch { avisar($t('Este navegador no permitió guardar en el cuaderno.')); return false; } }
+function escribirCuaderno() { if (escribir(CUADERNO, JSON.stringify(cuaderno))) { pasarTurno(); return true; } avisar($t('Este navegador no permitió guardar en el cuaderno.')); return false; }
 const nombreDe = (d) => d.titulo || $t('Sin título');
 const otros = () => cuaderno.filter((q) => q.id !== doc.cid);
 let costurera = null;
@@ -1551,7 +1604,7 @@ const aparece = () => notar(M.c, { leyendo: leyendo(), funcion: (k) => FUNCION[k
 function panelPreguntas() {
   const r = laGuia(), q = aparece(), tope = ui.ex.todo ? q.length : 3, u = (i) => avanceDe(M.c, i);
   const izq = r ? $t`<div class="fila"><h3>${laPregunta()}</h3><button data-a="finguia">Otra pregunta</button></div><ol class="gpasos">${r.pasos.map((s) => { const n = u(s.p); return `<li class="${n && n.n ? 'algo' : ''}"><button data-a="paso" data-p="${s.p}">${NOMBRES[s.p]}</button><p>${s.t}${n ? ` <small>${n.n ? $t`${n.n} de ${n.de} versos` : $t('sin marcar')}</small>` : ''}</p></li>`; }).join('')}</ol>`
-    : $t`<h3>¿Qué querés saber del poema?</h3><div class="pregs">${RECORRIDOS.map((x) => `<button data-a="guia" data-k="${x.k}"><b>${leyendo() ? x.pl : x.p}</b><small>${x.carriles.map((p) => NOMBRES[p]).join(', ')}</small></button>`).join('')}</div>`;
+    : $t`<h3>¿Qué querés saber del poema?</h3><p class="tenue">Elegí una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Con la cruz vas directo a todos los carriles.</p><div class="pregs">${RECORRIDOS.map((x) => `<button data-a="guia" data-k="${x.k}"><b>${leyendo() ? x.pl : x.p}</b><small>${x.carriles.map((p) => NOMBRES[p]).join(', ')}</small></button>`).join('')}</div>`;
   const li = q.slice(0, tope).map((o) => `<li><button data-a="marcaex" data-k="${esc(o.id)}" aria-pressed="${ui.ex.marca === o.id}"><span>${esc(o.t)}</span><b>${esc(o.q)}</b></button></li>`).join('');
   return $t`<div>${izq}</div><div><h3>Lo que aparece</h3>${li ? $t`<ul class="obs">${li}</ul>${q.length > 3 ? `<button data-a="masobs">${ui.ex.todo ? $t('Ver menos') : $t`Ver ${q.length - 3} más`}</button>` : ''}<p class="tenue">Sale de tus marcas y de lo que se lee solo. Señala dónde mirar; no dice si está bien o mal. Tocá una para verla en el poema.</p>` : r ? $t('<p class="tenue">Todavía no hay marcas suficientes. Abrí un paso, marcá lo que pide y volvé: acá aparece lo que se junta, lo que choca y lo que falta.</p>') : $t('<p class="tenue">Todavía no hay marcas suficientes. Elegí una pregunta y marcá lo que pide.</p>')}</div>`;
 }
@@ -1925,8 +1978,8 @@ function dibujarFicha() {
     const elige = esFlecha(f) ? mandosFlecha(relViva(f.i)) : GRAMATICA[p] && f.w ? menuGram(p, f.w) : p === 'emocion' ? menuEmo(f.w) : p === 'personajes' && f.w ? menuPers() + datosPers(persElegido()) : p === 'actantes' && f.w ? menuAct() : campo && f.w ? valores(p, v, x, { a: 'fijar', w: f.w }) + controlDe(campo, { listo: !!ESCALONES[campo] || (x != null && x !== '0') }) : p === 'estructura' ? ((ws) => arbolFun(ws) + gradoFun(ws) + $t`<div class="fila"><button data-a="desde" data-c="estructura" data-u="${extremos(ws)}">Trazar una flecha desde acá</button></div>`)(unidadFun()) : p === 'tension' ? valores(p, TENSION, o.ten, { a: 'deverso' }) + control('l.ten', { listo: !!o.ten && o.ten !== 'igual' }) : p === 'intencion' ? opciones('mot', INTENCIONES, o.mot) : p === 'lector' ? opciones('lec', LECTOR, o.lec?.e) + control('l.lec', { listo: !!o.lec?.e }) + $t`<textarea data-lect rows="2" maxlength="160" aria-label="Lo que piensa el lector" placeholder="Lo que pensaría un lector posible: ¿quién habla?">${esc(o.lec?.t || '')}</textarea>` : p === 'actos' ? opciones('acto', ACTOS, o.acto) : p === 'enunciacion' ? opciones('voz', VOCES, o.voz) : p === 'relevancia' && f.w ? control('imp') : p === 'isos' && f.i ? $t`<div class="fila"><button data-a="sincampo" data-w="${f.w}" data-i="${f.i}">Quitar de este campo</button></div>` : '';
     c = `<p class="dice">${explica(f)}</p>${p === 'tension' ? dicenAbiertas(f.l) : ''}${esFlecha(f) || p === 'emocion' ? '' : escalas(p)}${elige}${p === 'emocion' ? escalas(p) : ''}`; if (ui.explica) c += $t`<p class="lee"><b>Cómo se lee.</b> ${SIGNOS[p]}</p><p class="lee">${PREGUNTA[p][leyendo() ? 0 : 1]}</p>${TEORIA[p] ? $t`<p class="tenue">En teoría se llama <b>${TEORIA[p][0]}</b>: ${TEORIA[p][1]}.</p>` : ''}`;
   }
-  const G = parteFicha(f), propia = PROPIA[p] && unidadP(), volver = p === 'palabra' || p === 'verso' || p === 'destino' || !(f.w || propia) ? '' : propia ? `<button data-a="otraficha" data-p="palabra" data-m="${escalaP(unidadDe(ui.sel.w))}" data-u="${extremos(propia)}">${$t('Todo sobre esta parte')}</button>` : `<button data-a="otraficha" data-p="palabra">${escalaU(unidadDe(f.w)) === 'palabra' || !conMedida(p) ? $t('Todo sobre la palabra') : $t('Todo sobre esta parte')}</button>`, abrir = NOMBRES[p] ? $t`<button data-a="vercarril" data-p="${p}">Abrir el carril</button>` : '', nota = p === 'palabra' || p === 'verso' ? $t`<button data-a="anotarla" data-k="${G ? 'verso' : 'palabra'}">Dejar una nota</button>` : '', fig = p === 'extension' ? $t('<button data-a="figuras">Figuras del margen</button>') : '';
-  d.innerHTML = $t`<header><div><b>${p === 'destino' ? $t`Desde ${esc(decirPartes(ancla))}` : `${NOMBRES[p] || (G ? esc(mayus(G.m === 'poema' ? $t('todo el poema') : decirU(G.ws))) : quien)}${ui.marca?.k && ui.marca.p === p ? `: ${ui.marca.k === 'busco' ? $t('lo que busco') : $t('lo que oigo')}` : ''}`}</b>${NOMBRES[p] && quien ? `<small>${quien}</small>` : G && !['verso', 'estrofa', 'poema'].includes(G.m) ? `<small>${G.m === 'tramo' ? $t('Palabras elegidas') : MEDIDAS.find((q) => q[0] === G.m)[3]}</small>` : ''}</div>${vecina(f, -1) || vecina(f, 1) ? [[-1, 'M15 5l-7 7 7 7', $t('Anterior')], [1, 'M9 5l7 7-7 7', $t('Siguiente')]].map(([s, t, n]) => `<button data-a="pasar" data-k="${s}" aria-label="${n}" title="${n}" ${vecina(f, s) ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="${t}"/></svg></button>`).join('') : ''}<button data-a="sinficha" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${c}<div class="fila">${volver}${abrir}${fig}${nota}</div>`;
+  const G = parteFicha(f), propia = PROPIA[p] && unidadP(), volver = p === 'palabra' || p === 'verso' || p === 'destino' || !(f.w || propia) ? '' : propia ? `<button data-a="otraficha" data-p="palabra" data-m="${escalaP(unidadDe(ui.sel.w))}" data-u="${extremos(propia)}">${$t('Todo sobre esta parte')}</button>` : `<button data-a="otraficha" data-p="palabra">${escalaU(unidadDe(f.w)) === 'palabra' || !conMedida(p) ? $t('Todo sobre la palabra') : $t('Todo sobre esta parte')}</button>`, abrir = NOMBRES[p] ? $t`<button data-a="vercarril" data-p="${p}">Abrir el carril</button>` : '', nota = p === 'palabra' || p === 'verso' ? $t`<button data-a="anotarla" data-k="${G ? 'verso' : 'palabra'}">Dejar una nota</button>${leyendo() || (ui.panel && !ui.foco) ? '' : $t('<button data-a="alverso">Cambiar el verso</button>')}` : '', fig = p === 'extension' ? $t('<button data-a="figuras">Figuras del margen</button>') : '';
+  d.innerHTML = $t`<header><div><b>${p === 'destino' ? $t`Desde ${esc(decirPartes(ancla))}` : `${NOMBRES[p] || (G ? esc(mayus(G.m === 'poema' ? $t('todo el poema') : decirU(G.ws))) : quien)}${ui.marca?.k && ui.marca.p === p ? `: ${ui.marca.k === 'busco' ? $t('lo que busco') : $t('lo que oigo')}` : ''}`}</b>${NOMBRES[p] && quien ? `<small>${quien}</small>` : G && !['verso', 'estrofa', 'poema'].includes(G.m) ? `<small>${G.m === 'tramo' ? $t('Palabras elegidas') : MEDIDAS.find((q) => q[0] === G.m)[3]}</small>` : ''}</div>${vecina(f, -1) || vecina(f, 1) ? [[-1, 'M15 5l-7 7 7 7', $t('Anterior')], [1, 'M9 5l7 7-7 7', $t('Siguiente')]].map(([s, t, n]) => `<button data-a="pasar" data-k="${s}" aria-label="${n}" title="${n}" ${vecina(f, s) ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="${t}"/></svg></button>`).join('') : ''}<button data-a="sinficha" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${c}<div class="fila pie">${volver}${abrir}${fig}${nota}</div>`;
   d.dataset.clave = claveF(f); d.hidden = false; d.classList.toggle('poemita', p === 'destino'); d.classList.toggle('llevando', !!trazada?.poema); d.scrollTop = misma ? y0 : 0;
   ubicarFicha(d, f, misma);
   if (p === 'destino' && !misma) { const q = d.querySelector('.de'); if (q) d.scrollTop = q.offsetTop - d.clientHeight / 2; }
@@ -2011,7 +2064,12 @@ function asentar() {
   if (!ui.panel || !ui.altoP || ui.grafo || pan || lleva?.va || valor?.anda || dedos.size || filo) return; const m = $('mesa'), fija = m.querySelector('.fija')?.offsetHeight || 0, y = m.scrollTop; if (Math.abs(y - asentado) < 2) return;
   const f = filasMesa().map((q) => q.y0 - fija).reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), 0); if (Math.abs(f - y) < 44) m.scrollTop = f; asentado = m.scrollTop; altoPanel(ui.altoP);
 }
-$('mesa').addEventListener('scroll', () => { clearTimeout(asienta); asienta = setTimeout(asentar, 180); }, { passive: true }); window.addEventListener('resize', () => altoPanel(ui.altoP));
+$('mesa').addEventListener('scroll', () => { clearTimeout(asienta); asienta = setTimeout(() => { asentar(); anotarLugar(); }, 180); }, { passive: true });
+/** Al volver a abrir, el poema aparece donde se lo dejó. */
+const LUGAR = 'partitura-lugar-1';
+function anotarLugar() { if (ui.grafo) return; const m = $('mesa'); try { localStorage.setItem(LUGAR, JSON.stringify({ pid: doc.pid, x: Math.round(m.scrollLeft / ui.U), y: Math.round(m.scrollTop) })); } catch { /* sin almacenamiento */ } }
+function volverAlLugar(q) { if (q && q.pid === doc.pid && !ui.grafo) $('mesa').scrollTo(q.x * ui.U || 0, q.y || 0); }
+ window.addEventListener('resize', () => altoPanel(ui.altoP));
 const remendar = crearRemiendo($('pistas'));
 function dibujarPistas() {
   acomodar(); medir();
@@ -2087,8 +2145,9 @@ const ACC = {
   ampliar: () => { ui.grafo = ui.grafo === 'pagina' ? false : 'pagina'; if (['comparar', 'perfil'].includes(ui.foco)) ui.foco = null; $('mesa').scrollTo(0, 0); },
   silueta: (d) => { ui.silueta = d.k || (ui.silueta ? false : 'estrofa'); },
   molde: abrirMolde,
-  foco: (d) => { ui.foco = ui.foco === d.p ? null : d.p; ui.panel = true; },
-  cerrar: () => { if (ui.foco) ui.foco = null; else { ui.panel = false; avisar($t('El botón Panel lo trae de vuelta.')); } }, // la cruz del panel: primero lo que se abrió encima del verso, después el panel
+  foco: (d) => { ui.foco = ui.foco === d.p ? null : d.p; ui.panel = !!ui.foco || ui.fijo; },
+  cerrar: () => { if (ui.foco && ui.fijo) ui.foco = null; else { ui.foco = null; ui.panel = ui.fijo = false; } }, // la cruz del panel: si se lo abrió con su botón, primero lo que está encima del verso; después, el panel
+  alverso: () => { cerrarFicha(); ui.foco = null; ui.panel = true; if (!APPLE) setTimeout(() => $('campo')?.focus()); },
   iso: (d) => { ui.foco = 'isos'; ui.iso = d.i; ui.panel = true; },
   solo: (d) => { ui.solo = ui.solo === d.p ? null : d.p; },
   muda: (d) => { ui.mudas = ui.mudas.includes(d.p) ? ui.mudas.filter((x) => x !== d.p) : [...ui.mudas, d.p]; },
@@ -2157,8 +2216,8 @@ const ACC = {
   tra: (d) => cambiar(() => { lineaDe(ui.sel.l).tra = { de: d.k, a: d.n }; }), sintra: () => cambiar(() => { delete lineaDe(ui.sel.l).tra; }),
   gestos: () => $('dlgG').showModal(),
   anota: () => { if (anotar(doc)) avisar($t('Guardado en el cuaderno, con todas sus marcas.')); },
-  abrepoema: (d) => { const q = cuaderno.find((x) => x.id === d.i); anotar(doc); cambiar(() => { doc = completar(copia(q.doc)); elegir(vivos()[0].id); ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; }); $('mesa').scrollLeft = 0; avisar($t('Poema abierto. El anterior quedó en el cuaderno.')); },
-  sacapoema: (d) => { const i = cuaderno.findIndex((x) => x.id === d.i); if (d.i !== sacando) { sacando = d.i; return avisar($t`Tocá Quitar otra vez para sacar «${nombreDe(cuaderno[i].doc)}» del cuaderno. No se puede deshacer.`, true); } sacando = null; cuaderno.splice(i, 1); escribirCuaderno(); if (ui.cmp.con === d.i) ui.cmp = { con: '', a: 0, b: 1 }; avisar($t('Quitado del cuaderno.')); },
+  abrepoema: (d) => { releer(); const q = cuaderno.find((x) => x.id === d.i); anotar(doc); cambiar(() => { doc = completar(copia(q.doc)); elegir(vivos()[0].id); soltarFoco(); ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; }); $('mesa').scrollLeft = 0; avisar($t('Poema abierto. El anterior quedó en el cuaderno.')); },
+  sacapoema: (d) => { releer(); const i = cuaderno.findIndex((x) => x.id === d.i); if (d.i !== sacando) { sacando = d.i; return avisar($t`Tocá Quitar otra vez para sacar «${nombreDe(cuaderno[i].doc)}» del cuaderno. No se puede deshacer.`, true); } sacando = null; cuaderno.splice(i, 1); escribirCuaderno(); if (ui.cmp.con === d.i) ui.cmp = { con: '', a: 0, b: 1 }; avisar($t('Quitado del cuaderno.')); },
   pega: () => {
     const ls = lineasDe($('cmpTx').value); if (!ls.length) return avisar($t('Falta el poema: pegá al menos un verso.'));
     const d = completar({ titulo: $('cmpTit').value.trim() || $t('Sin título'), metro: 0, lineas: ls });
@@ -2350,12 +2409,13 @@ $('pistas').addEventListener('click', (e) => {
   }
   if (!s) { if (e.target.closest('.fija > .carril') && !ancla) soltarSeleccion(); return; }
   if (enFiguras()) { ACC.figv({ i: s.dataset.l }); return dibujar(); }
+  const glosa = explicando(); // la ventanita ya lo dice: el panel no hace falta
   if (ui.foco === 'explorar' && ui.ex.tab === 'caminos' && s.dataset.w) {
     const x = ui.ex; if (!x.a || x.b || !M.caja.has(x.a)) { x.a = s.dataset.w; x.b = null; } else if (x.a !== s.dataset.w) x.b = s.dataset.w;
     return dibujar();
   }
-  if (!['estructura', 'tension', 'extension', 'historia', 'enunciacion', 'transiciones', 'intencion', 'lector', 'actos', 'fluidez', 'union'].includes(ui.foco)) ui.foco = null; // esas se marcan verso por verso
-  ui.panel = true; ui.tramo = null; elegir(s.dataset.l, s.dataset.w); if (s.matches('.fija .s')) enFila = claveSel(); dibujar();
+  if (!['estructura', 'tension', 'extension', 'historia', 'enunciacion', 'transiciones', 'intencion', 'lector', 'actos', 'fluidez', 'union'].includes(ui.foco)) { ui.foco = null; if (glosa && !ui.fijo) ui.panel = false; } // esas se marcan verso por verso
+  if (!glosa) ui.panel = true; ui.tramo = null; elegir(s.dataset.l, s.dataset.w); if (s.matches('.fija .s')) enFila = claveSel(); dibujar();
 });
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.target.matches('input, textarea')) { e.preventDefault(); e.shiftKey ? mover(adelante, atras) : mover(atras, adelante); return; }
@@ -2986,14 +3046,17 @@ $('ficha').addEventListener('input', ({ target: t }) => { if (!('lect' in t.data
 for (const k of ['panel', 'ficha']) $(k).addEventListener('input', ({ target: t }) => { const s = doc.pers.find((x) => x.id === t.dataset.pers); if (!s) return; if (cambiar.ult !== 'pers' + s.id) atras.push(JSON.stringify(doc)); cambiar.ult = 'pers' + s.id; s.nombre = t.value || $t('sin nombre'); dibujarPistas(); guardar(); });
 $('panel').addEventListener('input', (e) => { if (e.target.id === 'pulso') { ui.pulso = +e.target.value; guardar(); } });
 
-$('explorar').onclick = () => { ui.foco = ui.foco === 'explorar' ? null : 'explorar'; ui.panel = true; dibujar(); };
+$('explorar').onclick = () => { ui.foco = ui.foco === 'explorar' && ui.panel ? null : 'explorar'; ui.panel = !!ui.foco || ui.fijo; dibujar(); };
 const verComo = (v) => { ui.grafo = ui.grafo === v ? false : v; if (v !== 'grafo') { ui.foco = ui.grafo ? v : v === 'comparar' ? null : ui.foco; if (ui.grafo) ui.panel = true; } else if (ui.foco === 'comparar') ui.foco = null; dibujar(); $('mesa').scrollTo(0, 0); };
 $('vergrafo').onclick = () => verComo('grafo'); $('verperfil').onclick = () => verComo('perfil'); $('vercomparar').onclick = () => verComo('comparar');
 new ResizeObserver(() => { const m = $('mesa'); if (ui.grafo && (Math.abs(m.clientWidth - (dibujar.an || 0)) > 8 || (ui.grafo === 'grafo' && Math.abs(m.clientHeight - (dibujar.al || 0)) > 8))) { dibujar.an = m.clientWidth; dibujar.al = m.clientHeight; dibujarPistas(); } }).observe($('mesa'));
 $('glosas').onclick = () => { ACC.glosas(); dibujar(); };
 $('mCerrar').onclick = () => { if (ui.foco === ui.grafo) ui.foco = null; ui.grafo = false; dibujar(); $('mesa').scrollTo(0, 0); };
 $('mCruz').onclick = () => $('dlgM').close('no');
-$('verpanel').onclick = () => { ui.panel = !ui.panel; dibujar(); };
+$('verpanel').onclick = () => { ui.panel = ui.fijo = !ui.panel; dibujar(); };
+// En el teléfono, lo que se usa menos espera detrás de «Más».
+const verMas = (si) => { $('barra').classList.toggle('abierta', si); $('mas').setAttribute('aria-expanded', si); };
+$('mas').onclick = () => verMas(!$('barra').classList.contains('abierta')); window.addEventListener('click', (e) => { if (!e.target.closest('#mas')) verMas(false); });
 
 // ---------- elegir pistas ----------
 
@@ -3057,9 +3120,9 @@ $('avances').onclick = (ev) => {
   if (v === 'cerrar') return cerrarAvances(); if (v === 'guardar') { guardarAhora(); return $('avances').hidden || verAvances(); } if (v === 'ir') return irA(i);
   if (v === 'enfrente') { cerrarAvances(); ui.cmp = { con: `av:${i}`, a: 0, b: 0 }; ui.grafo = 'comparar'; ui.foco = null; dibujar(); return $('mesa').scrollTo(0, 0); }
   if (v === 'nombrar') { nombrando = i; return verAvances(); }
-  if (v === 'quitar') { if (porQuitar !== i) { porQuitar = i; return verAvances(); } porQuitar = null; quitarAvance(avances, doc.pid, i); escribirAvances(); verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }
+  if (v === 'quitar') { if (porQuitar !== i) { porQuitar = i; return verAvances(); } porQuitar = null; releer(); quitarAvance(avances, doc.pid, i); escribirAvances(); verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }
 };
-$('avances').addEventListener('focusout', (ev) => { if (ev.target.id !== 'nomAv' || !nombrando) return; const a = buscar(avances, doc.pid, nombrando); nombrando = null; if (a) { a.nombre = ev.target.value.trim(); escribirAvances(); } setTimeout(() => { if (!$('avances').hidden) verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }); });
+$('avances').addEventListener('focusout', (ev) => { if (ev.target.id !== 'nomAv' || !nombrando) return; releer(); const a = buscar(avances, doc.pid, nombrando); nombrando = null; if (a) { a.nombre = ev.target.value.trim(); escribirAvances(); } setTimeout(() => { if (!$('avances').hidden) verAvances(); dibujar(); if (enBorrador()) decirEnBorrador(); }); });
 $('avances').addEventListener('keydown', (ev) => { if (ev.target.id === 'nomAv' && ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('avances').hidden) { ev.preventDefault(); ev.stopPropagation(); cerrarAvances(); } }, true);
 // ---------- mis poemas ----------
@@ -3074,38 +3137,57 @@ function verPoemas() {
   $('lista').innerHTML = `<header><b>${$t('Mis poemas')}</b><button type="button" data-m="cerrar" aria-label="${$t('Cerrar')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <button type="button" class="fuerte" data-m="nuevo">${$t('Poema nuevo')}</button>
   <ul><li class="aca"><span class="va">${esc(nombreDe(doc))} <small>${$t('estás acá')}</small></span><div class="bajo">${bajo(doc)}</div><div class="ops"><button type="button" data-m="lamina">${$t('Hacer una lámina para mostrar')}</button><a class="arevisar" href="${REVISAR}"${FUERA}>${$t('Llevar a Revisar')}</a>${delConvivio() ? `<button type="button" data-m="convivio">${$t('Volver al Convivio')}</button>` : `<a class="algrupo" href="${CONVIVIO}"${FUERA}>${$t('Llevar al Convivio')}</a>`}</div></li>${otros().slice().reverse().map((q) => `<li><button type="button" class="va" data-m="abrir" data-i="${q.id}">${esc(nombreDe(q.doc))}</button><div class="bajo">${bajo(q.doc)}</div><div class="ops"><button type="button" data-m="quitar" data-i="${q.id}">${quitandoP === q.id ? $t('Tocá otra vez para quitarlo: no se puede deshacer') : $t('Quitar')}</button></div></li>`).join('')}</ul>
-  <div class="resg"><b>${$t('Copia de resguardo')}</b><p>${$t('Los poemas quedan solo en este navegador. Una copia en un archivo los pone a salvo, los pasa a otro aparato o se la mandás a alguien, con todas las marcas y los avances. Las grabaciones no van.')}${ult ? ` ${$t`Última copia: ${cuando(ult)}.`}` : ''}</p>
+  <div class="resg"><b>${$t('Copia de resguardo')}</b><p>${$t('Los poemas quedan solo en este navegador. Una copia en un archivo los pone a salvo, los pasa a otro aparato o se la mandás a alguien, con todas las marcas y los avances. «Copiar todos» lleva también tus lecturas y tus grabaciones; «Solo este poema», no.')}${ult ? ` ${$t`Última copia: ${cuando(ult)}.`}` : ''}</p>
   <div class="grupo"><button type="button" data-m="todo">${$t('Copiar todos')}</button><button type="button" data-m="este">${$t('Solo este poema')}</button><button type="button" data-m="traer">${$t('Abrir una copia')}</button></div></div>`;
 }
 function abrirPoemas() {
   if (!$('lista').hidden) return cerrarPoemas(); quitandoP = null; cerrarFicha(); $('lista').hidden = false; verPoemas(); const r = $('poemas').getBoundingClientRect(), v = $('lista'); v.style.left = `${Math.max(8, Math.min(innerWidth - v.offsetWidth - 8, r.left))}px`; v.style.top = `${r.bottom + 6}px`; v.style.maxHeight = `${innerHeight - r.bottom - 18}px`;
 }
 function cerrarPoemas() { $('lista').hidden = true; quitandoP = null; }
+/** Las grabaciones de esos poemas, de la más nueva a la más vieja, hasta donde un archivo se puede manejar bien. */
+async function susVoces(docs) {
+  const ls = docs.flatMap((d) => lecturas[d.pid] || []).filter((l) => l.voz).sort((a, b) => b.fecha - a.fecha), voces = {}; let pesa = 0, afuera = 0;
+  for (const l of ls) { const r = await traerAudio(l.id); if (!r?.blob) continue; if (pesa + r.blob.size > 4e7) { afuera++; continue; } pesa += r.blob.size; voces[l.id] = { tipo: r.blob.type, b: await enTexto(r.blob), env: r.env, hz: r.hz }; }
+  return { voces, afuera };
+}
+const enTexto = (b) => new Promise((si, no) => { const f = new FileReader(); f.onload = () => si(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(b); });
+/** Las grabaciones que vinieron en una copia van a su lugar; las que ya están no se tocan. */
+async function traerVoces(pares, voces) {
+  for (const [de, a] of pares) { const v = voces[de]; if (!v || (await traerAudio(a))) continue; try { await guardarAudio(a, { blob: new Blob([Uint8Array.from(atob(v.b), (c) => c.charCodeAt(0))], { type: v.tipo }), env: v.env, hz: v.hz }); } catch { /* esa no se entiende: queda la lectura, sin voz */ } }
+}
 async function sacarCopia(todos) {
   recordar(); if (todos && !doc.muestra) anotar(doc);
-  const docs = todos ? (doc.muestra ? cuaderno.map((q) => q.doc).concat(cuaderno.length ? [] : [doc]) : cuaderno.map((q) => q.doc)) : [doc], tx = hacerCopia(docs, avances, Date.now());
+  const docs = todos ? (doc.muestra ? cuaderno.map((q) => q.doc).concat(cuaderno.length ? [] : [doc]) : cuaderno.map((q) => q.doc)) : [doc], conVoz = todos && !(window.claude?.use && !bajar) && docs.some((d) => lecturas[d.pid]?.some((l) => l.voz)), { voces, afuera } = conVoz ? await susVoces(docs) : { voces: {}, afuera: 0 }, tx = hacerCopia(docs, avances, Date.now(), todos ? lecturas : {}, voces), hecha = afuera ? $t('Copia guardada. Las grabaciones más viejas no entraron: pesan demasiado.') : $t('Copia guardada.');
   const nom = `partitura-${(todos ? '' : doc.titulo.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase().slice(0, 40)) || $t('poemas')}-${new Date().toISOString().slice(0, 10)}.json`, data = new Blob([tx], { type: 'application/json' });
-  const lista = () => { if (todos) try { localStorage.setItem(COPIADA, Date.now()); } catch { /* sin almacenamiento */ } if (!$('lista').hidden) verPoemas(); };
+  const lista = () => { if (todos) { try { localStorage.setItem(COPIADA, Date.now()); } catch { /* sin almacenamiento */ } cerrarFranja(); } if (!$('lista').hidden) verPoemas(); };
   if (window.claude?.use && !bajar) { // en una página compartida, el archivo no siempre se puede bajar: el texto de la copia, sí
     try { await navigator.clipboard.writeText(tx); lista(); avisar($t('Acá no se puede bajar un archivo: la copia quedó en el portapapeles. Pegala en una nota y guardala.'), true); } catch { avisar($t('El navegador no permitió copiar.')); } return;
   }
-  if (bajar) { try { await bajar.save({ filename: nom, data }); lista(); avisar($t('Copia guardada.')); } catch { avisar($t('La copia no se guardó.')); } return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); lista(); avisar($t('Copia guardada.'));
+  if (bajar) { try { await bajar.save({ filename: nom, data }); lista(); avisar(hecha); } catch { avisar($t('La copia no se guardó.')); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); lista(); avisar(hecha);
 }
+// Cada tanto, un recordatorio: a las dos semanas de la última copia o de haber dicho «Ahora no». Con dos poemas y ninguna copia, enseguida.
+const RECUERDA = 'partitura-recuerda-1';
+function recordarCopia() {
+  if ((doc.muestra && !cuaderno.length) || document.querySelector('dialog[open]') || !$('lectura').hidden) return; const ver = (k) => { try { return +localStorage.getItem(k) || 0; } catch { return 0; } }, ult = ver(COPIADA), ref = ver(RECUERDA), hoy = Date.now(), anota = () => { try { localStorage.setItem(RECUERDA, hoy); } catch { /* sin almacenamiento */ } };
+  if (!ref && !ult) { if (cuaderno.length < 2) return anota(); } else if (hoy - Math.max(ult, ref) < 14 * 864e5) return;
+  abrirFranja('copia', ult ? $t`Tu última copia es del ${cuando(ult)}. Los poemas están solo en este navegador: conviene sacar otra.` : $t('Tus poemas están solo en este navegador y todavía no sacaste ninguna copia.'));
+}
+$('franja').onclick = (ev) => { const f = ev.target.closest('[data-f]')?.dataset.f; if (!f) return; if (f === 'copia') return sacarCopia(true); if (franja === 'copia') try { localStorage.setItem(RECUERDA, Date.now()); } catch { /* sin almacenamiento */ } cerrarFranja(); };
 function traerCopia(tx) {
   const c = leerCopia(tx); if (!c) return avisar($t('Eso no es una copia de Partitura.'));
   try { c.poemas = c.poemas.map((d) => { const q = completar(d); contexto(idiomaDe(q)); return q; }); } catch { return avisar($t('Esa copia no se pudo leer.')); }
-  if (!doc.muestra) anotar(doc); const r = sumarCopia(cuaderno, avances, c, id, (t) => $t`${t || $t('Sin título')} (de la copia)`); escribirCuaderno(); escribirAvances(); const mio = r.notas && cuaderno.find((q) => q.id === doc.cid); if (mio) cambiar(() => { doc.notas = copia(mio.doc.notas); }); if (!$('lista').hidden) verPoemas(); dibujar();
+  releer(); if (!doc.muestra) anotar(doc); const r = sumarCopia(cuaderno, avances, c, id, (t) => $t`${t || $t('Sin título')} (de la copia)`, lecturas); escribirCuaderno(); escribirAvances(); if (r.lecturas) escribirLecturas(); traerVoces(r.voces, c.voces); const mio = r.notas && cuaderno.find((q) => q.id === doc.cid); if (mio) cambiar(() => { doc.notas = copia(mio.doc.notas); }); if (!$('lista').hidden) verPoemas(); dibujar();
   avisar(r.notas && !r.sumados.length ? (r.notas === 1 ? $t('Llegó una nota: está en Explorar, Notas.') : $t`Llegaron ${r.notas} notas: están en Explorar, Notas.`) : r.sumados.length ? `${r.sumados.length === 1 ? $t('Se sumó un poema a Mis poemas.') : $t`Se sumaron ${r.sumados.length} poemas a Mis poemas.`}${r.distintos ? ` ${$t('Los que habían cambiado entraron aparte.')}` : ''}` : $t('Ya tenías todo lo de esa copia.'));
 }
 $('poemas').onclick = abrirPoemas;
 $('lista').onclick = (ev) => {
   const b = ev.target.closest('[data-m]'); if (!b) return; const { m, i } = b.dataset; if (m !== 'quitar') quitandoP = null;
   if (m === 'cerrar') return cerrarPoemas(); if (m === 'nuevo') { cerrarPoemas(); return poemaNuevo(); } if (m === 'abrir') { cerrarPoemas(); return ACC.abrepoema({ i }); }
-  if (m === 'quitar') { if (quitandoP !== i) { quitandoP = i; return verPoemas(); } quitandoP = null; cuaderno.splice(cuaderno.findIndex((q) => q.id === i), 1); escribirCuaderno(); if (ui.cmp.con === i) ui.cmp = { con: '', a: 0, b: 1 }; verPoemas(); return dibujar(); }
+  if (m === 'quitar') { if (quitandoP !== i) { quitandoP = i; return verPoemas(); } quitandoP = null; releer(); cuaderno.splice(cuaderno.findIndex((q) => q.id === i), 1); escribirCuaderno(); if (ui.cmp.con === i) ui.cmp = { con: '', a: 0, b: 1 }; verPoemas(); return dibujar(); }
   if (m === 'convivio') return alConvivio(); if (m === 'lamina') { cerrarPoemas(); return abrirLamina(); } if (m === 'traer') return $('archivo').click(); sacarCopia(m === 'todo');
 };
-$('archivo').onchange = async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; if (f.size > 3e7) return avisar($t('Eso no es una copia de Partitura.')); traerCopia(await f.text()); };
+$('archivo').onchange = async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; if (f.size > 12e7) return avisar($t('Eso no es una copia de Partitura.')); traerCopia(await f.text()); };
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('lista').hidden) { ev.preventDefault(); ev.stopPropagation(); cerrarPoemas(); } }, true);
 document.addEventListener('pointerdown', (ev) => { if (!$('lista').hidden && !ev.target.closest('#lista, #poemas')) cerrarPoemas(); }, true);
 document.addEventListener('pointerdown', (ev) => { if (!$('avances').hidden && !ev.target.closest('#avances, #avance, #dAvances')) cerrarAvances(); }, true);
@@ -3320,17 +3402,19 @@ $('dAtras').onclick = alPaso(borr.deshacer); $('dAdelante').onclick = alPaso(bor
 let nuevo = false; // el borrador es de un poema que todavía no existe
 function poemaNuevo() {
   nuevo = true; $('dTitulo').value = $('dAutor').value = $('dLengua').value = ''; document.querySelector('[name=dModo][value=revisar]').checked = true; $('dNombre').textContent = $t('Poema nuevo'); $('dlg').classList.add('nuevo');
-  corrido = false; $('dlg').showModal(); borr.abrir([], null); verCorrido(true); $('dVer').disabled = true; $('dTexto').focus();
+  corrido = false; $('dlg').showModal(); borr.abrir([], null); verCorrido(true); $('dVer').disabled = true; decirListo(); $('dTexto').focus();
 }
+/** Un poema sin marcas empieza por una pregunta: al elegirla quedan a la vista solo los carriles que la responden. */
+function empezar() { dejarGuia(); suelta = claveSel(); ui.foco = 'explorar'; ui.ex.tab = 'preguntas'; ui.panel = true; }
 /** El poema que se escribió de cero: sin nada del anterior, que queda en Mis poemas. */
 function estrenar(rs) {
   const de = doc.muestra ? false : anotar(doc), d = completar({ pid: id(), titulo: $('dTitulo').value.trim(), autor: $('dAutor').value.trim(), modo: document.querySelector('[name=dModo]:checked').value, ...($('dLengua').value ? { lenguaF: $('dLengua').value } : {}), lineas: [] });
   d.lineas = aLineas(rs, [], (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) })); idiomaDe(d);
-  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; }); recordar(); $('mesa').scrollTo(0, 0); avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo. La métrica, el sonido y las pausas ya están leídos; lo demás se marca tocando.'));
+  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; empezar(); }); recordar(); $('mesa').scrollTo(0, 0); avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo. La métrica, el sonido y las pausas ya están leídos.'));
 }
 function abrirBorrador(w) { // w: la palabra desde la que se entró, para llegar con ella elegida
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
-  corrido = false; verCorrido(false); $('dlg').showModal(); recordar(); borr.abrir(deLineas(copia(doc.lineas)), typeof w === 'string' ? w : null);
+  corrido = false; verCorrido(false); decirListo(); $('dlg').showModal(); recordar(); borr.abrir(deLineas(copia(doc.lineas)), typeof w === 'string' ? w : null);
 }
 /** Una palabra vive en un solo lugar: si la versión que vuelve trae una que ahora está en otro verso, recibe identidad propia y las mismas marcas. */
 function separar(l) {
@@ -3352,12 +3436,13 @@ window.addEventListener('click', (e) => {
   const w = e.target.closest?.('.pista.fija .s')?.dataset.w, dos = w && toqueFila.w === w && e.timeStamp - toqueFila.t < 380; toqueFila = { w: dos ? null : w, t: e.timeStamp };
   if (!dos) return; e.stopImmediatePropagation(); e.preventDefault(); cerrarFicha(); reciente = ''; abrirBorrador(w);
 }, true);
-$('dTexto').addEventListener('input', () => { $('dVer').disabled = !palabras($('dTexto').value).length; });
-$('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como la cruz: conserva
+const decirListo = () => { $('dCerrar').textContent = nuevo && !palabras($('dTexto').value).length ? $t('Cerrar') : $t('Listo'); };
+$('dTexto').addEventListener('input', () => { $('dVer').disabled = !palabras($('dTexto').value).length; decirListo(); });
+$('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como «Listo»: conserva
 $('dlg').addEventListener('close', () => {
   cerrarAvances(); const era = nuevo; nuevo = false; $('dlg').classList.remove('nuevo'); $('dNombre').textContent = $t('El poema');
   if (era) { if ($('dlg').returnValue !== 'ok') return; verCorrido(false); const rs = borr.leer(); if (rs.some((r) => !r.corte)) estrenar(rs); return; }
-  if ($('dlg').returnValue === 'muestra') { const quedo = alCuaderno(); cambiar(() => { doc = muestra(); elegir(vivos()[0].id); ui.foco = null; }); $('mesa').scrollLeft = 0; return avisar(quedo ? $t('Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.') : $t('Poema de muestra. Deshacer trae el tuyo.')); }
+  if ($('dlg').returnValue === 'muestra') { const quedo = alCuaderno(); cambiar(() => { doc = muestra(); elegir(vivos()[0].id); soltarFoco(); }); $('mesa').scrollLeft = 0; return avisar(quedo ? $t('Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.') : $t('Poema de muestra. Deshacer trae el tuyo.')); }
   if ($('dlg').returnValue !== 'ok') return;
   verCorrido(false); const rs = borr.leer();
   if (!rs.some((r) => !r.corte)) return avisar($t('El borrador está vacío: no cambió nada.'));
@@ -3366,7 +3451,7 @@ $('dlg').addEventListener('close', () => {
   cambiar(() => {
     const era = doc.lengua; doc = d; delete doc.muestra; if (idiomaDe(doc).lengua !== era) doc.metro = 0; // la medida buscada era de otro idioma
     if (otro) { delete doc.cid; delete doc.av; doc.pid = id(); } // ningún verso en común: es otro poema, con avances propios
-    elegir(lineaDe(elegido) ? elegido : vivos()[0].id); ui.foco = null;
+    elegir(lineaDe(elegido) ? elegido : vivos()[0].id); soltarFoco();
   });
   if (quedo) { $('mesa').scrollLeft = 0; return avisar($t('El poema anterior quedó en el cuaderno, con sus avances.')); }
   if (!lineaDe(elegido)) $('mesa').scrollLeft = 0; avisar($t('Cambios conservados. Deshacer trae lo anterior.'));
@@ -3504,6 +3589,7 @@ function rehacer(f) {
     elegir(lineaDe(elegido) ? elegido : vivos()[0].id);
   }); return true;
 }
+function escribirLecturas() { return escribir(LECTURAS, JSON.stringify(lecturas)) && (pasarTurno(), true); }
 const lector = crearLectura($('lectura'), {
   poema() {
     const e = estado(avances, doc);
@@ -3518,7 +3604,7 @@ const lector = crearLectura($('lectura'), {
   /** El valor que sigue en la escala elegida, n pasos más arriba o más abajo. */
   siguiente(k, v, d, n) { const c = [...new Set(celdas(ui.escala))], e = POLO[k] ? [...c.filter((x) => x).map((x) => -x).reverse(), ...c] : c; let i = v == null ? (POLO[k] ? e.indexOf(0) : Math.floor(e.length / 2) - (d > 0 ? 1 : 0)) : e.reduce((m, x, j) => (Math.abs(x - v) < Math.abs(e[m] - v) ? j : m), 0); i = Math.max(0, Math.min(e.length - 1, i + d * n)); return e[i]; },
   reescribir(i, t) { const l = lineaDe(i); if (!l || !palabras(t).length || t.trim() === texto(palabrasDe(l))) return; cambiar(() => { const b = palabrasDe(l); if (!l.act) { l.va.push([]); l.act = l.va.length - 1; } l.va[l.act] = reescribir(b, t.trim(), l.va.flat()); }); },
-  lecturas: () => lecturas[doc.pid] || [], guardarLecturas(x) { recordar(); if (x.length) lecturas[doc.pid] = x; else delete lecturas[doc.pid]; try { localStorage.setItem(LECTURAS, JSON.stringify(lecturas)); } catch { avisar($t('Este navegador no permitió guardar la lectura.')); } },
+  lecturas: () => (releer(), lecturas[doc.pid] || []), guardarLecturas(x) { recordar(); if (x.length) lecturas[doc.pid] = x; else delete lecturas[doc.pid]; if (!escribirLecturas()) avisar($t('Este navegador no permitió guardar la lectura.')); },
   acostado: (x) => { if (x != null) { ui.leeFila = x; guardar(); } return !!ui.leeFila; }, conLapiz: (x) => { if (x != null && x !== !!ui.leeLapiz) { ui.leeLapiz = x; guardar(); } return !!ui.leeLapiz; }, mapa: () => doc.lec, mapear: (f) => cambiar(() => f(doc.lec)),
   // más de un mapa: el que se dibuja está en doc.lec; los otros esperan en doc.lecs
   mapas: () => ({ nombre: doc.lecn || '', otros: doc.lecs }), enMapas: (f) => cambiar(() => f(doc)), nuevoId: id,
@@ -3553,7 +3639,7 @@ function alConvivio() {
 $('alconvivio').onclick = alConvivio;
 /** Un poema que llega por la dirección: si ya estaba, se abre; si es otra versión, entra en el mismo poema y la de antes queda en Avances; si no, es un poema nuevo. */
 function recibir(e) {
-  const libres = [doc, ...otros().map((q) => q.doc)], r = reconocer(e, libres.map(comoVa)), va = r && libres[r.i], quedo = !doc.muestra && va !== doc && anotar(doc), limpiarVista = () => { ui.tramo = null; ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; };
+  const libres = (releer(), [doc, ...otros().map((q) => q.doc)]), r = reconocer(e, libres.map(comoVa)), va = r && libres[r.i], quedo = !doc.muestra && va !== doc && anotar(doc), limpiarVista = () => { ui.tramo = null; soltarFoco(); ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; };
   if (r?.igual) { if (va !== doc) cambiar(() => { doc = completar(copia(va)); elegir(vivos()[0].id); limpiarVista(); }); return avisar($t('Este poema ya estaba en Partitura, con sus marcas.')); }
   const mio = (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) });
   if (r) {
@@ -3562,7 +3648,7 @@ function recibir(e) {
     return avisar($t('Llegó otra versión de este poema. Lo que no cambió conserva sus marcas; la de antes quedó en Avances.'));
   }
   const d = completar({ pid: id(), titulo: e.titulo, autor: e.autor, modo: e.leer ? 'leer' : 'revisar', lineas: aLineas(deTexto(e.texto, []), [], mio) }); idiomaDe(d);
-  cambiar(() => { doc = d; elegir(vivos()[0].id); limpiarVista(); }); recordar(); $('mesa').scrollTo(0, 0); avisar(quedo ? $t('Llegó un poema. El anterior quedó en Mis poemas.') : $t('Llegó un poema.'));
+  cambiar(() => { doc = d; elegir(vivos()[0].id); limpiarVista(); empezar(); }); recordar(); $('mesa').scrollTo(0, 0); avisar(quedo ? $t('Llegó un poema. El anterior quedó en Mis poemas.') : $t('Llegó un poema.'));
 }
 /** Se lee una sola vez: la dirección queda limpia, para que recargar no lo traiga de nuevo. Con el borrador o la lectura abiertos, espera a que se cierren. */
 function mirarDireccion() {
@@ -3572,7 +3658,10 @@ function mirarDireccion() {
 }
 window.addEventListener('hashchange', mirarDireccion);
 
-dibujar();
+const dejado = traerDe(LUGAR);
+dibujar(); volverAlLugar(dejado);
 if (entrada(location.hash)) { ui.lee = null; mirarDireccion(); }
+setTimeout(recordarCopia, 1500);
 if (ui.lee) lector.abrir(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
-document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); });
+document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); if (!volvio) volverAlLugar(dejado); });
+let volvio = false; for (const t of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(t, () => { volvio = true; }, { once: true, capture: true, passive: true });

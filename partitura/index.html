@@ -18,16 +18,17 @@
     <button id="cerca" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
   </div>
   <div class="grupo">
-    <button id="verpagina">Página</button>
+    <button id="verpagina" class="seg">Página</button>
     <button id="explorar">Explorar</button>
-    <button id="verperfil">Perfil</button>
-    <button id="vercomparar">Comparar</button>
-    <button id="vergrafo">Red</button>
-    <button id="verpanel">Panel</button>
-    <button id="glosas" title="Al tocar una palabra o un signo, una ventanita lo explica">Glosas</button>
+    <button id="verperfil" class="seg">Perfil</button>
+    <button id="vercomparar" class="seg">Comparar</button>
+    <button id="vergrafo" class="seg">Red</button>
+    <button id="verpanel" class="seg">Panel</button>
+    <button id="glosas" class="seg" title="Al tocar una palabra o un signo, una ventanita lo explica">Glosas</button>
     <button id="borrador">Borrador</button>
-    <button id="verpdf" title="Elaborar un PDF con las capas que elijas" aria-haspopup="dialog">PDF</button>
+    <button id="verpdf" class="seg" title="Elaborar un PDF con las capas que elijas" aria-haspopup="dialog">PDF</button>
     <button id="leerpoema" title="Leer el poema en voz alta y marcar lo que se siente">Leer</button>
+    <button id="mas" aria-expanded="false" aria-controls="barra">Más</button>
   </div>
   <div id="lengua" role="group" aria-label="Idioma"><button data-l="es" lang="es" title="Español">ES</button><button data-l="en" lang="en" title="English">EN</button></div>
 </header>
@@ -37,12 +38,13 @@
 <div id="ficha" role="dialog" aria-label="Qué es esto" hidden></div>
 <section id="lectura" aria-label="Leer en voz alta" hidden></section>
 <div id="globo" aria-live="polite" hidden></div>
+<div id="franja" role="alert" hidden></div>
 <div id="aviso" role="status"></div>
 <div id="avances" role="dialog" aria-label="Avances" hidden></div>
 <div id="lista" role="dialog" aria-label="Mis poemas" hidden></div><input type="file" id="archivo" accept=".json,application/json" hidden>
 <dialog id="dlg" tabindex="-1" autofocus>
   <form method="dialog" id="fdlg">
-    <div class="cabeza"><h2 id="dNombre">El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button><button value="ok" id="dCerrar" class="cruz" aria-label="Cerrar" title="Cerrar y conservar los cambios"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cabeza"><h2 id="dNombre">El poema</h2><button type="button" id="dAvances" title="Avances guardados de este poema"></button><button type="button" id="dGuardar">Guardar avance</button><button value="ok" id="dCerrar" class="fuerte" title="Cerrar y conservar los cambios">Listo</button></div>
     <div class="modos"><label><input type="radio" name="dModo" value="revisar"> Es mío: lo reviso</label><label><input type="radio" name="dModo" value="leer"> Es de otro autor: lo leo</label></div>
     <div class="datos"><label>Título <input id="dTitulo" autocomplete="off"></label><label>Autor <input id="dAutor" autocomplete="off"></label><label>Idioma del poema <select id="dLengua"><option value="">Lo reconoce solo</option><option value="es">Español</option><option value="en">Inglés</option></select></label></div>
     <div class="borr"><div class="fila"><button type="button" id="dVersos" aria-pressed="true">Verso por verso</button><button type="button" id="dCorrido" aria-pressed="false">Texto corrido</button><span id="dMandos"><button type="button" id="dTodo">Elegir todo</button><button type="button" id="dCortar" hidden>Partir el verso acá</button><button type="button" id="dQuitar" hidden>Quitar lo elegido</button><button type="button" id="dAtras" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg><span>Deshacer</span></button><button type="button" id="dAdelante" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg><span>Rehacer</span></button></span></div>

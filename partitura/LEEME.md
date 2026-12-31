@@ -185,7 +185,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Borrador.** Un toque elige la palabra (o el verso, desde el número o desde la zona blanca del renglón); tocar lo elegido lo abre para escribir ahí mismo (Enter, o tocar afuera, lo deja listo y cierra el recuadro; *Partir el verso acá* o Mayúsculas+Enter lo corta donde está el cursor; Retroceso al comienzo lo une al anterior). Mantener apretada una palabra la levanta: queda su sombra y una barra muestra dónde va a caer. Desde el número, o desde la zona blanca, se levanta el verso entero. **El lugar decide cómo cae lo que se lleva**, sea una palabra, un verso o partes de varios: sobre las palabras de un verso, entra ahí, todo seguido y en su orden (barra vertical); en la juntura de dos versos, queda como verso o versos aparte (barra horizontal). Deslizar de costado elige un tramo, que después se levanta igual. Con el mouse, el número y el tramo elegido se arrastran directamente. Las palabras llevan sus marcas al cambiar de lugar, y el verso que cambia guarda su original como variante. *Texto corrido* muestra el poema como texto común, para pegar o corregir de una vez. La cruz cierra y conserva los cambios; *Descartar los cambios* sale sin tocarlos.
 
-**Mis poemas.** Tocar el título abre la lista: poema nuevo, los guardados y la copia de resguardo. Es el mismo cuaderno de Comparar. La copia es un archivo `.json` con los poemas, sus marcas y sus avances (las grabaciones no van). Al abrirla se suma sin reemplazar nada: lo igual no se repite y lo que cambió entra aparte. Lo que llega de un archivo se revisa y se limpia en `copia.js`. En la página de Claude usa la capacidad `downloads`; donde no está, la copia va al portapapeles.
+**Mis poemas.** Tocar el título abre la lista: poema nuevo, los guardados y la copia de resguardo. Es el mismo cuaderno de Comparar. La copia es un archivo `.json` con los poemas, sus marcas y sus avances. «Copiar todos» lleva también las lecturas y las grabaciones (hasta 40 MB de voz, las más nuevas primero); «Solo este poema» no las lleva, porque suele ser para mandárselo a alguien. Al abrirla se suma sin reemplazar nada: lo igual no se repite y lo que cambió entra aparte. Lo que llega de un archivo se revisa y se limpia en `copia.js`. En la página de Claude usa la capacidad `downloads`; donde no está, la copia va al portapapeles.
 
 **Marcar de corrido.** La ventanita tiene anterior y siguiente (también las flechas del teclado): recorre el poema en el mismo carril y la misma escala sin cerrarse ni moverse; el que se corre es el poema.
 
@@ -304,6 +304,19 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `capas.js`: catálogo de capas y parámetros. Para sumar una capa se empieza acá.
 - `app.js`, `estilo.css`, `index.html`: la mesa de carriles. Sin paso de compilación; hay que servirla (`python3 -m http.server`).
 - El borrador queda solo en el navegador (`localStorage`), sin enviarse a ningún lado.
+
+## Que no se pierda nada
+
+- **Todo se escribe con `escribir`** (`app.js`). Si el navegador no deja (sin lugar, o sin permiso para guardar), aparece un aviso al pie con el botón para sacar una copia, y se va solo cuando vuelve a poder guardar.
+- **Dos pestañas.** `partitura-turno-1` cambia cada vez que una guarda algo; la otra se entera, vuelve a leer y muestra lo nuevo. Antes de tocar los poemas guardados, los avances o las lecturas, se releen. Si las dos cambiaron el poema a la vez, lo de la otra queda aparte en Mis poemas.
+- **Deshacer hasta otro poema** deja en Mis poemas el que estaba en pantalla.
+- **Recordatorio.** A las dos semanas de la última copia, o enseguida si hay dos poemas guardados y ninguna copia. «Ahora no» lo calla otras dos semanas.
+- Se le pide al navegador que no borre lo guardado por su cuenta (`navigator.storage.persist`); puede decir que no.
+- Al volver a abrir, la mesa aparece donde se la dejó (`partitura-lugar-1`).
+
+## Panel y ventanita
+
+Con Glosas encendido, tocar una palabra abre solo la ventanita; el panel se abre con su botón, al entrar en un carril, con Explorar o con «Cambiar el verso». Un poema nuevo empieza por las preguntas de Explorar. En el teléfono quedan a la vista Explorar, Borrador y Leer, y lo demás está en «Más»; acostado, el panel va al costado.
 
 ## Límites conocidos
 
