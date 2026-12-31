@@ -31,7 +31,7 @@ test('marcas del lápiz que juzgan, con cita, verso y relevancia', () => {
   d.strokes.push({ id: 'k2', type: 'figura', ws: [...d.cur[1].ws], look: { h0: [], h1: [{ s: 'a-revisar' }] } });
   d.strokes.push({ id: 'k3', type: 'sello', w: d.cur[0].ws[0], items: [{ s: 'sube' }] }); // no juzga
   const m = DV.marcasCalculadas(d);
-  assert.deepEqual(m.map((x) => [x.id, x.tipo, x.cita, x.v, x.alta]), [['k1', 'funciona', 'Nadie', '3', true], ['k2', 'a-revisar', 'duerme la semilla.', '2', false]]);
+  assert.deepEqual(m.map((x) => [x.id, x.tipo, x.cita, x.v, x.alta]), [['k1', 'funciona', 'Nadie', '3', true], ['k2', 'a-revisar', 'duerme la semilla', '2', false]]);
 });
 
 test('lo que escribe el mentor gana sobre lo calculado, y se puede quitar una nota', () => {
