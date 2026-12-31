@@ -230,3 +230,9 @@ export function pideVerso(m, v, versos = [v]) {
   const t = orden.map((w) => m.t[w] || 0), h = orden.map((w) => { const q = queCubre(m.h || [], todas, w), i = q && todas.indexOf(q.a); return q ? valorEn(q, todas.indexOf(w) - i + 0.5, todas.indexOf(q.b) - i + 1) : null; });
   return { ...(t.some(Boolean) ? { t } : {}), ...(h.some((x) => x != null) ? { h } : {}), p: orden.map((w) => m.p[w] || 0), f: f.length * 2 >= orden.length ? medio(f) : null, r: Math.abs(medio(r)) >= 0.5 ? Math.sign(medio(r)) : 0, s: unida(m, versos, orden.at(-1)), u: orden.slice(0, -1).map((w) => unida(m, versos, w)) };
 }
+
+/** El mismo mapa sobre otra copia del poema: cada palabra y cada verso, en su lugar. ws y vs: identidad de allá → la de acá. */
+export function trasladar(m, ws, vs) {
+  const por = (o, q) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => q.get(k)).map(([k, x]) => [q.get(k), x])), li = (xs) => (xs || []).filter((x) => ws.get(x.a) && ws.get(x.b)).map(({ v, ...x }) => ({ ...x, a: ws.get(x.a), b: ws.get(x.b) }));
+  return { p: por(m.p, ws), t: por(m.t, ws), e: por(m.e, ws), s: por(m.s, vs), u: li(m.u), f: li(m.f), h: li(m.h), r: li(m.r) };
+}

@@ -1,14 +1,15 @@
 // Partitura: el tiempo va de izquierda a derecha (una columna por sílaba) y cada capa es un carril.
 // Métrica, sonido y sintaxis los calcula motor.js; las demás capas las escucha y las marca el poeta.
 import { $t, LENGUA, elegirLengua, traducirPagina } from './idioma.js';
-import { cargarVoces, hayVoces, detectar, pie } from './ingles.js';
-import { verso as versoDe, ecos, rimas, palabras, texto, reescribir, frases, historia } from './motor.js';
+import { cargarVoces, hayVoces, detectar, pie, atona } from './ingles.js';
+import { verso as versoDe, ecos, rimas, palabras, texto, reescribir, frases, historia, acentosDe } from './motor.js';
 import { DONDE, CLASES, QUE_CAMBIA, repeticiones, vinculos, camino, islas, nudos, filtrar, estados, cambios, actividad, cruces, acoples, plena } from './grafo.js';
 import { puntos, tramos, lectura, deAltura, plano, ZONAS } from './perfil.js';
 import { IMPLICITO, CLASES_PRE, NOMBRE_PRE, conSigno, inductores, tresTextos } from './implicito.js';
 import { crearBorrador } from './borrador.js';
 import { crearLectura } from './lectura.js';
-import { deLineas, deTexto, aLineas, comoTexto as textoDe } from './renglones.js';
+import { deLineas, deTexto, aLineas, renglon as filaNueva, comoTexto as textoDe } from './renglones.js';
+import { hayMapa, trasladar } from './mapa.js';
 import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
 import { FAMILIAS, FUNCION, PARES, PAR_PRINCIPALES, funcionesVerso } from './funciones.js';
 import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas, medidaDe } from './unidades.js';
@@ -23,6 +24,7 @@ import { ponerNota, ubicar } from './notas.js';
 import { componer, pintar } from './lamina.js';
 import { crearRemiendo, renglonesDe } from './remendar.js';
 import { vertical, horizontal, analisis } from './informe.js';
+import { vertical as mapaVertical, sistemas } from './hojamapa.js';
 import { GRAMATICA, DE_ENTRADA, valorDe, ofrece, claseProbable, sugiere } from './gramatica.js';
 import { leerLetra, medidor, escribirPdf, enSvg } from './pdf.js';
 import { hilo, orquestacion, sinCruce, OPERACIONES, formas as formasDe, gemelas, esperas, fluidez, HEBRAS, refuerzo, recorrido } from './trama.js';
@@ -3019,14 +3021,18 @@ const ACOSTADAS = ['relaciones', 'estructura', 'foricidad', 'transiciones', 'ten
 let letras = null, inf = null;
 const cargarLetras = async () => { if (!letras) { const l = await import('./letras.js'); letras = Object.fromEntries(['poema', 'texto', 'fuerte'].map((k) => [k, leerLetra(l[k])])); } return letras; };
 async function abrirInforme(p, forma) { inf = { p, forma: forma || ui.hoja?.[p] || (p === 'funsin' ? 'a' : ACOSTADAS.includes(p) ? 'h' : 'v') }; cerrarFicha(); $('iBajar').disabled = true; $('dlgI').showModal(); await verInforme(); }
+/** La hoja de un mapa de lectura, o de dos para compararlos. d: { mapas, preguntas }. Usa la misma ventana que los informes. */
+async function abrirHoja(d) { inf = { p: 'mapa', forma: d.mapas.length > 1 ? 'v' : ui.hoja?.mapa || 'v', mapa: { titulo: doc.titulo || $t('Sin título'), autor: doc.autor || '', versos: doc.lineas.map((l) => (l.corte ? { corte: true } : { id: l.id, sang: l.sang, ws: palabrasDe(l) })), ...d } }; $('iBajar').disabled = true; $('dlgI').showModal(); await verInforme(); }
+/** Un poema con su mapa, dibujado para mostrarlo dentro de la pantalla. */
+const dibujarMapa = async (d, op) => { const m = medidor(await cargarLetras()); return enSvg(mapaVertical({ ...d, suelta: true }, m, op)[0], m, 'ej'); };
 async function verInforme() {
   const yo = inf, L = await cargarLetras(); try { await Promise.all(['30px "Latin Modern Roman"', '20px Outfit', '500 20px Outfit'].map((f) => document.fonts.load(f))); } catch { /* con las letras del aparato */ } if (inf !== yo) return;
-  const m = medidor(L); $('iNombre').textContent = $t`Informe: ${NOMBRES[inf.p]}`; inf.hojas = inf.forma === 'a' ? analisis(datosAnalisis(), m) : (inf.forma === 'h' ? horizontal : vertical)(datosInforme(inf.p), m); $('iForma').querySelector('[data-k=a]').hidden = !(GRAMATICA[inf.p] || inf.p === 'sintaxis'); inf.pdf = null;
+  const m = medidor(L); const nom = inf.mapa ? (inf.mapa.mapas.length > 1 ? $t('Dos mapas') : $t('Mapa de lectura')) : NOMBRES[inf.p]; $('iNombre').textContent = inf.mapa ? nom : $t`Informe: ${nom}`; $('iForma').hidden = inf.mapa?.mapas.length > 1; inf.hojas = inf.mapa ? (inf.forma === 'h' ? sistemas : mapaVertical)(inf.mapa, m) : inf.forma === 'a' ? analisis(datosAnalisis(), m) : (inf.forma === 'h' ? horizontal : vertical)(datosInforme(inf.p), m); $('iForma').querySelector('[data-k=a]').hidden = !(GRAMATICA[inf.p] || inf.p === 'sintaxis'); inf.pdf = null;
   for (const b of $('iForma').children) b.setAttribute('aria-pressed', b.dataset.k === inf.forma); const v = $('iVista'); v.className = inf.forma === 'h' ? 'ancha' : ''; v.innerHTML = inf.hojas.map((h, i) => enSvg(h, m, `i${i}`)).join(''); v.scrollTo(0, 0);
-  const datos = await escribirPdf(inf.hojas, L, { titulo: `${doc.titulo || $t('Sin título')}, ${NOMBRES[inf.p]}`, lengua: doc.lengua || 'es' }); if (inf !== yo) return; const limpio = (t) => t.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase().slice(0, 40);
-  inf.pdf = new File([datos], `${limpio(doc.titulo || '') || 'poema'}-${limpio(NOMBRES[inf.p])}${inf.forma === 'h' ? '-horizontal' : inf.forma === 'a' ? `-${limpio($t('Análisis sintáctico'))}` : ''}.pdf`, { type: 'application/pdf' }); $('iBajar').disabled = false; let env = false; try { env = !!navigator.canShare?.({ files: [inf.pdf] }); } catch { /* no se puede */ } $('iEnviar').hidden = !env;
+  const datos = await escribirPdf(inf.hojas, L, { titulo: `${doc.titulo || $t('Sin título')}, ${nom}`, lengua: doc.lengua || 'es' }); if (inf !== yo) return; const limpio = (t) => t.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase().slice(0, 40);
+  inf.pdf = new File([datos], `${limpio(doc.titulo || '') || 'poema'}-${limpio(nom)}${inf.forma === 'h' ? '-horizontal' : inf.forma === 'a' ? `-${limpio($t('Análisis sintáctico'))}` : ''}.pdf`, { type: 'application/pdf' }); $('iBajar').disabled = false; let env = false; try { env = !!navigator.canShare?.({ files: [inf.pdf] }); } catch { /* no se puede */ } $('iEnviar').hidden = !env;
 }
-$('iForma').onclick = (ev) => { const k = ev.target.closest('[data-k]')?.dataset.k; if (!k || k === inf.forma) return; (ui.hoja ||= {})[inf.p] = k; guardar(); inf = { p: inf.p, forma: k }; $('iBajar').disabled = true; verInforme(); };
+$('iForma').onclick = (ev) => { const k = ev.target.closest('[data-k]')?.dataset.k; if (!k || k === inf.forma) return; (ui.hoja ||= {})[inf.p] = k; guardar(); inf = { ...inf, forma: k }; $('iBajar').disabled = true; verInforme(); };
 $('dlgI').addEventListener('close', () => { inf = null; $('iVista').innerHTML = ''; });
 $('iBajar').onclick = async () => {
   const f = inf?.pdf; if (!f) return; const no = () => avisar($t('Desde acá no se pudo guardar el PDF. Abrí la página en el navegador, con tu cuenta, y probá otra vez.'), true);
@@ -3232,6 +3238,15 @@ function fijarCapa(k, li, w, v) {
 }
 const ponerCapa = (...x) => cambiar(() => fijarCapa(...x));
 const diceCapa = (k, v) => (!POLO[k] ? enEscala(v) : !v ? (k === 'tension' ? $t('sostiene') : $t('neutro')) : `${k === 'tension' ? (v > 0 ? $t('tensa') : $t('relaja')) : v > 0 ? $t('positivo') : $t('negativo')}, ${enEscala(Math.abs(v))}`);
+/** Cambia los cortes del poema conservando sus palabras; lo que un mapa tenía unido al final de un verso pasa al que ahora termina ahí. */
+function rehacer(f) {
+  const rs = f(deLineas(copia(doc.lineas))); if (!rs) return false; const elegido = ui.sel?.l;
+  cambiar(() => {
+    const k = rs.findIndex((r) => r.sigue), { sigue } = rs[k], parte = doc.lineas.some((l) => l.id === sigue) && rs.some((r) => r.id === sigue); doc.lineas = aLineas(rs, doc.lineas, (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) }));
+    const a = parte ? sigue : rs[k].id, b = parte ? versoCon(rs[k].ws[0].id).id : sigue; for (const m of [doc.lec, ...doc.lecs.map((x) => x.m)]) { if (parte) { if (m.s[a]) { delete m.s[a]; m.s[b] = 1; } } else { delete m.s[a]; if (m.s[b]) { delete m.s[b]; m.s[a] = 1; } } }
+    elegir(lineaDe(elegido) ? elegido : vivos()[0].id);
+  }); return true;
+}
 const lector = crearLectura($('lectura'), {
   poema() {
     const e = estado(avances, doc);
@@ -3248,6 +3263,14 @@ const lector = crearLectura($('lectura'), {
   reescribir(i, t) { const l = lineaDe(i); if (!l || !palabras(t).length || t.trim() === texto(palabrasDe(l))) return; cambiar(() => { const b = palabrasDe(l); if (!l.act) { l.va.push([]); l.act = l.va.length - 1; } l.va[l.act] = reescribir(b, t.trim(), l.va.flat()); }); },
   lecturas: () => lecturas[doc.pid] || [], guardarLecturas(x) { recordar(); if (x.length) lecturas[doc.pid] = x; else delete lecturas[doc.pid]; try { localStorage.setItem(LECTURAS, JSON.stringify(lecturas)); } catch { avisar($t('Este navegador no permitió guardar la lectura.')); } },
   acostado: (x) => { if (x != null) { ui.leeFila = x; guardar(); } return !!ui.leeFila; }, conLapiz: (x) => { if (x != null && x !== !!ui.leeLapiz) { ui.leeLapiz = x; guardar(); } return !!ui.leeLapiz; }, mapa: () => doc.lec, mapear: (f) => cambiar(() => f(doc.lec)),
+  // más de un mapa: el que se dibuja está en doc.lec; los otros esperan en doc.lecs
+  mapas: () => ({ nombre: doc.lecn || '', otros: doc.lecs }), enMapas: (f) => cambiar(() => f(doc)), nuevoId: id,
+  /** Mapas de este mismo poema que llegaron en otra copia del cuaderno: se reconocen por el texto. */
+  ajenos: () => { const mio = vivos().flatMap((l) => palabrasDe(l)), t = mio.map((w) => w.t).join(' '); return cuaderno.filter((q) => q.id !== doc.cid).flatMap(({ doc: d }) => { const suyo = d.lineas.filter((l) => !l.corte), ws = suyo.flatMap((l) => l.va[l.act]); if (!d.lec || ws.map((w) => w.t).join(' ') !== t) return []; return [{ nombre: d.lecn || nombreDe(d), m: trasladar(completar(copia(d)).lec, new Map(ws.map((w, i) => [w.id, mio[i].id])), new Map(suyo.map((l) => [l.id, versoCon(mio[ws.indexOf(l.va[l.act].at(-1))].id)?.id]))) }]; }).filter((x) => hayMapa(x.m)); },
+  hoja: abrirHoja, dibujo: dibujarMapa, todos: (x) => { if (x != null) { ui.leeTodos = x; guardar(); } return !!ui.leeTodos; }, leve: (t) => (doc.lengua === 'en' ? atona(t) : !acentosDe(t).length),
+  /** Probar en el poema lo que el mapa pide: cortar el verso después de una palabra, o juntarlo con el próximo. */
+  cortar: (w) => rehacer((rs) => { const i = rs.findIndex((r) => r.ws?.some((x) => x.id === w)), r = rs[i], k = r ? r.ws.findIndex((x) => x.id === w) + 1 : 0; return r && k < r.ws.length ? [...rs.slice(0, i), { ...r, ws: r.ws.slice(0, k) }, { ...filaNueva(r.ws.slice(k), r.sang || 0), sigue: r.id }, ...rs.slice(i + 1)] : null; }),
+  juntar: (v) => rehacer((rs) => { const i = rs.findIndex((r) => r.id === v), q = rs[i + 1]; return i >= 0 && q && !q.corte ? [...rs.slice(0, i), { ...rs[i], ws: [...rs[i].ws, ...q.ws], sigue: q.id }, ...rs.slice(i + 2)] : null; }),
   recordar(x) { ui.lee = x; guardar(); }, avisar, avance: guardarAhora, cuando, hayAtras: () => !!atras.length, deshacer: () => mover(atras, adelante), alSalir: () => $('leerpoema').focus({ preventScroll: true }),
 });
 $('leerpoema').onclick = () => { parar(); ancla = null; cerrarFicha(); lector.abrir({ capa: lector.capa || 'tension', marcas: [] }); };

@@ -27,7 +27,7 @@ const num = (x) => String(+x.toFixed(2)), hex = (x) => x.toString(16).padStart(4
 const uni = (s) => `<FEFF${[...String(s)].flatMap((c) => { const u = c.codePointAt(0); return u > 0xffff ? [0xd800 + ((u - 0x10000) >> 10), 0xdc00 + ((u - 0x10000) & 1023)] : [u]; }).map(hex).join('')}>`;
 async function achicar(b) { if (typeof CompressionStream === 'undefined') return null; return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); }
 
-/** hojas: [{ w, h, ops }]; ops: 'r' rectángulo, 'l' línea por puntos, 'c' círculo, 't' texto, 'q' recorte (x, y, w, h) hasta el próximo 'Q'. */
+/** hojas: [{ w, h, ops }]; ops: 'r' rectángulo, 'l' línea por puntos, 'p' figura llena por puntos, 'c' círculo, 't' texto, 'q' recorte (x, y, w, h) hasta el próximo 'Q'. */
 export async function escribirPdf(hojas, L, { titulo = '', lengua = 'es' } = {}) {
   const enc = new TextEncoder(), partes = [], lugar = []; let largo = 0; const pon = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); largo += b.length; };
   const obj = (i, x) => { lugar[i] = largo; pon(`${i} 0 obj\n${x}\nendobj\n`); }, corriente = async (i, dic, b) => { const z = await achicar(b); lugar[i] = largo; pon(`${i} 0 obj\n<<${dic}/Length ${(z || b).length}${z ? '/Filter/FlateDecode' : ''}>>\nstream\n`); pon(z || b); pon('\nendstream\nendobj\n'); };
@@ -41,7 +41,7 @@ export async function escribirPdf(hojas, L, { titulo = '', lengua = 'es' } = {})
         s += `q ${tinta(o.o)}${color(o.c)} rg BT 1 0 0 1 ${num(x)} ${Y(o.y)} Tm`; for (const r of tramosDe(L, o.f, o.t)) { for (const [g, c] of r.gs) usados[r.f].set(g, c); s += ` /${r.f} ${num(o.q)} Tf <${r.gs.map(([g]) => hex(g)).join('')}> Tj`; } s += ' ET Q\n'; continue;
       }
       s += `q ${tinta(o.o)}`;
-      if (o.k === 'l') { s += `${color(o.c)} RG ${num(o.an || 1)} w 1 J 1 j ${o.raya ? `[${o.raya.join(' ')}] 0 d ` : ''}${o.ps.map(([x, y], i) => `${num(x)} ${Y(y)} ${i ? 'l' : 'm'}`).join(' ')} S`; } else {
+      if (o.k === 'l') { s += `${color(o.c)} RG ${num(o.an || 1)} w 1 J 1 j ${o.raya ? `[${o.raya.join(' ')}] 0 d ` : ''}${o.ps.map(([x, y], i) => `${num(x)} ${Y(y)} ${i ? 'l' : 'm'}`).join(' ')} S`; } else if (o.k === 'p') s += `${color(o.c)} rg ${o.ps.map(([x, y], i) => `${num(x)} ${Y(y)} ${i ? 'l' : 'm'}`).join(' ')} h f`; else {
         const q = o.k === 'c' ? o.r : Math.min(o.rx || 0, o.w / 2, o.h / 2), x = o.k === 'c' ? o.x - o.r : o.x, y = o.k === 'c' ? o.y - o.r : o.y, w = o.k === 'c' ? o.r * 2 : o.w, a = o.k === 'c' ? o.r * 2 : o.h, k = q * 0.4477, P = (px, py) => `${num(px)} ${Y(py)}`;
         s += `${o.linea ? `${color(o.linea)} RG ${num(o.an || 1)} w ${o.raya ? `[${o.raya.join(' ')}] 0 d ` : ''}` : ''}${o.c ? `${color(o.c)} rg ` : ''}`;
         s += q ? `${P(x + q, y)} m ${P(x + w - q, y)} l ${P(x + w - k, y)} ${P(x + w, y + k)} ${P(x + w, y + q)} c ${P(x + w, y + a - q)} l ${P(x + w, y + a - k)} ${P(x + w - k, y + a)} ${P(x + w - q, y + a)} c ${P(x + q, y + a)} l ${P(x + k, y + a)} ${P(x, y + a - k)} ${P(x, y + a - q)} c ${P(x, y + q)} l ${P(x, y + k)} ${P(x + k, y)} ${P(x + q, y)} c h` : `${num(x)} ${Y(y + a)} ${num(w)} ${num(a)} re`; s += o.c && o.linea ? ' B' : o.linea ? ' S' : ' f';
@@ -75,6 +75,7 @@ export function enSvg({ w, h, ops }, medir, id = 'h') {
     const p = `${o.o != null && o.o < 1 ? ` opacity="${num(o.o)}"` : ''}${o.raya ? ` stroke-dasharray="${o.raya.join(' ')}"` : ''}`;
     if (o.k === 'q') { n++; s += `<clipPath id="${id}-${n}"><rect x="${num(o.x)}" y="${num(o.y)}" width="${num(o.w)}" height="${num(o.h)}"/></clipPath><g clip-path="url(#${id}-${n})">`; } else if (o.k === 'Q') s += '</g>';
     else if (o.k === 't') { const an = medir(o.t, o.f, o.q), x = o.al === 'center' ? o.x - an / 2 : o.al === 'right' ? o.x - an : o.x; s += `<text x="${num(x)}" y="${num(o.y)}" fill="${o.c}"${p} style="font:${o.f === 'fuerte' ? 500 : 400} ${num(o.q)}px ${LETRA[o.f].replace(/"/g, "'")};font-kerning:none">${String(o.t).replace(/[&<>"]/g, (c) => ESC[c])}</text>`; } else if (o.k === 'l') s += `<path d="${o.ps.map(([x, y], i) => `${i ? 'L' : 'M'}${num(x)} ${num(y)}`).join('')}" fill="none" stroke="${o.c}" stroke-width="${num(o.an || 1)}" stroke-linejoin="round" stroke-linecap="round"${p}/>`;
+    else if (o.k === 'p') s += `<path d="${o.ps.map(([x, y], i) => `${i ? 'L' : 'M'}${num(x)} ${num(y)}`).join('')}Z" fill="${o.c}"${p}/>`;
     else if (o.k === 'c') s += `<circle cx="${num(o.x)}" cy="${num(o.y)}" r="${num(o.r)}" fill="${o.c || 'none'}"${o.linea ? ` stroke="${o.linea}" stroke-width="${num(o.an || 1)}"` : ''}${p}/>`; else s += `<rect x="${num(o.x)}" y="${num(o.y)}" width="${num(o.w)}" height="${num(o.h)}" rx="${num(o.rx || 0)}" fill="${o.c || 'none'}"${o.linea ? ` stroke="${o.linea}" stroke-width="${num(o.an || 1)}"` : ''}${p}/>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(w)} ${num(h)}" width="${num(w)}" height="${num(h)}">${s}</svg>`;

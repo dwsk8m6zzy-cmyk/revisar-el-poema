@@ -3,6 +3,11 @@
 
 export const HZ = 50; // puntos de la envolvente por segundo
 const med = (a, p) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))] : 0; };
+/** ¿Van juntas la línea que se dibujó y la que hizo la voz? De −1 (al revés) a 1 (igual); null si no hay con qué comparar. */
+export function parecido(pide, oye) {
+  const q = pide.map((x, i) => [x, oye[i]]).filter(([x, y]) => x != null && y != null); if (q.length < 3) return null; const mx = q.reduce((s, z) => s + z[0], 0) / q.length, my = q.reduce((s, z) => s + z[1], 0) / q.length;
+  let a = 0, b = 0, c = 0; for (const [x, y] of q) { a += (x - mx) * (y - my); b += (x - mx) ** 2; c += (y - my) ** 2; } return b / q.length < 0.08 || c / q.length < 0.04 ? null : a / Math.sqrt(b * c);
+}
 const prom = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
 /** Muestras de audio → volumen medio cada 20 milésimas. */
@@ -73,6 +78,7 @@ export function medir(env, lugares, versos) {
  * Dónde se separan la voz, el texto y lo que se buscaba. Una por verso como mucho: la más elocuente.
  * versos: { cierre, corte, signos: [cierre de cada palabra], pide: -1|0|1 (marcas), busca: 0..10 | null }.
  * Con m, lo que pide el mapa de lectura (mapa.js, pideVerso): { p: pausa por palabra, f: volumen 1..3 | null, r: -1 lento | 1 de corrido, s: sigue }.
+ * También t, la cadencia por palabra, y h, el tono por palabra (1 grave a 3 agudo). La medida trae lo suyo en cad y tono (tono.js, medirTono).
  * Devuelve [{ i, clase, j?, d? }]; la pantalla lo dice como pregunta.
  */
 export function contrastes(m, versos) {
@@ -84,6 +90,8 @@ export function contrastes(m, versos) {
       const j = z.p.findIndex((n, k) => n && k < u && !x.dentro.some((d) => Math.abs(d.j - k) <= 1)); if (j >= 0) q.push([4.6, { clase: 'faltapausa', j }]); else if (z.p[u] === 2 && x.pausa != null && x.pausa < 0.3) q.push([4.2, { clase: 'faltapausa', j: u }]);
       const c = x.dentro.filter((d) => z.u?.[d.j] && d.d >= 0.2).sort((a, b) => b.d - a.d)[0]; if (c) q.push([4.7, { clase: 'separa', j: c.j, d: c.d }]);
       if (z.s && x.pausa > 0.45) q.push([4.5, { clase: 'nosigue', d: x.pausa }]);
+      const d = (z.t || []).findIndex((t, k) => t && x.cad?.[k] && x.cad[k] !== t); if (d >= 0) q.push([z.t[d] === 'queda' || x.cad[d] === 'queda' ? 4.55 : 4.65, { clase: 'cadencia', j: d, pide: z.t[d], oye: x.cad[d] }]);
+      if (z.h && x.tono) { const h = z.h.filter((y) => y != null), o = x.tono.filter((y) => y != null), m = (a) => a.reduce((s, y) => s + y, 0) / a.length, c = parecido(z.h, x.tono); if (c != null && c < -0.35) q.push([4.6, { clase: 'tonoreves' }]); else if (o.length >= 2 && h.length && c == null) { if (m(h) >= 2.5 && m(o) < 1.75) q.push([4.4, { clase: 'tonoalto' }]); if (m(h) <= 1.5 && m(o) > 2.25) q.push([4.4, { clase: 'tonobajo' }]); } }
       if (z.f >= 2.5 && lugar(i) <= 0.34) q.push([4.8, { clase: 'mapaalto' }]); if (z.f != null && z.f <= 1.5 && lugar(i) >= 0.67) q.push([4.8, { clase: 'mapabajo' }]);
       if (N >= 3 && z.r < 0 && x.ritmo > paso * 1.12) q.push([4.4, { clase: 'mapalento' }]); if (N >= 3 && z.r > 0 && x.ritmo && x.ritmo < paso * 0.9) q.push([4.4, { clase: 'maparapido' }]);
     }
