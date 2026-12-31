@@ -146,12 +146,24 @@ const CFG = {
   key: 'sb_publishable_hjl48EeYR-aJPfqhwVZlvQ_b-n6j54-',
   base: '/convivio',
   revisar: location.hostname === 'laboratoriodelpoeta.com' ? '/revisar/' : 'https://laboratoriodelpoeta.com/revisar/',
+  partitura: location.hostname === 'laboratoriodelpoeta.com' ? '/partitura/' : 'https://laboratoriodelpoeta.com/partitura/',
   condiciones: '2027-01',
 };
 // La carpeta donde vive la aplicación: /convivio en el sitio; /revisar-el-poema/convivio en GitHub.
 const BASE = (location.pathname.match(/^(.*?\/convivio)(?:\/|$)/) || [, CFG.base])[1];
 const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('conv-demo') === '1';
 if (DEMO) sessionStorage.setItem('conv-demo', '1');
+
+// Un poema que llega de Partitura o de Revisar: #nuevo=…&titulo=…&autor=…&modo=leer. Espera en esta ventana hasta que se elige el grupo.
+if (/^#nuevo=/.test(location.hash)) {
+  try {
+    const q = new URLSearchParams(location.hash.slice(1).replace(/\+/g, '%2B')), x = (k, n) => String(q.get(k) || '').slice(0, n);
+    if (x('nuevo', 20000).trim()) sessionStorage.setItem('conv-traido', JSON.stringify({ texto: x('nuevo', 20000), titulo: x('titulo', 120).trim(), autor: x('autor', 120).trim(), leer: q.get('modo') === 'leer' }));
+  } catch (e) { /* sin lugar: se sigue sin el poema */ }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+const traido = () => { try { return JSON.parse(sessionStorage.getItem('conv-traido')); } catch (e) { return null; } };
+const soltarTraido = () => sessionStorage.removeItem('conv-traido');
 
 /* ---------- utilidades ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -673,15 +685,20 @@ async function entrarConInvitacion(codigo) {
 /* ---------- inicio ---------- */
 async function pantallaInicio() {
   S.grupos = await api.grupos();
+  const T = traido();
+  if (T && S.grupos.length === 1) return ir('subir/' + S.grupos[0].id, true);
   if (S.grupos.length === 1 && !S.perfil.es_admin && !sessionStorage.getItem('conv-inicio')) { sessionStorage.setItem('conv-inicio', '1'); return ir('g/' + S.grupos[0].id, true); }
   app.innerHTML = marco(`
     <h1>Hola, ${esc(nombreCorto(S.perfil.nombre))}</h1>
+    ${T && S.grupos.length ? `<div class="panel" id="traido"><b>Traés «${esc(T.titulo || 'un poema')}»</b><p class="small">¿A qué grupo lo querés subir? Todavía no lo ve nadie.</p><div class="list">${S.grupos.map((g) => `<a class="btn" ${enlace('subir/' + g.id)}>${esc(g.nombre)}</a>`).join(' ')}</div><button class="link" id="noTraer">No subirlo</button></div>` : ''}
     ${S.grupos.length ? `<h2>Tus grupos</h2><div class="list">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}</a>`).join('')}</div>`
       : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo.</p></div>`}
     ${S.perfil.es_admin ? `<h2>Crear un grupo</h2><form id="fGrupo" class="card"><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200"><p><button class="pri" style="margin-top:12px">Crear el grupo</button></p></form>` : ''}
     <p class="nota-gris" style="margin-top:24px"><a ${enlace('como')}>Cómo funciona El Convivio</a></p>
+    <p class="nota-gris">También en el Laboratorio: <a href="${CFG.partitura}">Partitura</a> · <a href="${CFG.revisar}">Revisar el poema</a></p>
   `);
   ligarMarco();
+  const nt = $('#noTraer'); if (nt) nt.onclick = () => { soltarTraido(); $('#traido').remove(); };
   const f = $('#fGrupo');
   if (f) f.onsubmit = async (e) => { e.preventDefault(); try { const g = await api.crearGrupo($('#gn').value.trim(), $('#gd').value.trim()); ir('g/' + g); } catch (er) { error(er); } };
 }
@@ -798,16 +815,18 @@ async function pantallaSubir(gid) {
       <label for="sf">De dónde lo tomaste (opcional)</label><input id="sf" maxlength="200" placeholder="El espejo de agua, 1916">
       <p class="tiny muted sug">Sugerencia: si podés, elegí poemas de dominio público o fragmentos. El poema queda dentro del grupo, para leerlo y trabajarlo juntos.</p></div>
     <label class="check"><input type="checkbox" id="sr"> <span>Reservado: no se usa para nada fuera del grupo (ni anónimo).</span></label>
-    <div class="row"><button class="pri">Publicar</button><a ${enlace('g/' + gid)}>Cancelar</a></div></form>`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
+    <div class="row"><button class="pri">Publicar</button><a id="noSubir" ${enlace('g/' + gid)}>Cancelar</a></div></form>`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
   ligarFormPauta();
   $('#sext').onchange = () => { $('#extCampos').hidden = !$('#sext').checked; if ($('#sext').checked) $('#sa').focus(); };
+  const T = traido();
+  if (T) { $('#st').value = T.titulo; $('#sx').value = T.texto; if (T.leer) { $('#sext').checked = true; $('#extCampos').hidden = false; $('#sa').value = T.autor; } $('#noSubir').onclick = soltarTraido; toast('El poema ya está acá. Nadie lo ve hasta que toques Publicar.'); }
   $('#fSubir').onsubmit = async (e) => {
     e.preventDefault(); const b = e.submitter;
     const extra = {}; const pa = leerFormPauta(); if (pa) extra.pauta = pa;
     if ($('#sext').checked) { const a = $('#sa').value.trim(), f = $('#sf').value.trim(); if (!a) { toast('Escribí el autor del poema.'); $('#sa').focus(); return; } extra.autor_externo = a; if (f) extra.fuente = f; }
     if (b) b.disabled = true;
-    try { const id = await api.subirPoema(gid, $('#st').value.trim(), $('#sx').value.replace(/\s+$/, ''), $('#sr').checked, extra); toast('Poema publicado.'); ir('h/' + id); }
+    try { const id = await api.subirPoema(gid, $('#st').value.trim(), $('#sx').value.replace(/\s+$/, ''), $('#sr').checked, extra); soltarTraido(); toast('Poema publicado.'); ir('h/' + id); }
     catch (er) { error(er); if (b) b.disabled = false; }
   };
 }
@@ -874,7 +893,7 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        <button id="abrirRevisar">Abrir en Revisar el poema</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
+        <button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
       <div class="poem" id="poema">${poema}</div>
       ${V.huella ? `<div class="huella"><b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)}</div>` : ''}
       ${htmlPide(P, V, esAutor, top)}
@@ -981,7 +1000,7 @@ function htmlComposer() {
 }
 function htmlVuelta(esAutor, ultima) {
   const v = S.h.vuelta, cambio = v.version && v.version.trim() !== ultima.texto.trim();
-  return `<div class="panel" id="vuelta"><b>Volvió de Revisar el poema</b>
+  return `<div class="panel" id="vuelta"><b>Volvió con cambios o notas</b>
     ${cambio ? `<p class="small">Trae una versión con cambios:</p><pre class="vt">${esc(v.version)}</pre>
       ${esAutor ? `<label for="vHuella">Huella: ¿qué cambiaste y por qué?</label><input id="vHuella" maxlength="240" placeholder="Una línea"><p><button class="pri" id="vPub" style="margin-top:8px">Publicar como versión ${ultima.numero + 1}</button></p>` : '<p class="small muted">Solo el autor publica versiones nuevas.</p>'}` : '<p class="small">El texto no cambió.</p>'}
     ${v.marcas.length ? `<p class="small">${v.marcas.length} ${v.marcas.length === 1 ? 'marca' : 'marcas'} sobre la versión ${v.desde}.</p><button id="vMarcas">Agregarlas como comentarios</button>` : ''}
@@ -1062,6 +1081,12 @@ function ligarHoja() {
     const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autor_externo || H.poema.autorPerfil?.nombre || '');
     if (api.demo) { toast('En el modo de prueba no se abre Revisar el poema; se simula la vuelta.'); setTimeout(() => { H.vuelta = { version: V.texto.replace('cuando los cuerpos gritan?', 'cuando sale de los cuerpos?'), marcas: [{ verso: 1, palabra: versos(V.texto)[0]?.ws[0] || '', tipo: 'resaltar amarillo', nota: 'Imagen de luz' }, { verso: 2, palabra: '', tipo: 'nota', nota: 'El verso más visual' }], desde: V.numero }; repintar(); $('#vuelta').scrollIntoView({ block: 'center' }); }, 700); return; }
     location.href = url;
+  };
+  $('#abrirPartitura').onclick = () => {
+    if (api.demo) return toast('En el modo de prueba no se abre Partitura.');
+    sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
+    const c = encodeURIComponent, autor = H.poema.autor_externo || H.poema.autorPerfil?.nombre || '';
+    location.href = CFG.partitura + '#poema=' + c(V.texto) + '&volver=' + c(CFG.base + '/h/' + H.id) + '&titulo=' + c(H.poema.titulo) + '&autor=' + c(autor) + (H.poema.autor === S.yo.id ? '' : '&modo=leer');
   };
   const nv = $('#nuevaVersion'); if (nv) nv.onclick = () => { H.editando = true; repintar(); $('#editor').scrollIntoView({ block: 'center' }); };
   const nc = $('#nvCancel'); if (nc) nc.onclick = () => { H.editando = false; repintar(); };
