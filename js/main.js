@@ -543,6 +543,12 @@ async function verPDF() {
 const ENVIO = '/api/devoluciones/enviar';
 const envioDisponible = () => location.hostname === 'laboratoriodelpoeta.com' || localStorage.getItem('rp-envio-prueba') === '1';
 
+/** «Devolucion - Titulo del poema.pdf»: sin acentos ni signos, para que llegue legible en cualquier correo. */
+function nombreAdjunto(titulo) {
+  const base = String(titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return (base ? 'Devolucion - ' + base : 'Devolucion') + '.pdf';
+}
+
 async function enviarAlAlumno(cerrar) {
   const doc = rootDoc();
   if (!doc?.entregaSitio) return;
@@ -553,7 +559,8 @@ async function enviarAlAlumno(cerrar) {
   const datos = new FormData();
   datos.append('entrega', doc.entregaSitio);
   datos.append('titulo', doc.title || '');
-  datos.append('archivo', x.file, x.name);
+  // el nombre del adjunto, solo con letras simples: los acentos y «» llegaban como %C3%B3 al correo
+  datos.append('archivo', x.file, nombreAdjunto(doc.title));
   toast(t('dv_enviando'));
   try {
     const r = await fetch(ENVIO, { method: 'POST', body: datos, credentials: 'same-origin' });
