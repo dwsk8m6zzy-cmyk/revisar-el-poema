@@ -1,0 +1,27 @@
+# Pendientes de Lisandro (al 31 de diciembre de 2026)
+
+Una lista para retomar sin buscar en los chats. Se tacha lo hecho; no se borra.
+
+## Para Grok (sitio), de a un mensaje por vez, esperando «publicado» entre uno y otro
+
+1. **Desafío y Primera lectura** (del chat «Revisión de un poema»): el mensaje de cinco puntos (etiqueta que no se guarda, «Cerrar ahora» que no cierra /encuentro, falta el correo, «Revisar» abre dos pestañas, enlace al formulario en el Campus). Después, la prueba corta para Willy.
+2. **Partitura** (del chat «Partitura»): el último «Mensaje para Grok» de ese chat; reemplaza a los anteriores. Ese chat seguía trabajando: tomar el que quede al final.
+3. **www** (de este chat):
+
+   > Agregá www.laboratoriodelpoeta.com como dominio del proyecto en Vercel, con redirección a laboratoriodelpoeta.com, para que tenga su propio certificado. Hoy el navegador muestra un error de conexión segura al entrar con www. No cambies nada más del sitio.
+
+## Para Willy (quinto correo del desafío)
+
+- Enlace principal: el Campus.
+- Enlace secundario: El Convivio, con el **enlace fijo** del grupo del desafío (en el Convivio: el grupo, «Quiénes somos», «Enlaces fijos», «Copiar»).
+- Texto: «Al entrar, te llega un código por correo: escribilo en la pantalla.» Sin decir cuántos dígitos.
+
+## Del Convivio (Lisandro)
+
+- Cuando termine la inscripción del desafío, **cerrar la cerradura** del enlace fijo (botón «Cerrar»). Quien ya entró sigue entrando.
+- Si el Convivio no carga: Supabase pausa el proyecto tras una semana sin uso. Entrar a Supabase y tocar «Resume».
+- Maqueta: mostrarla la primera semana de enero de 2027.
+
+## Nada pendiente en código
+
+El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
