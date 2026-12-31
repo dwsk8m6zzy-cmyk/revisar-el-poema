@@ -559,6 +559,8 @@ async function enviarAlAlumno(cerrar) {
     const r = await fetch(ENVIO, { method: 'POST', body: datos, credentials: 'same-origin' });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 || r.status === 403) return toast(t('dv_envioSesion'));
+    // 404: la entrega no tiene correo (anterior al campo de correo) o ya no está
+    if (r.status === 404) return toast(t('dv_sinCorreo'));
     if (!r.ok || !j.ok) return toast(t('dv_envioMal'));
     toast(t('dv_enviada', { x: j.para || quien }));
     cerrar?.();
