@@ -180,11 +180,11 @@ export function fluidez(c) {
 
 // ---------- refuerzo y contraste ----------
 
-/** Tres variables que aprietan (+) o aflojan (−): breve y largo, tensa y relaja, cortado y continuo. */
+/** Tres variables que aprietan (+) o aflojan (−): breve y largo, tensa y distiende, cortado y continuo. */
 export function refuerzo(c) {
   return c.versos.map((f) => {
     const dentro = f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length;
-    const v = [['extension', { breve: 1, largo: -1 }[f.ext], f.ext], ['tension', { sube: 1, baja: -1 }[f.ten], { sube: 'tensa', baja: 'relaja' }[f.ten]], ['pausas', dentro ? 1 : -1, dentro ? 'cortado' : 'continuo']].filter((q) => q[1]);
+    const v = [['extension', { breve: 1, largo: -1 }[f.ext], f.ext], ['tension', { sube: 1, baja: -1 }[f.ten], { sube: 'tensa', baja: 'distiende' }[f.ten]], ['pausas', dentro ? 1 : -1, dentro ? 'cortado' : 'continuo']].filter((q) => q[1]);
     const t = f.ten === 'sube' || f.ten === 'baja' ? v.find((q) => q[0] === 'tension')[1] : null;
     return { vars: v.map(([p, s, n]) => ({ p, s, n })), refuerzan: t ? v.filter((q) => q[0] !== 'tension' && q[1] === t).map((q) => q[2]) : [], contrastan: t ? v.filter((q) => q[0] !== 'tension' && q[1] !== t).map((q) => q[2]) : [], ten: t };
   });

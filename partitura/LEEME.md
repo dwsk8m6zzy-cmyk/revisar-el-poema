@@ -26,6 +26,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
 | Pregunta y respuesta | flecha entre dos partes distintas: una propone y otra le contesta; cómo responde |
 | Discrepancia y resolución | flecha de lo que no encaja a lo que lo acomoda; cómo se resuelve |
+| Ocultamiento y revelación | flecha de lo que se guarda a lo que lo muestra; cómo se revela |
 | Vacío y saturación | flecha del antes al después: algo se llena, se satura, se vacía o se invierte |
 | Anticipo y retoma (foricidad) | por palabra: → anticipa (catáfora) o ← retoma (anáfora gramatical), con destino o abierta; o fuera del texto (exófora). La que anticipa se cumple, se desvía o queda abierta |
 | Relevancia | por palabra, con grado. Es independiente de la intensidad |
@@ -47,7 +48,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Recursos | por palabra: metáfora, comparación, metonimia, personificación, sinestesia, antítesis, hipérbole, elipsis |
 | Rima | automática: finales que se responden, consonante o asonante |
 | Cadencia | automática, según la puntuación: la voz sube, baja o queda en el aire; final agudo, llano o esdrújulo |
-| Tensión y relajación | por verso: tensa, sostiene, relaja; la línea suma |
+| Tensión y distensión | por verso: tensa, sostiene, distiende; la línea suma; el panel dice qué pares siguen abiertos |
 | Extensión | automática: ancho del verso en la página. Es el margen derecho, girado |
 | Tamaño (escala) | por palabra: grande (macro) o mínima (micro) |
 | Afuera o adentro (ámbito) | por palabra: afuera o adentro |
