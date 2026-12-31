@@ -118,38 +118,48 @@ export function crearLectura(caja, A) {
   function linea(q, k, ids, de) {
     return serie(q, ids, de).map((t) => {
       const { R } = t, em = R.em, ps = recorre({ ...t, a: t.a + 0.06 * em, b: t.b - 0.06 * em }, q.c ? 0.2 * em : Infinity), xy = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-      if (k === 'h') return `<path class="alt" style="stroke-width:${0.075 * em}" d="M${ps.map(([x, v]) => xy(x, altura(R, k, v))).join('L')}"/><path class="alt" style="stroke-width:${0.22 * em}" d="${t.nudos.map(([x, v]) => `M${xy(Math.max(t.a + 0.1 * em, Math.min(t.b - 0.1 * em, x)), altura(R, k, v))}h0`).join('')}"/>`;
+      if (k === 'h') return `<path class="alt" style="stroke-width:${0.075 * em}" d="M${ps.map(([x, v]) => xy(x, altura(R, k, v))).join('L')}"/><path class="alt" style="stroke-width:${0.22 * em}" d="${t.nudos.filter(([x, v], i, a) => !i || i === a.length - 1 || ((v - a[i - 1][1]) * (a[i + 1][1] - v) <= 0 && x - a[i - 1][0] > 0.4 * em)).map(([x, v]) => `M${xy(Math.max(t.a + 0.1 * em, Math.min(t.b - 0.1 * em, x)), altura(R, k, v))}h0`).join('')}"/>`;
       return `<path class="ll vol" style="stroke-width:${0.03 * em}" d="M${ps.map(([x, v]) => xy(x, altura(R, k, v) - (grosor(v) * em) / 2)).join('L')}L${ps.reverse().map(([x, v]) => xy(x, altura(R, k, v) + (grosor(v) * em) / 2)).join('L')}Z"/>`;
     }).join('');
   }
-  /** El medio del espacio que sigue a una palabra; al final del verso, cerca de ella. */
-  const hueco = (R, z) => { const n = R.ws[R.ws.indexOf(z) + 1]; return z.fin || !n ? 0.32 * R.em : (n.x0 - z.x1) / 2; };
+  /** El medio del espacio que sigue a una palabra, o a su flecha si la tiene; al final del verso, cerca de ella. */
+  const hueco = (R, z, ya = 0) => { const n = R.ws[R.ws.indexOf(z) + 1]; return z.fin || !n ? ya + 0.32 * R.em : (n.x0 - z.x1 + ya) / 2; };
   /** El mapa dibujado sobre el poema. m: el mapa; p: el poema. */
   function trazos(m, p, Rs, todo = true) { // el énfasis ya puesto lo lleva la palabra, para que se corra con ella
     const de = new Map(Rs.flatMap((R) => R.ws.map((z) => [z.w, { R, z }]))), out = [], T = (R, x, y, d, c = '') => out.push(`<path class="${c}" transform="translate(${x} ${y}) scale(${R.em})" d="${d}"/>`);
     const conU = new Set(); const ids = enOrden(p.versos), tramo = (q, f) => { const i = ids.indexOf(q.a), j = ids.indexOf(q.b); if (i < 0 || j < i) return; const zs = ids.slice(i, j + 1).map((w) => de.get(w)).filter(Boolean), rs = [...new Set(zs.map((z) => z.R))], ancho = rs.map((R) => { const h = zs.filter((z) => z.R === R).map((z) => z.z); return [Math.min(...h.map((z) => z.x0)), Math.max(...h.map((z) => z.x1))]; }), tot = ancho.reduce((s, [a, b]) => s + b - a, 0); let ac = 0; rs.forEach((R, n) => { const [a, b] = ancho[n]; f(R, a, b, ac / tot, (ac += b - a) / tot); }); };
+    for (const R of Rs) R.enf = R.ws.some((z) => m.e[z.w]);
     const pegados = Object.keys(m.s).map((v) => { const vs = p.versos.filter((x) => x.ws?.length), k = vs.findIndex((x) => x.id === v), w = vs[k]?.ws.at(-1)?.id; return { a: w, b: ids[ids.indexOf(w) + 1] }; }).filter((q) => q.a && q.b);
     for (const q of [...(m.u || []), ...pegados]) tramo(q, (R, a, b, i, j) => { // la curva sale del medio de la primera y llega al medio de la última; si cambia de renglón, queda abierta
       conU.add(R); const em = R.em, mz = (w) => { const z = de.get(w).z; return (z.x0 + z.x1) / 2; }, x0 = i < 1e-6 ? mz(q.a) : a - 0.45 * em, x1 = j > 1 - 1e-6 ? mz(q.b) : b + 0.6 * em, an = (x1 - x0) / em, h = Math.min(0.5, 0.28 + 0.03 * an), c = Math.min(0.3 * an, 1.2), y = -0.1;
-      T(R, x0, R.b1, `M0 ${i < 1e-6 ? y : y + 0.75 * h}C${i < 1e-6 ? c * 0.6 : c} ${y + h} ${an - (j > 1 - 1e-6 ? c * 0.6 : c)} ${y + h} ${an} ${j > 1 - 1e-6 ? y : y + 0.75 * h}`, 'uni');
+      T(R, x0, R.b1 + R.em * (R.fila ? 0 : R.enf ? 0.3 : 0.14), `M0 ${i < 1e-6 ? y : y + 0.75 * h}C${i < 1e-6 ? c * 0.6 : c} ${y + h} ${an - (j > 1 - 1e-6 ? c * 0.6 : c)} ${y + h} ${an} ${j > 1 - 1e-6 ? y : y + 0.75 * h}`, 'uni');
     });
     for (const k of ['h', 'f']) for (const q of m[k] || []) out.push(linea(q, k, ids, de));
     for (const q of m.r) { let dicho = false; tramo(q, (R, a, b, i, j) => { // la palabra va escrita al lado del signo, donde entre
-      const t = VEL[q.k], an = t.length * 6.6 + 10, va = !dicho && b - a > an + R.em * 1.3, x = va ? a + an : a, y = R.b1 + R.em * (R.fila ? 0.62 : conU.has(R) ? 0.66 : 0.24); // donde hay una unión, un poco más abajo
+      const t = VEL[q.k], an = t.length * 6.6 + 10, va = !dicho && b - a > an + R.em * 1.3, x = va ? a + an : a, y = R.b1 + R.em * (R.fila ? 0.62 : (R.enf ? 0.42 : 0.3) + (conU.has(R) ? 0.5 : 0)); // debajo del subrayado y de la unión, si los hay
       if (va) { dicho = true; out.push(`<text class="dice" x="${a + 2}" y="${y + 4}">${t}</text>`); }
       T(R, x, y, rapidez(q.k, 0.1, (b - x) / R.em - 0.1, 0, i, Math.abs(j - 1) < 1e-6 ? 1 : j), 'vel');
     }); }
     if (todo) for (const w in m.e) { const q = de.get(w); if (q) T(q.R, q.z.x0, q.R.b1 - q.R.em * 0.02, `M.1 0H${(q.z.x1 - q.z.x0) / q.R.em - 0.1}`, 'enf'); }
-    for (const w in m.t) { const q = de.get(w); if (q) T(q.R, q.z.x1 + q.R.em * 0.14, (q.R.b0 + q.R.b1) / 2, curva[m.t[w]], 'ton'); }
-    for (const w in m.p) { const q = de.get(w); if (q) T(q.R, q.z.x1 + (q.R.fila && !m.t[w] ? hueco(q.R, q.z) - (m.p[w] === 2 ? 0.11 * q.R.em : 0) : q.R.em * (0.2 + (m.t[w] ? 1.22 : 0))), (q.R.b0 + q.R.b1) / 2, m.p[w] === 2 ? 'M0 -.62V.62M.22 -.62V.62' : 'M0 -.62V.62', 'pau'); }
+    for (const w in m.t) { const q = de.get(w); if (q) T(q.R, q.z.x1 + q.R.em * 0.2, (q.R.b0 + q.R.b1) / 2, curva[m.t[w]], 'ton'); }
+    for (const w in m.p) { const q = de.get(w); if (q) T(q.R, q.z.x1 + hueco(q.R, q.z, m.t[w] ? 1.3 * q.R.em : 0) - (m.p[w] === 2 ? 0.11 * q.R.em : 0), (q.R.b0 + q.R.b1) / 2, m.p[w] === 2 ? 'M0 -.62V.62M.22 -.62V.62' : 'M0 -.62V.62', 'pau'); }
     return out.join('');
   }
   function verMapa(m = mapa()) {
     const h = $('.hojal'), g = h && $('.signos'); if (!g) return; const p = A.poema(), orden = enOrden(p.versos), acostada = h.classList.contains('fila'); // acostado, el hueco ya está: una pausa no corre las palabras
-    for (const e of caja.querySelectorAll('.hojal .lp')) { const w = e.dataset.w, v = queCubre(m.r, orden, w); e.classList.toggle('lenta', v?.k === 'lenta'); e.classList.toggle('rapida', v?.k === 'rapida'); e.classList.toggle('enf', !!m.e[w]); e.style.marginRight = `${acostada ? (m.t[w] && e.nextElementSibling ? 1.3 : 0.14) : (m.p[w] ? (m.p[w] === 2 ? 0.5 : 0.3) : 0) + (m.t[w] ? 1.25 : 0) - 0.02}em`; }
-    h.classList.toggle('conh', !h.classList.contains('fila') && (m.h.length > 0 || (vista === 'mapa' && sello?.k === 'h'))); g.setAttribute('width', h.scrollWidth); g.setAttribute('height', h.offsetHeight); const Rs = renglones(p); g.innerHTML = pauta(Rs) + trazos(m, p, Rs, false);
+    for (const e of caja.querySelectorAll('.hojal .lp')) { const w = e.dataset.w, v = queCubre(m.r, orden, w); e.classList.toggle('lenta', v?.k === 'lenta'); e.classList.toggle('rapida', v?.k === 'rapida'); e.classList.toggle('enf', !!m.e[w]); e.style.marginRight = `${acostada ? (m.t[w] && e.nextElementSibling ? 1.36 : 0.14) : (m.p[w] ? (m.p[w] === 2 ? 0.5 : 0.3) : 0) + (m.t[w] ? 1.32 : 0) - 0.02}em`; }
+    h.classList.toggle('conh', !acostada && (m.h.length > 0 || (vista === 'mapa' && sello?.k === 'h'))); if (!acostada) espaciar(h, m, p); g.setAttribute('width', h.scrollWidth); g.setAttribute('height', h.offsetHeight); const Rs = renglones(p); g.innerHTML = pauta(Rs) + trazos(m, p, Rs, false);
     const al = $('.alturas'); if (al && Rs[0]) ROTULOS.forEach(([k, n], i) => { al.children[i].style.top = `${(k === 'r' ? Rs[0].b1 + 0.62 * Rs[0].em : altura(Rs[0], k, n)) - al.offsetTop}px`; });
     if (vista === 'mapa' && fila) pintarTira(m, Rs);
+  }
+
+  /** Vertical: cuánto se separan los versos para que cada cosa tenga su lugar. Arriba, el tono y el volumen; abajo, el énfasis, la unión y la velocidad. Todos los renglones miden lo mismo. */
+  function espaciar(h, m, p) {
+    const b = h.querySelector('.lp'); if (!b) return; const em = parseFloat(getComputedStyle(h).fontSize), alto = b.offsetHeight / em, ids = enOrden(p.versos), hay = (q, v) => ids.indexOf(q.a) <= ids.indexOf(v.ws.at(-1).id) && ids.indexOf(q.b) >= ids.indexOf(v.ws[0].id); let abajo = 0.56;
+    for (const v of p.versos) if (v.ws?.length) { const i = p.versos.filter((x) => x.ws?.length).indexOf(v), ant = p.versos.filter((x) => x.ws?.length)[i - 1], u = m.u.some((q) => hay(q, v)) || m.s[v.id] || (ant && m.s[ant.id]), e = v.ws.some((w) => m.e[w.id]), r = m.r.some((q) => hay(q, v)); abajo = Math.max(abajo, (e ? 0.14 : 0) + (u ? 0.5 : 0) + (r ? 0.52 : 0)); }
+    const arriba = h.classList.contains('conh') ? 2 : 1, L = (alto + arriba + abajo + 0.14).toFixed(3), y = ((arriba - abajo) / 2).toFixed(3); if (h.dataset.renglon === `${L}/${y}`) return;
+    const z = $('.poema'), ps = [...h.querySelectorAll('p')], cual = ps.length && ps.reduce((a, q) => { const d = (x) => { const r = x.getBoundingClientRect(); return Math.max(r.top - manoY, manoY - r.bottom, 0); }; return d(q) < d(a) ? q : a; }), pal = cual && cual.querySelector('.lp'), era = pal && pal.getBoundingClientRect().top;
+    h.dataset.renglon = `${L}/${y}`; h.style.lineHeight = L; h.style.setProperty('--baja', `${y}em`); if (pal && z) z.scrollTop += pal.getBoundingClientRect().top - era; // el verso que se está marcando no se mueve
   }
 
   /** Acostado, las franjas donde se dibuja: el tono, el volumen y, debajo, la velocidad. */
@@ -190,6 +200,8 @@ export function crearLectura(caja, A) {
 
   // ---------- Mapa ----------
 
+  let manoY = 0; // dónde se tocó por última vez: ese verso queda quieto cuando los renglones se separan
+  caja.addEventListener('pointerdown', (e) => { if (e.target.closest?.('.poema')) manoY = e.clientY; }, true);
   let trazoM = null, menuM = null, lapiz = A.conLapiz(), borrando = false, ultLapiz = -1e4; // trazoM: {id, pts, Rs, recorre}; menuM: palabra con el menú abierto
   let anchoH = 0, fila = A.acostado(), letraF = innerHeight < 500 ? 19 : innerWidth < 760 ? 21 : 29, sello = null; // sello: lo que se tiene en la mano, { k, v }: un signo del glosario, la goma (x) o mover; null, dibujar
   /** Los parámetros, cada familia en su lugar y en su orden: lo que se dibuja en líneas primero, lo puntual después. Lo que gobierna todo va aparte, en las herramientas. */

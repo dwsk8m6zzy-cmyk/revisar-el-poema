@@ -121,3 +121,7 @@ test('una línea que atraviesa una palabra es su cadencia; sobre el verso sigue 
 test('lo parecido a un trazo se ofrece sin repetirlo', () => {
   assert.deepEqual(parecidas({ k: 't', w: '01', d: 'sube' }, vs).map((x) => x.d || x.k), ['baja', 'queda', 'p']); assert.deepEqual(parecidas({ k: 'r', a: '00', b: '02', d: 'rapida' }, vs).map((x) => x.d || x.k), ['lenta', 'u']); assert.deepEqual(parecidas({ k: 'f', a: '00', b: '02', x: 1, y: 3 }, vs), []);
 });
+test('un poema con estrofas: los blancos no traban lo que el mapa pide a cada verso', () => {
+  const vs = [{ id: 'a', ws: [{ id: 'a0' }, { id: 'a1' }] }, { corte: true }, { id: 'b', ws: [{ id: 'b0' }, { id: 'b1' }] }], m = poner(vacio(), { k: 'u', a: 'a0', b: 'a1' }, vs.filter((v) => !v.corte));
+  assert.deepEqual(pideVerso(m, vs[0], vs).u, [true]); assert.equal(pideVerso(m, vs[0], vs).s, false); assert.deepEqual(pideVerso(m, vs[2], vs).u, [false]);
+});

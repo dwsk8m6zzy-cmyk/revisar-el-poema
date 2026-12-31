@@ -24,7 +24,7 @@ function vaivenes(ps, minimo) {
   return n;
 }
 /** Dónde van las alturas del volumen (f) y del tono (h), en letras por encima del verso: la primera y la distancia entre una y otra. */
-const FRANJA = { fila: { f: [0.35, 0.85], h: [3.1, 0.75] }, verso: { f: [0, 0.4], h: [1.2, 0.3] } }, franja = (R, k) => FRANJA[R.fila ? 'fila' : 'verso'][k];
+const FRANJA = { fila: { f: [0.35, 0.85], h: [3.1, 0.75] }, verso: { f: [0.12, 0.34], h: [1.2, 0.3] } }, franja = (R, k) => FRANJA[R.fila ? 'fila' : 'verso'][k];
 export const altura = (R, k, n) => R.b0 - R.em * (franja(R, k)[0] + franja(R, k)[1] * (n - 1));
 const alto = (y, R, k) => 1 + ((R.b0 - y) / R.em - franja(R, k)[0]) / franja(R, k)[1];
 export const nivel = (y, R, k = 'f') => ajustar(alto(y, R, k), 1, 3);
@@ -100,6 +100,7 @@ export function reconocer(crudos, renglones, mapa = null) {
     const sobra = pts.filter((p) => p.x > fin); if (sobra.length > 1 && e.x > fin + 0.45 * em) out.push({ k: 't', w: ult.w, d: giro(sobra[0], e) });
     return out;
   }
+  if (!R.fila && q.length > 1 && ym > R.b1 - 0.38 * em) return [{ k: 'r', v, a, b, d: 'rapida' }]; // debajo de una palabra es énfasis; de varias, velocidad
   if (R.fila ? ym > R.b1 - 0.38 * em && q.length === 1 && ym < R.b1 + 0.38 * em : ym > R.b1 - 0.38 * em) return q.map((z) => ({ k: 'e', w: z.w }));
   return [{ k: 'r', v, a, b, d: 'rapida' }];
 }
@@ -120,6 +121,9 @@ function relieve(trazo, R, k, s, e) {
     const anclas = [0]; let d = 0, ref = 0; L.forEach((p, i) => { if (d >= 0 && p.n > L[ref].n) { ref = i; if (!d) d = 1; } else if (d <= 0 && p.n < L[ref].n) { ref = i; if (!d) d = -1; } else if (Math.abs(p.n - L[ref].n) > 1.4 * tol) { if (ref > anclas.at(-1)) anclas.push(ref); d = -d; ref = i; } }); anclas.push(L.length - 1);
     anclas.slice(1).forEach((j, k) => { partir(anclas[k], j); if (j < L.length - 1) dobla.push(L[j]); });
   }
+  // la mano tiembla: dos dobleces casi juntos son uno solo, el que más se aparta
+  for (let i = 1; i < dobla.length;) { const p = dobla[i - 1], q = dobla[i], d = Math.abs(p.n - q.n), base = ((dobla[i - 2]?.n ?? v0) + (dobla[i + 1]?.n ?? v1)) / 2; if (q.x - p.x < (d < 0.7 ? 1 : 0.4) * em) dobla.splice(Math.abs(p.n - base) < Math.abs(q.n - base) ? i - 1 : i, 1); else i++; }
+  while (dobla.length && dobla[0].x - m0 < 0.9 * em && Math.abs(dobla[0].n - v0) < 0.7) dobla.shift(); while (dobla.length && m1 - dobla.at(-1).x < 0.9 * em && Math.abs(dobla.at(-1).n - v1) < 0.7) dobla.pop();
   const de1 = (z, p) => Math.round(z / p) * p, c = []; for (const q of dobla) { const u = Math.round(donde(q.x) * 20) / 20; if (u > (c.at(-1)?.[0] ?? 0) + 0.04 && u < n - 0.04) c.push([u, ajustar(Math.round(q.n * 10) / 10, 1, 3)]); }
   const llano = !c.length && Math.abs(x - y) < 0.4, paso = R.fila && !llano ? 0.5 : c.length ? 0.5 : 1, [i, j] = llano ? [de1((x + y) / 2, 1), de1((x + y) / 2, 1)] : [de1(x, paso), de1(y, paso)];
   return [{ k, v: R.v ?? tapa[0].v, a: tapa[0].w, b: tapa.at(-1).w, x: i, y: j, ...(c.length ? { c } : {}) }];
@@ -154,7 +158,7 @@ function despejar(xs, orden, a, b) {
 }
 /** ¿Se lee sin cortar entre la palabra w y la que sigue? */
 export function unida(m, versos, w) {
-  const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v && m.s[v.id]) return true;
+  const v = versos.find((x) => x.ws?.at(-1)?.id === w); if (v && m.s[v.id]) return true;
   const o = enOrden(versos), i = o.indexOf(w); return (m.u || []).some((q) => o.indexOf(q.a) <= i && o.indexOf(q.b) > i);
 }
 const entreMedio = (versos, a, b) => { const o = enOrden(versos), [i, j] = [o.indexOf(a), o.indexOf(b)].sort((x, y) => x - y); return o.slice(i, j); };
@@ -162,14 +166,14 @@ const entreMedio = (versos, a, b) => { const o = enOrden(versos), [i, j] = [o.in
 export const unidas = (m, versos, a, b) => a !== b && entreMedio(versos, a, b).every((w) => unida(m, versos, w));
 /** Separa la palabra w de la que sigue; lo unido a cada lado queda. */
 function separar(m, versos, w) {
-  const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v) delete m.s[v.id]; const o = enOrden(versos), i = o.indexOf(w);
+  const v = versos.find((x) => x.ws?.at(-1)?.id === w); if (v) delete m.s[v.id]; const o = enOrden(versos), i = o.indexOf(w);
   m.u = (m.u || []).flatMap((q) => (o.indexOf(q.a) <= i && o.indexOf(q.b) > i ? [{ a: q.a, b: w }, { a: o[i + 1], b: q.b }].filter((z) => z.a !== z.b) : [q]));
 }
 export function desunir(m, versos, a, b) { for (const w of entreMedio(versos, a, b)) separar(m, versos, w); return m; }
 function unir(m, versos, a, b) { // lo que se toca con otra unión pasa a ser una sola; donde se une no queda pausa ni final
   const o = enOrden(versos); let [i, j] = [o.indexOf(a), o.indexOf(b)].sort((x, y) => x - y); if (i < 0 || i === j) return;
   m.u = (m.u || []).filter((q) => { const x = o.indexOf(q.a), y = o.indexOf(q.b); if (y < i || x > j) return true; i = Math.min(i, x); j = Math.max(j, y); return false; });
-  for (const w of o.slice(i, j)) { delete m.p[w]; delete m.t[w]; const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v) { delete m.s[v.id]; if (j === i + 1) { m.s[v.id] = 1; return; } } }
+  for (const w of o.slice(i, j)) { delete m.p[w]; delete m.t[w]; const v = versos.find((x) => x.ws?.at(-1)?.id === w); if (v) { delete m.s[v.id]; if (j === i + 1) { m.s[v.id] = 1; return; } } }
   m.u.push({ a: o[i], b: o[j] });
 }
 /** Qué otra cosa pudo querer decir un trazo, de lo más parecido a lo menos: para corregirlo con un toque. */
@@ -223,5 +227,6 @@ export function pideVerso(m, v, versos = [v]) {
     const q = queCubre(m.f, todas, w), z = queCubre(m.r, todas, w), i = q && todas.indexOf(q.a), n = q && todas.indexOf(q.b) - i;
     if (q) f.push(q.c ? valorEn(q, todas.indexOf(w) - i + 0.5, n + 1) : n ? q.x + ((q.y - q.x) * (todas.indexOf(w) - i)) / n : (q.x + q.y) / 2); r.push(z?.k === 'lenta' ? -1 : z?.k === 'rapida' ? 1 : 0);
   }
-  return { p: orden.map((w) => m.p[w] || 0), f: f.length * 2 >= orden.length ? medio(f) : null, r: Math.abs(medio(r)) >= 0.5 ? Math.sign(medio(r)) : 0, s: unida(m, versos, orden.at(-1)), u: orden.slice(0, -1).map((w) => unida(m, versos, w)) };
+  const t = orden.map((w) => m.t[w] || 0), h = orden.map((w) => { const q = queCubre(m.h || [], todas, w), i = q && todas.indexOf(q.a); return q ? valorEn(q, todas.indexOf(w) - i + 0.5, todas.indexOf(q.b) - i + 1) : null; });
+  return { ...(t.some(Boolean) ? { t } : {}), ...(h.some((x) => x != null) ? { h } : {}), p: orden.map((w) => m.p[w] || 0), f: f.length * 2 >= orden.length ? medio(f) : null, r: Math.abs(medio(r)) >= 0.5 ? Math.sign(medio(r)) : 0, s: unida(m, versos, orden.at(-1)), u: orden.slice(0, -1).map((w) => unida(m, versos, w)) };
 }
