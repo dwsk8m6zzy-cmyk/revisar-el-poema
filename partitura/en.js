@@ -2953,4 +2953,7 @@ export default {
   'En el verso {0} no queda nada abierto.': 'Nothing is left open in line {0}.',
   '{0} (hasta {1})': '{0} (until {1})',
   'no es un par como los demás, sino la medida de todo lo que sigue abierto': 'it is not a pair like the others, but the measure of everything that is still open',
+  'algo tira hacia adelante y después descansa': 'something pulls forward and then comes to rest',
+  'lo que falta es descanso; la fuerza con que tira sube al intensificar y baja al atenuar, y puede bajar sin que nada se complete': 'what is missing is rest; the force of the pull rises when intensified and falls when softened, and it can fall without anything being completed',
+  'Tensar prepara y relajar completa. El grado dice con cuánta fuerza: se puede atenuar sin llegar a relajar.': 'Tightening prepares and releasing completes. The degree says how strongly: it can be softened without being released.',
 };

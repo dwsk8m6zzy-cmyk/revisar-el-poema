@@ -1162,10 +1162,10 @@ function arbolPar(r) {
   const fams = FAMILIAS.map((f) => ({ ...f, xs: PARES.filter(([a]) => FUNCION[a].fam === f.k).map(P) })), xs = fams.flatMap((f) => f.xs); return arbol('par', fams, r.tipo, PAR_PRINCIPALES.map((k) => xs.find((x) => x.k === k || FUNCION[x.k].par === k).k), 'lazo');
 }
 /** Todo lo que se decide sobre una flecha, en la ventanita o en el panel. */
-/** Lo que quedó abierto en el verso elegido: la tensión mide cuánto tira. */
+/** Lo que quedó abierto en el verso elegido. */
 const dicenAbiertas = (l = ui.sel.l) => {
   const n = M.versos.findIndex((f) => f.l.id === l), v = (ws) => M.versos.flatMap((f, i) => (palabrasDe(f.l).some((w) => ws.includes(w.id)) ? [i] : [])), des = M.laz.filter((r) => PAREJAS[r.c] && haciaAdelante(r)).map((r) => ({ r, de: Math.max(...v(r.As)), a: Math.min(...v(r.Bs)) })), xs = n < 0 ? [] : abiertas(des, n);
-  return `<p class="tenue">${!des.length ? $t('Los pares de arriba abren algo y después lo completan; la tensión mide cuánto tira mientras tanto.') : xs.length ? $t`En el verso ${n + 1} sigue abierto: ${lista(xs.map((q) => $t`${NOMBRES[carrilDe(q.r)].toLowerCase()} (hasta ${esc(decirU(q.r.Bs))})`))}.` : $t`En el verso ${n + 1} no queda nada abierto.`}</p>`;
+  return `<p class="tenue">${!des.length ? $t('Tensar prepara y relajar completa. El grado dice con cuánta fuerza: se puede atenuar sin llegar a relajar.') : xs.length ? $t`En el verso ${n + 1} sigue abierto: ${lista(xs.map((q) => $t`${NOMBRES[carrilDe(q.r)].toLowerCase()} (hasta ${esc(decirU(q.r.Bs))})`))}.` : $t`En el verso ${n + 1} no queda nada abierto.`}</p>`;
 };
 const mandosComo = (r) => `<div class="fila"><span>${PAREJAS[r.c].rot}</span>${PAREJAS[r.c].como.map(([k, n]) => `<button data-a="como" data-k="${k}" aria-pressed="${r.como === k}">${n}</button>`).join('')}</div>`;
 const mandosFlecha = (r) => `${ramas(r)}${punta(r, 'b')}${r.c in PAREJAS ? mandosComo(r) : ''}${r.c === 'fun' ? arbolPar(r) : r.c === 'fori' ? (haciaAdelante(r) ? $t`<div class="fila"><span>Al llegar, la espera:</span>${cumple(r.id)}</div>` : '') : r.c ? '' : arbolRel(r)}${control('rel', { rot: $t('Fuerza del vínculo') })}${punta(r, 'a')}${finFlecha(r)}`;
