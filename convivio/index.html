@@ -59,9 +59,15 @@ main{padding:12px 0 40px}
 .vers button.on{background:var(--act);color:#fff;border-color:var(--act)}
 .poem{font-family:Georgia,'Times New Roman',serif;font-size:var(--tam-poema,19px);line-height:1.75;margin:8px 0}
 .tam{display:inline-flex;gap:2px;margin-left:auto}.tam button{min-height:30px;padding:0 9px;font-size:13px;font-family:Georgia,serif}
-#micro,#comparar{scroll-margin-top:70px;scroll-margin-bottom:200px}
+#micro,#comparar,.filtro,#hilo,#poemHead{scroll-margin-top:70px;scroll-margin-bottom:200px}
 .ayuda summary{cursor:pointer;color:var(--mute);font-size:13px}.ayuda[open] summary{margin-bottom:4px}
 .poem .ln{display:flex;gap:10px}
+.poem .ln>.sp{flex:1}
+.mv{flex:none;align-self:flex-start;margin-top:4px;display:inline-flex;align-items:center;gap:2px;font-family:Outfit,sans-serif;font-size:11px;color:var(--g4);background:none;border:0;padding:2px 2px 2px 8px;min-height:28px;min-width:30px;justify-content:flex-end;margin-top:0;cursor:pointer}
+.mv i{width:7px;height:7px;border-radius:50%;background:var(--g3);display:inline-block}.mv i.ok{background:var(--ok)}.mv i.no{background:var(--no)}
+.mv.on{color:var(--ink);font-weight:600}
+.filtro{display:flex;gap:8px;align-items:center;background:var(--yel2);border-radius:10px;padding:6px 10px;margin:12px 0 0;font-size:14px}
+.poem .w.mira{background:var(--yel);transition:background .8s}
 .poem .gap{height:.8em}
 .poem .vn{width:22px;flex:none;text-align:right;color:var(--g4);font-family:Outfit,sans-serif;font-size:12px;padding-top:6px;cursor:pointer;user-select:none}
 .poem .vn{text-decoration:underline dotted;text-underline-offset:3px;min-width:28px;padding-right:4px}
@@ -881,15 +887,28 @@ function pintarHoja() {
   const conComent = new Set();
   top.filter((c) => c.version_num === V.numero).forEach((c) => seleccion(V.texto, fragmentos(c)).forEach((k) => conComent.add(k)));
   (H.entrantes || []).filter((e) => e.version_num === V.numero).forEach((e) => seleccion(V.texto, e.anclas || []).forEach((k) => conComent.add(k)));
+  // Mapa de lecturas: por verso, qué tipos de señal recibió en esta versión.
+  const porVerso = {};
+  top.filter((c) => c.version_num === V.numero).forEach((c) => {
+    new Set([...seleccion(V.texto, fragmentos(c))].map((k) => +k.split(':')[0])).forEach((n) => { (porVerso[n] = porVerso[n] || []).push(c.tipo); });
+  });
+  const marcaVerso = (n) => {
+    const ts = porVerso[n]; if (!ts) return '';
+    const pts = [ts.includes('funciona') ? '<i class="ok"></i>' : '', ts.includes('no_funciona') ? '<i class="no"></i>' : '', ts.some((t) => t !== 'funciona' && t !== 'no_funciona') ? '<i></i>' : ''].join('');
+    return `<button type="button" class="mv${H.filtroVerso === n ? ' on' : ''}" data-mv="${n}" aria-label="Ver los ${ts.length} comentarios sobre el verso ${n}">${pts}${ts.length}</button>`;
+  };
   let poema = '';
   lineas(V.texto).forEach((l) => {
     if (l.blanco) { poema += '<div class="gap"></div>'; return; }
-    poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span>${l.ws.map((w, j) => {
+    poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span class="sp">${l.ws.map((w, j) => {
       const k = l.n + ':' + (j + 1), s = H.sel && H.sel.has(k), z = !s && H.tipo === 'micropoema' && H.azar?.has(k);
       const pr = prot.has(k) || (H.protegiendo && H.prot?.has(k));
       return `<span class="w${s ? ' sel' : ''}${z ? ' hl' : ''}${pr ? ' prot' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
-    }).join(' ')}</span></div>`;
+    }).join(' ')}</span>${marcaVerso(l.n)}</div>`;
   });
+  const fv = H.filtroVerso && porVerso[H.filtroVerso] ? H.filtroVerso : null;
+  const tocaVerso = (c) => c.version_num === V.numero && [...seleccion(V.texto, fragmentos(c))].some((k) => k.startsWith(fv + ':'));
+  const hilo = fv ? top.filter(tocaVerso) : top;
   const vuelta = H.vuelta ? htmlVuelta(esAutor, ultima) : '';
   const editor = H.editando ? `<div class="panel" id="editor"><b>Versión ${ultima.numero + 1}</b>
       <textarea id="nvTexto" rows="10" style="font-family:Georgia,serif;font-size:18px;margin-top:8px">${esc(ultima.texto)}</textarea>
@@ -911,7 +930,8 @@ function pintarHoja() {
     ${vuelta}${editor}
     ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
     ${H.entrantes?.length ? `<section aria-label="Comparaciones desde otros poemas"><p class="small muted" style="margin:14px 0 0">Otros poemas lo traen a la conversación:</p>${H.entrantes.map(htmlEntrante).join('')}</section>` : ''}
-    <section aria-label="Comentarios" id="hilo">${top.length ? top.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
+    ${fv ? `<div class="filtro"><span class="sp">Comentarios sobre el verso ${fv} (${hilo.length})</span><button class="link" id="verTodos">Ver todos</button></div>` : ''}
+    <section aria-label="Comentarios" id="hilo">${hilo.length ? hilo.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
     ${htmlComposer()}
   `, `<a ${enlace('g/' + H.g)}>${esc((S.grupos || []).find((g) => g.id === H.g)?.nombre || 'Grupo')}</a> · ${esc(P.titulo)}`);
   ligarMarco(); ligarHoja();
@@ -1149,10 +1169,15 @@ function ligarHoja() {
     H.cargandoLista = true;
     api.poemas(H.g).then((l) => { H.lista = l; H.cargandoLista = false; if (S.h === H) repintar(); }).catch((e) => { H.cargandoLista = false; error(e); });
   }
+  $$('[data-mv]').forEach((b) => b.onclick = () => { const n = +b.dataset.mv; H.filtroVerso = H.filtroVerso === n ? null : n; repintar(); const f = $('.filtro') || $('#hilo'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  const vt = $('#verTodos'); if (vt) vt.onclick = () => { H.filtroVerso = null; repintar(); };
   $$('[data-anc]').forEach((ch) => ch.onclick = () => {
     const c = H.comentarios.find((x) => x.id === ch.dataset.anc);
-    H.ver = c.version_num; H.sel = seleccion((H.versiones.find((v) => v.numero === c.version_num) || V).texto, fragmentos(c));
-    repintar(); $('#poemHead').scrollIntoView({ block: 'start' });
+    const ks = seleccion((H.versiones.find((v) => v.numero === c.version_num) || V).texto, fragmentos(c));
+    if (H.ver !== c.version_num) { H.ver = c.version_num; H.sel = new Set(); H.hist = []; H.fut = []; repintar(); }
+    $('#poemHead').scrollIntoView({ block: 'start' });
+    const ws = [...ks].map((k) => { const [v, w] = k.split(':'); return $(`#poema .w[data-v="${v}"][data-w="${w}"]`); }).filter(Boolean);
+    ws.forEach((w) => w.classList.add('mira')); setTimeout(() => ws.forEach((w) => w.classList.remove('mira')), 1800);
   });
   $$('[data-tipo]').forEach((b) => b.onclick = () => {
     H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar();
