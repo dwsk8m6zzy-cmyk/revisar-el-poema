@@ -10,7 +10,7 @@ Una lista para retomar sin buscar en los chats. Se tacha lo hecho; no se borra.
 
    > Agregá www.laboratoriodelpoeta.com como dominio del proyecto en Vercel, con redirección a laboratoriodelpoeta.com, para que tenga su propio certificado. Hoy el navegador muestra un error de conexión segura al entrar con www. No cambies nada más del sitio.
 
-4. **Vista previa del Convivio** (opcional, de este chat; mandar solo después de los tres anteriores):
+4. ~~**Vista previa del Convivio**~~ Hecho el 31 de diciembre: Grok lo publicó y quedó comprobado en el sitio. (Era opcional, de este chat):
 
    > En las páginas bajo /convivio no reemplaces las etiquetas og:title, og:description, og:image ni twitter:card, ni agregues otro manifest ni apple-touch-icon: el Convivio trae los suyos (imagen /convivio/og.png y manifiesto /convivio/manifest.webmanifest). En el resto del sitio, dejá todo como está.
 
