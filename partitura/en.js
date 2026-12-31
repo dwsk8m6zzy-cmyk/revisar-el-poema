@@ -2783,4 +2783,11 @@ export default {
   'Ahora dibujás en «{0}». El otro quedó guardado en Mapas.': 'You are now drawing on “{0}”. The other is kept in Maps.',
   'Voz: lectura {0}': 'Voice: reading {0}',
   '«{0}» quedó entre los mapas del poema.': '“{0}” is now among the poem’s maps.',
+  'Llevar a Revisar': 'Take to Revisar',
+  'Abrir este poema en «Revisar el poema»': 'Open this poem in “Revisar el poema”, the revision tool',
+  'El poema es más largo de lo que Revisar recibe.': 'The poem is longer than Revisar accepts.',
+  'Este poema ya estaba en Partitura, con sus marcas.': 'This poem was already in Partitura, with its marks.',
+  'Llegó otra versión de este poema. Lo que no cambió conserva sus marcas; la de antes quedó en Avances.': 'Another version of this poem has arrived. What did not change keeps its marks; the earlier one is in Stages.',
+  'Llegó un poema. El anterior quedó en Mis poemas.': 'A poem has arrived. The previous one is in My poems.',
+  'Llegó un poema.': 'A poem has arrived.',
 };

@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partitura</title>
 <meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, campos de sentido, relaciones de causa y efecto, historia, intensidad, ánimo, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, una red y un plano donde se cruzan intensidad, relevancia y otros parámetros. Para revisar borradores en español o en inglés; la interfaz está en los dos idiomas (Partitura, poetry score: a GarageBand-like editor for poems, in Spanish and English).">
+<script>if (/\/partitura$/.test(location.pathname)) { const b = document.createElement('base'); b.href = location.pathname + '/'; document.head.prepend(b); }</script>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header id="barra">
-  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><div class="tit"><h1><button id="poemas" title="Mis poemas" aria-haspopup="dialog"><span id="titulo"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></h1><button id="avance" title="Avances guardados de este poema"></button></div></div>
+  <div class="marca"><div><span>Partitura</span><select id="modo" aria-label="Para qué"><option value="revisar">Reviso un texto mío</option><option value="leer">Leo a otro autor</option></select></div><div class="tit"><h1><button id="poemas" title="Mis poemas" aria-haspopup="dialog"><span id="titulo"></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></h1><button id="avance" title="Avances guardados de este poema"></button><a id="arevisar" class="arevisar" href="https://laboratoriodelpoeta.com/revisar/" target="_blank" rel="noopener" title="Abrir este poema en «Revisar el poema»">Llevar a Revisar</a></div></div>
   <div class="grupo">
     <button id="deshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
     <button id="rehacer" aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button>

@@ -16,6 +16,7 @@ import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, 
 import { planoDe, vaciar, enPlanos, conPartes, rango, tiene, ESCALAS, VERSO } from './planos.js';
 import { DOBLES, adoptar, dejar as dejarDos, derecho, distancias, girar, hayBusca, heredar, lecturas as dosLecturas, mostrar } from './busca.js';
 import { hacerCopia, leerCopia, sumarCopia } from './copia.js';
+import { REVISAR, entrada, haciaRevisar, reconocer } from './puente.js';
 import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { notar, RECORRIDOS, avanceDe } from './notar.js';
@@ -2858,12 +2859,13 @@ document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('av
 
 const COPIADA = 'partitura-copia-1';
 let bajar = null, quitandoP = null; window.claude?.use?.('downloads').then((x) => { bajar = x; }).catch(() => {});
+const FUERA = location.hostname.endsWith('laboratoriodelpoeta.com') ? '' : ' target="_blank" rel="noopener"'; // en el sitio se pasa de una a la otra en la misma ventana
 function verPoemas() {
   const uno = (d) => d.lineas.find((l) => !l.corte), cuantos = (d) => d.lineas.filter((l) => !l.corte).length, bajo = (d) => `${cuantos(d) === 1 ? $t('un verso') : $t`${cuantos(d)} versos`}${d.autor ? ` · ${esc(d.autor)}` : ''} <em>${esc(texto(uno(d).va[uno(d).act]))}</em>`;
   let ult = null; try { ult = +localStorage.getItem(COPIADA) || null; } catch { /* sin almacenamiento */ }
   $('lista').innerHTML = `<header><b>${$t('Mis poemas')}</b><button type="button" data-m="cerrar" aria-label="${$t('Cerrar')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <button type="button" class="fuerte" data-m="nuevo">${$t('Poema nuevo')}</button>
-  <ul><li class="aca"><span class="va">${esc(nombreDe(doc))} <small>${$t('estás acá')}</small></span><div class="bajo">${bajo(doc)}</div><div class="ops"><button type="button" data-m="lamina">${$t('Hacer una lámina para mostrar')}</button></div></li>${otros().slice().reverse().map((q) => `<li><button type="button" class="va" data-m="abrir" data-i="${q.id}">${esc(nombreDe(q.doc))}</button><div class="bajo">${bajo(q.doc)}</div><div class="ops"><button type="button" data-m="quitar" data-i="${q.id}">${quitandoP === q.id ? $t('Tocá otra vez para quitarlo: no se puede deshacer') : $t('Quitar')}</button></div></li>`).join('')}</ul>
+  <ul><li class="aca"><span class="va">${esc(nombreDe(doc))} <small>${$t('estás acá')}</small></span><div class="bajo">${bajo(doc)}</div><div class="ops"><button type="button" data-m="lamina">${$t('Hacer una lámina para mostrar')}</button><a class="arevisar" href="${REVISAR}"${FUERA}>${$t('Llevar a Revisar')}</a></div></li>${otros().slice().reverse().map((q) => `<li><button type="button" class="va" data-m="abrir" data-i="${q.id}">${esc(nombreDe(q.doc))}</button><div class="bajo">${bajo(q.doc)}</div><div class="ops"><button type="button" data-m="quitar" data-i="${q.id}">${quitandoP === q.id ? $t('Tocá otra vez para quitarlo: no se puede deshacer') : $t('Quitar')}</button></div></li>`).join('')}</ul>
   <div class="resg"><b>${$t('Copia de resguardo')}</b><p>${$t('Los poemas quedan solo en este navegador. Una copia en un archivo los pone a salvo, los pasa a otro aparato o se la mandás a alguien, con todas las marcas y los avances. Las grabaciones no van.')}${ult ? ` ${$t`Última copia: ${cuando(ult)}.`}` : ''}</p>
   <div class="grupo"><button type="button" data-m="todo">${$t('Copiar todos')}</button><button type="button" data-m="este">${$t('Solo este poema')}</button><button type="button" data-m="traer">${$t('Abrir una copia')}</button></div></div>`;
 }
@@ -3282,6 +3284,33 @@ for (const b of document.querySelectorAll('#lengua button')) {
   b.onclick = () => { if (b.dataset.l === LENGUA) return; guardar(); if (elegirLengua(b.dataset.l)) location.reload(); else avisar($t('Este navegador no permitió guardar el idioma.')); };
 }
 
+// ---------- ida y vuelta con «Revisar el poema» ----------
+
+const comoVa = (d) => ({ texto: textoDe(deLineas(d.lineas)), titulo: d.titulo || '', autor: d.autor || '', leer: d.modo === 'leer' });
+// La dirección se escribe al tocar, con el poema como está en ese momento.
+for (const t of ['pointerdown', 'focusin', 'click']) document.addEventListener(t, (ev) => { const a = ev.target.closest?.('.arevisar'); if (!a) return; const u = haciaRevisar(comoVa(doc)); a.href = u || REVISAR; if (t !== 'click') return; if (!u) { ev.preventDefault(); return avisar($t('El poema es más largo de lo que Revisar recibe.')); } guardar(); if (!$('lista').hidden) cerrarPoemas(); }, true);
+if (!FUERA) $('arevisar').removeAttribute('target');
+/** Un poema que llega por la dirección: si ya estaba, se abre; si es otra versión, entra en el mismo poema y la de antes queda en Avances; si no, es un poema nuevo. */
+function recibir(e) {
+  const libres = [doc, ...otros().map((q) => q.doc)], r = reconocer(e, libres.map(comoVa)), va = r && libres[r.i], quedo = !doc.muestra && va !== doc && anotar(doc), limpiarVista = () => { ui.tramo = null; ui.foco = null; ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; };
+  if (r?.igual) { if (va !== doc) cambiar(() => { doc = completar(copia(va)); elegir(vivos()[0].id); limpiarVista(); }); return avisar($t('Este poema ya estaba en Partitura, con sus marcas.')); }
+  const mio = (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) });
+  if (r) {
+    const d = completar(copia(va)); d.pid ||= id(); if (!igualA(avances, d)) { guardarAvance(avances, d, Date.now()); escribirAvances(); }
+    cambiar(() => { doc = d; doc.lineas = aLineas(deTexto(e.texto, deLineas(copia(d.lineas))), doc.lineas, mio); if (e.titulo) doc.titulo = e.titulo; if (e.autor) doc.autor = e.autor; delete doc.muestra; idiomaDe(doc); elegir(vivos()[0].id); limpiarVista(); });
+    return avisar($t('Llegó otra versión de este poema. Lo que no cambió conserva sus marcas; la de antes quedó en Avances.'));
+  }
+  const d = completar({ pid: id(), titulo: e.titulo, autor: e.autor, modo: e.leer ? 'leer' : 'revisar', lineas: aLineas(deTexto(e.texto, []), [], mio) }); idiomaDe(d);
+  cambiar(() => { doc = d; elegir(vivos()[0].id); limpiarVista(); }); recordar(); $('mesa').scrollTo(0, 0); avisar(quedo ? $t('Llegó un poema. El anterior quedó en Mis poemas.') : $t('Llegó un poema.'));
+}
+/** Se lee una sola vez: la dirección queda limpia, para que recargar no lo traiga de nuevo. Con el borrador o la lectura abiertos, espera a que se cierren. */
+function mirarDireccion() {
+  const e = entrada(location.hash); if (!e) return; if (document.querySelector('dialog[open]') || !$('lectura').hidden) return void setTimeout(mirarDireccion, 600);
+  history.replaceState(null, '', location.pathname + location.search); recibir(e);
+}
+window.addEventListener('hashchange', mirarDireccion);
+
 dibujar();
+if (entrada(location.hash)) { ui.lee = null; mirarDireccion(); }
 if (ui.lee) lector.abrir(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
 document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); });

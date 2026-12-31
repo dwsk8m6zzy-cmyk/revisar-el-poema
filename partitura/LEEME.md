@@ -200,6 +200,18 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Cerrar.** Todas las ventanas tienen la cruz arriba a la derecha. En el panel, cierra primero lo que se abrió encima del verso y después el panel.
 
+## Ida y vuelta con «Revisar el poema»
+
+El puente es la dirección (`puente.js`): lo que va después de `#` no sale del navegador. *Llevar a Revisar* (junto al título, o en Mis poemas) abre `https://laboratoriodelpoeta.com/revisar/#nuevo=…&titulo=…&autor=…`. Viaja el poema, no las marcas; hasta 20.000 caracteres.
+
+Partitura recibe `#texto=<poema>&titulo=<título>&autor=<nombre>`, todo con `encodeURIComponent`; `modo=leer` es para el poema de otro autor. Al recibirlo la dirección queda limpia. Tres casos:
+
+- **El mismo poema:** se abre el que ya estaba, con sus marcas.
+- **Otra versión** (mismo título y al menos el 40 % de las palabras en común, o el 75 % sin mirar el título; nunca si el autor es otro): entra en el mismo poema. Lo que no cambió conserva sus marcas, los versos cambiados suman una variante y la versión de antes queda en Avances. Deshacer la trae.
+- **Otro poema:** entra como nuevo y el que estaba queda en Mis poemas.
+
+Con el borrador o la lectura abiertos, espera a que se cierren. Si el sitio sirve la página sin la barra final (`/partitura`), `index.html` corrige de dónde se cargan los archivos.
+
 ## Leer
 
 El poema vertical, para la voz, en tres momentos: *Mi mapa*, *Leer y grabar*, *Decidir*.
