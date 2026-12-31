@@ -99,6 +99,10 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .pend{border-color:var(--yel);background:#fffdf3}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
 .chip.nuevo{background:var(--yel);border-color:transparent;font-weight:600}
 .editc textarea{width:100%;margin:4px 0 6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--g3);border-radius:10px;resize:vertical}
+.ronda .ronda-p{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--g2);color:var(--ink);text-decoration:none}
+.ronda .chip.ok{color:var(--ok)}
+.buscar{width:100%;margin:2px 0 10px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--g3);border-radius:10px}
+.list a.card[hidden]{display:none}
 .nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
@@ -800,6 +804,30 @@ async function pantallaInicio() {
 }
 
 /* ---------- grupo ---------- */
+/** Número de semana (empieza el lunes, hora local): cambia la ronda cada lunes. */
+function semanaActual() { const d = new Date(); const l = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return { n: Math.floor((Date.UTC(l.getFullYear(), l.getMonth(), l.getDate()) - Date.UTC(1970, 0, 5)) / 6048e5), desde: l }; }
+/** Mezcla determinista: todos los miembros calculan el mismo orden sin consultar la base. */
+function mezclar(xs, semilla) {
+  let h = 2166136261; for (const ch of semilla) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const r = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1e6) / 1e6; };
+  const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+/** La ronda de la semana: el último poema de cada miembro, en una rueda que se mezcla cada lunes.
+ *  Quien tiene poema en la rueda lee los dos que le siguen: nunca el propio, y cada poema recibe exactamente dos lectores.
+ *  Quien no tiene poema reciente lee dos, repartidos a lo largo de la rueda. */
+function rondaSemana(gid, ps, ms, yo) {
+  const ult = {}; ps.forEach((p) => { if (p.autor_externo) return; const t = p.ultima?.creado_en || p.creado_en; if (!ult[p.autor] || t > (ult[p.autor].ultima?.creado_en || ult[p.autor].creado_en)) ult[p.autor] = p; });
+  const ids = ms.map((m) => m.perfiles?.id).filter(Boolean);
+  if (ids.length < 3 || !ids.includes(yo)) return null;
+  const sem = semanaActual(), semilla = gid + ':' + sem.n;
+  const L = mezclar(Object.values(ult).filter((p) => ids.includes(p.autor)).sort((a, b) => (a.id < b.id ? -1 : 1)), semilla), n = L.length;
+  const pos = L.findIndex((p) => p.autor === yo);
+  let toca;
+  if (pos >= 0) { if (n < 3) return null; toca = [L[(pos + 1) % n], L[(pos + 2) % n]]; }
+  else { if (n < 2) return null; const sin = mezclar(ids.filter((u) => !ult[u]).sort(), semilla), r = sin.indexOf(yo); toca = [L[(2 * r) % n], L[(2 * r + 1) % n]]; }
+  return { toca, desde: sem.desde };
+}
+const normal = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 async function pantallaGrupo(gid, tab) {
   const [g, ms] = await Promise.all([api.grupo(gid), api.miembros(gid)]);
   const yoM = ms.find((m) => m.perfiles?.id === S.yo.id);
@@ -807,17 +835,21 @@ async function pantallaGrupo(gid, tab) {
   const tabs = [['poemas', 'Poemas'], ['convites', 'Convites'], ['personas', 'Quiénes somos']];
   let cuerpo = '';
   if (tab === 'poemas') {
-    let ps = await api.poemas(gid);
+    let [ps, mias] = await Promise.all([api.poemas(gid), api.misLecturas().catch(() => [])]);
+    const ronda = rondaSemana(gid, ps, ms, S.yo.id);
+    const leiEstaSemana = (pid) => mias.some((c) => c.poema_id === pid && new Date(c.creado_en) >= ronda.desde);
     const orden = localStorage.getItem('conv-orden-grupo') || 'recientes';
     if (orden === 'esperan') ps = [...ps].sort((a, b) => (a.autor === S.yo.id) - (b.autor === S.yo.id) || a.nComentarios - b.nComentarios);
     cuerpo = `<div class="row"><p class="muted small sp">${ps.length ? ps.length + (ps.length === 1 ? ' poema' : ' poemas') : 'Todavía no hay poemas.'}</p><a class="btn" ${enlace('subir/' + gid)}>Subir un poema</a></div>
     ${ps.length > 2 ? `<div class="hilo-tools" style="margin:6px 0 10px" role="group" aria-label="Ordenar los poemas"><button type="button" data-og="recientes" class="${orden === 'recientes' ? 'on' : ''}">Recientes</button><button type="button" data-og="esperan" class="${orden === 'esperan' ? 'on' : ''}">Esperan lectura</button></div>` : ''}
+    ${ronda ? `<div class="panel ronda"><b>Tu ronda de esta semana</b><p class="tiny muted" style="margin:2px 0 8px">El Convivio reparte los poemas para que ninguno se quede sin lectores. Cambia los lunes.</p>${ronda.toca.map((p) => `<a class="ronda-p" ${enlace('h/' + p.id)}><span class="sp"><span style="font-family:Georgia,serif">${esc(p.titulo)}</span> <span class="tiny muted">· ${esc(p.autor_externo || p.autorPerfil?.nombre || '')}</span></span>${leiEstaSemana(p.id) ? '<span class="chip ok">leído</span>' : '<span class="chip">por leer</span>'}</a>`).join('')}</div>` : ''}
+    ${ps.length > 4 ? `<input type="search" id="buscarP" class="buscar" placeholder="Buscar: título, autor o palabra" aria-label="Buscar poemas" autocomplete="off" enterkeyhint="search"><p class="small muted" id="sinRes" hidden>Ningún poema coincide.</p>` : ''}
     <div class="list">${ps.map((p) => {
       const vi = visto.leer(p.id), nuevosC = vi ? Math.max(0, p.nComentarios - vi.c) : 0, nuevaV = vi && p.nVersiones > vi.v;
       const nov = !vi && p.autor !== S.yo.id ? '<span class="chip nuevo">sin leer</span>' : (nuevaV ? '<span class="chip nuevo">versión nueva</span>' : '') + (nuevosC ? `<span class="chip nuevo">${nuevosC} ${nuevosC === 1 ? 'nuevo' : 'nuevos'}</span>` : '');
       const espera = !p.nComentarios ? `<span class="chip st">${p.autor === S.yo.id ? 'todavía sin lecturas' : 'espera su primera lectura'}</span>` : '';
       const pv = versos(p.ultima?.texto).slice(0, 2).map((v) => v.t).join(' / ');
-      return `<a class="card" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${firma(p)}</span><span class="sp"></span>${nov}${espera}<span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
+      return `<a class="card" data-q="${esc(normal([p.titulo, p.autor_externo, p.autorPerfil?.nombre, p.ultima?.texto].join(' ')))}" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${firma(p)}</span><span class="sp"></span>${nov}${espera}<span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
         <p style="font-family:Georgia,serif;font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:Georgia,serif">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? '\u00a0…' : ''}</p>
         <p class="tiny muted">${p.nVersiones > 1 ? p.nVersiones + ' versiones · ' : ''}${p.nComentarios} ${p.nComentarios === 1 ? 'comentario' : 'comentarios'}${p.reservado ? ' · reservado' : ''}</p></a>`;
     }).join('')}</div>`;
@@ -838,6 +870,11 @@ async function pantallaGrupo(gid, tab) {
     <nav class="tabs">${tabs.map(([k, t]) => `<a ${enlace('g/' + gid + (k === 'poemas' ? '' : '/' + k))} class="${tab === k ? 'on' : ''}">${t}</a>`).join('')}</nav>${cuerpo}`, `<a ${enlace('g/' + gid)}>${esc(g.nombre)}</a>`);
   ligarMarco();
   $$('[data-og]').forEach((b) => b.onclick = () => { localStorage.setItem('conv-orden-grupo', b.dataset.og); pantallaGrupo(gid, tab); });
+  const bq = $('#buscarP'); if (bq) bq.oninput = () => {
+    const ts = normal(bq.value).split(/\s+/).filter(Boolean); let n = 0;
+    $$('.list .card[data-q]').forEach((c) => { const ok = ts.every((t) => c.dataset.q.includes(t)); c.hidden = !ok; if (ok) n++; });
+    $('#sinRes').hidden = n > 0;
+  };
   $$('[data-rol]').forEach((sel) => sel.onchange = async () => {
     const antes = ms.find((m) => m.perfiles?.id === sel.dataset.rol)?.rol;
     try { await api.cambiarRol(gid, sel.dataset.rol, sel.value); delete S.cache['m-' + gid]; toast('Rol cambiado.'); } catch (e) { sel.value = antes; error(e); }

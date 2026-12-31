@@ -87,6 +87,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 |---|---|
 | **ver las novedades** | en el grupo, los poemas muestran **sin leer**, **versión nueva** o **N nuevos**; en el inicio, cuántos poemas de cada grupo tienen novedades. Se cuentan en cada aparato: lo que leíste en el celular puede figurar sin leer en otro |
 | **repartir la atención** | **Esperan lectura** ordena los poemas que menos comentarios tienen; los que todavía no tienen ninguno dicen **espera su primera lectura** |
+| **hacer tu ronda** | arriba de los poemas, **Tu ronda de esta semana** te propone dos poemas de otros. El Convivio los reparte para que cada poema tenga dos lectores; cambia los lunes y marca **leído** cuando comentaste |
+| **buscar un poema** | escribí en **Buscar** un título, un nombre o una palabra del poema; no hace falta poner tildes |
 | **buscar con quién trabajar** | **Convites** → **Proponer un convite**, o **Me sumo** en uno abierto |
 | **ver avisos** | la campanita, arriba a la derecha: te cuenta cuando comentan tu poema, te responden, te piden un porqué o una lectura tuya le sirvió al autor |
 | **coordinar** | si sos mentor o coordinás: en **Quiénes somos** invitás con un enlace (fijo, con cerradura, o que vence a los 30 días) y cambiás el rol de cada miembro |
