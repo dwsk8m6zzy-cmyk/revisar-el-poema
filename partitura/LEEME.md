@@ -41,7 +41,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Implícito | fichas escritas por el analista y sostenidas por una palabra: ⟦ ⟧ presuposición (abajo), → implicatura y cf. alusión (arriba). Propone posibles inductores de presuposición. *Tres textos* lo muestra en columnas: ya estaba, dice, se desprende |
 | Pausas | se lee sola: puntuación, cortes de verso sin pausa y blancos |
 | Describe o narra (dinámica) | por palabra: describe o narra |
-| Personajes y fuerzas (actantes) | microrrelatos con sus papeles (Greimas); una palabra puede tener uno distinto en cada microrrelato |
+| Actantes | las funciones sintácticas del relato (Greimas), que no son los personajes: un personaje puede cumplir varias; una palabra puede tener uno distinto en cada microrrelato |
 | Qué hace al decir (acto de habla) | por verso, en dos subcapas: la forma de la oración, que se lee sola, y el acto |
 | Transiciones | entre dos versos, a ⇀ b. Propone pares según las marcas de otros carriles |
 | Intención | por verso: mostrar, establecer problema, descargar afecto… |

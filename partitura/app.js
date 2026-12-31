@@ -1313,7 +1313,7 @@ function panelPista(p) {
     necesidad: $t('Tocá una palabra en el carril y hacé la prueba de leer sin ella. Necesaria: el verso se cae. Favorece: el verso pierde algo. Prescindible: no se nota. En Explorar podés leer el poema sin las prescindibles.'),
     desvio: $t('Desvío es lo que se aparta de la norma. «Sol» trae amarillo, caliente, grande: «sol brillante» es norma y casi no informa; «sol negro» es singular y obliga a leer de nuevo. No es lo mismo que Sorpresa: una palabra corriente puede sorprender en un lugar, y un desvío muy usado ya no sorprende.'),
     indeterminacion: $t('Es lo que el poema deja sin precisar. Un poco de vaguedad invita a completar; si todo es vago, no hay qué completar. Preguntate si quien lee tiene con qué.'),
-    inercia: $t('Son dos preguntas aparte. Algo puede estar quieto y tenso, como un resorte apretado, o moverse y sentirse quieto, como la Tierra. Lo que tira a cambiar abre una posibilidad; lo que pasa después va en «Posibilidad y resultado». Quién empuja y quién sostiene, en «Personajes y fuerzas».'),
+    inercia: $t('Son dos preguntas aparte. Algo puede estar quieto y tenso, como un resorte apretado, o moverse y sentirse quieto, como la Tierra. Lo que tira a cambiar abre una posibilidad; lo que pasa después va en «Posibilidad y resultado». Qué empuja y qué sostiene, en «Actantes».'),
     sentidos: $t('Tocá una palabra en el carril para pasar por vista, oído, tacto, olfato, gusto y movimiento. Dos sentidos distintos en palabras vecinas pueden indicar una sinestesia.'),
   }[p]}</p>${p === 'foricidad' ? panelEsperas() : ''}</div><div>${escalas(p)}${valores(p, POR_PALABRA[p].v, doc[POR_PALABRA[p].campo][llave(ui.sel.w, POR_PALABRA[p].campo)], { a: 'fijar', w: ui.sel.w })}${(() => { const c = POR_PALABRA[p].campo, k = doc[c][llave(ui.sel.w, c)]; return controlDe(c, { listo: !!ESCALONES[c] || (k != null && k !== '0') }); })()}</div>`;
   if (p === 'perfil') {
@@ -1468,7 +1468,7 @@ const empate = (act, k) => { const t = act.at(k); return act.filter((q) => q.n /
 const nombreW = (w) => $t`«${esc(palabraDe(w))}»`;
 function opcionesQue(actual) {
   const g = [['', [['', $t('sin condición')]]], [$t('Campos de sentido'), doc.isos.map((s) => [`iso:${s.id}`, s.nombre])], [$t('Vínculos'), Object.entries(CLASES).filter(([k]) => k !== 'isos').map(([k, n]) => [`vin:${k}`, $t`con ${n.toLowerCase()}`])],
-    [$t('Voz'), VOCES.map(([k, t]) => [`voz:${k}`, t])], [$t('Qué hace al decir'), ACTOS.map(([k, t]) => [`acto:${k}`, t.toLowerCase()])], [$t('Personajes y fuerzas'), ROLES.map(([k, t]) => [`rol:${k}`, t.toLowerCase()])], [$t('Intención'), INTENCIONES.map(([k, t]) => [`mot:${k}`, t.toLowerCase()])], [$t('Lector'), LECTOR.map(([k, t]) => [`lec:${k}`, t.toLowerCase()])],
+    [$t('Voz'), VOCES.map(([k, t]) => [`voz:${k}`, t])], [$t('Qué hace al decir'), ACTOS.map(([k, t]) => [`acto:${k}`, t.toLowerCase()])], [$t('Actantes'), ROLES.map(([k, t]) => [`rol:${k}`, t.toLowerCase()])], [$t('Intención'), INTENCIONES.map(([k, t]) => [`mot:${k}`, t.toLowerCase()])], [$t('Lector'), LECTOR.map(([k, t]) => [`lec:${k}`, t.toLowerCase()])],
     [$t('Implícito'), Object.entries(IMPLICITO).map(([k, q]) => [`inf:${k}`, $t`con ${q.n.toLowerCase()}`])],
     [$t('Relevancia'), [['imp:alta', $t('alta (7 a 10)')], ['imp:media', $t('media (4 a 6)')], ['imp:baja', $t('baja (1 a 3)')], ['imp:neutra', $t('nada (0)')]]],
     [$t('Grado, en cualquier carril'), [['gra:3', $t('algo alto')], ['gra:2', $t('algo medio')], ['gra:1', $t('algo bajo')]]],

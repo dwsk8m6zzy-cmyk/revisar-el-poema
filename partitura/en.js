@@ -3184,4 +3184,9 @@ export default {
   'tend. baja': 'low tend.',
   'tend. media': 'med. tend.',
   'tend. alta': 'high tend.',
+  'Actantes': 'Actants',
+  'qué función cumple cada parte en el relato': 'what function each part serves in the story',
+  'modelo actancial': 'actantial model',
+  'las funciones sintácticas del relato (Greimas). No son los personajes: un mismo personaje puede cumplir varias, y también las cumplen las cosas y las ideas': 'the syntactic functions of a story (Greimas). They are not the characters: one character can fill several, and things and ideas fill them too',
+  'Son dos preguntas aparte. Algo puede estar quieto y tenso, como un resorte apretado, o moverse y sentirse quieto, como la Tierra. Lo que tira a cambiar abre una posibilidad; lo que pasa después va en «Posibilidad y resultado». Qué empuja y qué sostiene, en «Actantes».': 'These are two separate questions. Something can be still and tense, like a compressed spring, or move and feel still, like the Earth. What pulls toward change opens a possibility; what happens next goes in “Possibility and outcome”. What pushes and what holds, in “Actants”.',
 };
