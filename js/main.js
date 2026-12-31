@@ -2209,13 +2209,19 @@ function sinZoomDobleToque() {
     const acercada = vv.scale > 1.01;
     document.body.classList.toggle('ampliado', acercada);
     if (!acercada) { volver.remove(); return; }
-    if (!volver.isConnected) { volver.textContent = t('tamanoNormal'); document.body.append(volver); }
-    // el botón se dibuja a tamaño real, al centro de lo que se ve y debajo de la barra de arriba
-    // (si la barra está a la vista): nunca tapa el nombre del poema ni del alumno
-    const barra = document.querySelector('.top');
-    const finBarra = barra ? barra.getBoundingClientRect().bottom + window.scrollY : 0;
-    const y = Math.max(vv.pageTop + 10 / vv.scale, finBarra + 8 / vv.scale);
-    volver.style.transform = `translate(${vv.pageLeft + vv.width / 2}px, ${y}px) translateX(-50%) scale(${1 / vv.scale})`;
+    if (!volver.isConnected) {
+      volver.title = t('tamanoNormal'); volver.setAttribute('aria-label', t('tamanoNormal'));
+      volver.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg>';
+      document.body.append(volver);
+    }
+    // discreto, a tamaño real, en la esquina de abajo a la derecha de lo que se ve: lejos de los
+    // nombres y del título; en el teléfono, encima de la barra de herramientas de abajo
+    const L = 40, m = 12 / vv.scale;
+    let piso = vv.pageTop + vv.height;
+    const rail = $('#rail')?.getBoundingClientRect();
+    if (rail && rail.width > rail.height && rail.top > window.innerHeight / 2) piso = Math.min(piso, rail.top + window.scrollY);
+    const x = vv.pageLeft + vv.width - m - L / vv.scale, y = piso - m - L / vv.scale;
+    volver.style.transform = `translate(${x}px, ${y}px) scale(${1 / vv.scale})`;
   };
   vv.addEventListener('resize', seguir);
   vv.addEventListener('scroll', seguir);
