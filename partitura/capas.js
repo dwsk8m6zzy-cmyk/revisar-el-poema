@@ -5,6 +5,7 @@ import { detectar } from './ingles.js';
 import { FUNCIONES } from './funciones.js';
 import { CAMPO, GRAMATICA } from './gramatica.js';
 import { busDe, mostrar } from './busca.js';
+import { EMOCIONES } from './emociones.js';
 
 /** Tres zonas, de arriba hacia abajo, y una síntesis: [nombre, qué reúne, [[capa, carriles]]]. */
 export const ZONAS = [
@@ -23,7 +24,7 @@ export const ZONAS = [
     ['Semántica profunda', ['subtexto', 'implicito', 'figuracion', 'indeterminacion']],
     ['Relato', ['historia', 'actantes']],
     ['Enunciación', ['enunciacion', 'actos', 'modalidad']],
-    ['Afecto', ['energia', 'valencia']],
+    ['Afecto', ['energia', 'valencia', 'emocion']],
     ['Atención', ['relevancia', 'sorpresa', 'necesidad']],
     ['Efecto', ['intencion', 'lector']],
   ]],
@@ -36,7 +37,7 @@ export const GRUPOS = ZONAS.flatMap((z) => z[2]);
 export const NOMBRES = {
   clase: $t('Clase de palabra'), funsin: $t('Función en la oración'), oracional: $t('Modalidad oracional'), diatesis: $t('Voz activa o pasiva'), foco: $t('Foco y tema'),
   metrica: $t('Métrica'), sonido: $t('Sonido'), sintaxis: $t('Sintaxis'), isos: $t('Campos de sentido'), relaciones: $t('Relaciones'), densidad: $t('Concreto o abstracto'),
-  sentidos: $t('Sentidos'), historia: $t('Historia'), enunciacion: $t('Voz'), energia: $t('Intensidad'), valencia: $t('Ánimo'),
+  sentidos: $t('Sentidos'), historia: $t('Historia'), enunciacion: $t('Voz'), energia: $t('Intensidad'), valencia: $t('Ánimo'), emocion: $t('Emociones'),
   repeticion: $t('Repetición'), sorpresa: $t('Sorpresa'), necesidad: $t('Necesidad'), cruces: $t('Cruces'), perfil: $t('Perfil'),
   foricidad: $t('Anticipo y retoma'), respuesta: $t('Pregunta y respuesta'), resolucion: $t('Discrepancia y resolución'), vacio: $t('Vacío y saturación'), revelacion: $t('Ocultamiento y revelación'), relevancia: $t('Relevancia'), relieve: $t('Figura y fondo'), estructura: $t('Función'), posicion: $t('Lugares fuertes'), nexos: $t('Nexos'), recursos: $t('Recursos'), rima: $t('Rima'), cadencia: $t('Cadencia'), tension: $t('Tensión y relajación'), extension: $t('Extensión'), escala: $t('Tamaño'), ambito: $t('Afuera o adentro'), subtexto: $t('Subtexto'), implicito: $t('Implícito'), pausas: $t('Pausas'), dinamica: $t('Describe o narra'), actantes: $t('Personajes y fuerzas'), actos: $t('Qué hace al decir'), modalidad: $t('Certeza y deseo'), transiciones: $t('Transiciones'), intencion: $t('Intención'), lector: $t('Quien lee'), figuracion: $t('Literal o figurado'), hilo: $t('Línea de lectura'), desvio: $t('Desvío'), indeterminacion: $t('Preciso o vago'), fluidez: $t('Fluidez'),
 };
@@ -44,7 +45,7 @@ export const DICE = {
   clase: $t('sustantivo, adjetivo, verbo, conjunción…'), funsin: $t('sujeto, complementos, circunstanciales…'), oracional: $t('enunciativa, interrogativa, desiderativa…'), diatesis: $t('quién hace y quién recibe'), foco: $t('qué se pone delante y qué se destaca'),
   metrica: $t('sílabas y acentos'), sonido: $t('ecos y vocales'), sintaxis: $t('frases, pausas y encabalgamientos'),
   isos: $t('familias de palabras que vuelven'), relaciones: $t('causa y efecto, oposición, semejanza…'), densidad: $t('lo que se puede tocar y lo que se piensa'), sentidos: $t('vista, oído, tacto…'),
-  historia: $t('orden y velocidad de lo narrado'), enunciacion: $t('quién habla en cada verso'), energia: $t('cuánto sube o baja la emoción'), valencia: $t('qué atrae o alivia, y qué pesa o inquieta'),
+  historia: $t('orden y velocidad de lo narrado'), enunciacion: $t('quién habla en cada verso'), energia: $t('cuánto sube o baja la emoción'), valencia: $t('qué atrae o alivia, y qué pesa o inquieta'), emocion: $t('qué se siente, simple o compuesto, y con cuánta fuerza'),
   repeticion: $t('lo que vuelve, igual o cambiado'), sorpresa: $t('¿se veía venir?'), necesidad: $t('¿qué se pierde si la saco?'), cruces: $t('dónde cambian varios carriles a la vez'), perfil: $t('varias capas en una sola figura'),
   foricidad: $t('lo mismo asoma y más adelante vuelve'), respuesta: $t('una parte propone y otra, distinta, le contesta'), resolucion: $t('algo no encaja y después encuentra su lugar'), vacio: $t('lo que estaba vacío se llena, o al revés'), revelacion: $t('algo se guarda, y más adelante se muestra'), relevancia: $t('cuánto importa'), relieve: $t('qué se destaca y qué lo sostiene'), estructura: $t('qué hace cada parte en el poema'), posicion: $t('qué palabras se destacan por el lugar que ocupan'), nexos: $t('con qué se une una cosa con otra'), recursos: $t('metáfora, comparación, antítesis…'), rima: $t('qué finales se responden'), cadencia: $t('dónde la voz sube o baja'), tension: $t('algo tira hacia adelante y después descansa'), extension: $t('el dibujo del margen, acostado'), escala: $t('lo inmenso y lo mínimo'), ambito: $t('dónde está cada cosa'), subtexto: $t('dicho, sugerido o callado'), pausas: $t('puntuación, cortes de verso y blancos'), dinamica: $t('dónde se detiene a mirar y dónde algo pasa'), actantes: $t('quién hace qué en cada microrrelato'), actos: $t('qué hace el verso al decir'), modalidad: $t('saber, creer, querer, poder, deber'), transiciones: $t('qué pasa a qué entre un verso y el siguiente'), intencion: $t('para qué está cada verso'), lector: $t('qué siente y qué piensa quien lee'), implicito: $t('presuposiciones, implicaturas y alusiones'), figuracion: $t('si dice lo que dice, u otra cosa'), hilo: $t('cómo se salta de una isotopía a otra, y qué une cada salto'), desvio: $t('cuánto se aparta de lo que se diría normalmente'), indeterminacion: $t('cuánto deja sin precisar'), fluidez: $t('qué continúa y qué se corta entre un verso y el siguiente'),
 };
@@ -64,7 +65,7 @@ export const TODAS = GRUPOS.flatMap((g) => g[1]);
 /** Cada nivel suma carriles a los del anterior. Los que faltan se siguen viendo, en gris. */
 const SUMA = [
   ['inicial', $t('Inicial'), ['estructura', 'relieve', 'metrica', 'sonido', 'extension', 'isos', 'energia', 'valencia']],
-  ['intermedio', $t('Intermedio'), ['posicion', 'relaciones', 'foricidad', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'tension', 'sintaxis', 'repeticion', 'rima', 'pausas', 'densidad', 'sentidos', 'enunciacion', 'relevancia', 'perfil']],
+  ['intermedio', $t('Intermedio'), ['posicion', 'relaciones', 'foricidad', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'tension', 'sintaxis', 'repeticion', 'rima', 'pausas', 'densidad', 'sentidos', 'enunciacion', 'relevancia', 'emocion', 'perfil']],
   ['avanzado', $t('Avanzado'), ['transiciones', 'nexos', 'recursos', 'cadencia', 'dinamica', 'escala', 'subtexto', 'implicito', 'historia', 'actantes', 'intencion', 'lector', 'cruces', 'hilo', 'fluidez']],
   ['experto', $t('Experto'), TODAS],
 ];
@@ -137,6 +138,7 @@ export const REL_PRINCIPALES = ['causa', 'condicion', 'antes', 'parte', 'semejan
 /** Parámetros de una palabra con valores fijos. De arriba hacia abajo van de alto a bajo, con lo neutro en el medio: abajo, siempre, lo más bajo; sin marcar no es lo mismo que neutro. */
 export const POR_PALABRA = {
   valencia: { campo: 'val', v: [['+', $t('Positiva')], ['0', $t('Neutra')], ['-', $t('Negativa')]] },
+  emocion: { campo: 'emo', v: EMOCIONES },
   densidad: { campo: 'den', v: [['a', $t('Abstracta')], ['s', $t('Cargada')], ['c', $t('Concreta')]] },
   sorpresa: { campo: 'sor', v: [['i', $t('Inesperada')], ['a', $t('Abierta')], ['e', $t('Esperada')]] },
   necesidad: { campo: 'nec', v: [['n', $t('Necesaria')], ['f', $t('Favorece')], ['p', $t('Prescindible')]] },
@@ -167,7 +169,7 @@ export const VOCES = [['yo', $t('yo')], ['vos', $t('vos, tú')], ['el', $t('él,
 /** Un documento guardado con una versión anterior recibe los campos que le faltan. */
 export function completar(d) {
   d.lengua ||= detectar((d.lineas || []).filter((l) => !l.corte).map((l) => l.va[l.act].map((w) => (w.pre || '') + w.t).join(' ')).join('\n')) || LENGUA; // la del poema, no la de la pantalla
-  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp', ...Object.values(CAMPO)]) d[k] ||= {};
+  for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp', 'emo', ...Object.values(CAMPO)]) d[k] ||= {};
   d.modo ||= 'revisar'; d.autor ||= '';
   const entero = (m) => ({ p: {}, t: {}, e: {}, s: {}, u: [], f: [], h: [], r: [], ...m }); d.lec = entero(d.lec); d.lecs = (d.lecs || []).map((x) => ({ ...x, m: entero(x.m) })); // el mapa de lectura que se dibuja, y los otros
   d.lazos ||= []; // flechas de composición (c: 'fun') y de lo que anticipa o retoma (c: 'fori'); antes, una sola por palabra, en foria

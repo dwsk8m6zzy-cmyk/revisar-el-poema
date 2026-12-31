@@ -2,6 +2,7 @@
 import { $t } from './idioma.js';
 import { FUNCION } from './funciones.js';
 import { GRAMATICA } from './gramatica.js';
+import { EMOCIONES, partesEmo, primaria } from './emociones.js';
 
 /** Por carril: la pregunta para leer a otro autor y la pregunta para revisar un texto propio. */
 export const PREGUNTA = {
@@ -45,6 +46,7 @@ export const PREGUNTA = {
   actos: [$t('¿El verso afirma, pide, promete o crea?'), $t('¿Todos tus versos solo afirman?')],
   modalidad: [$t('¿El que habla sabe, cree o desea?'), $t('¿Desde qué certeza estás hablando?')],
   energia: [$t('¿Dónde está el punto más intenso?'), $t('¿Lo que oís coincide con lo que buscabas?')],
+  emocion: [$t('¿Qué emoción manda, y dónde se mezcla con otra?'), $t('¿Dónde podría entrar una segunda emoción que complique la primera?')],
   valencia: [$t('¿Dónde pasa de un lado al otro?'), $t('¿Hay contraste, o todo es del mismo signo?')],
   relevancia: [$t('¿Qué palabra no se podría cambiar?'), $t('¿Lo más importante es también lo más visible?')],
   foricidad: [$t('¿Qué asoma temprano y vuelve después? ¿Vuelve igual?'), $t('¿Cumplís lo que el verso prometió?')],
@@ -62,6 +64,7 @@ export const PREGUNTA = {
 
 /** Qué quiere decir cada valor, en una línea. */
 export const VALOR = {
+  emocion: Object.fromEntries(EMOCIONES.map(([k]) => { const [a, b] = partesEmo(k).map(primaria); return [k, b ? $t`${a.n.toLowerCase()} y ${b.n.toLowerCase()}` : a.d]; })),
   ...Object.fromEntries(Object.entries(GRAMATICA).map(([p, fs]) => [p, Object.fromEntries(fs.flatMap((f) => f.xs.map((x) => [x.k, x.d])))])),
   relieve: { p: $t('lo que se percibe adelante y se puede señalar'), m: $t('acompaña sin pedir la mirada'), f: $t('sostiene desde atrás lo que está adelante') },
   valencia: { '+': $t('atrae, alivia, abre'), '-': $t('pesa, inquieta, cierra'), 0: $t('la escuchaste y no se inclina') },
@@ -92,7 +95,7 @@ export const TEORIA = {
   foco: [$t('periferia izquierda'), $t('el borde de la oración, delante del sujeto y del verbo, donde caben un enlace, uno o más temas y un foco')],
   oracional: [$t('modalidad de la enunciación'), $t('no es lo mismo que el acto: una pregunta puede ser un ruego')],
   estructura: [$t('función compositiva'), $t('el papel de una parte dentro del todo; el conjunto de funciones es la estructura del poema')],
-  isos: [$t('isotopía'), $t('la repetición de un mismo rasgo de sentido en palabras distintas (Greimas)')], valencia: [$t('valencia afectiva'), $t('si algo atrae o rechaza, aparte de con qué fuerza')],
+  isos: [$t('isotopía'), $t('la repetición de un mismo rasgo de sentido en palabras distintas (Greimas)')], emocion: [$t('rueda de las emociones'), $t('ocho primarias que se combinan, propuestas por Robert Plutchik en 1980; es un modelo entre otros, útil para nombrar')], valencia: [$t('valencia afectiva'), $t('si algo atrae o rechaza, aparte de con qué fuerza')],
   respuesta: [$t('antecedente y consecuente'), $t('en música, una frase que queda en suspenso y otra que le contesta')], revelacion: [$t('enigma y develamiento'), $t('un dato se guarda y después se muestra; cuando quien lo descubre es un personaje, se llama anagnórisis')], tension: [$t('tensión y distensión'), $t('lo que falta es descanso; la fuerza con que tira sube al intensificar y baja al atenuar, y puede bajar sin que nada se complete')], vacio: [$t('transformación de estado'), $t('un mismo lugar en dos momentos: el sentido está en la diferencia')], resolucion: [$t('disonancia y resolución'), $t('en música, un sonido que pide moverse y el sonido donde descansa')],
   foricidad: [$t('foricidad'), $t('hacia adelante es catáfora; hacia atrás, anáfora; fuera del texto, exófora')], densidad: [$t('densidad semántica'), $t('lo cargado, una cosa concreta llena de sentido, se llama saturación')],
   actantes: [$t('actantes'), $t('los papeles de una acción, sean personas, cosas o ideas (Greimas)')], actos: [$t('acto de habla'), $t('lo que se hace al decir algo (Austin, Searle)')],
@@ -149,6 +152,7 @@ export const SIGNOS = {
   actos: $t('Arriba, la forma de la oración. Abajo, lo que hace al decirla.'),
   modalidad: $t('Desde dónde se dice: saber, creer, querer, poder o deber.'),
   energia: $t('Dos curvas: cortada, la intensidad que buscás; llena, la que oís. La zona entre las dos es lo que falta o sobra.'),
+  emocion: $t('El color dice la emoción; dos colores, una compuesta. Cuanto más arriba, más intensa.'),
   valencia: $t('Arriba, con más, lo que atrae. En el medio, lo neutro. Abajo, con menos, lo que pesa.'),
   relevancia: $t('Más alta, más importa la palabra.'),
   foricidad: $t('La flecha dice hacia dónde empuja la palabra: hacia adelante o hacia atrás. El arco llega hasta la otra palabra.'),
