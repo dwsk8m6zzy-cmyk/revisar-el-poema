@@ -78,3 +78,19 @@ test('consignas: una por sentido de la leyenda presente, solo si se piden', asyn
   assert.deepEqual(con.subrayado.filter((x) => x.startsWith('Para trabajar')), ['Para trabajar: ' + CONSIGNAS['problema de construcción']]);
   assert.deepEqual(con.resaltado.filter((x) => x.startsWith('Para trabajar')), ['Para trabajar: ' + CONSIGNAS.acierto]);
 });
+
+test('consignas: cada concepto del menú trae su definición y su ejercicio, una sola vez', async () => {
+  const { lecturaVisual, GUIA_CONCEPTO } = await import('../../js/lectura.js');
+  const M = await import('../../js/model.js');
+  const C = await import('../../js/conceptos.js');
+  const d = M.createDoc('uno dos tres\ncuatro cinco');
+  const ws = d.cur.flatMap((l) => l.ws || []);
+  C.agregarConcepto(d, { kind: 'titulillo', concepto: 'imagen', ws: [ws[0]] });
+  C.agregarConcepto(d, { kind: 'titulillo', concepto: 'imagen', ws: [ws[3]] });
+  C.agregarConcepto(d, { kind: 'titulillo', concepto: 'propio', ws: [ws[1]] });
+  const L = lecturaVisual(d, null, { consignas: true });
+  const g = L.conceptos.filter((x) => x.includes('Para trabajar'));
+  assert.equal(g.length, 1);
+  assert.ok(g[0].startsWith('Imagen: ' + GUIA_CONCEPTO.imagen.es));
+  assert.ok(!lecturaVisual(d, null).conceptos.some((x) => x.includes('Para trabajar')));
+});

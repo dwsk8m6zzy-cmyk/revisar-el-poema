@@ -131,6 +131,12 @@ export function lecturaVisual(doc, legend, { consignas = false } = {}) {
     for (const tipo of ['resaltado', 'subrayado']) out[tipo].push(...sentidos(doc, legend, tipo).map((k) => `${PARA_TRABAJAR}: ${CONSIGNAS[k]}`));
     const dirs = new Set(marcasCalculadas(doc).map((m) => DIRECCION[m.tipo]));
     out.lapiz.push(...['conservar', 'explorar', 'reparar'].filter((d) => dirs.has(d)).map((d) => `${PARA_TRABAJAR}: ${CONSIGNAS[d]}`));
+    // cada concepto del menú nombrado en el poema: qué es y un ejercicio propio, una sola vez
+    const cs = new Set((doc.notes || []).map((n) => n.concepto).filter((c) => GUIA_CONCEPTO[c]));
+    out.conceptos.push(...Object.keys(GUIA_CONCEPTO).filter((c) => cs.has(c)).map((c) => {
+      const g = GUIA_CONCEPTO[c], N = nombreConcepto(c);
+      return `${N[0].toUpperCase() + N.slice(1)}: ${g.es} ${PARA_TRABAJAR}: ${g.ejercicio}`;
+    }));
   }
   return out;
 }
@@ -152,6 +158,21 @@ export const CONSIGNAS = {
   conservar: 'revisá el resto del poema sin perder lo que está para conservar.',
   explorar: 'escribí tres versiones distintas de lo que está para explorar, sin corregir ninguna.',
   reparar: 'reescribí lo que está para revisar sin mirar la versión anterior y después compará.',
+};
+
+/**
+ * Qué es cada concepto del menú (js/conceptos.js) y un ejercicio para trabajarlo en el poema.
+ * Definiciones breves, de manual: el alumno las lee junto al ejemplo de su propio verso.
+ */
+export const GUIA_CONCEPTO = {
+  anafora: { es: 'la repetición de una palabra o un grupo de palabras al comienzo de versos o frases sucesivos; marca el ritmo y acumula sentido.', ejercicio: 'escribí dos versos más que empiecen igual y fijate si la repetición suma algo nuevo cada vez o solo insiste.' },
+  isotopia: { es: 'la reiteración de un mismo campo de sentido a lo largo del texto, que le da coherencia.', ejercicio: 'buscá todas las palabras del poema que pertenecen a ese campo y fijate en qué verso falta.' },
+  encabalgamiento: { es: 'la frase no termina con el verso y sigue en el siguiente; la pausa del final de verso tensa la sintaxis.', ejercicio: 'leé el poema en voz alta respetando la pausa de cada final de verso y decidí si cada corte suma sentido.' },
+  foricidad: { es: 'la relación entre palabras que remiten a otras dentro del texto (pronombres, demostrativos, repeticiones) y lo mantienen unido.', ejercicio: 'buscá a qué palabra remite cada pronombre y fijate que quien lee pueda reponerla sin dudar.' },
+  condensacion: { es: 'decir mucho con pocas palabras: un término o una imagen reúne varios sentidos.', ejercicio: 'probá quitar una palabra por verso en lo marcado y fijate si el sentido se sostiene.' },
+  imagen: { es: 'una representación sensible (algo que se ve, se oye o se toca) que hace presente lo que el poema dice.', ejercicio: 'escribí la misma escena apelando a otro sentido (el oído, el tacto, el olfato) y compará.' },
+  sinestesia: { es: 'la unión de sensaciones de sentidos distintos, como un color que suena o un sonido áspero.', ejercicio: 'buscá otro verso del poema donde una sensación pueda cruzarse con otro sentido.' },
+  contraste: { es: 'la oposición de dos elementos (luz y sombra, quietud y movimiento) que se iluminan mutuamente.', ejercicio: 'escribí un verso que haga más visible el polo más débil del contraste.' },
 };
 
 /** Los sentidos con consigna presentes en una capa, en el orden de CONSIGNAS y sin repetir. */
