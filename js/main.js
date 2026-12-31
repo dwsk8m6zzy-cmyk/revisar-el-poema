@@ -734,7 +734,7 @@ async function verDevolucion({ entregar = false } = {}) {
     })),
     b('dv_copiar', copiar),
     rootDoc()?.entregaSitio && envioDisponible() ? b('dv_enviar', () => enviarAlAlumno(cerrar), 'btn primary') : '',
-    entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn primary') : '');
+    entregar && drive.on ? b('dv_entregar', () => { cerrar(); entregarDrive(); }, 'btn contorno') : '');
   fondo.append(h('div', { class: 'cl dv', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('devolucion') },
     h('div', { class: 'cl-cab' }, h('h2', { class: 'dv-tit', text: t('devolucion') }), h('label', { class: 'dv-foco' }, h('span', { text: t('dv_foco') }), foco), b('cerrar', cerrar)),
     marco, pie));
