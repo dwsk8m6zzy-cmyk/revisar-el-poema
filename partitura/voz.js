@@ -82,6 +82,7 @@ export function contrastes(m, versos) {
     const v = versos[i], q = [], z = v.m, u = v.signos.length - 1;
     if (z) {
       const j = z.p.findIndex((n, k) => n && k < u && !x.dentro.some((d) => Math.abs(d.j - k) <= 1)); if (j >= 0) q.push([4.6, { clase: 'faltapausa', j }]); else if (z.p[u] === 2 && x.pausa != null && x.pausa < 0.3) q.push([4.2, { clase: 'faltapausa', j: u }]);
+      const c = x.dentro.filter((d) => z.u?.[d.j] && d.d >= 0.2).sort((a, b) => b.d - a.d)[0]; if (c) q.push([4.7, { clase: 'separa', j: c.j, d: c.d }]);
       if (z.s && x.pausa > 0.45) q.push([4.5, { clase: 'nosigue', d: x.pausa }]);
       if (z.f >= 2.5 && lugar(i) <= 0.34) q.push([4.8, { clase: 'mapaalto' }]); if (z.f != null && z.f <= 1.5 && lugar(i) >= 0.67) q.push([4.8, { clase: 'mapabajo' }]);
       if (N >= 3 && z.r < 0 && x.ritmo > paso * 1.12) q.push([4.4, { clase: 'mapalento' }]); if (N >= 3 && z.r > 0 && x.ritmo && x.ritmo < paso * 0.9) q.push([4.4, { clase: 'maparapido' }]);

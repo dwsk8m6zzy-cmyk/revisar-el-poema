@@ -6,14 +6,15 @@
 //   debajo               énfasis (también, rodear la palabra)
 //   cruzando             pausa: una barra, breve; otra encima, larga; una más, vuelve a breve
 //   después del final    tono: sube, baja o queda en el aire
-//   hasta el verso próximo  se lee sin cortar
-// Datos: { p: { palabra: 1|2 }, t: { palabra: 'sube'|'baja'|'queda' }, e: { palabra: 1 }, s: { verso: 1 },
+//   una curva por debajo, de una palabra a otra  se leen unidas, sin cortar; también del final de un verso al comienzo del próximo
+// Datos: { p: { palabra: 1|2 }, t: { palabra: 'sube'|'baja'|'queda' }, e: { palabra: 1 }, s: { verso: 1 } sigue en el próximo,
+//          u: [{ a, b }] de la palabra a a la b se lee de una vez,
 //          f: [{ v, a, b, x, y, c? }] volumen de la palabra a a la b, de x a y (1 a 3), h: [lo mismo] tono, r: [{ v, a, b, k: 'lenta'|'rapida'|'acelera'|'frena' }] }
 // c: los puntos donde la línea dobla, [lugar, valor]; el lugar se cuenta en palabras desde a: 1.5 es la mitad de la segunda.
 // El volumen, el tono y la velocidad van de una palabra a otra del poema, también si están en versos distintos; v es el verso donde empiezan.
 
-export const vacio = () => ({ p: {}, t: {}, e: {}, s: {}, f: [], h: [], r: [] });
-export const hayMapa = (m) => !!m && (m.f.length + m.r.length + (m.h?.length || 0) > 0 || ['p', 't', 'e', 's'].some((k) => Object.keys(m[k]).length > 0));
+export const vacio = () => ({ p: {}, t: {}, e: {}, s: {}, u: [], f: [], h: [], r: [] });
+export const hayMapa = (m) => !!m && (m.f.length + m.r.length + (m.h?.length || 0) + (m.u?.length || 0) > 0 || ['p', 't', 'e', 's'].some((k) => Object.keys(m[k]).length > 0));
 
 const medio = (a) => a.reduce((s, x) => s + x, 0) / a.length, ajustar = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Cuántas veces cambia de sentido en vertical, sin contar temblores. */
@@ -62,6 +63,18 @@ export function reconocer(crudos, renglones, mapa = null) {
   const k = R.ws.findLastIndex((z) => z.fin && Math.min(s.x, e.x) > (z.x0 + z.x1) / 2), cola = k >= 0 && Math.min(s.x, e.x) < (R.ws[k + 1]?.x0 ?? Infinity) ? R.ws[k] : null, prox = cola && R.ws[k + 1];
   // rodear una palabra
   if (w > 0.8 * em && h > 0.7 * em && largo > 1.6 * Math.max(w, h) && Math.hypot(e.x - s.x, e.y - s.y) < 0.6 * Math.max(w, h)) { const r = cerca((y0 + y1) / 2); return toca(r, x0, x1).map((z) => ({ k: 'e', w: z.w })); }
+  { // una curva por debajo, que sale de una palabra y vuelve a subir en otra: van unidas
+    const fondo = pts.reduce((m, p) => (p.y > m.y ? p : m)), medioX = (fondo.x - x0) / (w || 1), de = (x) => R.ws.reduce((m, z) => (Math.max(z.x0 - x, x - z.x1, 0) < Math.max(m.x0 - x, x - m.x1, 0) ? z : m)), p = de(x0), u = de(x1);
+    if (zona(s.y, R) === '' && cerca(e.y) === R && zona(e.y, R) === '' && w > 0.7 * em && h < 1.2 * w && fondo.y - Math.max(s.y, e.y) > 0.3 * em && medioX > 0.15 && medioX < 0.85 && vaivenes(pts, 0.12 * em) <= 1 && p !== u) return [{ k: 'u', a: p.w, b: u.w }];
+  }
+  { // una línea derecha que atraviesa una sola palabra: la cadencia. Inclinada, sube o baja; acostada, queda en el aire. Más parada que eso es una barra de pausa
+    const r = cerca((y0 + y1) / 2), c = (x0 + x1) / 2, z = r.ws.reduce((m, q) => (Math.abs((q.x0 + q.x1) / 2 - c) < Math.abs((m.x0 + m.x1) / 2 - c) ? q : m)), lz = Math.max(z.x1 - z.x0, 0.8 * em), solo = Math.min(x1, z.x1) - Math.max(x0, z.x0) > 0.5 * (z.x1 - z.x0) && !r.ws.some((q) => q !== z && Math.min(x1, q.x1) - Math.max(x0, q.x0) > 0.5 * (q.x1 - q.x0));
+    const [l, d] = s.x <= e.x ? [s, e] : [e, s], sube = l.y - d.y, alto = r.b1 - r.b0, letras = Math.min(y1, r.b1) - Math.max(y0, r.b0), recta = largo < 1.25 * Math.hypot(w, h);
+    if (solo && recta && Math.abs(c - (z.x0 + z.x1) / 2) < 0.3 * lz) {
+      if (h > 0.35 * em && Math.abs(sube) > 0.7 * h && w > 0.4 * h && letras > 0.45 * alto) return [{ k: 't', w: z.w, d: sube > 0 ? 'sube' : 'baja' }];
+      if (h <= 0.35 * em && medio(ys) > r.b0 + 0.22 * em && medio(ys) <= r.b1 - 0.38 * em) return [{ k: 't', w: z.w, d: 'queda' }];
+    }
+  }
   // una barra que cruza: derecha, o inclinada si atraviesa las letras
   const rb = cerca((y0 + y1) / 2), c = (x0 + x1) / 2, cruza = Math.min(y1, rb.b1) - Math.max(y0, rb.b0) > 0.5 * (rb.b1 - rb.b0), pasada = cola ? c > cola.x1 + 0.3 * em && c < (prox?.x0 ?? Infinity) : rb.fin && c > rb.ws.at(-1).x1 + 0.3 * em;
   const franjaS = zona(s.y, R), entero = franjaS && !cruza; // el trazo que empieza en una franja y no baja a las letras es de esa franja
@@ -139,17 +152,45 @@ function despejar(xs, orden, a, b) {
   }
   return out;
 }
+/** ¿Se lee sin cortar entre la palabra w y la que sigue? */
+export function unida(m, versos, w) {
+  const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v && m.s[v.id]) return true;
+  const o = enOrden(versos), i = o.indexOf(w); return (m.u || []).some((q) => o.indexOf(q.a) <= i && o.indexOf(q.b) > i);
+}
+const entreMedio = (versos, a, b) => { const o = enOrden(versos), [i, j] = [o.indexOf(a), o.indexOf(b)].sort((x, y) => x - y); return o.slice(i, j); };
+/** ¿Está unido todo lo que hay de una palabra a otra? */
+export const unidas = (m, versos, a, b) => a !== b && entreMedio(versos, a, b).every((w) => unida(m, versos, w));
+/** Separa la palabra w de la que sigue; lo unido a cada lado queda. */
+function separar(m, versos, w) {
+  const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v) delete m.s[v.id]; const o = enOrden(versos), i = o.indexOf(w);
+  m.u = (m.u || []).flatMap((q) => (o.indexOf(q.a) <= i && o.indexOf(q.b) > i ? [{ a: q.a, b: w }, { a: o[i + 1], b: q.b }].filter((z) => z.a !== z.b) : [q]));
+}
+export function desunir(m, versos, a, b) { for (const w of entreMedio(versos, a, b)) separar(m, versos, w); return m; }
+function unir(m, versos, a, b) { // lo que se toca con otra unión pasa a ser una sola; donde se une no queda pausa ni final
+  const o = enOrden(versos); let [i, j] = [o.indexOf(a), o.indexOf(b)].sort((x, y) => x - y); if (i < 0 || i === j) return;
+  m.u = (m.u || []).filter((q) => { const x = o.indexOf(q.a), y = o.indexOf(q.b); if (y < i || x > j) return true; i = Math.min(i, x); j = Math.max(j, y); return false; });
+  for (const w of o.slice(i, j)) { delete m.p[w]; delete m.t[w]; const v = versos.find((x) => x.ws.at(-1)?.id === w); if (v) { delete m.s[v.id]; if (j === i + 1) { m.s[v.id] = 1; return; } } }
+  m.u.push({ a: o[i], b: o[j] });
+}
+/** Qué otra cosa pudo querer decir un trazo, de lo más parecido a lo menos: para corregirlo con un toque. */
+export function parecidas(q, versos) {
+  const o = enOrden(versos), a = q.a ?? q.w, b = q.b ?? q.w, sig = o[o.indexOf(b) + 1], t = (d) => ({ k: 't', w: b, d }), r = (d) => ({ k: 'r', a, b, d }), p = { k: 'p', w: b, n: 1 }, e = { k: 'e', w: b }, u = a !== b ? { k: 'u', a, b } : sig ? { k: 'u', a, b: sig } : null;
+  const xs = { t: [t('sube'), t('baja'), t('queda'), p, e], p: [t('sube'), t('baja')], e: [t('queda'), r('rapida'), u], u: [r('rapida'), r('lenta')], r: a === b ? [r('lenta'), r('rapida'), t('queda'), e] : [r('lenta'), r('rapida'), u] }[q.k] || (q.k === 'f' && a === b ? [t('queda')] : []);
+  return xs.filter((x) => x && !(x.k === q.k && (x.d === q.d || (x.k === 'r' && x.d === q.d)))).slice(0, 3);
+}
 /** Pone una marca en el mapa m (lo cambia). versos: [{ id, ws: [{ id }] }]. */
 export function poner(m, q, versos) {
-  const de = (w) => versos.find((v) => v.ws.some((x) => x.id === w)), todas = enOrden(versos); m.h ||= []; if (q.k === 'f' || q.k === 'h' || q.k === 'r') q = { ...q, v: de(q.a)?.id };
-  if (q.k === 'p') { m.p[q.w] = q.n; const v = de(q.w); if (v && v.ws.at(-1).id === q.w) delete m.s[v.id]; }
-  else if (q.k === 't') m.t[q.w] = q.d;
+  const de = (w) => versos.find((v) => v.ws.some((x) => x.id === w)), todas = enOrden(versos); m.h ||= []; m.u ||= []; if (q.k === 'f' || q.k === 'h' || q.k === 'r') q = { ...q, v: de(q.a)?.id };
+  if (q.k === 'p') { m.p[q.w] = q.n; separar(m, versos, q.w); }
+  else if (q.k === 't') { m.t[q.w] = q.d; separar(m, versos, q.w); }
+  else if (q.k === 'u') unir(m, versos, q.a, q.b);
   else if (q.k === 'e') m.e[q.w] = 1;
   else if (q.k === 's') { m.s[q.v] = 1; const u = versos.find((x) => x.id === q.v).ws.at(-1).id; delete m.p[u]; delete m.t[u]; }
   else if (q.k === 'f' || q.k === 'h') m[q.k] = [...despejar(m[q.k], todas, q.a, q.b), { v: q.v, a: q.a, b: q.b, x: q.x, y: q.y, ...(q.c?.length ? { c: q.c.map((p) => [...p]) } : {}) }];
   else if (q.k === 'r') m.r = [...despejar(m.r, todas, q.a, q.b), { v: q.v, a: q.a, b: q.b, k: q.d }];
   else if (q.k === 'x') { // borrar lo que hay de a a b: todo, o solo una franja
     if (!q.solo) for (const w of todas.slice(todas.indexOf(q.a), todas.indexOf(q.b) + 1)) { delete m.p[w]; delete m.t[w]; delete m.e[w]; const v = de(w); if (v.ws.at(-1).id === w) delete m.s[v.id]; }
+    if (!q.solo) m.u = despejar(m.u, todas, q.a, q.b).filter((z) => z.a !== z.b);
     for (const c of q.solo ? [q.solo] : ['f', 'h', 'r']) m[c] = despejar(m[c], todas, q.a, q.b);
   }
   for (const c of ['f', 'h', 'r']) for (const z of m[c]) z.v = de(z.a)?.id || z.v;
@@ -182,5 +223,5 @@ export function pideVerso(m, v, versos = [v]) {
     const q = queCubre(m.f, todas, w), z = queCubre(m.r, todas, w), i = q && todas.indexOf(q.a), n = q && todas.indexOf(q.b) - i;
     if (q) f.push(q.c ? valorEn(q, todas.indexOf(w) - i + 0.5, n + 1) : n ? q.x + ((q.y - q.x) * (todas.indexOf(w) - i)) / n : (q.x + q.y) / 2); r.push(z?.k === 'lenta' ? -1 : z?.k === 'rapida' ? 1 : 0);
   }
-  return { p: orden.map((w) => m.p[w] || 0), f: f.length * 2 >= orden.length ? medio(f) : null, r: Math.abs(medio(r)) >= 0.5 ? Math.sign(medio(r)) : 0, s: !!m.s[v.id] };
+  return { p: orden.map((w) => m.p[w] || 0), f: f.length * 2 >= orden.length ? medio(f) : null, r: Math.abs(medio(r)) >= 0.5 ? Math.sign(medio(r)) : 0, s: unida(m, versos, orden.at(-1)), u: orden.slice(0, -1).map((w) => unida(m, versos, w)) };
 }

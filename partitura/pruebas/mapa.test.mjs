@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vacio, hayMapa, nivelEn, reconocer, poner, queCubre, desdeSignos, pideVerso } from '../mapa.js';
+import { vacio, hayMapa, nivelEn, reconocer, poner, queCubre, desdeSignos, pideVerso, unidas, desunir, parecidas } from '../mapa.js';
 import { contrastes } from '../voz.js';
 
 // dos versos de cuatro palabras, letra de 20: palabras de 60 con 10 entre medio
@@ -44,7 +44,7 @@ test('la puntuación da un punto de partida', () => {
 });
 test('lo que pide el mapa se compara con la voz', () => {
   const m = vacio(); poner(m, { k: 'f', v: 'v0', a: '00', b: '03', x: 3, y: 3 }, vs); poner(m, { k: 'p', w: '01', n: 1 }, vs); poner(m, { k: 'r', v: 'v1', a: '10', b: '12', d: 'lenta' }, vs);
-  assert.deepEqual(pideVerso(m, vs[0]), { p: [0, 1, 0, 0], f: 3, r: 0, s: false }); assert.equal(pideVerso(m, vs[1]).r, -1);
+  assert.deepEqual(pideVerso(m, vs[0]), { p: [0, 1, 0, 0], f: 3, r: 0, s: false, u: [false, false, false] }); assert.equal(pideVerso(m, vs[1]).r, -1);
   const voz = (fuerza, dentro = [], ritmo = 5, pausa = 0.3) => ({ fuerza, dentro, ritmo, pausa }), signos = [0, 0, 0, 0], vacia = { p: signos, f: null, r: 0, s: false };
   const c = (a, z) => contrastes(a, z.map((x) => ({ cierre: 0, corte: false, signos, pide: 0, busca: null, m: { ...vacia, ...x } }))).map((q) => [q.i, q.clase]);
   assert.deepEqual(c([voz(0.1), voz(0.5), voz(1)], [{ f: 3 }, {}, { f: 1 }]), [[0, 'mapaalto'], [2, 'mapabajo']]);
@@ -70,7 +70,7 @@ test('acostado, la altura de la punta no depende de cuántos puntos tenga el tra
   const ps = [...T([2, 74], [590, 38]), ...Array.from({ length: 80 }, (_, i) => ({ x: 590, y: 38 }))]; assert.deepEqual(reconocer(ps, F).map((q) => [q.x, q.y]), [[1, 3]]);
 });
 test('acostado, en el hueco entre dos versos van el tono, la pausa y el sin cortar', () => {
-  assert.deepEqual(fila([275, 98], [312, 82]), [{ k: 't', w: '03', d: 'sube' }]); assert.deepEqual(fila([284, 78], [285, 112]), [{ k: 'p', w: '03', n: 1 }]); assert.deepEqual(fila([262, 104], [300, 112], [345, 104]), [{ k: 's', v: 'v0' }]);
+  assert.deepEqual(fila([275, 98], [312, 82]), [{ k: 't', w: '03', d: 'sube' }]); assert.deepEqual(fila([284, 78], [285, 112]), [{ k: 'p', w: '03', n: 1 }]); assert.deepEqual(fila([262, 104], [300, 112], [345, 104]), [{ k: 'u', a: '03', b: '10' }]);
 });
 test('una marca que cruza versos se recorta, se borra y se reparte entre ellos', () => {
   const m = vacio(); poner(m, { k: 'f', a: '00', b: '13', x: 1, y: 3 }, vs); assert.ok(pideVerso(m, vs[0], vs).f < pideVerso(m, vs[1], vs).f); assert.equal(m.f[0].v, 'v0');
@@ -96,4 +96,28 @@ test('una pausa al lado de otra es otra pausa, no una doble', () => {
 test('una cordillera se corta, se borra por franja y se compara con la voz', () => {
   const m = vacio(); poner(m, { k: 'f', a: '00', b: '13', x: 1, y: 1, c: [[4, 3]] }, vs); poner(m, { k: 'h', a: '00', b: '13', x: 2, y: 3 }, vs); assert.ok(Math.abs(pideVerso(m, vs[0], vs).f - 2) < 0.01);
   poner(m, { k: 'x', a: '01', b: '01', solo: 'f' }, vs); assert.deepEqual(m.f, [{ v: 'v0', a: '00', b: '00', x: 1, y: 1.5 }, { v: 'v0', a: '02', b: '13', x: 2, y: 1, c: [[2, 3]] }]); assert.equal(m.h.length, 1); poner(m, { k: 'x', a: '00', b: '13' }, vs); assert.equal(hayMapa(m), false);
+});
+
+test('una curva por debajo une dos palabras, también dentro de un verso', () => {
+  assert.deepEqual(que([30, 44], [65, 58], [100, 44]), [{ k: 'u', a: '00', b: '01' }]); assert.deepEqual(que([240, 44], [170, 60], [100, 44]), [{ k: 'u', a: '01', b: '03' }]);
+  assert.deepEqual(fila([30, 98], [100, 114], [170, 98]), [{ k: 'u', a: '00', b: '02' }]); assert.equal(que([4, 45], [268, 46])[0].k, 'r');
+});
+test('lo unido y las pausas no conviven; las uniones que se tocan son una', () => {
+  const m = vacio(); poner(m, { k: 'p', w: '00', n: 1 }, vs); poner(m, { k: 'u', a: '02', b: '00' }, vs); assert.deepEqual([m.p, m.u], [{}, [{ a: '00', b: '02' }]]); assert.ok(hayMapa(m));
+  poner(m, { k: 'u', a: '02', b: '10' }, vs); assert.deepEqual(m.u, [{ a: '00', b: '10' }]); assert.deepEqual([pideVerso(m, vs[0], vs).u, pideVerso(m, vs[0], vs).s, pideVerso(m, vs[1], vs).u], [[true, true, true], true, [false, false, false]]);
+  poner(m, { k: 'p', w: '01', n: 1 }, vs); assert.deepEqual(m.u, [{ a: '00', b: '01' }, { a: '02', b: '10' }]); assert.equal(unidas(m, vs, '00', '02'), false); desunir(m, vs, '00', '01'); poner(m, { k: 'x', a: '03', b: '03' }, vs); assert.deepEqual(m.u, []);
+  poner(m, { k: 'u', a: '03', b: '10' }, vs); assert.deepEqual([m.u, m.s], [[], { v0: 1 }]); poner(m, { k: 't', w: '03', d: 'baja' }, vs); assert.deepEqual(m.s, {});
+});
+test('si la voz separa lo que iba unido, se pregunta', () => {
+  const x = (dentro) => ({ fuerza: 0.5, dentro, ritmo: 5, pausa: 0.3 }), v = { cierre: 0, corte: false, signos: [0, 0, 0, 0], pide: 0, busca: null, m: { p: [0, 0, 0, 0], u: [false, true, false], f: null, r: 0, s: false } };
+  assert.deepEqual(contrastes([x([{ j: 1, d: 0.3 }])], [v]).map((q) => [q.clase, q.j]), [['separa', 1]]); assert.deepEqual(contrastes([x([{ j: 0, d: 0.3 }])], [v]), []);
+});
+
+test('una línea que atraviesa una palabra es su cadencia; sobre el verso sigue siendo volumen, y debajo, énfasis', () => {
+  for (const q of [que, fila]) { const y = q === que ? 0 : 54, t = (d) => [{ k: 't', w: '01', d }];
+    assert.deepEqual(q([75, 56 + y], [125, 32 + y]), t('sube')); assert.deepEqual(q([125, 32 + y], [75, 56 + y]), t('sube')); assert.deepEqual(q([75, 32 + y], [125, 56 + y]), t('baja')); assert.deepEqual(q([72, 45 + y], [128, 45 + y]), t('queda')); assert.deepEqual(q([72, 58 + y], [128, 59 + y]), [{ k: 'e', w: '01' }]); }
+  assert.equal(que([75, 26], [125, 27])[0].k, 'f'); assert.equal(que([130, 30], [142, 60])[0].k, 'p'); assert.equal(que([72, 45], [200, 45])[0].d, 'rapida');
+});
+test('lo parecido a un trazo se ofrece sin repetirlo', () => {
+  assert.deepEqual(parecidas({ k: 't', w: '01', d: 'sube' }, vs).map((x) => x.d || x.k), ['baja', 'queda', 'p']); assert.deepEqual(parecidas({ k: 'r', a: '00', b: '02', d: 'rapida' }, vs).map((x) => x.d || x.k), ['lenta', 'u']); assert.deepEqual(parecidas({ k: 'f', a: '00', b: '02', x: 1, y: 3 }, vs), []);
 });
