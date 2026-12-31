@@ -433,7 +433,7 @@ export function notasVista(doc) {
     h('span', { class: 'nn', text: String(x.n) }),
     h('span', { class: 'nq', text: x.nota.ws.filter((w) => doc.words[w]).map((w) => '«' + text(doc, w) + '»').join(' ') }),
     x.nota.concepto ? h('span', { class: 'nc', text: ' (' + nombreConcepto(x.nota.concepto, lang) + ')' }) : null,
-    ' ', h('span', { class: 'nt', text: x.nota.texto }))));
+    h('span', { class: 'nt', text: x.nota.texto }))));
 }
 
 const range = (f) => (!f ? '' : f.a === f.b ? `v. ${f.a}` : `vv. ${f.a}–${f.b}`);

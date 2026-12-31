@@ -78,7 +78,8 @@ const por = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0
 
 /**
  * Bytes del PDF.
- * @param {object} D  { titulo, autor, anio, fecha, paginas: [{ titulo, sub, escena }] }
+ * @param {object} D  { titulo, nombre, autor, anio, fecha, paginas: [{ titulo, sub, escena, rotulo, notas }] }
+ *   notas: renglones que van debajo de la vista (la devolución visual), bajo el rótulo.
  */
 export async function avancesPDF(D, { PDFLib, fontkit, fuentes }) {
   const { rgb } = PDFLib;
@@ -90,7 +91,7 @@ export async function avancesPDF(D, { PDFLib, fontkit, fuentes }) {
     F[k] = await pdf.embedFont(bytes, { subset: false });
     caras[k] = F[k].embedder?.font || fontkit.create(bytes);
   }
-  pdf.setTitle(`Avances de «${D.titulo}»`);
+  pdf.setTitle(D.nombre || `Avances de «${D.titulo}»`);
   pdf.setAuthor(D.autor || 'Laboratorio del Poeta');
   pdf.setSubject('Laboratorio del Poeta · Revisar el poema');
   pdf.setLanguage('es');
@@ -162,9 +163,51 @@ export async function avancesPDF(D, { PDFLib, fontkit, fuentes }) {
       }
       page.pushOperators(PDFLib.popGraphicsState());
       pie(page);
+      if (i === trozos.length - 1 && pag.notas?.length) lectura(page, pag, Y(hasta));
     });
   }
   return pdf.save();
+
+  /**
+   * Debajo de la vista, lo que muestra (js/lectura.js): un rótulo y los renglones, con sangría
+   * francesa. Si no entra, sigue en otra página con el mismo encabezado.
+   */
+  function lectura(page, pag, yFin) {
+    const S = 10.5, LH = 15, X0 = MARGEN.x, W = util, SANGRIA = 12;
+    const renglones = (t) => {
+      const out = [];
+      let linea = '';
+      for (const p of t.split(/\s+/)) {
+        const prueba = linea ? linea + ' ' + p : p;
+        if (ancho(prueba, 'o4', S) > W - SANGRIA && linea) { out.push(linea); linea = p; } else linea = prueba;
+      }
+      if (linea) out.push(linea);
+      return out;
+    };
+    let y = yFin - 26;
+    const nueva = () => {
+      page = pdf.addPage(A4);
+      const y0 = A4[1] - MARGEN.arriba + 14;
+      escribir(page, pag.titulo, MARGEN.x, y0, 'o5', 13, '#1d1d1f');
+      page.drawLine({ start: { x: MARGEN.x, y: y0 - 9 }, end: { x: A4[0] - MARGEN.x, y: y0 - 9 }, thickness: 0.5, color: rgb(0.85, 0.83, 0.8) });
+      pie(page);
+      y = y0 - 34;
+    };
+    if (y - 2 * LH < MARGEN.abajo) nueva();
+    page.drawLine({ start: { x: X0, y: y + 14 }, end: { x: X0 + 40, y: y + 14 }, thickness: 1.2, color: rgb(0.965, 0.855, 0.29) });
+    escribir(page, pag.rotulo || 'Lo que muestra esta vista', X0, y, 'o5', 11, '#1d1d1f');
+    y -= LH + 4;
+    for (const n of pag.notas) {
+      const rs = renglones(n);
+      rs.forEach((r, k) => {
+        if (y < MARGEN.abajo) nueva();
+        if (k === 0) escribir(page, '·', X0 + 2, y, 'o5', S, GRIS);
+        escribir(page, r, X0 + SANGRIA, y, 'o4', S, '#1d1d1f');
+        y -= LH;
+      });
+      y -= 3;
+    }
+  }
 }
 
 /** Agrega las páginas de `extra` al final de `base` (los dos, bytes de PDF). */

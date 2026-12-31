@@ -564,6 +564,7 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 .notas .nn { display: inline-block; min-width: 1.4em; font-weight: 600; color: var(--concepto); }
 .notas .nq { color: var(--mute); }
 .notas .nc { color: var(--concepto); font-variant: small-caps; }
+.notas .nt { margin-left: .55em; } /* el espacio como margen: así también lo toma el PDF */
 @media (max-width: 700px) { .notas { padding-left: calc(2 * var(--poem-size)); } }
 .ccelegir { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
 .ccelegir .flecha { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--mute); }

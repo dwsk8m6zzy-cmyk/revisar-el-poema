@@ -26,7 +26,8 @@ import { preguntar, pedir, elegir } from './dialogo.js';
 import * as MAT from './materiales.js';
 import * as DV from './devolucion.js';
 import { entregaHTML, BLOQUES, esPropio } from './entrega.js';
-import { cargarPDF, nombrePDF, cargarLibreria } from './entregapdf.js';
+import { cargarPDF, nombrePDF, cargarLibreria, revisionTieneAlgo } from './entregapdf.js';
+import { lecturaVisual, escritoPorMentor } from './lectura.js';
 import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
@@ -531,12 +532,20 @@ async function datosDevolucion(doc = rootDoc()) {
   return DV.datosEntrega(doc, { mentor: cfg.mentor || '', version: saves.at(-1)?.n || 0 });
 }
 
-/** El PDF de la devolución, producido en la aplicación (js/entregapdf.js). */
+/**
+ * El PDF de la devolución. Primero lo visual: el poema con la revisión y cada capa por separado, con
+ * lo que muestra dicho en limpio (js/lectura.js). Después, la revisión comparada si el poema cambió,
+ * y las páginas escritas (lectura, notas, foco, Kit) solo si el mentor escribió algo propio.
+ */
 async function pdfDevolucion(doc = rootDoc()) {
   const E = await datosDevolucion(doc);
-  let bytes = await cargarPDF(E);
-  // al final, la lámina: el poema visto (si falla, la devolución sale igual)
-  try { const L = await laminaDe(doc); if (L) bytes = await unirPDF(bytes, L, { PDFLib: globalThis.PDFLib }); } catch (e) { console.warn(e); }
+  const escrito = escritoPorMentor(doc.entrega);
+  const conRevision = revisionTieneAlgo(E);
+  let visual = null;
+  try { visual = await laminaDe(doc, { conRevision }); } catch (e) { console.warn(e); } // si falla, sale el resto igual
+  let texto = escrito || conRevision ? await cargarPDF(E, { partes: escrito ? undefined : ['revision'] }) : null;
+  if (!visual && !texto) texto = await cargarPDF(E);
+  const bytes = visual && texto ? await unirPDF(visual, texto, { PDFLib: globalThis.PDFLib }) : visual || texto;
   return { name: nombrePDF(E), bytes };
 }
 
@@ -1799,25 +1808,31 @@ async function avancesDe(doc = rootDoc()) {
 }
 
 /**
- * La lámina para el alumno, al final de la devolución: pocas imágenes y elegidas, sin repetir.
- * 1. El poema con toda la revisión, como quedó. 2. Si hay isotopías con color, una página solo
- *    con ellas (sus resaltados y sus nombres), que es lo que más se entiende mirando.
- * Si el poema no tiene ninguna marca, no hay lámina.
+ * La devolución visual: el poema con toda la revisión y, si hay más de un tipo de marca, una página
+ * por cada uno; debajo de cada vista, lo que muestra. Sin marcas ni cambios, no hay nada que ver: null.
+ * conRevision: los cambios ya van en la revisión comparada; si no, se dicen en la primera página.
  */
-async function laminaDe(doc) {
+async function laminaDe(doc, { conRevision = false } = {}) {
   const d = M.normalize(M.clone(doc));
   const n = CA.cuantas(d);
-  if (!CA.CAPAS.some((c) => n[c])) return null;
+  const hay = CA.CAPAS.filter((c) => n[c]);
   const lg = legendOf(d);
+  const L = lecturaVisual(d, lg);
+  const cambios = conRevision ? [] : L.cambios;
+  if (!hay.length && !cambios.length) return null;
   const fecha = fechaLarga(new Date().toISOString());
-  const paginas = [{ titulo: t('laminaPoema'), sub: fecha, escena: await escenaDe(d) }];
-  const iso = new Set(Object.entries(lg.colors).filter(([, c]) => c.kind === 'isotopia').map(([id]) => id));
-  const soloIso = { ...d, marks: d.marks.filter((m) => m.type === 'resaltado' && iso.has(m.color)) };
-  // la página de isotopías solo si dice algo distinto de la primera
-  if (soloIso.marks.length && (n.subrayado || n.lapiz || n.conceptos || soloIso.marks.length < n.resaltado)) {
-    paginas.push({ titulo: t('isotopias'), sub: t('laminaIsotopias'), escena: await escenaDe(soloIso, ['subrayado', 'lapiz', 'conceptos']) });
+  const primera = { titulo: t('laminaPoema'), sub: fecha, escena: await escenaDe(d) };
+  if (hay.length === 1) Object.assign(primera, { rotulo: t('dvv_vista'), notas: [...L[hay[0]], ...cambios] });
+  else if (hay.length) Object.assign(primera, { rotulo: t('dvv_leer'), notas: [t('dvv_todo'), ...cambios] });
+  else Object.assign(primera, { rotulo: t('dvv_cambios'), notas: cambios });
+  const paginas = [primera];
+  if (hay.length > 1) {
+    for (const c of hay) {
+      await new Promise((r) => setTimeout(r, 30)); // la pantalla respira entre página y página
+      paginas.push({ titulo: nombreCapa(c), sub: fecha, escena: await escenaDe(d, CA.CAPAS.filter((x) => x !== c)), rotulo: t('dvv_vista'), notas: L[c] });
+    }
   }
-  return avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
+  return avancesPDF({ titulo: doc.title || t('sinTitulo'), nombre: `Devolución de «${doc.title || t('sinTitulo')}»`, autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
 }
 
 async function bajarAvances() {

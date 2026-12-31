@@ -640,7 +640,11 @@ function paginaProceso(Z, E, P) {
  * @param {object} o.fontkit  @pdf-lib/fontkit
  * @param {Record<string, Uint8Array|ArrayBuffer>} o.fuentes  bytes de cada fuente de FUENTES
  */
-export async function entregaPDF(E, { PDFLib, fontkit, fuentes }) {
+/**
+ * @param {object} [o.partes] qué páginas van (por omisión, todas): devolucion, revision, escritura, proceso.
+ *   Sin nada escrito por el mentor, la devolución es visual y de acá va solo la revisión comparada.
+ */
+export async function entregaPDF(E, { PDFLib, fontkit, fuentes, partes }) {
   const pdf = await PDFLib.PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const F = {}, caras = {};
@@ -660,10 +664,11 @@ export async function entregaPDF(E, { PDFLib, fontkit, fuentes }) {
   if (!Number.isNaN(+fecha)) { pdf.setCreationDate(fecha); pdf.setModificationDate(fecha); }
   const Z = new Lienzo(PDFLib, pdf, F, caras, Number.isNaN(+fecha) ? new Date().getFullYear() : fecha.getFullYear());
   const P = plan(E);
-  paginaDevolucion(Z, E, P);
-  if (revisionTieneAlgo(E)) paginaRevision(Z, E);
-  paginaEscritura(Z, E, P);
-  paginaProceso(Z, E, P);
+  const va = (k) => !partes || partes.includes(k);
+  if (va('devolucion')) paginaDevolucion(Z, E, P);
+  if (va('revision') && revisionTieneAlgo(E)) paginaRevision(Z, E);
+  if (va('escritura')) paginaEscritura(Z, E, P);
+  if (va('proceso')) paginaProceso(Z, E, P);
   return pdf.save();
 }
 
@@ -697,5 +702,5 @@ export async function cargarLibreria({ base = '' } = {}) {
 
 /** Carga lo que hace falta y produce el PDF de la devolución. Solo en el navegador. */
 export async function cargarPDF(E, o = {}) {
-  return entregaPDF(E, await cargarLibreria(o));
+  return entregaPDF(E, { ...(await cargarLibreria(o)), partes: o.partes });
 }

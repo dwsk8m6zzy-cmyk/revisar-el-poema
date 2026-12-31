@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as M from '../../js/model.js';
+import * as K from '../../js/marcas.js';
+import * as C from '../../js/conceptos.js';
+import { leyenda } from '../../js/legend.js';
+import { lecturaVisual, escritoPorMentor } from '../../js/lectura.js';
+
+const poema = () => M.createDoc('Me tiré a la pileta\ny veo cosas turbias\nreflejos, una mosca.\nMe quedo.', { title: 'Pileta' });
+const versos = (d) => d.cur.filter((l) => !l.gap).map((l) => l.ws);
+
+test('resaltados y subrayados: por color, con el nombre de la leyenda, sin puntuación y en orden', () => {
+  const d = poema(); const v = versos(d);
+  const lg = leyenda('revision'); lg.colors.azul = { label: 'agua', kind: 'isotopia' };
+  K.marcar(d, { type: 'resaltado', color: 'verde', ws: [v[1][0], v[1][1]] });
+  K.marcar(d, { type: 'resaltado', color: 'azul', ws: [v[2][0], v[0][4]] });
+  K.marcar(d, { type: 'subrayado', color: 'rojo', style: 'ondulante', ws: [v[1][3]] });
+  K.marcar(d, { type: 'subrayado', color: 'rosa', ws: [v[3][1]] });
+  const L = lecturaVisual(d, lg);
+  assert.deepEqual(L.resaltado, [
+    'Isotopía «agua» (resaltado azul): «pileta», «reflejos» (vv. 1, 3). Juntas forman una red de sentido que atraviesa el poema.',
+    'Acierto (resaltado verde): «y veo» (v. 2).',
+  ]);
+  assert.deepEqual(L.subrayado, ['Problema de construcción (subrayado rojo ondulante): «turbias» (v. 2).', 'Subrayado rosa: «quedo» (v. 4).']);
+});
+
+test('lápiz: juicios en orden conservar, explorar, revisar; conceptos con su nota y sus conexiones', () => {
+  const d = poema(); const v = versos(d);
+  d.strokes.push({ id: 'k1', type: 'sello', w: v[3][0], items: [{ s: 'no-funciona' }] });
+  d.strokes.push({ id: 'k2', type: 'sello', w: v[0][4], items: [{ s: 'funciona' }, { s: 'rel-alta' }] });
+  C.agregarConcepto(d, { kind: 'conexion', concepto: 'anafora', ws: [v[0][0]], ws2: [v[3][0]] });
+  C.agregarConcepto(d, { kind: 'nota', concepto: 'imagen', texto: 'Se ve la escena.', ws: [v[2][1], v[2][2]] });
+  const L = lecturaVisual(d, leyenda('revision'));
+  assert.deepEqual(L.lapiz, ['Para conservar: «pileta» (v. 1), de relevancia alta.', 'Para revisar: «Me» (v. 4).']);
+  assert.deepEqual(L.conceptos, ['Anáfora: «Me» con «Me» (vv. 1, 4).', 'Imagen: «una mosca» (v. 3). Se ve la escena.']);
+});
+
+test('cambios: lo que pasó de la primera versión a esta; sin marcas, todo vacío', () => {
+  const d = poema();
+  assert.deepEqual(lecturaVisual(d, leyenda()), { resaltado: [], subrayado: [], lapiz: [], conceptos: [], cambios: [] });
+  const w = versos(d)[1][3];
+  M.editWord(d, w, 'quietas');
+  const c = lecturaVisual(d, leyenda()).cambios;
+  assert.equal(c.length, 1);
+  assert.match(c[0], /^V\. 2 · Sustitución: «turbias» pasa a «quietas»\.$/);
+});
+
+test('escritoPorMentor: solo cuenta lo que el mentor escribió', () => {
+  assert.equal(escritoPorMentor(undefined), false);
+  assert.equal(escritoPorMentor({ mentor: 'Ana', modalidad: 'Taller', lectura: { queda: ' ' } }), false);
+  assert.equal(escritoPorMentor({ notas: { v1: { quitar: true } } }), false);
+  assert.equal(escritoPorMentor({ cierre: 'Seguí así.' }), true);
+  assert.equal(escritoPorMentor({ lectura: { imagine: 'una pileta' } }), true);
+  assert.equal(escritoPorMentor({ marcas: { k1: { pregunta: '¿Y si…?' } } }), true);
+});
