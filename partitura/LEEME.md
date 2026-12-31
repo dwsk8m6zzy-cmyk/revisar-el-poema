@@ -167,6 +167,8 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Dibujar solo lo que cambia.** `remendar.js` compara cada carril con lo que ya está en pantalla y rehace únicamente los que cambiaron o fueron tocados por un gesto. El resultado es el mismo que dibujar todo; en un poema de más de cien versos con todos los carriles abiertos, cada toque responde unas seis veces más rápido.
 
+**Primero, lo que se ve.** Al tocar algo se dibujan en el momento los carriles que están en pantalla; los de afuera quedan como estaban y se ponen al día en la fracción de segundo siguiente, de a pocos y del más cercano al más lejano (`noSeVen`, `seguirDibujando`). Si alguien los trae a la vista antes, se dibujan ahí mismo (`alEntrar`). Lo que se está mirando no se corre, aunque cambie el alto de algo que quedó más arriba (`enSuLugar`). Con `content-visibility`, el navegador tampoco calcula lo que está fuera de la pantalla.
+
 **Niveles.** Inicial, 8 carriles; Intermedio, 19; Avanzado, 35; Experto, 44. Lo que falta se ve en gris y se suma tocándolo.
 
 **Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
@@ -313,6 +315,13 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - **Recordatorio.** A las dos semanas de la última copia, o enseguida si hay dos poemas guardados y ninguna copia. «Ahora no» lo calla otras dos semanas.
 - Se le pide al navegador que no borre lo guardado por su cuenta (`navigator.storage.persist`); puede decir que no.
 - Al volver a abrir, la mesa aparece donde se la dejó (`partitura-lugar-1`).
+- **Deshacer sobrevive a la recarga.** Al salir de la vista se guardan los últimos pasos de esa pestaña (`partitura-deshacer-1`, en `sessionStorage`); vuelven solo si el poema es el mismo.
+
+## Sin conexión
+
+Solo en el sitio. `sinred.js` es un *service worker*: con internet, todo llega siempre de la red, así que una actualización se ve enseguida. Unos segundos después de abrir guarda una copia entera de la página en el aparato; si al volver la red no responde en seis segundos, la página sale de esa copia. La copia se guarda y se usa entera, para no mezclar archivos de dos versiones. Los poemas no pasan por ahí: ya viven en el aparato.
+
+La dirección tiene que terminar con barra (`/partitura/`); si llega sin ella, se la agrega. Un archivo nuevo se suma a `ARCHIVOS` y, si hace falta para abrir, a los `modulepreload` de `index.html`: una prueba avisa si falta alguno. En un iPad o iPhone, Safari puede borrar la copia si pasan semanas sin abrir la página; agregada a la pantalla de inicio, se conserva mejor.
 
 ## Panel y ventanita
 

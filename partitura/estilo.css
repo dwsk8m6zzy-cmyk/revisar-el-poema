@@ -30,7 +30,7 @@ svg { display: block } button svg { width: 20px; height: 20px; fill: none; strok
 input[type=range] { accent-color: var(--boton); height: 40px } .pulso input { width: 96px }
 
 /* ---------- la mesa: nombres fijos a la izquierda, tiempo hacia la derecha ---------- */
-#mesa { overflow: auto; background: var(--carril); overscroll-behavior: contain }
+#mesa { overflow: auto; overflow-anchor: none; background: var(--carril); overscroll-behavior: contain }
 #pistas { position: relative; min-height: 100%; width: max-content; min-width: 100% }
 .pista { display: grid; grid-template-columns: var(--cab) auto; border-bottom: 1px solid var(--rule) }
 .pista.fija { position: sticky; top: 0; z-index: 6; background: var(--carril) }
@@ -578,3 +578,6 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 }
 /* lo que se puede hacer con lo tocado queda siempre al pie de la ventanita, aunque la lista sea larga */
 @media (min-height: 560px) { #ficha .pie { position: sticky; bottom: -12px; margin: 8px -14px -12px; padding: 8px 14px 12px; background: var(--paper); border-top: 1px solid var(--rule) } }
+/* Lo que está fuera de la pantalla no se calcula: en un poema largo, cada toque responde varias veces más rápido. No va en los carriles donde algo puede sobresalir. */
+.pista[data-pista]:not(.implicito, .pausas, .fijada, .dist, .traza) > .carril { content-visibility: auto }
+.llevando .pista > .carril { content-visibility: visible !important }

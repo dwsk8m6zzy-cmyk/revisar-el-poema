@@ -3285,4 +3285,6 @@ export default {
   'Poema nuevo. La métrica, el sonido y las pausas ya están leídos.': 'New poem. Meter, sound and pauses have already been read.',
   'Gramática': 'Grammar',
   'Más': 'More',
+  'Sin conexión. Podés seguir: todo queda guardado en este aparato.': 'You\'re offline. You can keep going: everything is saved on this device.',
+  'Volvió la conexión.': 'You\'re back online.',
 };

@@ -31,8 +31,10 @@ function unidades(w) {
   return out;
 }
 
+const dichas = new Map(); // cada palabra se corta una sola vez: el poema se mide entero en cada toque
 /** Divide una palabra en sílabas: «lluvia» → ['llu', 'via']. */
-export function silabas(palabra) {
+export function silabas(palabra) { let s = dichas.get(palabra); if (!s) { if (dichas.size > 20000) dichas.clear(); dichas.set(palabra, s = cortar(palabra)); } return [...s]; }
+function cortar(palabra) {
   const w = limpia(palabra);
   if (!w) return palabra ? [palabra] : [];
   const us = unidades(w);
