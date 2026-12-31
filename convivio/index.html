@@ -322,7 +322,12 @@ function apiSupabase() {
       return ok(await sb.from('invitaciones').insert({ grupo_id: g, creado_por: yo.id, vence }).select('codigo').single()).codigo;
     },
     async usarInvitacion(codigo) { return ok(await sb.rpc('usar_invitacion', { p_codigo: codigo })); },
-    async permanentes(g) { return ok(await sb.from('invitaciones').select('codigo, usos, creado_en').eq('grupo_id', g).is('vence', null).order('creado_en')); },
+    async permanentes(g) {
+      const r = await sb.from('invitaciones').select('codigo, usos, creado_en, activa').eq('grupo_id', g).is('vence', null).order('creado_en');
+      if (r.error && /activa/.test(r.error.message || '')) return ok(await sb.from('invitaciones').select('codigo, usos, creado_en').eq('grupo_id', g).is('vence', null).order('creado_en')).map((i) => ({ ...i, activa: true, sinCerradura: true }));
+      return ok(r);
+    },
+    async cerradura(codigo, activa) { ok(await sb.from('invitaciones').update({ activa }).eq('codigo', codigo)); },
     async anularInvitacion(codigo) { ok(await sb.from('invitaciones').delete().eq('codigo', codigo)); },
     async poemas(g) {
       const d = ok(await sb.from('poemas').select('*, perfiles!poemas_autor_fkey(nombre,foto_url), versiones(numero,texto,creado_en), comentarios!comentarios_poema_id_fkey(count)').eq('grupo_id', g).order('creado_en', { ascending: false }));
@@ -454,9 +459,10 @@ function apiDemo() {
     async crearGrupo(nombre, descripcion) { const g = { id: id(), nombre, descripcion }; D.grupos.push(g); D.miembros.push({ grupo_id: g.id, usuario_id: yoId, rol: 'coordinador', unido_en: new Date().toISOString() }); save(); return g.id; },
     miembros: (g) => t(D.miembros.filter((m) => m.grupo_id === g).map((m) => ({ rol: m.rol, unido_en: m.unido_en, perfiles: pf(m.usuario_id) }))),
     async invitar(g, permanente) { const c = id() + id(); D.invitaciones.push({ codigo: c, grupo_id: g, permanente: !!permanente, usos: 0, creado_en: new Date().toISOString() }); save(); return c; },
-    permanentes: (g) => t(D.invitaciones.filter((i) => i.grupo_id === g && i.permanente)),
+    permanentes: (g) => t(D.invitaciones.filter((i) => i.grupo_id === g && i.permanente).map((i) => ({ activa: true, ...i }))),
+    async cerradura(c, activa) { D.invitaciones.find((i) => i.codigo === c).activa = activa; save(); },
     async anularInvitacion(c) { D.invitaciones = D.invitaciones.filter((i) => i.codigo !== c); save(); },
-    async usarInvitacion(c) { const i = D.invitaciones.find((x) => x.codigo === c); if (!i) throw new Error('El enlace no es válido'); return i.grupo_id; },
+    async usarInvitacion(c) { const i = D.invitaciones.find((x) => x.codigo === c); if (!i) throw new Error('El enlace no es válido'); if (i.activa === false && !D.miembros.some((m) => m.grupo_id === i.grupo_id && m.usuario_id === yoId)) throw new Error('La inscripción a este grupo está cerrada por ahora'); return i.grupo_id; },
     poemas: (g) => t(D.poemas.filter((p) => p.grupo_id === g).sort((a, b) => b.creado_en.localeCompare(a.creado_en)).map((p) => {
       const vs = D.versiones.filter((v) => v.poema_id === p.id).sort((a, b) => a.numero - b.numero);
       return { ...p, autorPerfil: pf(p.autor), nVersiones: vs.length, ultima: vs[vs.length - 1], nComentarios: D.comentarios.filter((c) => c.poema_id === p.id).length };
@@ -700,7 +706,7 @@ async function pantallaGrupo(gid, tab) {
     cuerpo = await htmlConvites(gid);
   } else {
     cuerpo = `${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p>
-      <label class="check"><input type="checkbox" id="invPerm"> <span>Que no venza (para una página o un correo automático). Lo podés anular cuando quieras.</span></label>
+      <label class="check"><input type="checkbox" id="invPerm"> <span>Enlace fijo, con cerradura: para un correo automático o un evento. Siempre es el mismo enlace; vos lo abrís y lo cerrás.</span></label>
       <button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div><div id="invPerms"></div></div>` : ''}
     <div class="people">${ms.map((m) => { const p = m.perfiles || {}; return `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${m.rol === 'participante' ? '' : m.rol}</span></div></div>
       ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}
@@ -714,8 +720,15 @@ async function pantallaGrupo(gid, tab) {
   const pintarPermanentes = async () => {
     const box = $('#invPerms'); if (!box) return; let ls = [];
     try { ls = await api.permanentes(gid); } catch (e) { return; }
-    box.innerHTML = ls.length ? `<p class="small" style="margin-top:14px"><b>Enlaces que no vencen</b></p>${ls.map((i) => `<div class="row small" style="margin:4px 0"><span class="sp" style="overflow-wrap:anywhere">…/i/${esc(i.codigo.slice(0, 6))}… · ${i.usos || 0} ${i.usos === 1 ? 'entrada' : 'entradas'}</span><button class="link" data-anular="${esc(i.codigo)}">Anular</button></div>`).join('')}` : '';
-    $$('[data-anular]').forEach((b) => b.onclick = async () => { if (!confirm('¿Anular este enlace? Quien ya entró sigue en el grupo; el enlace deja de servir.')) return; try { await api.anularInvitacion(b.dataset.anular); toast('Enlace anulado.'); pintarPermanentes(); } catch (e) { error(e); } });
+    const url = (c) => location.origin + BASE + '/i/' + c;
+    box.innerHTML = ls.length ? `<p class="small" style="margin-top:14px"><b>Enlaces fijos</b></p>${ls.map((i) => `<div class="card" style="margin:6px 0;padding:10px">
+      <div class="row small"><span class="chip st">${i.activa ? 'Abierto' : 'Cerrado'}</span><span class="sp tiny muted">${i.usos || 0} ${i.usos === 1 ? 'persona entró' : 'personas entraron'}</span></div>
+      <p class="tiny" style="overflow-wrap:anywhere;margin:6px 0">${esc(url(i.codigo))}</p>
+      <p class="tiny muted" style="margin:0 0 6px">${i.activa ? 'Quien lo abre entra al grupo.' : 'Quien lo abre ve que la inscripción está cerrada. Los que ya están siguen adentro.'}</p>
+      <div class="row">${i.sinCerradura ? '<span class="tiny muted">Para abrir y cerrar, falta pegar la quinta parte de la base de datos.</span>' : `<button ${i.activa ? '' : 'class="pri"'} data-cerr="${esc(i.codigo)}" data-v="${!i.activa}">${i.activa ? 'Cerrar' : 'Abrir'}</button>`}<button class="link" data-copiar="${esc(i.codigo)}">Copiar</button><span class="sp"></span><button class="link" data-anular="${esc(i.codigo)}">Borrar</button></div></div>`).join('')}` : '';
+    $$('[data-cerr]').forEach((b) => b.onclick = async () => { try { await api.cerradura(b.dataset.cerr, b.dataset.v === 'true'); toast(b.dataset.v === 'true' ? 'Enlace abierto.' : 'Enlace cerrado.'); pintarPermanentes(); } catch (e) { error(e); } });
+    $$('[data-copiar]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(url(b.dataset.copiar)); toast('Enlace copiado.'); } catch (e) { toast('Mantené apretado el enlace para copiarlo.'); } });
+    $$('[data-anular]').forEach((b) => b.onclick = async () => { if (!confirm('¿Borrar este enlace para siempre? Quien ya entró sigue en el grupo. Si solo querés pausarlo, usá Cerrar.')) return; try { await api.anularInvitacion(b.dataset.anular); toast('Enlace borrado.'); pintarPermanentes(); } catch (e) { error(e); } });
   };
   pintarPermanentes();
   if (inv) inv.onclick = async () => {
