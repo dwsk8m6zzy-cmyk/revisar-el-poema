@@ -25,6 +25,7 @@ import { ponerNota, ubicar } from './notas.js';
 import { componer, pintar } from './lamina.js';
 import { crearRemiendo, renglonesDe } from './remendar.js';
 import { vertical, horizontal, analisis } from './informe.js';
+import { variasVertical, variasHorizontal, enChico } from './varias.js';
 import { vertical as mapaVertical, sistemas } from './hojamapa.js';
 import { GRAMATICA, DE_ENTRADA, valorDe, ofrece, claseProbable, sugiere } from './gramatica.js';
 import { leerLetra, medidor, escribirPdf, enSvg } from './pdf.js';
@@ -2974,7 +2975,7 @@ function datosInforme(p) {
     if (p === 'lector' && D.marcas.some((m) => m.f === '')) D.filas.push({ k: '', n: $t('Lo que piensa'), c: '#77777c' });
   }
   const hay = (f) => D.marcas.some((m) => m.f === f.k) || D.flechas.some((r) => r.f === f.k);
-  if (p === 'energia') { pasos(); for (const [k, n] of [['busco', $t('busco')], ['oigo', $t('oigo')]]) for (const w of M.caja.keys()) if (doc[k][w] != null) pon([w], pasoDe(doc[k][w] / 10), ui.escala === 'palabras' ? n : `${n} ${enEscala(doc[k][w] / 10)}`, { nivel: k === 'busco' ? 0 : 1 }); }
+  if (p === 'energia') { pasos(); D.sub = { 0: $t('busco'), 1: $t('oigo') }; for (const [k, n] of [['busco', $t('busco')], ['oigo', $t('oigo')]]) for (const w of M.caja.keys()) if (doc[k][w] != null) pon([w], pasoDe(doc[k][w] / 10), ui.escala === 'palabras' ? n : `${n} ${enEscala(doc[k][w] / 10)}`, { nivel: k === 'busco' ? 0 : 1 }); }
   if (p === 'estructura') {
     D.filas = FAMILIAS.flatMap((F) => ESTRUCTURA.filter(([k]) => FUNCION[k].fam === F.k).map(([k]) => ({ k, n: FUNCION[k].n, c: FAM_COL[F.k] }))); const una = (ws, z) => pon(ws, z.f, z.g == null ? '' : enEscala(z.g));
     for (const f of M.versos) for (const z of funsDe(ids(f))) una(ids(f), z); for (const q of doc.funs) { const ws = abrirUnidad(q.u, M.c.versos, idsV()); if (ws.length && versosDe(ws, M.c.versos)?.length !== 1) una(ws, { f: q.f, g: q.g }); }
@@ -3029,13 +3030,47 @@ async function abrirHoja(d) { inf = { p: 'mapa', forma: d.mapas.length > 1 ? 'v'
 const dibujarMapa = async (d, op) => { const m = medidor(await cargarLetras()); return enSvg(mapaVertical({ ...d, suelta: true }, m, op)[0], m, 'ej'); };
 async function verInforme() {
   const yo = inf, L = await cargarLetras(); try { await Promise.all(['30px "Latin Modern Roman"', '20px Outfit', '500 20px Outfit'].map((f) => document.fonts.load(f))); } catch { /* con las letras del aparato */ } if (inf !== yo) return;
-  const m = medidor(L); const nom = inf.mapa ? (inf.mapa.mapas.length > 1 ? $t('Dos mapas') : $t('Mapa de lectura')) : NOMBRES[inf.p]; $('iNombre').textContent = inf.mapa ? nom : $t`Informe: ${nom}`; $('iForma').hidden = inf.mapa?.mapas.length > 1; inf.hojas = inf.mapa ? (inf.forma === 'h' ? sistemas : mapaVertical)(inf.mapa, m) : inf.forma === 'a' ? analisis(datosAnalisis(), m) : (inf.forma === 'h' ? horizontal : vertical)(datosInforme(inf.p), m); $('iForma').querySelector('[data-k=a]').hidden = !(GRAMATICA[inf.p] || inf.p === 'sintaxis'); inf.pdf = null;
+  const m = medidor(L); const nom = inf.mapa ? (inf.mapa.mapas.length > 1 ? $t('Dos mapas') : $t('Mapa de lectura')) : inf.varias ? $t('Varias capas') : NOMBRES[inf.p]; $('iCuantas').hidden = !!inf.mapa; for (const b of $('iCuantas').children) b.setAttribute('aria-pressed', (b.dataset.k === 'varias') === !!inf.varias); $('iMini').hidden = !inf.varias; $('iNombre').textContent = inf.varias ? $t('Informe de varias capas') : inf.mapa ? nom : $t`Informe: ${nom}`; $('iForma').hidden = inf.mapa?.mapas.length > 1; if (inf.varias) dibujarTiras(m); inf.hojas = inf.varias ? (inf.forma === 'h' ? variasHorizontal : variasVertical)(ui.varias.ps.map(datosDe), m) : inf.mapa ? (inf.forma === 'h' ? sistemas : mapaVertical)(inf.mapa, m) : inf.forma === 'a' ? analisis(datosAnalisis(), m) : (inf.forma === 'h' ? horizontal : vertical)(datosInforme(inf.p), m); $('iForma').querySelector('[data-k=a]').hidden = !!inf.varias || !(GRAMATICA[inf.p] || inf.p === 'sintaxis'); inf.pdf = null;
   for (const b of $('iForma').children) b.setAttribute('aria-pressed', b.dataset.k === inf.forma); const v = $('iVista'); v.className = inf.forma === 'h' ? 'ancha' : ''; v.innerHTML = inf.hojas.map((h, i) => enSvg(h, m, `i${i}`)).join(''); v.scrollTo(0, 0);
   const datos = await escribirPdf(inf.hojas, L, { titulo: `${doc.titulo || $t('Sin título')}, ${nom}`, lengua: doc.lengua || 'es' }); if (inf !== yo) return; const limpio = (t) => t.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase().slice(0, 40);
   inf.pdf = new File([datos], `${limpio(doc.titulo || '') || 'poema'}-${limpio(nom)}${inf.forma === 'h' ? '-horizontal' : inf.forma === 'a' ? `-${limpio($t('Análisis sintáctico'))}` : ''}.pdf`, { type: 'application/pdf' }); $('iBajar').disabled = false; let env = false; try { env = !!navigator.canShare?.({ files: [inf.pdf] }); } catch { /* no se puede */ } $('iEnviar').hidden = !env;
 }
-$('iForma').onclick = (ev) => { const k = ev.target.closest('[data-k]')?.dataset.k; if (!k || k === inf.forma) return; (ui.hoja ||= {})[inf.p] = k; guardar(); inf = { ...inf, forma: k }; $('iBajar').disabled = true; verInforme(); };
-$('dlgI').addEventListener('close', () => { inf = null; $('iVista').innerHTML = ''; });
+$('iForma').onclick = (ev) => { const k = ev.target.closest('[data-k]')?.dataset.k; if (!k || k === inf.forma) return; if (inf.varias) ui.varias.forma = k; else (ui.hoja ||= {})[inf.p] = k; guardar(); inf = { ...inf, forma: k }; $('iBajar').disabled = true; verInforme(); };
+$('dlgI').addEventListener('close', () => { inf = null; tira = null; $('iVista').innerHTML = $('iMini').innerHTML = ''; });
+// varias capas en la misma hoja: la miniatura muestra en qué orden van, y se ordena con el dedo
+let tira = null;
+const datosDe = (p) => (inf.datos ||= new Map()).get(p) || inf.datos.set(p, datosInforme(p)).get(p);
+const conAlgo = (d) => !!(d.marcas.length || d.flechas.length || d.porVerso?.some(Boolean));
+$('iCuantas').onclick = (ev) => {
+  const k = ev.target.closest('[data-k]')?.dataset.k; if (!k || (k === 'varias') === !!inf.varias) return; $('iBajar').disabled = true; if (k === 'una') { inf = { ...inf, varias: false, forma: inf.antes }; return verInforme(); }
+  const ps = (ui.varias?.ps || []).filter((p) => NOMBRES[p]); ui.varias = { forma: 'v', ...ui.varias, ps: ps.includes(inf.p) ? ps : [inf.p] }; inf = { ...inf, varias: true, antes: inf.forma, forma: ui.varias.forma, elige: ui.varias.ps.length < 2 }; guardar(); verInforme();
+};
+const cambiarTiras = (ps) => { ui.varias.ps = ps; guardar(); $('iBajar').disabled = true; clearTimeout(cambiarTiras.t); dibujarTiras(medidor(letras)); cambiarTiras.t = setTimeout(() => { if (inf?.varias) { inf = { ...inf }; verInforme(); } }, 260); };
+function dibujarTiras(m) {
+  const c = $('iMini'), ps = ui.varias.ps, sube = c.querySelector('#iElige')?.scrollTop || 0, X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'; c.classList.toggle('elige', !!inf.elige);
+  c.innerHTML = inf.elige ? `<p>${$t('Elegí qué capas van en la hoja.')}</p><div class="irapido"><button type="button" data-i="vista">${$t('Las que están a la vista')}</button></div><div id="iElige">${GRUPOS.map(([g, xs]) => `<fieldset><legend>${nombreCapa(g)}</legend>${xs.map((p) => `<label class="${conAlgo(datosDe(p)) ? '' : 'sin'}"><input type="checkbox" value="${p}"${ps.includes(p) ? ' checked' : ''}${ps.length === 1 && ps[0] === p ? ' disabled' : ''}><span>${NOMBRES[p]}</span></label>`).join('')}</fieldset>`).join('')}</div><button type="button" data-i="listo" class="fuerte">${$t('Listo')}</button>`
+    : `<p>${ps.length > 1 ? $t('Mantené el dedo sobre una capa y movela.') : $t('Agregá otra capa para compararlas.')}</p><div id="iTiras" role="list"><div class="itit"><b>${esc(doc.titulo || $t('Sin título'))}</b><i></i></div>${ps.map((p, i) => `<div class="icapa" role="listitem" data-p="${p}"><button type="button" class="imano" data-i="asa" aria-label="${$t`Mover ${NOMBRES[p]}`}" title="${$t('Mover')}"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button><div class="tcu"><span>${NOMBRES[p]}</span>${enSvg(enChico(datosDe(p), m), m, `m${i}`)}</div>${ps.length > 1 ? `<button type="button" class="cruz" data-i="quitar" aria-label="${$t`Quitar ${NOMBRES[p]}`}" title="${$t('Quitar')}">${X}</button>` : ''}</div>`).join('')}</div><button type="button" data-i="elegir">${$t('Agregar o quitar capas')}</button>`;
+  if (inf.elige && sube) c.querySelector('#iElige').scrollTop = sube;
+}
+$('iMini').onclick = (e) => {
+  const k = e.target.closest('[data-i]')?.dataset.i, p = e.target.closest('.icapa')?.dataset.p, ps = ui.varias.ps; if (k === 'elegir' || k === 'listo') { inf.elige = k === 'elegir'; dibujarTiras(medidor(letras)); $('iMini').querySelector('[data-i=elegir], [data-i=listo]')?.focus({ preventScroll: true }); }
+  if (k === 'quitar') cambiarTiras(ps.filter((x) => x !== p)); if (k === 'vista') { const v = plana().filter((x) => conAlgo(datosDe(x))); if (v.length) cambiarTiras([...ps.filter((x) => v.includes(x)), ...v.filter((x) => !ps.includes(x))]); else avisar($t('Las capas que están a la vista todavía no tienen marcas.')); }
+};
+$('iMini').onchange = (e) => { const p = e.target.value; if (!NOMBRES[p]) return; cambiarTiras(e.target.checked ? [...ui.varias.ps, p] : ui.varias.ps.filter((x) => x !== p)); $('iMini').querySelector(`input[value="${p}"]`)?.focus({ preventScroll: true }); };
+$('iMini').addEventListener('keydown', (e) => { const s = { ArrowUp: -1, ArrowDown: 1 }[e.key], t = e.target.closest('.imano') && e.target.closest('.icapa'); if (!s || !t) return; e.preventDefault(); const p = t.dataset.p, ps = [...ui.varias.ps], i = ps.indexOf(p), j = i + s; if (j < 0 || j >= ps.length) return; [ps[i], ps[j]] = [ps[j], ps[i]]; cambiarTiras(ps); $('iMini').querySelector(`.icapa[data-p="${p}"] .imano`).focus(); });
+function alzarTira() {
+  const t = tira; if (!t || t.va) return; const c = $('iTiras'); t.va = true; t.filas = [...c.querySelectorAll('.icapa')].map((el) => ({ el, y: el.offsetTop, h: el.offsetHeight, k: 0 })); t.i = t.filas.findIndex((f) => f.el === t.el); t.paso = t.el.offsetHeight + 6; t.y0 = t.y; t.sc = c.scrollTop; t.j = t.i; t.el.classList.add('alzada'); c.classList.add('llevando'); try { $('iMini').setPointerCapture(t.id); } catch { /* el puntero ya no está */ } navigator.vibrate?.(8); requestAnimationFrame(correrTiras);
+}
+function llevarTira() {
+  const t = tira, d = t.y - t.y0 + $('iTiras').scrollTop - t.sc, a = t.filas[t.i].y + d, b = a + t.filas[t.i].h; t.el.style.translate = `0 ${d}px`; t.j = t.i;
+  t.filas.forEach((f, j) => { if (j === t.i) return; const m = f.y + f.h / 2, k = j > t.i && b > m ? -t.paso : j < t.i && a < m ? t.paso : 0; if (k) t.j += Math.sign(-k); if (k !== f.k) { f.k = k; f.el.style.translate = k ? `0 ${k}px` : ''; } });
+}
+function correrTiras() { if (!tira?.va) return; const c = $('iTiras'), r = c.getBoundingClientRect(), v = tira.y < r.top + 30 ? tira.y - r.top - 30 : tira.y > r.bottom - 30 ? tira.y - r.bottom + 30 : 0; if (v) { c.scrollTop += Math.max(-12, Math.min(12, v / 3)); llevarTira(); } requestAnimationFrame(correrTiras); }
+function bajarTira(si) { const t = tira; tira = null; clearTimeout(t?.t); if (!t?.va) return; $('iTiras').classList.remove('llevando'); t.el.classList.remove('alzada'); for (const f of t.filas) f.el.style.translate = ''; if (si && t.j !== t.i) { const ps = ui.varias.ps.filter((p) => p !== t.p); ps.splice(t.j, 0, t.p); cambiarTiras(ps); } }
+$('iMini').addEventListener('pointerdown', (e) => { const el = e.target.closest('.icapa'); if (!el || tira || e.button || !e.isPrimary || e.target.closest('.cruz') || ui.varias.ps.length < 2) return; tira = { el, p: el.dataset.p, id: e.pointerId, x0: e.clientX, y0: e.clientY, y: e.clientY, dedo: e.pointerType !== 'mouse' && !e.target.closest('.imano') }; if (tira.dedo) tira.t = setTimeout(alzarTira, 220); });
+$('iMini').addEventListener('pointermove', (e) => { if (!tira || e.pointerId !== tira.id) return; tira.y = e.clientY; if (tira.va) return llevarTira(); const d = Math.hypot(e.clientX - tira.x0, e.clientY - tira.y0); if (tira.dedo ? d > 8 : d > 3) { if (tira.dedo) bajarTira(false); else alzarTira(); } });
+for (const [n, si] of [['pointerup', true], ['pointercancel', false]]) $('iMini').addEventListener(n, (e) => { if (e.pointerId === tira?.id) bajarTira(si); });
+$('iMini').addEventListener('touchmove', (e) => { if (tira?.va && e.cancelable) e.preventDefault(); }, { passive: false }); $('iMini').addEventListener('contextmenu', (e) => { if (e.target.closest('.icapa')) e.preventDefault(); });
 $('iBajar').onclick = async () => {
   const f = inf?.pdf; if (!f) return; const no = () => avisar($t('Desde acá no se pudo guardar el PDF. Abrí la página en el navegador, con tu cuenta, y probá otra vez.'), true);
   if (bajar) { try { await bajar.save({ filename: f.name, data: f }); avisar($t('PDF guardado.')); } catch (e) { if (e?.code !== 'declined') no(); } return; } if (window.claude?.use) return no();

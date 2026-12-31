@@ -6,7 +6,7 @@ import { $t } from './idioma.js';
 import { renglones } from './capas.js';
 
 export const A4 = { w: 595, h: 842 }, ANCHA = 14000; // un PDF no admite hojas de más de 14400 puntos
-const TIN = '#1d1d1f', TEN = '#66666b', REG = '#d9d4c9', CAL = '#f6f4ee', SEL = '#fbeca6';
+export const TIN = '#1d1d1f', TEN = '#66666b', REG = '#d9d4c9', CAL = '#f6f4ee', SEL = '#fbeca6';
 
 /**
  * d: { carril, dice, pregunta, titulo, autor, versos: [{ n, blanco, sang, pal: [{ w, t }] }], orden: si las filas van de menos a más,
@@ -15,7 +15,7 @@ const TIN = '#1d1d1f', TEN = '#66666b', REG = '#d9d4c9', CAL = '#f6f4ee', SEL = 
  */
 
 /** Parte en renglones un texto de varias letras. partes: [[texto, letra]] → [[{ x, t, f }]] */
-function repartir(partes, ancho, q, medir) {
+export function repartir(partes, ancho, q, medir) {
   const out = [[]]; let x = 0;
   for (const [t, f] of partes) for (const p of t.split(/(?<= )/)) {
     const w = medir(p, f, q); if (x && x + medir(p.trimEnd(), f, q) > ancho) { out.push([]); x = 0; }
@@ -23,26 +23,26 @@ function repartir(partes, ancho, q, medir) {
   }
   return out;
 }
-const corto = (t, f, q, ancho, medir) => { if (medir(t, f, q) <= ancho) return t; let s = t; while (s.length > 1 && medir(`${s}…`, f, q) > ancho) s = s.slice(0, -1); return s.length > 1 ? `${s.trimEnd()}…` : ''; };
+export const corto = (t, f, q, ancho, medir) => { if (medir(t, f, q) <= ancho) return t; let s = t; while (s.length > 1 && medir(`${s}…`, f, q) > ancho) s = s.slice(0, -1); return s.length > 1 ? `${s.trimEnd()}…` : ''; };
 /** Un tramo del dibujo: lo que cae entre a y b, corrido al comienzo de la hoja. eje: 'x' | 'y'. */
-function tramo(ops, eje, a, b, al, otro, medir) {
+export function tramo(ops, eje, a, b, al, otro, medir) {
   const caja = (o) => { if (o.k === 'l') { const v = o.ps.map((p) => p[eje === 'x' ? 0 : 1]); return [Math.min(...v), Math.max(...v)]; } if (o.k === 'c') return [o[eje] - o.r, o[eje] + o.r]; if (o.k === 't') { if (eje === 'y') return [o.y - o.q, o.y + 3]; const w = medir(o.t, o.f, o.q), x = o.al === 'center' ? o.x - w / 2 : o.al === 'right' ? o.x - w : o.x; return [x, x + w]; } return [o[eje], o[eje] + o[eje === 'x' ? 'w' : 'h']]; };
   const d = al - a, mueve = (o) => (o.k === 'l' ? { ...o, ps: o.ps.map(([x, y]) => (eje === 'x' ? [x + d, y] : [x, y + d])) } : { ...o, [eje]: o[eje] + d });
   return [{ k: 'q', ...(eje === 'x' ? { x: al, w: b - a, y: 0, h: otro } : { x: 0, w: otro, y: al, h: b - a }) }, ...ops.filter((o) => { const [p, q] = caja(o); return q > a && p < b; }).map(mueve), { k: 'Q' }];
 }
-const punta = (x, y, s, c, q = 5) => ({ k: 'l', ps: [[x + s * q, y - q * 0.75], [x, y], [x + s * q, y + q * 0.75]], c, an: 1.3 });
-const disco = (x, y, n, c, r = 5.6) => [{ k: 'c', x, y, r, c }, { k: 't', x, y: y + r * 0.42, t: String(n), f: 'fuerte', q: n > 99 ? r * 0.95 : r * 1.25, c: '#ffffff', al: 'center' }];
+export const punta = (x, y, s, c, q = 5) => ({ k: 'l', ps: [[x + s * q, y - q * 0.75], [x, y], [x + s * q, y + q * 0.75]], c, an: 1.3 });
+export const disco = (x, y, n, c, r = 5.6) => [{ k: 'c', x, y, r, c }, { k: 't', x, y: y + r * 0.42, t: String(n), f: 'fuerte', q: n > 99 ? r * 0.95 : r * 1.25, c: '#ffffff', al: 'center' }];
 const lugares = (d) => { const m = new Map(); d.versos.forEach((v, i) => v.pal.forEach((p, j) => m.set(p.w, { i, j, t: p.t }))); return m; };
 /** Lo común a las dos formas: marcas y flechas vivas, en orden de lectura, y las flechas numeradas. */
-function preparar(d) {
+export function preparar(d) {
   const L = lugares(d); let g = 0; const G = new Map(); d.versos.forEach((v) => v.pal.forEach((p) => G.set(p.w, g++)));
   const viva = (ws) => ws.length && ws.every((w) => L.has(w)), ini = (ws) => G.get(ws[0]);
   const marcas = d.marcas.filter((m) => viva(m.ws)).map((m) => ({ ...m, vs: [L.get(m.ws[0]).i, L.get(m.ws.at(-1)).i] })).sort((a, b) => ini(a.ws) - ini(b.ws) || b.ws.length - a.ws.length);
   const flechas = (d.flechas || []).filter((r) => viva(r.A) && viva(r.B)).sort((a, b) => ini(a.A) - ini(b.A) || ini(a.B) - ini(b.B)).map((r, i) => ({ ...r, i: i + 1 }));
   return { L, G, n: g, marcas, flechas, F: new Map(d.filas.map((f) => [f.k, f])) };
 }
-const sep = (t) => (/^[\d(«]/.test(t) ? ' ' : ', '); // «Alto 7», pero «Fuerza 2, abre el verso»
-const mayus = (t) => (t[0] || '').toUpperCase() + t.slice(1);
+export const sep = (t) => (/^[\d(«]/.test(t) ? ' ' : ', '); // «Alto 7», pero «Fuerza 2, abre el verso»
+export const mayus = (t) => (t[0] || '').toUpperCase() + t.slice(1);
 const versosDichos = (is) => { const s = [...new Set(is)].sort((a, b) => a - b), o = []; for (const i of s) { if (o.at(-1)?.[1] === i - 1) o.at(-1)[1] = i; else o.push([i, i]); } return o.map(([a, b]) => (a === b ? `v${a + 1}` : `v${a + 1}${b === a + 1 ? ', ' : '–'}v${b + 1}`)).join(', '); };
 
 // ---------- vertical ----------
@@ -118,7 +118,7 @@ export function vertical(d, medir) {
   return enHojas(ops, cortes, y, d, medir);
 }
 /** En hojas: se corta entre versos, nunca en medio de uno. */
-function enHojas(ops, cortes, y, d, medir) {
+export function enHojas(ops, cortes, y, d, medir) {
   const M = 40, tope1 = A4.h - M - 46, hojas = []; cortes.push(y + 6); let a = 0; const cs = cortes.map((c) => (typeof c === 'number' ? { y: c, alto: 0 } : c));
   while (a < y) { let b = a; for (const c of cs) if (c.y > b && c.y - a <= tope1) b = c.y; if (b <= a) b = a + tope1; const pide = cs.find((c) => c.alto && c.y > a && c.y < b && c.y + c.alto - a > tope1); if (pide) b = pide.y; hojas.push([a, b]); a = b >= y ? Infinity : b; }
   return hojas.map(([p, z], k) => ({ ...A4, ops: [...tramo(ops, 'y', p, z, M, A4.w, medir), { k: 't', x: M, y: A4.h - 24, t: `${d.titulo} · ${d.carril}`, f: 'texto', q: 8, c: TEN }, { k: 't', x: A4.w - M, y: A4.h - 24, t: hojas.length > 1 ? `Partitura · ${k + 1} / ${hojas.length}` : 'Partitura', f: 'texto', q: 8, c: TEN, al: 'right' }] }));
