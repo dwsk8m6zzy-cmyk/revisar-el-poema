@@ -608,14 +608,12 @@ function pantallaEntrar() {
     <form id="fEntrar">
       <label for="email">Tu correo</label>
       <input id="email" type="email" autocomplete="email" required placeholder="nombre@correo.com">
-      <p><button class="pri" style="width:100%;margin-top:12px">Mandame el enlace</button></p>
+      <p><button class="pri" style="width:100%;margin-top:12px">Mandame el código</button></p>
     </form>
     <div id="enviado" hidden class="card">
-      <p><b>Revisá tu correo.</b> Te mandamos un enlace para entrar. Abrilo en este mismo navegador.</p>
-      <p class="small muted">Si no llega en unos minutos, mirá en «Spam» o «Promociones».</p>
-      <details><summary class="small">¿Te llegó un código de 6 cifras?</summary>
-        <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" style="margin-top:8px"><button style="margin-top:8px">Entrar con el código</button></form>
-      </details>
+      <p><b>Revisá tu correo.</b> Te mandamos un código para entrar. Escribilo acá:</p>
+      <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Código" style="margin-top:4px"><button class="pri" style="margin-top:8px;width:100%">Entrar</button></form>
+      <p class="small muted" style="margin-top:10px">Si no llega en unos minutos, mirá en «Spam» o «Promociones». El correo también trae un enlace: si lo usás, abrilo en este mismo navegador.</p>
     </div>
     <p class="small muted" style="margin-top:18px">Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.</p>
   </div></div>`;
