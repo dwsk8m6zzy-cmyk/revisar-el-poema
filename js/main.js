@@ -286,6 +286,8 @@ async function showStart(tipo = ui.tipo, elegido = false) {
   // tu nombre, para la cita (MLA) de cada revisión: «revisado por…»
   const mentor = h('input', { class: 'btn', style: 'flex:1;min-width:240px', placeholder: t('tuNombre'), 'aria-label': t('tuNombre'), value: (await store.settings()).mentor || '' });
   mentor.onchange = () => store.setSettings({ mentor: mentor.value.trim() }).then(() => toast(t('nombreGuardado')));
+  const verGuia = h('button', { class: 'btn', text: t('guia_ver') });
+  verGuia.onclick = async () => { await store.setSettings({ guiaPedida: true }); toast(t('guia_alAbrir')); };
   const rend = h('button', { class: 'btn', text: t('rendCopiar') });
   rend.onclick = informeRendimiento;
   const dl = h('button', { class: 'btn', text: t('descargarCopia') });
@@ -317,7 +319,7 @@ async function showStart(tipo = ui.tipo, elegido = false) {
     h('div', { class: 'row' }, mentor),
     zonaDrive,
     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
-    h('div', { class: 'row' }, rend),
+    h('div', { class: 'row' }, verGuia, rend),
     h('p', { class: 'hint tambien' }, t('lv_tambien'), ' ', h('a', { href: '/partitura/', text: 'Partitura' }), ' · ', h('a', { href: '/convivio/', text: 'El Convivio' })),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
 }
@@ -1019,6 +1021,39 @@ const latex = {
   },
 };
 
+/**
+ * Primeros pasos: tres tarjetas cortas, una sola vez por navegador (el del alumno o el visitante),
+ * cada una señalando su botón. Se vuelven a ver desde la Biblioteca.
+ */
+function primerosPasos() {
+  document.querySelector('.guia')?.remove();
+  const visible = (sel) => { const e = $(sel); return e && !e.hidden && e.offsetParent ? e : null; };
+  // Enviar puede estar a la vista, dentro de la etapa Enviar (iPad y computadora) o en «Más» (celular)
+  const enviar = $('#alMentor') && !$('#alMentor').hidden;
+  const pasos = [
+    { texto: t('guia_1'), foco: () => [...document.querySelectorAll('.poem .w')].find((w) => !w.closest('.l0')) },
+    { texto: t('guia_2'), foco: () => visible('#marcar') },
+    { texto: t('guia_3') + (enviar ? ' ' + t('guia_3b') : ''), foco: () => (enviar && (visible('#alMentor') || visible('.etapas [data-etapa=devolver]') || visible('#masRail'))) || visible('#save') },
+  ];
+  let i = 0;
+  const caja = h('section', { class: 'guia', role: 'dialog', 'aria-label': t('guia_t') });
+  const cerrar = () => { document.querySelectorAll('.guia-foco').forEach((e) => e.classList.remove('guia-foco')); caja.remove(); store.setSettings({ guiaVista: true, guiaPedida: false }); };
+  const pintar = () => {
+    document.querySelectorAll('.guia-foco').forEach((e) => e.classList.remove('guia-foco'));
+    pasos[i].foco()?.classList.add('guia-foco');
+    const sig = h('button', { class: 'btn primary', text: i < pasos.length - 1 ? t('guia_sig') : t('guia_listo') });
+    sig.onclick = () => { if (i < pasos.length - 1) { i++; pintar(); } else cerrar(); };
+    const saltar = h('button', { class: 'btn', text: t('guia_saltar') });
+    saltar.onclick = cerrar;
+    caja.replaceChildren(
+      h('p', { class: 'guia-cab' }, h('b', { text: t('guia_t') }), ' ', h('small', { text: t('guia_paso', { i: i + 1, n: pasos.length }) })),
+      h('p', { text: pasos[i].texto }),
+      h('div', { class: 'row' }, sig, i < pasos.length - 1 ? saltar : null));
+  };
+  pintar();
+  document.body.append(caja);
+}
+
 /** La copia de todo en un archivo, y se anota cuándo (para el recordatorio de la Biblioteca). */
 async function descargarCopia() {
   download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
@@ -1066,6 +1101,9 @@ function open(doc) {
       cuaderno.ui.tab = 'lista'; cuaderno.toggle(true);
       toast(t('lista_llego'));
     });
+  } else if (!document.body.classList.contains('con-convivio')) {
+    // primeros pasos: el alumno o el visitante la primera vez; cualquiera que los pidió en la Biblioteca
+    store.settings().then((c) => { if ((!ui.esMentor && !c.guiaVista) || c.guiaPedida) primerosPasos(); });
   }
   // el índice se pone al día antes de calcular el anterior y el siguiente
   convivioUpdate();
