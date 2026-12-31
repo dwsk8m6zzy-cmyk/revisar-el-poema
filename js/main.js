@@ -95,7 +95,7 @@ function menuMas() {
   const previo = document.querySelector('.rail-mas');
   const b = $('#masRail');
   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const items = [...($('#alMentor').hidden ? [] : [['alMentor', t('am_enviar'), true]]), ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
+  const items = [...($('#alMentor').hidden ? [] : [['alMentor', t('am_enviar'), true]]), ['llevar', t('llevar'), true], ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
     const orig = $('#' + id);
     const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));
@@ -128,7 +128,7 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
@@ -233,6 +233,7 @@ async function showStart(tipo = ui.tipo) {
     zonaDrive,
     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
     h('div', { class: 'row' }, rend),
+    h('p', { class: 'hint tambien' }, t('lv_tambien'), ' ', h('a', { href: '/partitura/', text: 'Partitura' }), ' · ', h('a', { href: '/convivio/', text: 'El Convivio' })),
     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
 }
 
@@ -388,6 +389,32 @@ function convivioUpdate() {
   $('#alConvivio').hidden = !si;
   document.body.classList.toggle('con-convivio', si);
   mentorUpdate();
+}
+
+/** «Llevar»: el poema, con su texto actual, a Partitura o a un grupo del Convivio. Lo que entregó un alumno no se ofrece para un grupo. */
+function menuLlevar() {
+  const previo = document.querySelector('.lleva');
+  const b = $('#llevar');
+  if (previo) return previo.cerrar();
+  const doc = rootDoc();
+  const v = vueltaGuardada();
+  const delConvivio = document.body.classList.contains('con-convivio');
+  const ir = (k) => async () => {
+    caja.cerrar();
+    const u = CV.llevar(doc, delConvivio ? v?.volver : '');
+    if (!u) return toast(t('lv_largo'));
+    await store.put(M.clone(doc)).catch(report);
+    location.assign(u[k]);
+  };
+  const opcion = (k, nombre) => { const x = h('button', { type: 'button', role: 'menuitem', text: nombre }); x.onclick = ir(k); return x; };
+  const caja = h('div', { class: 'lleva', role: 'menu' }, opcion('partitura', t('lv_partitura')), delConvivio || doc.entregaSitio ? null : opcion('convivio', t('lv_convivio')));
+  const fuera = (e) => { if (!e.target.closest('.lleva, #llevar')) caja.cerrar(); };
+  caja.cerrar = () => { caja.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fuera, true); };
+  document.addEventListener('pointerdown', fuera, true);
+  document.body.append(caja);
+  const r = b.getBoundingClientRect(); // en el teléfono el botón está dentro de «Más»: el menú sale abajo, sobre la barra
+  if (r.width) { caja.style.left = `${r.right + 6}px`; caja.style.top = `${Math.min(r.top, innerHeight - caja.offsetHeight - 8)}px`; }
+  b.setAttribute('aria-expanded', 'true');
 }
 
 async function volverAlConvivio() {
@@ -2306,6 +2333,7 @@ function wire() {
   });
   $('#alConvivio').onclick = () => volverAlConvivio().catch(report);
   $('#alMentor').onclick = () => enviarAlMentor().catch(report);
+  $('#llevar').onclick = menuLlevar;
   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
   addEventListener('message', (ev) => {
     if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;

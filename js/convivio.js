@@ -97,6 +97,23 @@ export function marcas(doc) {
   return out;
 }
 
+/**
+ * Las direcciones que llevan el poema a las otras dos aplicaciones, con su texto actual y sin marcas ni notas.
+ * partitura: si vino de una Hoja, lleva también la vuelta. convivio: allá se elige el grupo y se publica, si se quiere.
+ * null si el poema está vacío o pasa el tope.
+ */
+export function llevar(doc, volver = '') {
+  const c = encodeURIComponent;
+  const texto = version(doc);
+  if (!texto || texto.length > MAXTEXTO) return null;
+  const datos = `${doc.title ? '&titulo=' + c(doc.title) : ''}${doc.author ? '&autor=' + c(doc.author) : ''}`;
+  const v = volverSeguro(volver);
+  return {
+    partitura: v ? `/partitura/#poema=${c(texto)}&volver=${c(v)}${datos}` : `/partitura/#texto=${c(texto)}${datos}`,
+    convivio: `/convivio/#nuevo=${c(texto)}${datos}`,
+  };
+}
+
 /** La dirección de vuelta con version y marcas después del #, o '' si volver no es segura. */
 export function vuelta(volver, doc) {
   const r = volverSeguro(volver);
