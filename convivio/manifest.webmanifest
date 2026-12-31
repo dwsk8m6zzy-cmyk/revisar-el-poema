@@ -1,0 +1,15 @@
+{
+  "name": "El Convivio · Laboratorio del Poeta",
+  "short_name": "Convivio",
+  "description": "Conversar sobre poemas, verso a verso, en grupos pequeños.",
+  "lang": "es-AR",
+  "start_url": "/convivio/",
+  "scope": "/convivio/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/convivio/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/convivio/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

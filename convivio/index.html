@@ -5,13 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>El Convivio · Laboratorio del Poeta</title>
+<meta name="description" content="Conversar sobre poemas, verso a verso, en grupos pequeños del Laboratorio del Poeta. Se entra por invitación.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Laboratorio del Poeta">
+<meta property="og:title" content="El Convivio">
+<meta property="og:description" content="Conversar sobre poemas, verso a verso, en grupos pequeños. Se entra por invitación.">
+<meta property="og:image" content="https://laboratoriodelpoeta.com/convivio/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="https://laboratoriodelpoeta.com/convivio/icono-180.png">
+<link rel="manifest" href="https://laboratoriodelpoeta.com/convivio/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Convivio">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6da4a'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='700' text-anchor='middle' fill='%233a3a3c'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
-:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#8a8a8e;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e}
+:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#767679;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit}
@@ -86,6 +98,8 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .dif{font-size:calc(var(--tam-poema,19px) - 1px);margin:6px 0 2px}
 .pend{border-color:var(--yel);background:#fffdf3}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
 .chip.nuevo{background:var(--yel);border-color:transparent;font-weight:600}
+.editc textarea{width:100%;margin:4px 0 6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--g3);border-radius:10px;resize:vertical}
+.nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
 .poem .gap{height:.8em}
@@ -125,7 +139,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
 .composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
-@media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
+@media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
 .types button.on{background:var(--act);color:#fff;border-color:var(--act)}
 .send{display:flex;gap:8px;align-items:flex-end}
@@ -428,12 +442,18 @@ function apiSupabase() {
     async comentarVarios(cs) { ok(await sb.from('comentarios').insert(cs.map((c) => ({ ...c, autor: yo.id })))); },
     async estadoComentario(id, estado) { ok(await sb.from('comentarios').update({ estado }).eq('id', id)); },
     async borrarComentario(id) { ok(await sb.from('comentarios').delete().eq('id', id)); },
+    async editarComentario(id, cuerpo) { const r = ok(await sb.from('comentarios').update({ cuerpo }).eq('id', id).eq('autor', yo.id).select('id')); if (!r.length) throw new Error('No se pudo guardar el cambio.'); },
     async reaccionar(cid, tipo, on) {
       if (on) ok(await sb.from('reacciones').insert({ comentario_id: cid, usuario_id: yo.id, tipo }));
       else ok(await sb.from('reacciones').delete().match({ comentario_id: cid, usuario_id: yo.id, tipo }));
     },
     async borrarPoema(id) { ok(await sb.from('poemas').delete().eq('id', id)); },
     async guardarPauta(id, pauta) { ok(await sb.from('poemas').update({ pauta }).eq('id', id)); },
+    /** Cuántos comentarios y versiones tiene ahora el poema: dos consultas mínimas, sin traer textos. */
+    async cuantos(pid) {
+      const [c, v] = await Promise.all([sb.from('comentarios').select('id', { count: 'exact', head: true }).eq('poema_id', pid), sb.from('versiones').select('id', { count: 'exact', head: true }).eq('poema_id', pid)]);
+      if (c.error || v.error) throw c.error || v.error; return { c: c.count, v: v.count };
+    },
     async misLecturas() {
       const cs = ok(await sb.from('comentarios').select('id, tipo, poema_id, creado_en, cuerpo, poemas!comentarios_poema_id_fkey(titulo)').eq('autor', yo.id).is('responde_a', null).order('creado_en', { ascending: false }).limit(300));
       const rs = cs.length ? ok(await sb.from('reacciones').select('comentario_id, tipo').in('comentario_id', cs.map((c) => c.id)).in('tipo', ['sirvio', 'coincido'])) : [];
@@ -552,6 +572,7 @@ function apiDemo() {
     },
     async comentarVarios(cs) { for (const c of cs) await this.comentar(c); },
     async estadoComentario(cid, estado) { D.comentarios.find((c) => c.id === cid).estado = estado; save(); },
+    async editarComentario(cid, cuerpo) { const c = D.comentarios.find((x) => x.id === cid && x.autor === yoId); if (!c) throw new Error('No se pudo guardar el cambio.'); if (c.cuerpo !== cuerpo) { c.cuerpo = cuerpo; c.editado_en = new Date().toISOString(); } save(); },
     async borrarComentario(cid) { D.comentarios = D.comentarios.filter((c) => c.id !== cid && c.responde_a !== cid); D.comparados = D.comparados.filter((x) => x.comentario_id !== cid); save(); },
     async reaccionar(cid, tipo, on) {
       D.reacciones = D.reacciones.filter((r) => !(r.comentario_id === cid && r.usuario_id === yoId && r.tipo === tipo));
@@ -560,6 +581,7 @@ function apiDemo() {
     },
     async borrarPoema(pid) { D.poemas = D.poemas.filter((p) => p.id !== pid); save(); },
     async guardarPauta(pid, pauta) { D.poemas.find((p) => p.id === pid).pauta = pauta; save(); },
+    cuantos: (pid) => t({ c: D.comentarios.filter((c) => c.poema_id === pid).length, v: D.versiones.filter((v) => v.poema_id === pid).length }),
     misLecturas: () => t(D.comentarios.filter((c) => c.autor === yoId && !c.responde_a).sort((a, b) => b.creado_en.localeCompare(a.creado_en))
       .map((c) => ({ ...c, titulo: tituloDe(c.poema_id), sirvio: D.reacciones.some((r) => r.comentario_id === c.id && r.tipo === 'sirvio'), coinciden: D.reacciones.filter((r) => r.comentario_id === c.id && r.tipo === 'coincido').length }))),
     async cambiarRol(g, uid, rol) { const m = D.miembros.find((x) => x.grupo_id === g && x.usuario_id === uid); if (m) m.rol = rol; save(); },
@@ -604,7 +626,7 @@ const enlace = (path) => `href="${BASE}/${path}${DEMO ? '?demo' : ''}" data-ir="
 
 function marco(contenido, crumb = '') {
   const sinLeer = S.avisos.filter((a) => !a.leido).length;
-  return `${api.demo ? `<div class="demo">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
+  return `${api.demo ? `<div class="demo" role="region" aria-label="Modo de prueba">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
   <header class="top"><div class="wrap">
     <a class="brand" ${enlace('')}>El Convivio</a>
     <span class="crumb">${crumb}</span>
@@ -618,7 +640,17 @@ function ligarMarco() {
   const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
   const rd = $('#reiniciarDemo'); if (rd) rd.onclick = (e) => { e.preventDefault(); api.reiniciar(); location.reload(); };
 }
-function error(e) { console.error(e); toast(e?.message ? 'No se pudo: ' + e.message : 'Algo no funcionó. Probá de nuevo.'); }
+/** Los errores técnicos más comunes, dichos en castellano. */
+function mensajeError(e) {
+  const m = String(e?.message || e || '');
+  if (/failed to fetch|networkerror|load failed|network request failed|fetch/i.test(m)) return 'No hay conexión con el Convivio. Revisá tu internet y probá de nuevo. Si sigue, avisale a quien coordina: puede estar en pausa.';
+  if (/jwt|token.*(expired|invalid)|refresh token/i.test(m)) return 'Tu sesión venció. Salí y volvé a entrar con tu correo.';
+  if (/row-level security|permission denied|violates.*policy/i.test(m)) return 'No tenés permiso para hacer eso.';
+  if (/duplicate key|already exists/i.test(m)) return 'Eso ya estaba hecho.';
+  if (/rate limit|too many/i.test(m)) return 'Demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.';
+  return m || 'Algo no funcionó. Probá de nuevo.';
+}
+function error(e) { console.error(e); toast(mensajeError(e)); }
 
 /* =====================================================================
    Pantallas
@@ -643,7 +675,7 @@ async function render() {
     if (r[0] === 'como') return pantallaComo();
     return await pantallaInicio();
   } finally { clearTimeout(espera); document.body.classList.remove('cargando'); }
-  } catch (e) { clearTimeout(espera); document.body.classList.remove('cargando'); error(e); app.innerHTML = marco(`<div class="card"><p>No se pudo cargar esta pantalla.</p><p class="small muted">${esc(e.message || e)}</p><p><a ${enlace('')}>Volver al inicio</a></p></div>`); ligarMarco(); }
+  } catch (e) { clearTimeout(espera); document.body.classList.remove('cargando'); error(e); app.innerHTML = marco(`<div class="card"><p>No se pudo cargar esta pantalla.</p><p class="small muted">${esc(mensajeError(e))}</p><p class="row"><button class="pri" id="reintentar">Probar de nuevo</button><a ${enlace('')}>Volver al inicio</a></p></div>`); const ri = $('#reintentar'); if (ri) ri.onclick = () => render(); ligarMarco(); }
 }
 async function refrescarAvisos() {
   try { S.avisos = await api.avisos(); const b = $('#bell'); const n = S.avisos.filter((a) => !a.leido).length;
@@ -656,7 +688,7 @@ function pantallaEntrar() {
   const r = ruta();
   if (r[0] === 'i' && r[1]) localStorage.setItem('conv-invitacion', r[1]);
   const conInv = !!localStorage.getItem('conv-invitacion');
-  app.innerHTML = `<div class="wrap center"><div class="box">
+  app.innerHTML = `<main class="wrap center"><div class="box">
     <p class="muted small">Laboratorio del Poeta</p>
     <h1>El Convivio</h1>
     <p>La conversación sobre el poema, verso a verso.</p>
@@ -673,7 +705,7 @@ function pantallaEntrar() {
       <p class="small muted" style="margin-top:10px">Si no llega en unos minutos, mirá en «Spam» o «Promociones». El correo también trae un enlace: si lo usás, abrilo en este mismo navegador.</p>
     </div>
     <p class="small muted" style="margin-top:18px">Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.</p>
-  </div></div>`;
+  </div></main>`;
   $('#fEntrar').onsubmit = async (e) => {
     e.preventDefault(); const em = $('#email').value.trim(); if (!em) return;
     const b = e.submitter || $('#fEntrar button'); b.disabled = true;
@@ -692,7 +724,7 @@ function pantallaEntrar() {
 const COMO = `<dl class="como">
 <dt>Grupo</dt><dd>Un círculo cerrado. Lo que se sube lo leen solo sus miembros; se entra por invitación.</dd>
 <dt>Poema y Hoja</dt><dd>Subís un poema y se abre su Hoja: el lugar donde se conversa sobre él.</dd>
-<dt>Señalar</dt><dd>Tocás o deslizás sobre palabras o versos y dejás una señal: <i>funciona</i>, <i>no funciona</i>, <i>interesante</i>, <i>pregunta</i>… Se comenta el poema, no a la persona; y, cuando se puede, se dice por qué.</dd>
+<dt>Señalar</dt><dd>Tocás o deslizás sobre palabras o versos y dejás una señal: <i>funciona</i>, <i>no funciona</i>, <i>interesante</i>, <i>pregunta</i>… Se comenta el poema, no a la persona; y, cuando se puede, se dice por qué. Cada señal, con lo que escribís, es tu lectura.</dd>
 <dt>Qué buscás</dt><dd>El autor puede decir en qué quiere que se centren y qué no se toca.</dd>
 <dt>Versión y Huella</dt><dd>El autor decide y sube versiones nuevas. Cada versión lleva una Huella: una línea que cuenta por qué cambió; «Ver qué cambió» muestra los cambios.</dd>
 <dt>Lectura a ciegas</dt><dd>Si el autor la pide, dejás tu lectura antes de ver las de los demás: así cada uno lee con sus propios ojos.</dd>
@@ -713,11 +745,11 @@ const CONDICIONES = `
 <h3>Tus datos</h3><p>Se guarda tu correo, tu nombre y, si querés, una foto y tu presentación, solo para que funcione El Convivio y para avisarte de lo que pasa en tus poemas. No se venden, no se ceden y no se usan para publicidad. Se alojan en Supabase. Podés pedir verlos, corregirlos o borrarlos, y darte de baja, escribiendo al Laboratorio. El órgano de control de la Ley 25.326 es la Agencia de Acceso a la Información Pública.</p>
 <h3>Es un piloto</h3><p>Puede tener errores o cambiar. Si algo no funciona, avisá.</p>`;
 function pantallaCondiciones(soloLeer) {
-  app.innerHTML = `<div class="wrap center"><div class="box" style="max-width:560px">
+  app.innerHTML = `<main class="wrap center"><div class="box" style="max-width:560px">
     <h1>Antes de entrar</h1>
     ${soloLeer ? '' : `<p class="muted">El Convivio es un lugar para conversar sobre poemas, verso a verso, en grupos pequeños. Así funciona:</p>${COMO}<h2 style="margin-top:18px">Condiciones</h2>`}
     <p class="muted">Las condiciones de participación en El Convivio, en pocas líneas.</p>
-    <div class="legal">${CONDICIONES}</div>
+    <div class="legal" tabindex="0" role="region" aria-label="Condiciones de participación">${CONDICIONES}</div>
     ${soloLeer ? `<p><a ${enlace('')}>Volver</a></p>` : `
     <form id="fCond">
       <label for="nombre">Tu nombre, como querés que te vean en el grupo</label>
@@ -725,7 +757,7 @@ function pantallaCondiciones(soloLeer) {
       <label class="check"><input type="checkbox" id="acepto" required> <span>Leí y acepto las condiciones de participación.</span></label>
       <button class="pri" style="width:100%">Entrar al Convivio</button>
     </form>`}
-  </div></div>`;
+  </div></main>`;
   if (soloLeer) return;
   $('#fCond').onsubmit = async (e) => {
     e.preventDefault();
@@ -1062,7 +1094,7 @@ function pintarHoja() {
   let poema = '';
   lineas(V.texto).forEach((l) => {
     if (l.blanco) { poema += '<div class="gap"></div>'; return; }
-    poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span class="sp">${l.ws.map((w, j) => {
+    poema += `<div class="ln"><span class="vn${H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))) ? ' on' : ''}" data-vn="${l.n}" role="button" tabindex="0" aria-pressed="${!!(H.sel && l.ws.every((_, j) => H.sel.has(l.n + ':' + (j + 1))))}" aria-label="Marcar el verso ${l.n} entero">${l.n}</span><span class="sp">${l.ws.map((w, j) => {
       const k = l.n + ':' + (j + 1), s = H.sel && H.sel.has(k), z = !s && H.tipo === 'micropoema' && H.azar?.has(k);
       const pr = prot.has(k) || (H.protegiendo && H.prot?.has(k));
       return `<span class="w${s ? ' sel' : ''}${z ? ' hl' : ''}${pr ? ' prot' : ''}${conComent.has(l.n + ':' + (j + 1)) ? ' c' : ''}" data-v="${l.n}" data-w="${j + 1}">${esc(w)}</span>`;
@@ -1130,7 +1162,7 @@ function htmlComentario(c, V) {
   let h = `<article class="cm" id="c-${c.id}">${avatar(c.autorPerfil)}<div class="sp">
     <div><span class="who">${esc(c.autorPerfil?.nombre || 'Alguien')}</span>${rolChip(c.autor)} <span class="tiny muted">${cuando(c.creado_en)}</span></div>
     <div style="margin:3px 0">${t[0] ? `<span class="chip ${t[1]}">${t[0]}</span>` : ''}${c.recurso ? `<span class="chip">${esc(c.recurso)}</span>` : ''}${c.aspecto ? `<span class="chip st">${esc(c.aspecto)}</span>` : ''}${anc}${otros}${c.estado === 'resuelto' ? '<span class="chip st">resuelto</span>' : ''}${sirvio ? `<span class="chip sirvio">${esAutorPoema ? 'te sirvió' : 'le sirvió al autor'}</span>` : ''}</div>
-    ${micro}${c.cuerpo ? `<div class="body">${escEnlaces(c.cuerpo)}</div>` : ''}`;
+    ${micro}${H.editandoC === c.id ? `<div class="editc"><label class="tiny muted" for="eTexto">Corregí tu comentario. Quedará marcado como editado.</label><textarea id="eTexto" rows="3" maxlength="4000">${esc(c.cuerpo || '')}</textarea><div class="row"><button class="pri" id="eGuardar" data-id="${c.id}">Guardar</button><button class="link" id="eCancelar">Cancelar</button></div></div>` : c.cuerpo ? `<div class="body">${escEnlaces(c.cuerpo)}${c.editado_en ? ' <span class="tiny muted">(editado)</span>' : ''}</div>` : ''}`;
   if (pq.length && !yaExplico && !mio) { const yoPregunte = pq.some((r) => r.usuario_id === yo); h += `<p class="tiny muted" style="margin-top:4px">${yoPregunte ? 'Pediste que explique.' : esc(nombres(pq)) + (pq.length > 1 ? ' preguntan' : ' pregunta') + ' por qué.'}</p>`; }
   if (reps.length) h += `<div class="reps">${reps.map((r) => `<div class="rep">${avatar(r.autorPerfil, 's')}<div class="sp"><span class="who">${esc(r.autorPerfil?.nombre || 'Alguien')}</span> <span class="body">${escEnlaces(r.cuerpo)}</span>${r.autor === yo ? ` <button class="link" data-borrar="${r.id}">borrar</button>` : ''}</div></div>`).join('')}</div>`;
   if (mio && pq.length && !yaExplico && H.responder !== c.id) h += `<div class="invite">${esc(nombres(pq))} ${pq.length > 1 ? 'quieren' : 'quiere'} saber por qué. Contalo en dos líneas: qué hace ese pasaje en vos como lector. <button class="link" data-responder="${c.id}" style="color:var(--ink);font-weight:600">Explicar</button></div>`;
@@ -1141,7 +1173,7 @@ function htmlComentario(c, V) {
   else if (coin.length) h += `<span class="tiny muted" style="padding:8px 0">Coinciden: ${esc(nombres(coin))}</span>`;
   if (esAutorPoema && !mio && c.tipo !== 'marca_herramienta') h += `<button class="link${sirvio ? ' on' : ''}" data-reac="${c.id}" data-t="sirvio" title="Avisarle que esta lectura te ayudó">Me sirvió</button>`;
   if (esAutorPoema) h += `<button class="link" data-estado="${c.id}" data-v="${c.estado === 'resuelto' ? 'vivo' : 'resuelto'}">${c.estado === 'resuelto' ? 'Reabrir' : 'Resuelto'}</button>`;
-  if (mio) h += `<button class="link" data-borrar="${c.id}">Borrar</button>`;
+  if (mio && H.editandoC !== c.id) h += `<button class="link" data-editarc="${c.id}">Editar</button><button class="link" data-borrar="${c.id}">Borrar</button>`;
   return h + '</div></div></article>';
 }
 /** Quién acompaña al grupo, visible junto al nombre. */
@@ -1294,6 +1326,10 @@ function ligarHoja() {
   const sa = $('#selAtras'); if (sa) sa.onclick = () => { if (!H.hist?.length) return; H.fut = H.fut || []; H.fut.push(new Set(H.sel || [])); const x = H.hist.pop(); H.sel = x.size ? x : null; repintar(); };
   const sd = $('#selAdelante'); if (sd) sd.onclick = () => { if (!H.fut?.length) return; H.hist.push(new Set(H.sel || [])); const x = H.fut.pop(); H.sel = x.size ? x : null; repintar(); };
   barrido(V, prot, repintar, marcar);
+  $$('#poema .vn').forEach((vn) => vn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); vn.click(); setTimeout(() => $(`#poema .vn[data-vn="${vn.dataset.vn}"]`)?.focus(), 0); } }));
+  // El tipo elegido queda a la vista en la fila deslizable del teléfono.
+  const tOn = $('.types button.on'), tFila = $('.types');
+  if (tOn && tFila && tFila.scrollWidth > tFila.clientWidth) tFila.scrollLeft = Math.max(0, tOn.offsetLeft - tFila.clientWidth / 2 + tOn.offsetWidth / 2);
   $$('[data-tam]').forEach((b) => b.onclick = () => { const t = Math.min(30, Math.max(15, (+localStorage.getItem('conv-tam') || 19) + 2 * b.dataset.tam)); localStorage.setItem('conv-tam', t); document.documentElement.style.setProperty('--tam-poema', t + 'px'); });
   $$('#poema .w').forEach((w) => w.onclick = () => {
     if (barrido.recien) return;
@@ -1408,6 +1444,15 @@ function ligarHoja() {
     catch (e) { if (t === 'sirvio' && /check|policy|violat|permission/i.test(e.message || '')) toast('«Me sirvió» se activa con la sexta parte de la base de datos.'); else error(e); }
   });
   $$('[data-estado]').forEach((b) => b.onclick = async () => { try { await api.estadoComentario(b.dataset.estado, b.dataset.v); await recargar(); } catch (e) { error(e); } });
+  $$('[data-editarc]').forEach((b) => b.onclick = () => { H.editandoC = b.dataset.editarc; repintar(); const e = $('#eTexto'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } });
+  const eC = $('#eCancelar'); if (eC) eC.onclick = () => { H.editandoC = null; repintar(); };
+  const eG = $('#eGuardar'); if (eG) eG.onclick = async () => {
+    const txt = ($('#eTexto')?.value || '').trim(), c = H.comentarios.find((x) => x.id === eG.dataset.id);
+    if (!c) return; if (!txt && !c.tipo) return toast('El comentario no puede quedar vacío.');
+    if (txt === (c.cuerpo || '')) { H.editandoC = null; return repintar(); }
+    eG.disabled = true;
+    try { await api.editarComentario(c.id, txt); H.editandoC = null; await recargar(); toast('Cambio guardado.'); } catch (e) { eG.disabled = false; error(e); }
+  };
   $$('[data-borrar]').forEach((b) => b.onclick = async () => { if (!confirmar('¿Borrar este comentario?')) return; try { await api.borrarComentario(b.dataset.borrar); await recargar(); } catch (e) { error(e); } });
   const t = $('#cTexto'); if (t) { t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerHeight * 0.3) + 'px'; }; }
 }
@@ -1557,8 +1602,28 @@ async function pantallaAvisos() {
   try { S.yo = await api.session(); } catch (e) { S.yo = null; }
   api.onAuth(async (u) => { const antes = S.yo?.id; S.yo = u; if (u && u.id !== antes) { S.perfil = null; render(); } if (!u && antes) render(); });
   // Al volver a la pestaña, se actualiza lo que haya cambiado.
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.yo) { refrescarAvisos(); if (S.h && ruta()[0] === 'h' && !S.h.editando && !S.h.responder && !($('#cTexto')?.value)) recargar(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.yo) { refrescarAvisos(); if (S.h && ruta()[0] === 'h' && !S.h.editando && !S.h.editandoC && !S.h.responder && !($('#cTexto')?.value)) recargar(); } });
   setInterval(() => { if (S.yo && document.visibilityState === 'visible') refrescarAvisos(); }, 60000);
+  // En la Hoja, cada 30 segundos: si alguien comentó o subió una versión, se avisa arriba sin mover la lectura.
+  setInterval(async () => {
+    const r = ruta(); if (!S.yo || !S.h || document.visibilityState !== 'visible' || r[0] !== 'h' || r[2] || r[1] !== S.h.id) return;
+    try {
+      const n = await api.cuantos(S.h.id), tc = n.c - (S.h.comentarios?.length || 0), tv = n.v - (S.h.versiones?.length || 0);
+      const w = $('main.wrap'); if ((tc <= 0 && tv <= 0) || !w || ruta()[1] !== S.h.id) return;
+      const pc = tc === 1 ? 'un comentario nuevo' : tc + ' comentarios nuevos', pv = tv === 1 ? 'una versión nueva' : tv + ' versiones nuevas';
+      const txt = tv > 0 && tc > 0 ? `Hay ${pv} y ${pc}` : tv > 0 ? `Hay ${pv}` : tc === 1 ? 'Llegó un comentario nuevo' : `Llegaron ${tc} comentarios nuevos`;
+      let b = $('#novHoja');
+      if (!b) {
+        b = document.createElement('button'); b.id = 'novHoja'; b.type = 'button'; b.className = 'nov-hoja no-print'; b.setAttribute('aria-live', 'polite'); w.prepend(b);
+        b.onclick = () => {
+          if (S.h?.responder || S.h?.editando || S.h?.editandoC) return toast('Terminá lo que estás escribiendo y después tocá «Ver».');
+          const t = $('#cTexto'); if (t && S.h) S.h.borrador = t.value;
+          b.remove(); recargar();
+        };
+      }
+      b.textContent = txt + ' · Ver';
+    } catch (e) { /* sin conexión: se vuelve a probar en 30 segundos */ }
+  }, 30000);
   render();
 })();
 }
