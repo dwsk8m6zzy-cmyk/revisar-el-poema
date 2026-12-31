@@ -549,11 +549,34 @@ async function pdfDevolucion(doc = rootDoc()) {
   return { name: nombrePDF(E), bytes };
 }
 
+/**
+ * El PDF se adelanta: mientras el mentor mira la vista previa se prepara en segundo plano, y al tocar
+ * PDF, Compartir o Enviar ya está. Se rehace solo si el poema o la devolución cambiaron.
+ */
+let pdfListo = null; // { clave, promesa }
+let pasoVisible = false; // el mentor está esperando: se le dice por qué página va
+const claveDev = (doc) => JSON.stringify([doc.cur, doc.orig, doc.tit, doc.marks, doc.strokes, doc.notes, doc.entrega, doc.legend, doc.title, doc.author, doc.tipo, getLang()]);
+function pdfDevolucionRapido(doc = rootDoc()) {
+  const clave = claveDev(doc);
+  if (pdfListo?.clave === clave) return pdfListo.promesa;
+  const promesa = pdfDevolucion(doc);
+  pdfListo = { clave, promesa };
+  promesa.catch(() => { if (pdfListo?.promesa === promesa) pdfListo = null; });
+  return promesa;
+}
+function adelantarPDF() {
+  clearTimeout(adelantarPDF.t);
+  adelantarPDF.t = setTimeout(() => { if (document.querySelector('.dv-fondo')) cargarLibreria().then(() => pdfDevolucionRapido()).catch(() => {}); }, 700);
+}
+
 /** El PDF producido, o null (si no se pudo, se abre para imprimir). */
 async function prepararPDF() {
-  toast(t('dv_preparando'));
-  try { const x = await pdfDevolucion(); return { ...x, file: new File([x.bytes], x.name, { type: 'application/pdf' }) }; }
+  const doc = rootDoc();
+  if (pdfListo?.clave !== claveDev(doc)) toast(t('dv_preparando')); // si ya está listo, sale sin aviso
+  pasoVisible = true;
+  try { const x = await pdfDevolucionRapido(doc); return { ...x, file: new File([x.bytes], x.name, { type: 'application/pdf' }) }; }
   catch (e) { console.warn(e); toast(t('dv_sinPDF')); imprimir(entregaHTML(await datosDevolucion())); return null; }
+  finally { pasoVisible = false; }
 }
 
 /**
@@ -752,8 +775,10 @@ async function verDevolucion({ entregar = false } = {}) {
         el.dataset.v = v;
         apply(t('devolucion'), (doc) => { DV.anotar(doc, el.dataset.campo, v); return true; });
         E = null; // se recalcula al copiar, compartir o imprimir
+        adelantarPDF();
       });
     };
+    adelantarPDF();
     marco.srcdoc = entregaHTML(E, { editable: true }).replace('<body>', '<body>' + visualPrevia(rootDoc()));
   };
   const elegirFoco = async (v) => {
@@ -1871,8 +1896,9 @@ async function laminaDe(doc, { conRevision = false } = {}) {
   else Object.assign(primera, { rotulo: t('dvv_cambios'), notas: cambios });
   const paginas = [primera];
   if (hay.length > 1) {
-    for (const c of hay) {
+    for (const [i, c] of hay.entries()) {
       await new Promise((r) => setTimeout(r, 30)); // la pantalla respira entre página y página
+      if (pasoVisible) toast(t('dvv_paso', { n: i + 2, m: hay.length + 1 }));
       paginas.push({ titulo: nombreCapa(c), sub: fecha, escena: await escenaDe(d, CA.CAPAS.filter((x) => x !== c)), rotulo: t('dvv_vista'), notas: L[c].length ? L[c] : [t('vp_soloVista')] });
     }
   }
