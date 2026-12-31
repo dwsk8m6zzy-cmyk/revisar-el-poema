@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entrada, haciaRevisar, reconocer, comun, MAXIMO, volverSeguro, haciaConvivio, notasDeVuelta } from '../puente.js';
+import { alGrupo, entrada, haciaRevisar, reconocer, comun, MAXIMO, volverSeguro, haciaConvivio, notasDeVuelta } from '../puente.js';
 
 const A = 'La lluvia cose la casa,\n  puntada & puntada = 100%\n\n¿Quién + quién? «nadie»';
 test('lo que sale para Revisar vuelve entero', () => { const u = haciaRevisar({ texto: A, titulo: 'Agua & hilo', autor: 'Ana #1', leer: true }); assert.ok(u.startsWith('https://laboratoriodelpoeta.com/revisar/#nuevo=')); assert.deepEqual(entrada(new URL(u).hash), { texto: A, titulo: 'Agua & hilo', autor: 'Ana #1', leer: true }); });
@@ -26,3 +26,5 @@ test('vuelven las notas propias y sin resolver, en el verso como llegó', () => 
   const r = notasDeVuelta([{ ...base, i: 1, w: 'w1' }, { ...base, i: 1, l: 'a', firma: 'Yo' }, { ...base, i: 1, firma: 'Otra' }, { ...base, i: 1, ok: true }, { ...base, i: null, ido: true }, { ...base, i: null }, { ...base, i: 0, w: 'n' }], vs, ['a'], 'Yo');
   assert.deepEqual(r.map((x) => [x.verso, x.palabra, x.nota]), [[1, 'agua', 'nota'], [1, '', 'nota'], [1, '', 'Sobre el poema entero: nota'], [1, '', 'Sobre «Llueve»: nota']]);
 });
+
+test('un poema propio sale para un grupo del Convivio', () => { const u = alGrupo({ texto: A, titulo: 'T', autor: 'Ana', leer: true }); assert.ok(u.startsWith('https://laboratoriodelpoeta.com/convivio/#nuevo=') && u.endsWith('&modo=leer')); assert.equal(entrada(new URL(u).hash).texto, A); assert.equal(alGrupo({ texto: 'a'.repeat(MAXIMO + 1) }), null); });

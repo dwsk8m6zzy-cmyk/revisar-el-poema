@@ -16,7 +16,7 @@ import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, 
 import { planoDe, vaciar, enPlanos, conPartes, rango, tiene, ESCALAS, VERSO } from './planos.js';
 import { DOBLES, adoptar, dejar as dejarDos, derecho, distancias, girar, hayBusca, heredar, lecturas as dosLecturas, mostrar } from './busca.js';
 import { hacerCopia, leerCopia, sumarCopia } from './copia.js';
-import { REVISAR, entrada, haciaRevisar, reconocer, haciaConvivio, notasDeVuelta } from './puente.js';
+import { REVISAR, CONVIVIO, alGrupo, entrada, haciaRevisar, reconocer, haciaConvivio, notasDeVuelta } from './puente.js';
 import { ACTOS, formas, indirecto, pausas } from './enunciado.js';
 import { comparar, firmas, matriz } from './comparar.js';
 import { notar, RECORRIDOS, avanceDe } from './notar.js';
@@ -2804,7 +2804,7 @@ const nombreAv = (e) => (e.id === 'o' ? $t('Original') : e.nombre ? $t`Avance ${
 /** El poema de ahora: el del borrador, si está abierto. */
 function deAhora() { if (!enBorrador()) return doc; if (corrido) { verCorrido(false); verCorrido(true); } return delBorrador(borr.leer()); }
 function decirAvance() {
-  $('alconvivio').hidden = !delConvivio(); const e = estado(avances, doc); $('avance').innerHTML = `<span>${esc(nombreAv(e))}${e.cambio ? `, <i>${$t('con cambios')}</i>` : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
+  $('algrupo').hidden = !($('alconvivio').hidden = !delConvivio()); const e = estado(avances, doc); $('avance').innerHTML = `<span>${esc(nombreAv(e))}${e.cambio ? `, <i>${$t('con cambios')}</i>` : ''}</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>`;
 }
 const cuando = (f) => { const d = new Date(f), hoy = new Date().toDateString() === d.toDateString(), h = d.toLocaleTimeString(LENGUA, { hour: '2-digit', minute: '2-digit' }); return hoy ? $t`hoy, ${h}` : `${d.toLocaleDateString(LENGUA, { day: 'numeric', month: 'short' })}, ${h}`; };
 function queCambio(a, b) {
@@ -2865,7 +2865,7 @@ function verPoemas() {
   let ult = null; try { ult = +localStorage.getItem(COPIADA) || null; } catch { /* sin almacenamiento */ }
   $('lista').innerHTML = `<header><b>${$t('Mis poemas')}</b><button type="button" data-m="cerrar" aria-label="${$t('Cerrar')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <button type="button" class="fuerte" data-m="nuevo">${$t('Poema nuevo')}</button>
-  <ul><li class="aca"><span class="va">${esc(nombreDe(doc))} <small>${$t('estás acá')}</small></span><div class="bajo">${bajo(doc)}</div><div class="ops"><button type="button" data-m="lamina">${$t('Hacer una lámina para mostrar')}</button><a class="arevisar" href="${REVISAR}"${FUERA}>${$t('Llevar a Revisar')}</a>${delConvivio() ? `<button type="button" data-m="convivio">${$t('Volver al Convivio')}</button>` : ''}</div></li>${otros().slice().reverse().map((q) => `<li><button type="button" class="va" data-m="abrir" data-i="${q.id}">${esc(nombreDe(q.doc))}</button><div class="bajo">${bajo(q.doc)}</div><div class="ops"><button type="button" data-m="quitar" data-i="${q.id}">${quitandoP === q.id ? $t('Tocá otra vez para quitarlo: no se puede deshacer') : $t('Quitar')}</button></div></li>`).join('')}</ul>
+  <ul><li class="aca"><span class="va">${esc(nombreDe(doc))} <small>${$t('estás acá')}</small></span><div class="bajo">${bajo(doc)}</div><div class="ops"><button type="button" data-m="lamina">${$t('Hacer una lámina para mostrar')}</button><a class="arevisar" href="${REVISAR}"${FUERA}>${$t('Llevar a Revisar')}</a>${delConvivio() ? `<button type="button" data-m="convivio">${$t('Volver al Convivio')}</button>` : `<a class="algrupo" href="${CONVIVIO}"${FUERA}>${$t('Llevar al Convivio')}</a>`}</div></li>${otros().slice().reverse().map((q) => `<li><button type="button" class="va" data-m="abrir" data-i="${q.id}">${esc(nombreDe(q.doc))}</button><div class="bajo">${bajo(q.doc)}</div><div class="ops"><button type="button" data-m="quitar" data-i="${q.id}">${quitandoP === q.id ? $t('Tocá otra vez para quitarlo: no se puede deshacer') : $t('Quitar')}</button></div></li>`).join('')}</ul>
   <div class="resg"><b>${$t('Copia de resguardo')}</b><p>${$t('Los poemas quedan solo en este navegador. Una copia en un archivo los pone a salvo, los pasa a otro aparato o se la mandás a alguien, con todas las marcas y los avances. Las grabaciones no van.')}${ult ? ` ${$t`Última copia: ${cuando(ult)}.`}` : ''}</p>
   <div class="grupo"><button type="button" data-m="todo">${$t('Copiar todos')}</button><button type="button" data-m="este">${$t('Solo este poema')}</button><button type="button" data-m="traer">${$t('Abrir una copia')}</button></div></div>`;
 }
@@ -3288,8 +3288,8 @@ for (const b of document.querySelectorAll('#lengua button')) {
 
 const comoVa = (d) => ({ texto: textoDe(deLineas(d.lineas)), titulo: d.titulo || '', autor: d.autor || '', leer: d.modo === 'leer' });
 // La dirección se escribe al tocar, con el poema como está en ese momento.
-for (const t of ['pointerdown', 'focusin', 'click']) document.addEventListener(t, (ev) => { const a = ev.target.closest?.('.arevisar'); if (!a) return; const u = haciaRevisar({ ...comoVa(doc), volver: delConvivio()?.volver }); a.href = u || REVISAR; if (t !== 'click') return; if (!u) { ev.preventDefault(); return avisar($t('El poema es más largo de lo que Revisar recibe.')); } guardar(); if (!$('lista').hidden) cerrarPoemas(); }, true);
-if (!FUERA) $('arevisar').removeAttribute('target');
+for (const t of ['pointerdown', 'focusin', 'click']) document.addEventListener(t, (ev) => { const a = ev.target.closest?.('.arevisar, .algrupo'); if (!a) return; const g = a.classList.contains('algrupo'), u = g ? alGrupo(comoVa(doc)) : haciaRevisar({ ...comoVa(doc), volver: delConvivio()?.volver }); a.href = u || (g ? CONVIVIO : REVISAR); if (t !== 'click') return; if (!u) { ev.preventDefault(); return avisar($t('El poema es demasiado largo para llevarlo.')); } guardar(); if (!$('lista').hidden) cerrarPoemas(); }, true);
+if (!FUERA) for (const k of ['arevisar', 'algrupo']) $(k).removeAttribute('target');
 // Un poema que vino de una Hoja del Convivio recuerda adónde volver mientras dure la ventana. ls: sus versos como llegaron.
 function delConvivio() { if (FUERA) return null; try { const x = JSON.parse(sessionStorage.getItem('partitura-convivio')); return x?.pid && x.pid === doc.pid && Array.isArray(x.ls) ? x : null; } catch { return null; } }
 function alConvivio() {

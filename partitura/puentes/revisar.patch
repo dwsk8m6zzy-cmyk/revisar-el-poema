@@ -1,0 +1,148 @@
+--- a/css/app.css
++++ b/css/app.css
+@@ -202,7 +202,7 @@
+   #devolucion { min-width: 36px; padding: 0 6px; }
+   .top .primary { padding: 0 10px; }
+   /* la barra de abajo: lo de uso ocasional va en «Más» */
+-  .rail #smaller, .rail #bigger, .rail #night, .rail #puntero, .rail #restore, .rail #alMentor { display: none; }
++  .rail #smaller, .rail #bigger, .rail #night, .rail #puntero, .rail #restore, .rail #alMentor, .rail #llevar { display: none; }
+   .rail { justify-content: space-between; overflow: hidden; }
+   .rail button { flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; }
+   .rail .sep { width: 1px; height: 24px; margin: 0 1px; align-self: center; }
+@@ -780,3 +780,11 @@
+ }
+ /* PDF: si un verso largo no entra, el resto va con sangría francesa, para que no parezca un verso nuevo */
+ .escena-pdf .line .ws { padding-left: 1.6em; text-indent: -1.6em; }
++
++/* «Llevar» el poema a Partitura o al Convivio */
++.lleva { position: fixed; z-index: 41; right: auto; display: grid; gap: 2px; padding: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 8px 24px #0002; }
++.lleva button { height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 15px var(--sans); text-align: left; }
++.tambien { margin-top: 28px; } .tambien a { color: inherit; }
++@media (max-width: 640px) { .lleva { right: 8px; bottom: calc(56px + env(safe-area-inset-bottom)); min-width: 200px; } }
++@media (min-width: 641px) and (max-height: 760px) { .rail #llevar span { display: none; } }
++@media (min-width: 641px) and (max-height: 800px) { .rail button { padding: 3px 0; } } /* lugar para el botón nuevo en el iPad acostado */
+--- a/index.html
++++ b/index.html
+@@ -45,6 +45,7 @@
+     <button id="conceptoRail" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="9" rx="1.5"/><path d="M7 6.5h7" stroke-width="2.4"/><path d="M8 14.5h8" opacity=".45"/></svg><span></span></button>
+     <button id="cuadernoRail" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13h16"/><path d="M7 16.5h6"/></svg><span></span></button>
+     <button id="alMentor" hidden><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg><span></span></button>
++    <button id="llevar" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 7l5 5-5 5"/><path d="M5 5v14" opacity=".45"/></svg><span></span></button>
+     <div class="sep" aria-hidden="true"></div>
+     <button id="veil" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" opacity=".35"/><path d="M3 12h18" stroke-width="2.4"/></svg><span></span></button>
+     <button id="capasRail" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4" opacity=".6"/><path d="M4 16l8 4 8-4" opacity=".35"/></svg><span></span></button>
+--- a/js/convivio.js
++++ b/js/convivio.js
+@@ -97,6 +97,23 @@
+   return out;
+ }
+ 
++/**
++ * Las direcciones que llevan el poema a las otras dos aplicaciones, con su texto actual y sin marcas ni notas.
++ * partitura: si vino de una Hoja, lleva también la vuelta. convivio: allá se elige el grupo y se publica, si se quiere.
++ * null si el poema está vacío o pasa el tope.
++ */
++export function llevar(doc, volver = '') {
++  const c = encodeURIComponent;
++  const texto = version(doc);
++  if (!texto || texto.length > MAXTEXTO) return null;
++  const datos = `${doc.title ? '&titulo=' + c(doc.title) : ''}${doc.author ? '&autor=' + c(doc.author) : ''}`;
++  const v = volverSeguro(volver);
++  return {
++    partitura: v ? `/partitura/#poema=${c(texto)}&volver=${c(v)}${datos}` : `/partitura/#texto=${c(texto)}${datos}`,
++    convivio: `/convivio/#nuevo=${c(texto)}${datos}`,
++  };
++}
++
+ /** La dirección de vuelta con version y marcas después del #, o '' si volver no es segura. */
+ export function vuelta(volver, doc) {
+   const r = volverSeguro(volver);
+--- a/js/i18n.js
++++ b/js/i18n.js
+@@ -61,7 +61,7 @@
+     sinTitulo: 'Sin título', sinAutor: 'Sin nombre', op_titulo: 'Cambiar el título', op_autor: 'Cambiar el nombre',
+     driveConectar: 'Guardar en Drive', driveEn: 'En Drive', drivePendiente: 'Pendiente', driveSubiendo: 'Subiendo…',
+     clase: 'Clase', claseAyuda: 'El poema, la nota de intención, el micro ensayo y el diario que dejó para esta clase', cl_poema: 'Poema', cl_intencion: 'Nota de intención', cl_ensayo: 'Micro ensayo', cl_diario: 'Diario', cl_cuatro: 'Los cuatro', cl_elPoema: 'El poema', cl_laSesion: 'La sesión', cl_quiso: 'Qué quise hacer con el poema', cl_efecto: 'Qué efecto busco en el lector', cl_dudas: 'Dónde tengo dudas', cl_ayuda: 'Qué ayuda pido', cl_espera: 'Qué espero de la sesión', ay_creativa: 'Revisión creativa', ay_editorial: 'Revisión editorial', ay_ambas: 'Creativa y editorial', cerrar: 'Cerrar', materialesActualizados: 'Llegaron materiales nuevos para este poema.', abrirEnsayo: 'Abrir el micro ensayo', abrirDiario: 'Abrir el diario',
+-    devolucion: 'Devolución', devolucionAyuda: 'La devolución para el alumno: la leés y la corregís entera antes del PDF', dv_foco: 'Foco', dv_focoAuto: 'Automático', dv_pdf: 'PDF', blanco: 'Blanco', blancoAlResto: 'Blanco al resto', op_blanco: 'blanco', mostrarTodo: 'Mostrar todo', op_mostrarTodo: 'mostrar todo', enBlanco: '{n} en blanco: fuera de la vista, siguen en el poema.', drivePreparando: 'Preparando la conexión con Google: tocá de nuevo en un momento.', dv_enviar: 'Enviar al alumno', dv_sinCorreo: 'Esta entrega no tiene correo (es anterior al campo de correo del formulario): no se puede enviar. Usá Compartir o Entregar en Drive.', dv_quienDejo: 'quien dejó el poema', dv_enviarP: 'Se envía la devolución de «{t}» en PDF al correo que {x} dejó con el poema. ¿Enviar?', dv_enviando: 'Enviando la devolución…', dv_enviada: 'Devolución enviada a {x}.', dv_envioSesion: 'Para enviar, entrá al Tablero con tu clave y volvé a tocar Enviar.', dv_envioMal: 'No se pudo enviar. La devolución sigue acá: probá de nuevo o usá Compartir.', am_corto: 'Enviar', am_enviar: 'Enviar al mentor', am_nombre: 'Tu nombre y apellido', am_correo: 'Tu correo electrónico (ahí te llega la devolución)', am_correoMal: 'Ese correo no parece completo. Revisalo y volvé a tocar Enviar.', am_enviarP: 'Se envía «{t}» a tu mentor, con todo lo que trabajaste. ¿Enviar?', am_enviando: 'Enviando…', am_listo: 'Listo: tu mentor lo recibió.', am_mal: 'No se pudo enviar. Tu poema sigue acá: probá de nuevo en un momento.', am_noLlego: 'No se pudo traer ese poema del Tablero.', am_otraVersion: 'Llegó una versión nueva: quedó aparte, sin tocar lo que ya anotaste.', puntero: 'Puntero', punteroAyuda: 'Puntero: señalá con el dedo, el lápiz o el mouse; la estela se borra sola. Dos dedos desplazan. Se apaga con el mismo botón.', conv_volver: 'Volver al', conv_nombre: 'Convivio', dv_compartir: 'Compartir', dv_copiar: 'Copiar', dv_copiado: 'Devolución copiada.', dv_sinCopiar: 'No se pudo copiar.', dv_entregar: 'Entregar en Drive', dv_preparando: 'Preparando el PDF…', dv_sinPDF: 'No se pudo producir el PDF: se abre para imprimir.', dv_ayuda: 'Tocá un recuadro amarillo para escribir o corregir; se guarda con el poema y se puede deshacer. PDF lo muestra; Compartir lo manda o lo guarda; Copiar lleva el texto.',
++    devolucion: 'Devolución', devolucionAyuda: 'La devolución para el alumno: la leés y la corregís entera antes del PDF', dv_foco: 'Foco', dv_focoAuto: 'Automático', dv_pdf: 'PDF', blanco: 'Blanco', blancoAlResto: 'Blanco al resto', op_blanco: 'blanco', mostrarTodo: 'Mostrar todo', op_mostrarTodo: 'mostrar todo', enBlanco: '{n} en blanco: fuera de la vista, siguen en el poema.', drivePreparando: 'Preparando la conexión con Google: tocá de nuevo en un momento.', dv_enviar: 'Enviar al alumno', dv_sinCorreo: 'Esta entrega no tiene correo (es anterior al campo de correo del formulario): no se puede enviar. Usá Compartir o Entregar en Drive.', dv_quienDejo: 'quien dejó el poema', dv_enviarP: 'Se envía la devolución de «{t}» en PDF al correo que {x} dejó con el poema. ¿Enviar?', dv_enviando: 'Enviando la devolución…', dv_enviada: 'Devolución enviada a {x}.', dv_envioSesion: 'Para enviar, entrá al Tablero con tu clave y volvé a tocar Enviar.', dv_envioMal: 'No se pudo enviar. La devolución sigue acá: probá de nuevo o usá Compartir.', am_corto: 'Enviar', am_enviar: 'Enviar al mentor', am_nombre: 'Tu nombre y apellido', am_correo: 'Tu correo electrónico (ahí te llega la devolución)', am_correoMal: 'Ese correo no parece completo. Revisalo y volvé a tocar Enviar.', am_enviarP: 'Se envía «{t}» a tu mentor, con todo lo que trabajaste. ¿Enviar?', am_enviando: 'Enviando…', am_listo: 'Listo: tu mentor lo recibió.', am_mal: 'No se pudo enviar. Tu poema sigue acá: probá de nuevo en un momento.', am_noLlego: 'No se pudo traer ese poema del Tablero.', am_otraVersion: 'Llegó una versión nueva: quedó aparte, sin tocar lo que ya anotaste.', puntero: 'Puntero', punteroAyuda: 'Puntero: señalá con el dedo, el lápiz o el mouse; la estela se borra sola. Dos dedos desplazan. Se apaga con el mismo botón.', conv_volver: 'Volver al', conv_nombre: 'Convivio', llevar: 'Llevar', lv_partitura: 'Llevar a Partitura', lv_convivio: 'Llevar al Convivio', lv_largo: 'El poema es demasiado largo para llevarlo.', lv_tambien: 'También en el Laboratorio:', dv_compartir: 'Compartir', dv_copiar: 'Copiar', dv_copiado: 'Devolución copiada.', dv_sinCopiar: 'No se pudo copiar.', dv_entregar: 'Entregar en Drive', dv_preparando: 'Preparando el PDF…', dv_sinPDF: 'No se pudo producir el PDF: se abre para imprimir.', dv_ayuda: 'Tocá un recuadro amarillo para escribir o corregir; se guarda con el poema y se puede deshacer. PDF lo muestra; Compartir lo manda o lo guarda; Copiar lleva el texto.',
+     driveListo: 'Guardado en tu Drive: {x}', driveEntregado: 'Entregado: la devolución está en la carpeta de la clase de {x}. «Guardar» guarda avances sin entregarlos.', driveError: 'No se pudo subir a Drive. Queda pendiente y se sube la próxima vez.',
+     driveSinGoogle: 'No se pudo abrir la ventana de Google. Probá de nuevo en un momento.',
+     driveDesconectar: 'Dejar de guardar en Drive', driveDesconectado: 'Ya no se guarda en Drive. Lo que subiste sigue ahí.',
+@@ -159,7 +159,7 @@
+     sinTitulo: 'Untitled', sinAutor: 'No name', op_titulo: 'Change title', op_autor: 'Change name',
+     driveConectar: 'Save to Drive', driveEn: 'In Drive', drivePendiente: 'Pending', driveSubiendo: 'Uploading…',
+     clase: 'Class', claseAyuda: 'The poem, intention note, short essay and journal entry left for this class', cl_poema: 'Poem', cl_intencion: 'Intention note', cl_ensayo: 'Short essay', cl_diario: 'Journal', cl_cuatro: 'All four', cl_elPoema: 'The poem', cl_laSesion: 'The session', cl_quiso: 'What I wanted to do with the poem', cl_efecto: 'The effect I want on the reader', cl_dudas: 'Where I have doubts', cl_ayuda: 'Help I ask for', cl_espera: 'What I expect from the session', ay_creativa: 'Creative revision', ay_editorial: 'Editorial revision', ay_ambas: 'Creative and editorial', cerrar: 'Close', materialesActualizados: 'New materials arrived for this poem.', abrirEnsayo: 'Open the short essay', abrirDiario: 'Open the journal',
+-    devolucion: 'Feedback', devolucionAyuda: 'The feedback for the student: read and correct all of it before the PDF', dv_foco: 'Focus', dv_focoAuto: 'Automatic', dv_pdf: 'PDF', blanco: 'Blank', blancoAlResto: 'Blank the rest', op_blanco: 'blank', mostrarTodo: 'Show all', op_mostrarTodo: 'show all', enBlanco: '{n} blanked: out of view, still in the poem.', drivePreparando: 'Preparing the connection with Google: tap again in a moment.', dv_enviar: 'Send to the student', dv_sinCorreo: 'This submission has no email (it predates the form’s email field): it cannot be sent. Use Share or Deliver to Drive.', dv_quienDejo: 'whoever left the poem', dv_enviarP: 'The feedback on «{t}» goes as a PDF to the email {x} left with the poem. Send?', dv_enviando: 'Sending the feedback…', dv_enviada: 'Feedback sent to {x}.', dv_envioSesion: 'To send, sign in to the Dashboard with your key and tap Send again.', dv_envioMal: 'It could not be sent. The feedback is still here: try again or use Share.', am_corto: 'Send', am_enviar: 'Send to the mentor', am_nombre: 'Your full name', am_correo: 'Your email (the feedback arrives there)', am_correoMal: 'That email does not look complete. Check it and tap Send again.', am_enviarP: '«{t}» goes to your mentor, with everything you worked on. Send?', am_enviando: 'Sending…', am_listo: 'Done: your mentor received it.', am_mal: 'It could not be sent. Your poem is still here: try again in a moment.', am_noLlego: 'That poem could not be brought from the Dashboard.', am_otraVersion: 'A new version arrived: it was kept apart, without touching what you already noted.', puntero: 'Pointer', punteroAyuda: 'Pointer: point with your finger, pencil or mouse; the trail fades by itself. Two fingers scroll. Turn it off with the same button.', conv_volver: 'Back to', conv_nombre: 'El Convivio', dv_compartir: 'Share', dv_copiar: 'Copy', dv_copiado: 'Feedback copied.', dv_sinCopiar: 'Could not copy.', dv_entregar: 'Deliver to Drive', dv_preparando: 'Preparing the PDF…', dv_sinPDF: 'Could not produce the PDF: opening it to print.', dv_ayuda: 'Tap a yellow box to write or correct; it is saved with the poem and can be undone. PDF shows it; Share sends or saves it; Copy takes the text.',
++    devolucion: 'Feedback', devolucionAyuda: 'The feedback for the student: read and correct all of it before the PDF', dv_foco: 'Focus', dv_focoAuto: 'Automatic', dv_pdf: 'PDF', blanco: 'Blank', blancoAlResto: 'Blank the rest', op_blanco: 'blank', mostrarTodo: 'Show all', op_mostrarTodo: 'show all', enBlanco: '{n} blanked: out of view, still in the poem.', drivePreparando: 'Preparing the connection with Google: tap again in a moment.', dv_enviar: 'Send to the student', dv_sinCorreo: 'This submission has no email (it predates the form’s email field): it cannot be sent. Use Share or Deliver to Drive.', dv_quienDejo: 'whoever left the poem', dv_enviarP: 'The feedback on «{t}» goes as a PDF to the email {x} left with the poem. Send?', dv_enviando: 'Sending the feedback…', dv_enviada: 'Feedback sent to {x}.', dv_envioSesion: 'To send, sign in to the Dashboard with your key and tap Send again.', dv_envioMal: 'It could not be sent. The feedback is still here: try again or use Share.', am_corto: 'Send', am_enviar: 'Send to the mentor', am_nombre: 'Your full name', am_correo: 'Your email (the feedback arrives there)', am_correoMal: 'That email does not look complete. Check it and tap Send again.', am_enviarP: '«{t}» goes to your mentor, with everything you worked on. Send?', am_enviando: 'Sending…', am_listo: 'Done: your mentor received it.', am_mal: 'It could not be sent. Your poem is still here: try again in a moment.', am_noLlego: 'That poem could not be brought from the Dashboard.', am_otraVersion: 'A new version arrived: it was kept apart, without touching what you already noted.', puntero: 'Pointer', punteroAyuda: 'Pointer: point with your finger, pencil or mouse; the trail fades by itself. Two fingers scroll. Turn it off with the same button.', conv_volver: 'Back to', conv_nombre: 'El Convivio', llevar: 'Take', lv_partitura: 'Take to Partitura', lv_convivio: 'Take to El Convivio', lv_largo: 'The poem is too long to take along.', lv_tambien: 'Also in the Laboratorio:', dv_compartir: 'Share', dv_copiar: 'Copy', dv_copiado: 'Feedback copied.', dv_sinCopiar: 'Could not copy.', dv_entregar: 'Deliver to Drive', dv_preparando: 'Preparing the PDF…', dv_sinPDF: 'Could not produce the PDF: opening it to print.', dv_ayuda: 'Tap a yellow box to write or correct; it is saved with the poem and can be undone. PDF shows it; Share sends or saves it; Copy takes the text.',
+     driveListo: 'Saved to your Drive: {x}', driveEntregado: 'Delivered: the feedback is in {x}\'s class folder. «Save» keeps drafts without delivering them.', driveError: 'Could not upload to Drive. It stays pending and uploads next time.',
+     driveSinGoogle: 'The Google window could not open. Try again in a moment.',
+     driveDesconectar: 'Stop saving to Drive', driveDesconectado: 'No longer saving to Drive. What you uploaded stays there.',
+--- a/js/main.js
++++ b/js/main.js
+@@ -95,7 +95,7 @@
+   const previo = document.querySelector('.rail-mas');
+   const b = $('#masRail');
+   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+-  const items = [...($('#alMentor').hidden ? [] : [['alMentor', t('am_enviar'), true]]), ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
++  const items = [...($('#alMentor').hidden ? [] : [['alMentor', t('am_enviar'), true]]), ['llevar', t('llevar'), true], ['smaller', t('letraMenos'), false], ['bigger', t('letraMas'), false], ['night', t('noche'), true], ['puntero', t('puntero'), true], ['restore', t('restaurar'), true]];
+   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
+     const orig = $('#' + id);
+     const x = h('button', { type: 'button', role: 'menuitem', 'aria-pressed': orig.getAttribute('aria-pressed') }, orig.querySelector('svg').cloneNode(true), h('span', { text: nombre }));
+@@ -128,7 +128,7 @@
+   $('#devolucion span').textContent = t('devolucion');
+   $('#devolucion').title = t('devolucionAyuda');
+   driveState(drive?.on ? 'ok' : 'off');
+-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
++  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase' };
+   for (const [id, k] of Object.entries(r)) {
+     const b = $('#' + id);
+     b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
+@@ -233,6 +233,7 @@
+     zonaDrive,
+     h('div', { class: 'row', style: 'margin-top:28px' }, dl, up, file, drive.on ? desc : null),
+     h('div', { class: 'row' }, rend),
++    h('p', { class: 'hint tambien' }, t('lv_tambien'), ' ', h('a', { href: '/partitura/', text: 'Partitura' }), ' · ', h('a', { href: '/convivio/', text: 'El Convivio' })),
+     store.durable ? null : h('p', { style: 'color:var(--del)', text: t('sinGuardarDurable') })));
+ }
+ 
+@@ -390,6 +391,32 @@
+   mentorUpdate();
+ }
+ 
++/** «Llevar»: el poema, con su texto actual, a Partitura o a un grupo del Convivio. Lo que entregó un alumno no se ofrece para un grupo. */
++function menuLlevar() {
++  const previo = document.querySelector('.lleva');
++  const b = $('#llevar');
++  if (previo) return previo.cerrar();
++  const doc = rootDoc();
++  const v = vueltaGuardada();
++  const delConvivio = document.body.classList.contains('con-convivio');
++  const ir = (k) => async () => {
++    caja.cerrar();
++    const u = CV.llevar(doc, delConvivio ? v?.volver : '');
++    if (!u) return toast(t('lv_largo'));
++    await store.put(M.clone(doc)).catch(report);
++    location.assign(u[k]);
++  };
++  const opcion = (k, nombre) => { const x = h('button', { type: 'button', role: 'menuitem', text: nombre }); x.onclick = ir(k); return x; };
++  const caja = h('div', { class: 'lleva', role: 'menu' }, opcion('partitura', t('lv_partitura')), delConvivio || doc.entregaSitio ? null : opcion('convivio', t('lv_convivio')));
++  const fuera = (e) => { if (!e.target.closest('.lleva, #llevar')) caja.cerrar(); };
++  caja.cerrar = () => { caja.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fuera, true); };
++  document.addEventListener('pointerdown', fuera, true);
++  document.body.append(caja);
++  const r = b.getBoundingClientRect(); // en el teléfono el botón está dentro de «Más»: el menú sale abajo, sobre la barra
++  if (r.width) { caja.style.left = `${r.right + 6}px`; caja.style.top = `${Math.min(r.top, innerHeight - caja.offsetHeight - 8)}px`; }
++  b.setAttribute('aria-expanded', 'true');
++}
++
+ async function volverAlConvivio() {
+   const v = vueltaGuardada();
+   const doc = rootDoc();
+@@ -2306,6 +2333,7 @@
+   });
+   $('#alConvivio').onclick = () => volverAlConvivio().catch(report);
+   $('#alMentor').onclick = () => enviarAlMentor().catch(report);
++  $('#llevar').onclick = menuLlevar;
+   // si la página del sitio inserta la aplicación en un marco, puede mandar el poema por mensaje
+   addEventListener('message', (ev) => {
+     if (!/^https:\/\/(www\.)?laboratoriodelpoeta\.com$/.test(ev.origin)) return;

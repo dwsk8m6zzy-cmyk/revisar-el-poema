@@ -1,6 +1,6 @@
 // El puente con «Revisar el poema» y con El Convivio: un poema llega o se va por la dirección, después de #. Módulo puro (sin DOM).
 // Lo que va después de # no sale del navegador: no se manda a ningún servidor. Lo que llega es ajeno: se lee solo como texto.
-export const REVISAR = 'https://laboratoriodelpoeta.com/revisar/', MAXIMO = 20000; // el tope es el de Revisar
+export const REVISAR = 'https://laboratoriodelpoeta.com/revisar/', CONVIVIO = 'https://laboratoriodelpoeta.com/convivio/', MAXIMO = 20000; // el tope es el de Revisar
 const parejo = (t) => String(t || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 /** Dos textos son el mismo si dicen lo mismo con los mismos cortes; la cantidad de blancos no cuenta. */
 export const llano = (t) => String(t || '').normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map((r) => r.replace(/\s+/g, ' ').trim()).join('\n').replace(/\n{2,}/g, '\n\n').trim();
@@ -19,6 +19,10 @@ export function entrada(hash) {
 /** La dirección que abre Revisar con el poema, o null si es más largo de lo que recibe. Uno que vino del Convivio sigue sabiendo adónde volver. */
 export function haciaRevisar({ texto, titulo, autor, leer, volver }) {
   if (texto.length > MAXIMO) return null; const c = encodeURIComponent; volver = volverSeguro(volver); return `${REVISAR}#${volver ? 'poema' : 'nuevo'}=${c(texto)}${titulo ? `&titulo=${c(titulo)}` : ''}${autor ? `&autor=${c(autor)}` : ''}${volver ? `&volver=${c(volver)}` : leer ? '&tipo=autor' : ''}`;
+}
+/** La dirección que abre El Convivio con un poema que no salió de una Hoja: allá se elige el grupo y se publica, si se quiere. */
+export function alGrupo({ texto, titulo, autor, leer }) {
+  if (texto.length > MAXIMO) return null; const c = encodeURIComponent; return `${CONVIVIO}#nuevo=${c(texto)}${titulo ? `&titulo=${c(titulo)}` : ''}${autor ? `&autor=${c(autor)}` : ''}${leer ? '&modo=leer' : ''}`;
 }
 /** La vuelta a la Hoja: el texto y las notas, con lo que El Convivio ya lee: { verso, palabra, tipo, nota }. '' si no hay adónde volver. */
 export function haciaConvivio(volver, texto, marcas) {

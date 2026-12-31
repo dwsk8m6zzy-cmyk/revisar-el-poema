@@ -526,6 +526,7 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 @media (max-width: 760px) and (max-height: 700px) { #lectura.mapa.acostado .alturas, #lectura.leo .hojal.fila { margin-block: 0 } #lectura.mapa.acostado > footer p { height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } #lectura.mapa.acostado > header { padding-block: 4px } .mapa.acostado > .friso { height: 26px } }
 @media (max-width: 760px) { .conversa { position: absolute; top: 8px; right: 50px; margin: 0; gap: 4px } #lectura .conversa button { position: relative; width: 36px; padding: 0; justify-content: center } #lectura .conversa span { display: none } .conversa b { position: absolute; top: -5px; right: -4px; min-width: 17px; padding: 0 4px; font-size: 11px; line-height: 17px } }
 /* el puente con Revisar */
-#arevisar { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; font-size: 14px; color: var(--mute); text-underline-offset: 3px } #lista .ops { display: flex; flex-wrap: wrap; gap: 0 18px } #lista a.arevisar { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; color: var(--mute); text-underline-offset: 2px }
-@media (max-width: 760px) { #arevisar { display: none } }
+#arevisar, #algrupo { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; font-size: 14px; color: var(--mute); text-underline-offset: 3px } #lista .ops { display: flex; flex-wrap: wrap; gap: 0 18px } #lista a.arevisar, #lista a.algrupo { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; color: var(--mute); text-underline-offset: 2px }
+@media (max-width: 760px) { #arevisar, #algrupo { display: none } }
+#algrupo[hidden] { display: none }
 #barra #alconvivio { flex: none; width: auto; min-height: 36px; padding: 0 12px; font-size: 14px } #barra #alconvivio[hidden] { display: none }

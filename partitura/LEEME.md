@@ -212,6 +212,8 @@ Partitura recibe `#texto=<poema>&titulo=<título>&autor=<nombre>`, todo con `enc
 
 **El Convivio** usa el mismo puente, con el acuerdo que ya tiene con Revisar. Una Hoja abre `/partitura/#poema=…&volver=/convivio/h/<id>&titulo=…&autor=…`, con `modo=leer` si quien abre no es el autor. Aparece *Volver al Convivio*, que regresa a la misma Hoja con `#version=<texto>&marcas=[{ verso, palabra, tipo: 'nota', nota }]`. Vuelven el texto y las notas propias sin resolver; no los carriles, las grabaciones ni las notas firmadas por otra persona. El verso se cuenta en la versión que llegó, donde El Convivio ancla el comentario. Allá nada se publica solo: la persona elige si publica la versión y si agrega las notas. La vuelta solo va a `/convivio` del mismo sitio y se recuerda mientras dure la ventana. Desde ahí también se puede pasar a Revisar, que recibe la misma vuelta.
 
+Un poema que no salió de una Hoja se lleva con *Llevar al Convivio* (`/convivio/#nuevo=…`): allá se elige el grupo y se publica, si se quiere. Los cambios que necesitan las otras dos aplicaciones están en `puentes/`.
+
 Con el borrador o la lectura abiertos, espera a que se cierren. Si el sitio sirve la página sin la barra final (`/partitura`), `index.html` corrige de dónde se cargan los archivos.
 
 ## Leer
