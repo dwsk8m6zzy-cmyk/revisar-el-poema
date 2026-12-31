@@ -57,14 +57,16 @@ main{padding:12px 0 40px}
 .vers{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .vers button{min-height:32px;padding:3px 10px;font-size:14px}
 .vers button.on{background:var(--act);color:#fff;border-color:var(--act)}
-.poem{font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.7;margin:8px 0}
+.poem{font-family:Georgia,'Times New Roman',serif;font-size:var(--tam-poema,19px);line-height:1.75;margin:8px 0}
+.tam{display:inline-flex;gap:2px;margin-left:auto}.tam button{min-height:30px;padding:0 9px;font-size:13px;font-family:Georgia,serif}
+.ayuda summary{cursor:pointer;color:var(--mute);font-size:13px}.ayuda[open] summary{margin-bottom:4px}
 .poem .ln{display:flex;gap:10px}
 .poem .gap{height:.8em}
 .poem .vn{width:22px;flex:none;text-align:right;color:var(--g4);font-family:Outfit,sans-serif;font-size:12px;padding-top:6px;cursor:pointer;user-select:none}
 .poem .vn{text-decoration:underline dotted;text-underline-offset:3px;min-width:28px;padding-right:4px}
 .poem .vn.on{color:var(--ink);font-weight:600}
 .poem .w{cursor:pointer;border-radius:3px;padding:0 1px}
-.poem .w.c{text-decoration:underline dotted var(--g4);text-underline-offset:4px}
+.poem .w.c{text-decoration:underline dotted var(--g3);text-underline-offset:5px;text-decoration-thickness:1px}
 .poem .w.sel{background:var(--yel)}
 #poema{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #poema .vn{touch-action:none}
@@ -96,6 +98,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
 .composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+@media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
 .types button.on{background:var(--act);color:#fff;border-color:var(--act)}
 .send{display:flex;gap:8px;align-items:flex-end}
@@ -118,7 +121,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:#fff;border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;color:var(--ink)}
 .check input{width:20px;height:20px;flex:none;margin-top:2px}
-@media (min-width:700px){.poem{font-size:20px}h1{font-size:32px}}
+@media (min-width:700px){.poem{font-size:var(--tam-poema,20px)}h1{font-size:32px}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -156,6 +159,7 @@ const CFG = {
 const BASE = (location.pathname.match(/^(.*?\/convivio)(?:\/|$)/) || [, CFG.base])[1];
 const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('conv-demo') === '1';
 if (DEMO) sessionStorage.setItem('conv-demo', '1');
+try { const t = +localStorage.getItem('conv-tam'); if (t) document.documentElement.style.setProperty('--tam-poema', t + 'px'); } catch (e) { /* sin almacenamiento */ }
 
 // Un poema que llega de Partitura o de Revisar: #nuevo=…&titulo=…&autor=…&modo=leer. Espera en esta ventana hasta que se elige el grupo.
 if (/^#nuevo=/.test(location.hash)) {
@@ -894,13 +898,13 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        <button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}</div>
+        <button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
       <div class="poem" id="poema">${poema}</div>
       ${V.huella ? `<div class="huella"><b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)}</div>` : ''}
       ${htmlPide(P, V, esAutor, top)}
       ${H.hist?.length || H.fut?.length ? `<div class="row tiny" style="gap:6px;margin:0"><button class="link" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca">↶ deshacer</button><button class="link" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer">rehacer ↷</button></div>` : ''}
       <p class="tiny" style="margin:4px 0"><button class="${H.todo && !H.sel?.size ? 'pri' : ''}" id="todoPoema" style="min-height:32px;padding:2px 12px;font-size:14px">Comentar el poema entero</button></p>
-      <p class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : 'Tocá palabras o deslizá sobre ellas para marcar varias de una vez (con el dedo, mantené apretado un instante y después deslizá). Deslizá sobre los números para marcar versos enteros. Lo marcado se suma. Para borrar, tocá o empezá a deslizar sobre algo ya marcado.'}</p>
+      <div class="hint" id="anclaHint">${H.sel?.size ? `Ancla: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : `Tocá o deslizá sobre el poema para marcar lo que comentás. <details class="ayuda"><summary>Cómo marcar</summary>Con el dedo, mantené apretado un instante y después deslizá; con lápiz o mouse, deslizá directo. Sobre los números de la izquierda, deslizá para marcar versos enteros. Cada marca se suma, aunque esté en otro verso. Para borrar, tocá o empezá a deslizar sobre algo ya marcado. ↶ deshace y ↷ rehace.</details>`}</div>
     </div>
     ${vuelta}${editor}
     ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
@@ -966,7 +970,14 @@ function barrido(V, prot, repintar, marcar) {
   const destino = () => (H.protegiendo ? (H.prot = H.prot || new Set()) : (H.sel = H.sel || new Set()));
   const libre = (k) => H.protegiendo || !prot.has(k);
   const pintar = (set) => palabras.forEach((w, i) => w.classList.toggle(H.protegiendo ? 'prot' : 'sel', set.has(orden[i])));
-  const objetivo = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#poema .w, #poema .vn'); };
+  const objetivo = (x, y) => {
+    const el = document.elementFromPoint(x, y), t = el && el.closest('#poema .w, #poema .vn'); if (t) return t;
+    if (!st || st.verso) { const ln = el && el.closest('#poema .ln'); return ln ? ln.querySelector('.vn') : null; }
+    // Entre palabras o al final del renglón: la palabra más cercana en altura y después en ancho.
+    let mejor = null, d = Infinity;
+    for (const w of palabras) { const r = w.getBoundingClientRect(); const dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if (dy > 14) continue; const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; const dd = dy * 4 + dx; if (dd < d) { d = dd; mejor = w; } }
+    return mejor;
+  };
   const rango = (el) => {
     if (!el) return null;
     if (st.verso) { const v = +(el.dataset.vn || el.dataset.v); const [a, b] = [Math.min(st.ini, v), Math.max(st.ini, v)]; let ks = []; for (let i = a; i <= b; i++) ks = ks.concat(deVerso(i)); return ks; }
@@ -1077,6 +1088,7 @@ function ligarHoja() {
   const sa = $('#selAtras'); if (sa) sa.onclick = () => { if (!H.hist?.length) return; H.fut = H.fut || []; H.fut.push(new Set(H.sel || [])); const x = H.hist.pop(); H.sel = x.size ? x : null; repintar(); };
   const sd = $('#selAdelante'); if (sd) sd.onclick = () => { if (!H.fut?.length) return; H.hist.push(new Set(H.sel || [])); const x = H.fut.pop(); H.sel = x.size ? x : null; repintar(); };
   barrido(V, prot, repintar, marcar);
+  $$('[data-tam]').forEach((b) => b.onclick = () => { const t = Math.min(30, Math.max(15, (+localStorage.getItem('conv-tam') || 19) + 2 * b.dataset.tam)); localStorage.setItem('conv-tam', t); document.documentElement.style.setProperty('--tam-poema', t + 'px'); });
   $$('#poema .w').forEach((w) => w.onclick = () => {
     if (barrido.recien) return;
     const k = w.dataset.v + ':' + w.dataset.w;
