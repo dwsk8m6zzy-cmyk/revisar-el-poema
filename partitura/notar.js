@@ -1,7 +1,7 @@
 // Lo que aparece: lee las marcas juntas y devuelve pocas observaciones, cada una con su lugar en el poema y una pregunta.
 // Nunca dice si algo está bien o mal: señala dónde mirar. Módulo puro (sin DOM).
 import { $t } from './idioma.js';
-import { estados, repeticiones } from './grafo.js';
+import { densidades, estados, repeticiones } from './grafo.js';
 import { enRecta } from './escala.js';
 import { curvaTension, final } from './forma.js';
 import { resumen } from './planos.js';
@@ -15,12 +15,12 @@ const media = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : n
 
 /** Lo que valen las marcas de cada verso, en números. */
 export function medidas(c) {
-  const d = c.doc, est = estados(c, ['relieve', 'valencia', 'densidad', 'tension', 'estructura', 'relevancia', 'necesidad', 'isos', 'metrica', 'rima']), n = c.versos.length, por = (fn) => c.versos.map(fn);
+  const d = c.doc, est = estados(c, ['relieve', 'valencia', 'densidad', 'tension', 'estructura', 'relevancia', 'necesidad', 'isos', 'metrica', 'rima', 'fases', 'energia']), n = c.versos.length, por = (fn) => c.versos.map(fn);
   const hay = est.tension?.some((x) => x != null), gr = por((f) => f.gten ?? null);
   return {
     n, est, tension: hay ? curvaTension(est.tension, gr) : Array(n).fill(null), dir: est.tension || Array(n).fill(null),
     figuras: por((f) => { const xs = resumen(f, d.pla).map((w) => d.pla[w.id]).filter((x) => x != null); return { p: xs.filter((x) => x === 'p').length, f: xs.filter((x) => x === 'f').length, n: xs.length }; }),
-    animo: por((f) => media(resumen(f, d.val).map((w) => enRecta(d, 'val', w.id)).filter((x) => x != null))), peso: est.relevancia || Array(n).fill(null), densidad: est.densidad || Array(n).fill(null), funcion: por((f) => f.funs || (f.fun ? [f.fun] : [])),
+    animo: por((f) => media(resumen(f, d.val).map((w) => enRecta(d, 'val', w.id)).filter((x) => x != null))), peso: est.relevancia || Array(n).fill(null), densidad: est.densidad || Array(n).fill(null), funcion: por((f) => f.funs || (f.fun ? [f.fun] : [])), fases: est.fases || Array(n).fill(null), energia: est.energia || Array(n).fill(null),
   };
 }
 
@@ -71,6 +71,24 @@ export function notar(c, { leyendo = false, funcion = (k) => k, carriles = null 
   const versosP = [...enteras.values()].map((ws) => [...new Set(ws.map((w) => w.i))]), dichas = [...pres.slice(0, 5).map(texto), ...versosP.map(varios)];
   if (dichas.length) pon('sobra', ['necesidad'], 83, [...new Set([...pres.map((w) => w.i), ...versosP.flat()])].sort((x, y) => x - y), $t`Marcaste como prescindible: ${lista(dichas)}.`, [$t('¿Qué se pierde si lo leés sin eso?'), $t('¿Qué perdería el poema sin eso?')], [...pres, ...[...enteras.values()].flat()].map((w) => w.id));
   const choca = pres.filter((w) => d.imp[w.id] >= 7); if (choca.length) pon('choca', ['necesidad', 'relevancia'], 86, [...new Set(choca.map((w) => w.i))], $t`${lista(choca.map(texto))}: importa mucho y a la vez se puede sacar.`, [$t('¿Importa la palabra, o lo que ocurre a su lado?'), $t('¿Importa la palabra, o lo que ocurre a su lado?')], choca.map((w) => w.id));
+  // ---- cuánto hay a la vez
+  const cs = densidades(c).map((q) => q.cosas.length), cae = cs.map((x, i) => (i && x && x <= 2 ? cs[i - 1] - x : 0)), baja1 = cae.indexOf(Math.max(...cae));
+  if (cae[baja1] >= 3) pon('sola', ['cuanto'], 61, [baja1], cs[baja1] === 1 ? $t`El verso ${baja1 + 1} deja sola una cosa, después de uno que nombra ${cs[baja1 - 1]}.` : $t`El verso ${baja1 + 1} nombra ${cs[baja1]} cosas, después de uno que nombra ${cs[baja1 - 1]}.`, [$t('¿Es lo que querés que quede sonando?'), $t('¿Por qué eso, y no otra cosa?')]);
+  for (let i = 0; i < n; i++) { let j = i; while (cs[j + 1] > cs[j]) j++; if (j - i >= 2) pon('suma', ['cuanto'], 59, Array.from({ length: j - i + 1 }, (_, k) => i + k), $t`Del verso ${i + 1} al ${j + 1}, cada uno nombra más cosas que el anterior.`, [$t('¿Crece también la fuerza, o solo la cantidad?'), $t('¿Crece también la fuerza, o solo la cantidad?')]); i = j; }
+  const E = cima(m.energia), poco = Math.min(...cs), mucho = Math.max(...cs);
+  if (E?.length === 1 && mucho - poco >= 2) { const i = E[0]; if (cs[i] === poco) pon('fuerzapoca', ['energia', 'cuanto'], 69, [i], $t`El verso más intenso, el ${i + 1}, es de los que menos cosas nombran.`, [$t('¿La fuerza viene de haber sacado lo demás?'), $t('¿La fuerza viene de haber sacado lo demás?')]); else if (cs[i] === mucho) pon('fuerzamucha', ['energia', 'cuanto'], 60, [i], $t`El verso más intenso, el ${i + 1}, es también de los que más cosas nombran.`, [$t('Probá sacar una: ¿pierde fuerza, o la gana?'), $t('¿La fuerza viene de la cantidad, o de una sola de esas cosas?')]); }
+  // ---- inicio, medio y final
+  const tramo = (k) => m.fases.flatMap((x, i) => (x === k ? [i] : [])), ini = tramo('ini'), med = tramo('med'), fin = tramo('fin');
+  if (ini.length && fin.length) {
+    if (!med.length) pon('sinmedio', ['fases'], 66, [ini.at(-1), fin[0]].sort((a, b) => a - b), $t('Pasa del inicio al final sin un medio.'), [$t('¿Qué podría pasar entre uno y otro? ¿O el salto es el poema?'), $t('¿Qué tiene que imaginar quien lee para unirlos?')]);
+    if (n >= 5 && ini.length > n / 2) pon('entrada', ['fases'], 71, ini, $t`El inicio ocupa ${ini.length} de ${n} versos.`, [$t('¿Qué pasa si empezás más adelante?'), $t('¿Qué gana el texto con una entrada tan larga?')]);
+    if (n >= 6 && fin.length === 1) pon('finalbreve', ['fases'], 57, fin, $t('El final ocupa un solo verso.'), [$t('¿Llega preparado, o se corta de golpe?'), $t('¿Llega preparado, o se corta de golpe?')]);
+    if (T?.length && ini.length > 1 && T.every((i) => m.fases[i] === 'ini')) pon('altoini', ['fases', 'tension'], 65, T, $t`Lo más tenso está en el inicio, en el ${v(T[0])}.`, [$t('¿Qué sostiene a lo que viene después?'), $t('¿Qué sostiene a lo que viene después?')]);
+  }
+  // ---- núcleo y adjuntos
+  const papeles = [...todas.map((w) => ({ k: w.id, ws: [w] })), ...(c.abiertos || []).map(({ p, ws }) => ({ k: p.id, ws: todas.filter((w) => ws.includes(w.id)) }))].filter((q) => d.nuc[q.k] && q.ws.length), con = (k) => papeles.filter((q) => k.includes(d.nuc[q.k])), en = (qs) => [...new Set(qs.flatMap((q) => q.ws.map((w) => w.i)))].sort((a, b) => a - b), dichos = (qs) => lista(qs.slice(0, 3).map((q) => `«${q.ws.map((w) => w.t).join(' ')}»`));
+  if (con('ad').length >= 2 && !con('n').length) pon('sinnucleo', ['nucleo'], 70, en(con('ad')), $t('Hay adjuntos marcados y ningún núcleo.'), [$t('¿A qué acompañan?'), $t('¿A qué acompañan?')], con('ad').flatMap((q) => q.ws.map((w) => w.id)));
+  const suelto = con('n').filter((q) => d.nec[q.k] === 'p'); if (suelto.length) pon('nucleosuelto', ['nucleo', 'necesidad'], 85, en(suelto), $t`${dichos(suelto)}: lo marcaste como núcleo y también como prescindible.`, [$t('¿Sostiene algo, o solo parecía?'), $t('¿Sostiene algo, o solo parecía?')], suelto.flatMap((q) => q.ws.map((w) => w.id)));
   // ---- lo que se lee solo
   for (const r of repeticiones(c.versos).filter((r) => r.clase !== 'anáfora').sort((a, b) => b.ws.length - a.ws.length).slice(0, 1)) { const is = [...new Set(todas.filter((w) => r.ws.includes(w.id)).map((w) => w.i))]; pon('vuelve', ['repeticion'], 50 + Math.min(12, r.ws.length * 2), is, $t`«${r.nombre}» aparece ${r.ws.length} veces.`, [$t('¿Cada vez dice algo distinto?'), $t('¿Cambia de sentido al volver?')], r.ws); }
   if (n >= 4) {
@@ -127,6 +145,14 @@ export const RECORRIDOS = [
     ['personajes', 'palabra', $t('Marcá quién o qué aparece, también cuando cambia de nombre o queda sobreentendido en un verbo.')],
     ['actantes', 'palabra', $t('En una historia mínima: ¿quién transforma algo, qué está en juego, quién ayuda y quién se opone? Uno solo puede cumplir varias funciones.')],
     ['enunciacion', 'verso', $t('¿Quién habla en cada verso? Mirá si coincide con quien actúa.')]]],
+  ['crece', $t('¿Por dónde crece?'), $t('¿Por dónde crece?'), [
+    ['cuanto', null, $t('Esto se lee solo: cuántas cosas nombra cada verso. ¿Va sumando, o se va quedando con menos?')],
+    ['energia', 'palabra', $t('Marcá la palabra más intensa de cada verso. ¿Coincide con donde hay más cosas?')],
+    ['tension', 'verso', $t('¿Dónde tensa y dónde afloja? Un texto puede crecer sacando.')]]],
+  ['sostiene', $t('¿Qué verso sostiene a los demás?'), $t('¿Qué verso sostiene a los demás?'), [
+    ['fases', 'verso', $t('Marcá dónde termina el inicio y dónde empieza el final.')],
+    ['nucleo', 'verso', $t('Si quedara un solo verso, ¿cuál sería? Ese es el núcleo. ¿Los demás lo completan, lo preparan o lo siguen?')],
+    ['necesidad', 'verso', $t('Leé el poema salteando cada verso. ¿Cuál se puede sacar sin que se caiga nada?')]]],
   ['suena', $t('¿Cómo suena?'), $t('¿Cómo suena?'), [
     ['metrica', null, $t('Esto se lee solo: las barras altas son los acentos. Leelo en voz alta y mirá si coincide.')],
     ['sonido', null, $t('Esto se lee solo: los sonidos que vuelven. ¿Se juntan donde el sentido lo pide?')],
@@ -135,6 +161,6 @@ export const RECORRIDOS = [
 
 /** Cuánto hay marcado en un carril: { n, de } en versos con alguna marca; de los que se leen solos, null. */
 export function avanceDe(c, p) {
-  if (['metrica', 'sonido', 'repeticion', 'rima', 'cadencia', 'sintaxis'].includes(p)) return null;
+  if (['metrica', 'sonido', 'repeticion', 'rima', 'cadencia', 'sintaxis', 'cuanto'].includes(p)) return null;
   const e = estados(c, [p])[p]; return { n: e ? e.filter((x) => x != null && x !== '').length : 0, de: c.versos.length };
 }

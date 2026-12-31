@@ -19,7 +19,7 @@ const w = (vs, i, t) => vs[i].ws.find((x) => x.t === t).id;
 const ids = (c, o) => notar(c, o).map((x) => x.id);
 
 test('un poema sin marcas solo dice lo que se lee solo, y uno vacío no dice nada', () => {
-  const { vs, d } = nuevo(), solos = new Set(['repeticion', 'metrica', 'rima', 'cadencia']); assert.ok(notar(ctx(d, vs)).every((o) => o.carriles.every((p) => solos.has(p)))); assert.deepEqual(notar(ctx(d, [])), []);
+  const { vs, d } = nuevo(), solos = new Set(['repeticion', 'metrica', 'rima', 'cadencia', 'cuanto']); assert.ok(notar(ctx(d, vs)).every((o) => o.carriles.every((p) => solos.has(p)))); assert.deepEqual(notar(ctx(d, [])), []);
 });
 test('figura, tensión y relevancia en un mismo verso son el centro; separadas, compiten', () => {
   const { vs, d } = nuevo(); d.pla[w(vs, 2, 'silla')] = 'p'; d.pla[w(vs, 0, 'casa')] = 'f'; d.imp[w(vs, 2, 'silla')] = 10; d.imp[w(vs, 0, 'casa')] = 2; ['igual', 'sube', 'sube', 'baja', 'baja'].forEach((x, i) => { vs[i].ten = x; });

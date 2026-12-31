@@ -8,7 +8,7 @@ const ARCHIVOS = ['./', 'estilo.css', 'fuentes/lmroman17-regular.ttf', 'fuentes/
   'antes.js', 'app.js', 'avances.js', 'borrador.js', 'busca.js', 'capas.js', 'comparar.js', 'copia.js', 'dialogo.js', 'emociones.js', 'en.js',
   'enunciado.js', 'escala.js', 'figuras.js', 'forma.js', 'funciones.js', 'glosas.js', 'grafo.js', 'gramatica.js', 'hojamapa.js', 'idioma.js',
   'implicito.js', 'informe.js', 'ingles.js', 'lamina.js', 'lectura.js', 'letras.js', 'mapa.js', 'mesa.js', 'motor.js', 'notar.js', 'notas.js',
-  'pdf.js', 'perfil.js', 'planos.js', 'puente.js', 'remendar.js', 'renglones.js', 'signos.js', 'tono.js', 'trama.js', 'unidades.js', 'varias.js',
+  'pdf.js', 'perfil.js', 'planos.js', 'probar.js', 'puente.js', 'remendar.js', 'renglones.js', 'signos.js', 'tono.js', 'trama.js', 'unidades.js', 'varias.js',
   'voces-en.js', 'voz.js'
 ];
 const deCopia = new Set(); // las pestañas que se abrieron sin conexión: todo lo suyo sale de la copia

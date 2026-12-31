@@ -1,4 +1,4 @@
-// Qué función cumple cada parte del poema. Dieciséis operaciones esenciales, en cuatro preguntas de cuatro respuestas; las demás son matices:
+// Qué función cumple cada parte del poema. Veinte operaciones esenciales, en cinco preguntas de cuatro respuestas; las demás son matices:
 // «responde» y «revela» son maneras de resolver. Cada una tiene además su par, para unir dos partes con una flecha. Módulo puro.
 import { $t } from './idioma.js';
 
@@ -92,6 +92,27 @@ export const FAMILIAS = [
       ['anuncia', $t('Anuncia'), $t('dice que algo va a pasar'), $t('Mañana voy a hablarle.')],
     ] },
   ] },
+  // las cuatro operaciones de la retórica clásica: agregar, quitar, poner una cosa por otra y cambiar el orden
+  { k: 'cantidad', n: $t('Cantidad'), d: $t('qué pone y qué saca'), xs: [
+    { x: ['suma', $t('Suma'), $t('agrega una cosa sin sacar ninguna'), $t('Y ahora, además, llueve.')], m: $t('entra otra voz; en retórica, la adición'), mat: [
+      ['acopla', $t('Acopla'), $t('hace que dos cosas se muevan juntas'), $t('Cada vez que pasa el tren, tiemblan las tazas.')],
+      ['superpone', $t('Superpone'), $t('pone una cosa sobre otra, y se oyen las dos'), $t('Ella rezaba; abajo, la radio daba el partido.')],
+      ['duplica', $t('Duplica'), $t('pone dos veces lo que era uno'), $t('En el espejo, otra mesa servida.')],
+    ] },
+    { x: ['quita', $t('Resta'), $t('saca algo que estaba, y lo demás se oye más'), $t('La misma casa, sin la radio.')], m: $t('una voz calla y las otras siguen; en retórica, la detracción'), mat: [
+      ['silencia', $t('Silencia'), $t('hace callar lo que venía sonando'), $t('Y de pronto dejó de oírse el río.')],
+      ['aisla', $t('Aísla'), $t('deja una cosa sola'), $t('Queda un guante en el banco.')],
+      ['omite', $t('Omite'), $t('deja un hueco donde tendría que haber algo'), $t('Éramos cinco. Puso cuatro platos.')],
+    ] },
+    { x: ['sustituye', $t('Sustituye'), $t('pone una cosa en el lugar de otra'), $t('Donde estaba la cama, un piano.')], m: $t('otro instrumento toma el tema; en retórica, la inmutación'), mat: [
+      ['repone', $t('Repone'), $t('devuelve lo que faltaba'), $t('Volvió la luz, y con la luz, la mesa.')],
+    ] },
+    { x: ['permuta', $t('Reordena'), $t('cambia el orden de lo que hay'), $t('Se iba. Había venido a quedarse.')], m: $t('las voces entran en otro orden; en retórica, la transmutación'), mat: [
+      ['desacopla', $t('Desacopla'), $t('separa lo que iba junto'), $t('El reloj siguió. Nosotros, no.')],
+      ['fragmenta', $t('Fragmenta'), $t('muestra en pedazos lo que era entero'), $t('Una manga. Un zapato. El ala del sombrero.')],
+      ['recompone', $t('Recompone'), $t('junta otra vez los pedazos'), $t('Cosió la foto por donde estaba partida.')],
+    ] },
+  ] },
 ];
 /** Las dos de un par se piden una a la otra: lo que se prepara se completa, lo que se expande se concentra. */
 export const PARES = [
@@ -103,6 +124,7 @@ export const PARES = [
   ['satura', 'despoja'], ['equilibra', 'respira'], ['expande', 'concentra'], ['acumula', 'descarga'],
   ['intensifica', 'atenua'], ['acelera', 'frena'], ['impulsa', 'suspende'], ['irrumpe', 'apaga'],
   ['irradia', 'absorbe'], ['oscila', 'estabiliza'], ['conserva', 'transforma'], ['anticipa', 'retorna'],
+  ['suma', 'quita'], ['acopla', 'desacopla'], ['superpone', 'aisla'], ['duplica', 'omite'], ['silencia', 'repone'], ['fragmenta', 'recompone'], ['sustituye', 'permuta'],
 ];
 const PAR = Object.fromEntries(PARES.flatMap(([a, b]) => [[a, b], [b, a]]));
 const TODAS = FAMILIAS.flatMap((f) => f.xs.flatMap((e) => [e.x, ...e.mat].map((x, i) => ({ k: x[0], n: x[1], d: x[2], ej: x[3], fam: f.k, es: e.x[0], par: PAR[x[0]] || null, ...(i ? {} : { m: e.m, mat: e.mat.map((y) => y[0]) }) }))));
@@ -111,6 +133,6 @@ export const FUNCIONES = TODAS.map((x) => [x.k, x.n]);
 /** Las que alcanzan para casi todo. */
 export const ESENCIALES = TODAS.filter((x) => x.mat).map((x) => x.k);
 /** Los pares que se ofrecen primero al unir dos partes con una flecha. */
-export const PAR_PRINCIPALES = ['prepara', 'presenta', 'conserva', 'anticipa', 'expande', 'intensifica', 'abre', 'culmina'];
+export const PAR_PRINCIPALES = ['prepara', 'presenta', 'conserva', 'anticipa', 'expande', 'intensifica', 'suma', 'abre', 'culmina'];
 /** Todas las funciones de un verso entero: la suya y las que responden las otras preguntas. */
 export const funcionesVerso = (l, d) => [l.fun, ...(d.funs || []).filter((q) => q.u?.v?.length === 1 && q.u.v[0] === l.id).map((q) => q.f)].filter(Boolean);

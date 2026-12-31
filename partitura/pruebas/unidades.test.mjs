@@ -13,7 +13,7 @@ test('las funciones van de a pares y ninguna se repite', () => {
   const ks = FUNCIONES.map(([k]) => k); assert.equal(new Set(ks).size, ks.length);
   for (const k of ks) { const f = FUNCION[k]; assert.ok(f.d && f.ej, k); assert.equal(FUNCION[f.par].par, k); assert.ok(ESENCIALES.includes(f.es), k); }
   for (const k of ['abre', 'avanza', 'acumula', 'contrasta', 'gira', 'culmina', 'cierra', 'presenta', 'completa', 'puente', 'vuelve', 'sostiene', ...PAR_PRINCIPALES]) assert.ok(FUNCION[k], k); // las que ya estaban guardadas siguen
-  assert.equal(ks.length, 64); assert.equal(PARES.length, 32); assert.equal(ESENCIALES.length, 16); assert.ok(FAMILIAS.length === 4 && FAMILIAS.every((f) => f.xs.length === 4 && f.xs.every((e) => e.m)));
+  assert.equal(ks.length, 78); assert.equal(PARES.length, 39); assert.equal(ESENCIALES.length, 20); assert.ok(FAMILIAS.length === 5 && FAMILIAS.every((f) => f.xs.length === 4 && f.xs.every((e) => e.m)));
 });
 test('un verso junta su función y las que responden otras preguntas', () => {
   const d = { funs: [{ u: { v: ['a'] }, f: 'prepara' }, { u: { v: ['a', 'b'] }, f: 'culmina' }, { u: { w: ['p1'] }, f: 'anticipa' }] };

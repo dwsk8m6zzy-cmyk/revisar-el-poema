@@ -9,7 +9,7 @@ import { espera } from './busca.js';
 export const ESCALAS = ['palabra', 'grupo', 'clausula', 'frase', 'verso', 'estrofa', 'poema'], VERSO = ESCALAS.indexOf('verso');
 export const rango = (m, versos = 1) => (m === 'tramo' ? (versos > 1 ? VERSO + 0.5 : 1.5) : ESCALAS.indexOf(m));
 /** Lo que un plano guarda en sí mismo; lo demás está en el mapa de cada parámetro, bajo su id. */
-const PROPIAS = ['ten', 'acto', 'mot', 'voz'];
+const PROPIAS = ['ten', 'acto', 'mot', 'voz', 'fas'];
 export const tiene = (o, k) => (k === 'lec' ? !!(o?.lec?.e || o?.lec?.t) : o?.[k] != null);
 
 /** El plano de esas palabras en esa escala; con crear, lo agrega si falta. Una estrofa que ganó o perdió un verso sigue siendo la misma. */
