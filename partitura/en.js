@@ -2908,4 +2908,13 @@ export default {
   'Una flecha del antes al después. La casa estaba vacía; al volver, está llena: no regresa lo mismo, cambió el estado.': 'An arrow from the before to the after. The house was empty; on returning, it is full: the same thing doesn’t come back, its state has changed.',
   'Una transformación: algo estaba vacío y ahora está lleno, o al revés. Una casa sin nadie a la ida y con gente a la vuelta. No es lo mismo que retomar: lo que importa es la diferencia entre el antes y el después. Vale para lugares y objetos, y también para el texto: un verso casi en blanco y otro cargado de imágenes.': 'A transformation: something was empty and is now full, or the reverse. A house with no one in it when you leave and people in it when you return. This is not the same as recalling: what matters is the difference between before and after. It works for places and objects, and also for the text: one nearly blank line and another loaded with images.',
   'del antes al después': 'from before to after',
+  'mantiene la tensión quieta, sin soltarla': 'holds the tension still, without releasing it',
+  '¿Dónde sube la tensión, y dónde se relaja?': 'Where does the tension rise, and where does it release?',
+  '¿Se relaja demasiado pronto?': 'Does it release too soon?',
+  'algo se relaja': 'something releases',
+  'qué queda pendiente y qué descansa': 'what is left pending and what comes to rest',
+  'Preparación y compleción': 'Preparation and completion',
+  'El poema termina en su punto más tenso: no se relaja.': 'The poem ends at its tensest point: it does not release.',
+  'La tensión se relaja en el {0} y todavía quedan {1} versos.': 'The tension releases in {0} and there are still {1} lines to go.',
+  'Una misma cosa repartida en el poema: una imagen, una idea o un sonido asoma y más adelante vuelve, igual o cambiado. Tocá una palabra: → anticipa, crea una espera; ← retoma, hace volver a algo ya dicho. Para unir los dos momentos, mantené apretada la marca y llevá la flecha hasta el otro. Una flecha abierta es una espera sin completar: puede ser un olvido o el misterio del poema. Fuera del texto señala algo que el poema no contiene: «aquí», «ese día».': 'One thing spread across the poem: an image, an idea or a sound appears and later returns, the same or changed. Tap a word: → anticipates, creates an expectation; ← recalls, brings back something already said. To join the two moments, press and hold the mark and take the arrow to the other one. An open arrow is an expectation left incomplete: it may be an oversight or the mystery of the poem. Outside the text points to something the poem does not contain: “here”, “that day”.',
 };

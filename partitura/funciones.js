@@ -60,12 +60,12 @@ export const FAMILIAS = [
       ['acelera', $t('Acelera'), $t('apura el paso'), $t('Bajé crucé corrí llegué.')],
       ['impulsa', $t('Impulsa'), $t('empuja hacia lo que sigue'), $t('Vamos, dijo, y')],
     ] },
-    { x: ['suspende', $t('Suspende'), $t('mantiene la tensión quieta, sin resolverla'), $t('Abrió la boca. El tren pasaba.')], m: $t('el pedal: una nota quieta mientras el resto se mueve; en retórica, la reticencia'), mat: [
+    { x: ['suspende', $t('Suspende'), $t('mantiene la tensión quieta, sin soltarla'), $t('Abrió la boca. El tren pasaba.')], m: $t('el pedal: una nota quieta mientras el resto se mueve; en retórica, la reticencia'), mat: [
       ['demora', $t('Demora'), $t('se queda en un punto antes de seguir'), $t('Miré el agua. Miré otra vez el agua.')],
       ['posterga', $t('Posterga'), $t('aplaza lo que se espera'), $t('Antes, dejame contarte del perro.')],
       ['frena', $t('Frena'), $t('lo vuelve lento'), $t('Despacio. Una mano. Después, la otra.')],
     ] },
-    { x: ['completa', $t('Resuelve'), $t('trae lo que faltaba, y la tensión descansa'), $t('Por esa puerta entró el invierno.')], m: $t('la cadencia; en retórica, la apódosis'), mat: [
+    { x: ['completa', $t('Completa'), $t('trae lo que faltaba, y la tensión descansa'), $t('Por esa puerta entró el invierno.')], m: $t('la cadencia; en retórica, la apódosis'), mat: [
       ['responde', $t('Responde'), $t('la contesta, a su manera'), $t('Las plantas beben de noche.')],
       ['cumple', $t('Cumple'), $t('hace que pase'), $t('Le hablé, y era de mañana.')],
       ['revela', $t('Revela'), $t('muestra lo que estaba guardado'), $t('Lo otro era una cuna.')],
@@ -93,7 +93,7 @@ export const FAMILIAS = [
     ] },
   ] },
 ];
-/** Las dos de un par se piden una a la otra: lo que se prepara se resuelve, lo que se expande se concentra. */
+/** Las dos de un par se piden una a la otra: lo que se prepara se completa, lo que se expande se concentra. */
 export const PARES = [
   ['abre', 'cierra'], ['avanza', 'demora'], ['gira', 'vuelve'], ['culmina', 'prolonga'],
   ['prepara', 'completa'], ['anuncia', 'cumple'], ['pregunta', 'responde'], ['oculta', 'revela'],

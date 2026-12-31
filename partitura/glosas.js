@@ -26,7 +26,7 @@ export const PREGUNTA = {
   sonido: [$t('¿Qué sonido vuelve, y se parece a lo que nombra?'), $t('¿Hay un choque de sonidos que no buscabas?')],
   rima: [$t('¿Qué palabras quedan unidas por la rima?'), $t('¿La rima trajo la palabra justa, o la que rimaba?')],
   cadencia: [$t('¿Dónde deja la voz en el aire?'), $t('¿Todos tus versos bajan igual al final?')],
-  tension: [$t('¿Dónde sube la tensión, y cuándo la resuelve?'), $t('¿Se resuelve demasiado pronto?')],
+  tension: [$t('¿Dónde sube la tensión, y dónde se relaja?'), $t('¿Se relaja demasiado pronto?')],
   pausas: [$t('¿Dónde obliga a callar?'), $t('¿Qué pasaría con un silencio más?')],
   extension: [$t('¿Qué dice el verso más breve?'), $t('¿El dibujo del margen acompaña lo que decís?')],
   isos: [$t('¿Qué familias de palabras se cruzan?'), $t('¿Hay una palabra que no pertenezca a ninguna familia?')],
@@ -80,7 +80,7 @@ export const VALOR = {
   recursos: { met: $t('una cosa es otra: el tiempo es un río'), com: $t('una cosa es como otra'), mtn: $t('una cosa por otra cercana: beber una copa'), per: $t('una cosa actúa como persona'), sin: $t('mezcla sentidos: voz áspera'), ant: $t('junta contrarios: hielo que quema'), hip: $t('exagera'), eli: $t('calla una palabra que se repone sola') },
   actantes: { sujeto: $t('busca algo'), objeto: $t('lo que se busca'), ayudante: $t('favorece la búsqueda'), oponente: $t('dificulta la búsqueda'), destinador: $t('pone en marcha la búsqueda'), destinatario: $t('recibe el resultado') },
   estructura: Object.fromEntries(Object.values(FUNCION).map((x) => [x.k, x.d])),
-  tension: { sube: $t('algo queda pendiente'), igual: $t('se mantiene'), baja: $t('algo se resuelve') },
+  tension: { sube: $t('algo queda pendiente'), igual: $t('se mantiene'), baja: $t('algo se relaja') },
   actos: { asertivo: $t('dice cómo son las cosas'), directivo: $t('quiere que otro haga o conteste'), compromisivo: $t('promete'), expresivo: $t('muestra lo que siente'), declarativo: $t('crea lo que dice: te nombro') },
 };
 export const NEXOS = { sub: [$t('Subordinante'), $t('pone una frase dentro de otra: que, porque, cuando')], coo: [$t('Coordinante'), $t('une dos cosas del mismo nivel: y, o, pero')], pre: [$t('Preposición'), $t('liga una palabra con otra: de, con, sin')], mar: [$t('Marcador'), $t('ordena el discurso: entonces, después')] };

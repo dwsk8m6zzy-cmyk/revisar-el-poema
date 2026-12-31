@@ -150,7 +150,7 @@ if (antes < 5) {
 if (antes < 6) ui.orden.splice(ui.orden.includes('subtexto') ? ui.orden.indexOf('subtexto') + 1 : ui.orden.length, 0, 'implicito'), ui.orden.push(...['transiciones', 'intencion', 'lector', 'modalidad', 'pausas', 'dinamica', 'actantes', 'actos'].filter((p) => !ui.orden.includes(p)));
 if (antes < 7) { // los carriles pasaron a tres zonas y se sumaron diez
   const nuevos = ['estructura', 'posicion', 'nexos', 'recursos', 'rima', 'cadencia', 'tension', 'extension', 'escala', 'ambito'];
-  ui.orden = TODAS.filter((p) => ui.orden.includes(p) || nuevos.includes(p)); ui.cerradas = GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Arcos de la forma', 'Musicalidad', 'Página'].includes(g));
+  ui.orden = TODAS.filter((p) => ui.orden.includes(p) || nuevos.includes(p)); ui.cerradas = GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Preparación y compleción', 'Musicalidad', 'Página'].includes(g));
 }
 if (antes === 7) { // se sumaron cuatro: solo a quien tenía el nivel completo
   const nuevos = ['hilo', 'desvio', 'indeterminacion', 'fluidez'], era = NIVELES.find(([, , ps]) => { const q = ps.filter((p) => !nuevos.includes(p)); return q.length === ui.orden.length && q.every((p) => ui.orden.includes(p)); });
@@ -1241,7 +1241,7 @@ function panelPista(p) {
     recursos: $t('Nombrar el recurso es el primer paso. El segundo es preguntar qué hace ahí: qué se perdería si dijeras lo mismo sin él.'),
     valencia: $t('Tocá una palabra en el carril: positiva, si atrae, alivia o abre; negativa, si pesa, inquieta o cierra. Neutra es una decisión: la escuchaste y no se inclina. Sin marcar quiere decir que todavía no la escuchaste. El grado dice cuánto se inclina; la intensidad, que va aparte, con qué fuerza se siente.'),
     densidad: $t('Tocá una palabra en el carril: ● concreta, lo que se puede tocar o señalar; ⊙ cargada, una cosa concreta llena de sentido; ○ abstracta, una idea. Lo concreto pesa y queda abajo; lo abstracto sube.'),
-    foricidad: $t('Una misma cosa repartida en el poema: una imagen, una idea o un sonido asoma y más adelante vuelve, igual o cambiado. Tocá una palabra: → anticipa, crea una espera; ← retoma, hace volver a algo ya dicho. Para unir los dos momentos, mantené apretada la marca y llevá la flecha hasta el otro. Una flecha abierta es una espera sin resolver: puede ser un olvido o el misterio del poema. Fuera del texto señala algo que el poema no contiene: «aquí», «ese día».'),
+    foricidad: $t('Una misma cosa repartida en el poema: una imagen, una idea o un sonido asoma y más adelante vuelve, igual o cambiado. Tocá una palabra: → anticipa, crea una espera; ← retoma, hace volver a algo ya dicho. Para unir los dos momentos, mantené apretada la marca y llevá la flecha hasta el otro. Una flecha abierta es una espera sin completar: puede ser un olvido o el misterio del poema. Fuera del texto señala algo que el poema no contiene: «aquí», «ese día».'),
     relieve: $t('Es la relación entre figura y fondo: qué se recorta y qué lo sostiene. Figura, acá, es lo que se percibe adelante: no es una imagen ni una figura retórica. Si todo está adelante, nada se destaca.'),
     subtexto: $t('Tocá una palabra: dicho, lo que el texto afirma; sugerido, lo que deja entender; callado, el lugar donde algo importante falta y se siente que falta. Este carril dice cuánto se oculta; Implícito, qué es lo que se oculta.'),
     dinamica: $t('Describe: el tiempo se detiene y se mira. Narra: algo cambia. Un poema que solo describe es una foto; uno que solo narra, un informe. Mirá dónde pasa de una cosa a la otra.'),
@@ -2103,7 +2103,7 @@ $('pistas').addEventListener('change', (e) => {
   if (t.id === 'mesaNombre') { miMesa().nombre = t.value.trim() || $t('Mi orden'); return dibujar(); }
   if (t.id === 'medida') { if (!t.value) return; ui.medida = t.value; ui.tramo = null; dibujar(); alMenu($('medida')); return avisar({ palabra: $t('Marcás palabra por palabra.'), grupo: $t('Marcás por sintagma, palabras que van juntas. Cada palabra conserva lo suyo.'), clausula: $t('Marcás por cláusula, entre pausas o conectores. Cada palabra conserva lo suyo.'), frase: $t('Marcás por oración, de punto a punto. Cada palabra conserva lo suyo.'), verso: $t('Marcás por verso. Cada palabra conserva lo suyo.'), estrofa: $t('Marcás por estrofa. Cada verso y cada palabra conservan lo suyo.'), poema: $t('Marcás el poema entero. Cada parte conserva lo suyo.') }[t.value]); }
   if (e.target.id !== 'nivel' || !e.target.value) return;
-  const n = NIVELES.find(([k]) => k === e.target.value); dejarGuia(); ui.mesa = null; ui.orden = n[2].slice(); ui.cerradas = n[0] === 'inicial' ? [] : GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Arcos de la forma', 'Musicalidad', 'Página'].includes(g));
+  const n = NIVELES.find(([k]) => k === e.target.value); dejarGuia(); ui.mesa = null; ui.orden = n[2].slice(); ui.cerradas = n[0] === 'inicial' ? [] : GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Preparación y compleción', 'Musicalidad', 'Página'].includes(g));
   if (ui.foco && NOMBRES[ui.foco] && !ui.orden.includes(ui.foco)) ui.foco = null; if (!ui.orden.includes(ui.solo)) ui.solo = null;
   dibujar(); avisar($t`${n[1]}: ${n[2].length} carriles.${n[0] === 'experto' ? $t(' Cerrá las capas que no uses.') : $t(' Los demás quedan en gris; tocá uno para sumarlo.')}`);
 });
