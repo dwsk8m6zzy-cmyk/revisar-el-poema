@@ -271,8 +271,8 @@ function pagina(E, fuentes) {
 <html lang="es"><head><meta charset="utf-8">
 <title>Devolución de «${esc(E.titulo)}» · Laboratorio del Poeta</title>
 <style>
-@font-face{font-family:'LM Roman 17';src:url(${fuentes}lmroman17-regular.ttf) format('truetype')}
-@font-face{font-family:'LM Roman 12';font-style:italic;src:url(${fuentes}lmroman12-italic.ttf) format('truetype')}
+@font-face{font-family:'LM Roman 17';src:url(${fuentes}lmroman17-regular.woff2) format('woff2'),url(${fuentes}lmroman17-regular.ttf) format('truetype')}
+@font-face{font-family:'LM Roman 12';font-style:italic;src:url(${fuentes}lmroman12-italic.woff2) format('woff2'),url(${fuentes}lmroman12-italic.ttf) format('truetype')}
 @font-face{font-family:'Outfit';font-weight:400;src:url(${fuentes}outfit-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Outfit';font-weight:500;src:url(${fuentes}outfit-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Horquillas';unicode-range:U+1D192-1D193;src:url(${fuentes}horquillas-noto-music.ttf) format('truetype')}

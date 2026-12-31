@@ -1,7 +1,7 @@
 /* Revisar el poema. Dos voces: el poema en Latin Modern, la voz del mentor en Outfit. */
 
-@font-face { font-family: "Latin Modern Roman"; src: url(../fonts/lmroman17-regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Latin Modern Roman"; src: url(../fonts/lmroman12-italic.ttf) format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Latin Modern Roman"; src: url(../fonts/lmroman17-regular.woff2) format("woff2"), url(../fonts/lmroman17-regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Latin Modern Roman"; src: url(../fonts/lmroman12-italic.woff2) format("woff2"), url(../fonts/lmroman12-italic.ttf) format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Outfit"; src: url(../fonts/outfit-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Outfit"; src: url(../fonts/outfit-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 /* horquillas de expansión y condensación (U+1D192, U+1D193): pocos sistemas las traen */
