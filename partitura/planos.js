@@ -27,7 +27,7 @@ export function planoDe(d, m, ws, versos, ids, crear) {
 export const abiertos = (d, versos, ids) => (d.planos || []).map((p) => ({ p, ws: abrirUnidad(p.u, versos, ids) })).filter((q) => q.ws.length);
 /** Saca los planos que quedaron sin ninguna marca. */
 export function vaciar(d, campos) {
-  d.planos = (d.planos || []).filter((q) => PROPIAS.some((k) => q[k] != null) || tiene(q, 'lec') || campos.some((c) => d[c]?.[q.id] != null) || espera(d, q.id));
+  d.planos = (d.planos || []).filter((q) => PROPIAS.some((k) => q[k] != null) || tiene(q, 'lec') || campos.some((c) => d[c]?.[q.id] != null) || espera(d, q.id) || (d.micro || []).some((m) => m.roles?.[q.id]));
 }
 /** Lo que hace falta para leer un poema por planos: los abiertos, cuáles abarcan cada palabra y, en cada verso, el suyo y los de adentro. */
 export function enPlanos(d, versos, ids) {

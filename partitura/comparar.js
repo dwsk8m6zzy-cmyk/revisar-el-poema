@@ -1,9 +1,10 @@
 // Comparar versos: cada verso tiene una firma por carril y dos firmas se pueden medir. Módulo puro (sin DOM).
 import { estados } from './grafo.js';
 import { CAMPO } from './gramatica.js';
+import { resumen } from './planos.js';
 
 /** Carriles cuya firma es un conjunto; el resto es un número o una sola clase. */
-const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'siembra', 'problema', 'posible', 'presenta', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'emocion', 'sentidos', 'modalidad', 'implicito', 'actantes', 'nexos', 'recursos', 'indeterminacion', 'estructura', ...Object.keys(CAMPO)]);
+const CONJUNTO = new Set(['sonido', 'isos', 'relaciones', 'siembra', 'problema', 'posible', 'presenta', 'respuesta', 'resolucion', 'vacio', 'revelacion', 'emocion', 'sentidos', 'modalidad', 'implicito', 'personajes', 'actantes', 'nexos', 'recursos', 'indeterminacion', 'estructura', ...Object.keys(CAMPO)]);
 const RANGO = { energia: 100, relevancia: 10 };
 const SIN_FIRMA = new Set(['cruces', 'perfil', 'transiciones', 'repeticion', 'posicion', 'hilo', 'fluidez']);
 const lista = (x) => [...new Set(x)].sort();
@@ -18,7 +19,8 @@ export function firmas(c, carriles) {
       if (p === 'metrica') v = { n: f.v.medida, ac: f.v.acentos };
       else if (p === 'isos') v = lista(f.ws.flatMap((w) => (c.doc.iso[w.id] || []).map((k) => nombre.get(k)).filter(Boolean)));
       else if (p === 'relaciones') v = lista((c.rel || c.doc.rel).filter((r) => hay(r.a) || hay(r.b)).map((r) => r.tipo));
-      else if (p === 'actantes') v = lista(c.doc.micro.flatMap((m) => Object.entries(m.roles).filter(([w]) => hay(w)).map(([, r]) => r)));
+      else if (p === 'personajes') v = lista(resumen(f, c.doc.per).flatMap((w) => c.doc.per[w.id] || []).map((k) => c.doc.pers.find((s) => s.id === k)?.nombre.toLowerCase()).filter(Boolean));
+      else if (p === 'actantes') v = lista(c.doc.micro.flatMap((m) => resumen(f, m.roles).flatMap((w) => m.roles[w.id] || [])));
       else if (p === 'historia') v = f.hist?.r || null;
       else if (CONJUNTO.has(p)) v = v ? v.split(',') : [];
       out[p] = Array.isArray(v) && !v.length ? null : v;
