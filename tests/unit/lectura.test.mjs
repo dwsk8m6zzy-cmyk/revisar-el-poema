@@ -115,3 +115,33 @@ test('tareasDevolucion: una tarea por consigna, con las palabras marcadas; respe
   d.entrega = { sinCapas: { subrayado: true } };
   assert.equal(tareasDevolucion(d, lg).length, 1);
 });
+
+test('la misma cita en muchos versos se dice una vez, con cuántos versos; la consigna va pegada a su sentido', async () => {
+  const { lecturaVisual, CONSIGNAS } = await import('../../js/lectura.js');
+  const M = await import('../../js/model.js');
+  const vs = []; for (let i = 0; i < 30; i++) vs.push('el agua baja ' + i);
+  const d = M.createDoc(vs.join('\n'));
+  const L = d.cur.filter((l) => l.ws?.length).map((l) => l.ws);
+  d.marks = [];
+  L.forEach((ws, i) => { if (i % 3 === 0) d.marks.push({ id: 'a' + i, type: 'resaltado', color: 'verde', ws: [ws[1]] }); if (i % 3 === 1) d.marks.push({ id: 'b' + i, type: 'resaltado', color: 'azul', ws: [ws[2]] }); });
+  const lg = { colors: { verde: { label: 'acierto', kind: 'libre' }, azul: { label: 'sugerencia', kind: 'libre' } } };
+  const r = lecturaVisual(d, lg, { consignas: true }).resaltado;
+  assert.equal(r[0], 'Acierto (resaltado verde): «agua» (10 versos, entre el 1 y el 28).');
+  assert.equal(r[1], 'Para trabajar: ' + CONSIGNAS.acierto);
+  assert.ok(r[2].startsWith('Sugerencia (resaltado azul): «baja» (10 versos'));
+  assert.equal(r[3], 'Para trabajar: ' + CONSIGNAS.sugerencia);
+});
+
+test('lápiz: el mismo juicio sobre la misma palabra en varios versos se dice una vez', async () => {
+  const { lecturaVisual } = await import('../../js/lectura.js');
+  const M = await import('../../js/model.js');
+  const d = M.createDoc('el agua baja\nel agua baja\nla piedra quieta');
+  const L = d.cur.filter((l) => l.ws?.length).map((l) => l.ws);
+  d.strokes = [
+    { id: 's1', type: 'sello', w: L[0][2], items: [{ s: 'funciona' }] },
+    { id: 's2', type: 'sello', w: L[1][2], items: [{ s: 'funciona' }] },
+    { id: 's3', type: 'sello', w: L[2][1], items: [{ s: 'funciona' }] },
+  ];
+  const l = lecturaVisual(M.normalize(d), null).lapiz;
+  assert.deepEqual(l, ['Para conservar: «baja» (vv. 1–2).', 'Para conservar: «piedra» (v. 3).']);
+});

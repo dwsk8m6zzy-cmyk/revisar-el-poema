@@ -181,6 +181,8 @@ function labels() {
 async function showStart(tipo = ui.tipo) {
   hist = null;
   ui.lectura = false; document.body.classList.remove('lectura', 'enfoque');
+  // el Cuaderno es del poema: en la Biblioteca no se muestra (vuelve al abrir un poema si estaba abierto)
+  document.getElementById('cuaderno')?.remove(); document.body.classList.remove('con-cuaderno');
   ui.tipo = B.tipoValido(tipo) || B.TIPO_INICIAL;
   store.setSettings({ tipo: ui.tipo });
   tabs?.open(null);
@@ -237,7 +239,7 @@ async function showStart(tipo = ui.tipo) {
   const ult = index.find((d) => d.id === cfgIni.ultimo);
   const seguir = ult ? h('button', { class: 'btn seguir' }, t('seguirCon'), ' ', h('b', { text: '«' + (ult.title || '—') + '»' })) : null;
   if (seguir) seguir.onclick = async () => open(await store.load(ult.id));
-  const pend = B.pendientes(index);
+  const pend = B.pendientes(index); // la copia que recibe el alumno llega con devueltoAt: no figura acá
   const zonaPend = pend.length ? h('section', { class: 'pendientes' },
     h('h2', {}, t('pendientes'), ' ', h('small', { text: String(pend.length) })),
     h('ul', { class: 'list' }, pend.map((d) => fila(d, true)))) : null;

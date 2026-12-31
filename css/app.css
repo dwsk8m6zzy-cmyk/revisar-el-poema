@@ -57,7 +57,7 @@ html, body { overflow-x: clip; }
 .top .nav .tipobox::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid var(--mute); border-bottom: 1.5px solid var(--mute); transform: rotate(45deg) translateY(-2px); }
 /* el menú real va encima, invisible: al tocarlo se abre la lista del sistema (16 px: Safari no agranda) */
 .top .nav .tipobox select { position: absolute; inset: -6px -8px; opacity: 0; font-size: 16px; cursor: pointer; }
-.top .nav #autor { border: 0; background: none; padding: 0; font: 400 11.5px var(--sans); color: var(--mute); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; text-align: left; }
+.top .nav #autor { border: 0; background: none; padding: 6px 0; margin: -6px 0; /* más lugar para tocarlo, sin mover nada */ font: 400 11.5px var(--sans); color: var(--mute); max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; text-align: left; }
 .top .nav #autor.vacio { opacity: .55; }
 .tiponav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; }
 .tiponav h2 { margin: 0 !important; text-align: center; flex: 1; }
@@ -82,6 +82,8 @@ html, body { overflow-x: clip; }
 .ib:hover { border-color: var(--rule); }
 .ib:disabled { opacity: .35; cursor: default; }
 .ib.primary { background: var(--seal); color: var(--ink); font-weight: 500; } /* botón: Outfit media sobre amarillo */
+/* sobre el amarillo, la letra siempre oscura (en modo noche --ink es clara y no se leía) */
+:root[data-theme=dark] .ib.primary, :root[data-theme=dark] .btn.primary { color: #16130f; }
 
 /* ---------- distribución ---------- */
 .app { display: grid; grid-template-columns: var(--rail) 1fr; min-height: calc(100% - 52px); }
@@ -500,6 +502,8 @@ body.con-cuaderno main { padding-bottom: calc(var(--cuaderno) + 40px); }
 #cuaderno { position: fixed; left: 0; right: 0; bottom: 0; height: var(--cuaderno); z-index: 30; display: flex; flex-direction: column;
   background: var(--paper); border-top: 1px solid var(--rule); box-shadow: 0 -6px 18px #0000000f; font: 14px/1.45 var(--sans); color: var(--ink); }
 @media (min-width: 701px) { #cuaderno { left: var(--rail); } .app.norail ~ #cuaderno { left: 0; } }
+/* en el celular, el Cuaderno se apoya sobre la barra de abajo: deshacer y las herramientas siguen a mano */
+@media (max-width: 700px) { #cuaderno { bottom: calc(48px + env(safe-area-inset-bottom)); height: calc(var(--cuaderno) - 48px); } }
 .cu-div { display: grid; place-items: center; height: 16px; margin-top: -8px; cursor: row-resize; touch-action: none; }
 .cu-div span { width: 56px; height: 5px; border-radius: 3px; background: var(--rule); }
 .cu-div:focus-visible span, .cu-div:hover span { background: var(--mute); }
@@ -652,6 +656,7 @@ body.con-cuaderno .final-dividida .fcol, body.con-cuaderno .final-dividida .divi
 
 /* Columna: Lista o Glosa */
 .final-dividida .modocol { margin: 0 0 12px; }
+.modocol button { min-height: 34px; } /* Lista · Glosa: cómodos para el dedo */
 .final-dividida .modocol button { padding: 4px 12px; font: 500 12px var(--sans); }
 .final-dividida .fcol.glosa { position: static; max-height: none; overflow: visible; }
 .fundamentos ol.glosas { position: relative; }

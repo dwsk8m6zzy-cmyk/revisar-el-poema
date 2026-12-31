@@ -28,7 +28,9 @@ function lugares(doc) {
 /** «v. 3», «vv. 1, 3», con el título aparte. */
 function donde(vs) {
   const t = vs.includes(0);
-  const l = lugarDe(vs.filter((v) => v !== 0));
+  const ns = [...new Set(vs.filter((v) => v !== 0))];
+  // muchos versos sueltos: se dice cuántos y entre cuáles, no la lista entera
+  const l = ns.length > 8 && lugarDe(ns).split(',').length > 6 ? `${ns.length} versos, entre el ${Math.min(...ns)} y el ${Math.max(...ns)}` : lugarDe(ns);
   return [t ? 'título' : '', l].filter(Boolean).join(' y ');
 }
 
@@ -41,10 +43,11 @@ function citas(doc, ws, L) {
     if (t && L.orden.get(w) === L.orden.get(t.at(-1)) + 1 && L.verso.get(w) === L.verso.get(t.at(-1))) t.push(w);
     else tramos.push([w]);
   }
-  return {
-    texto: tramos.map((t) => '«' + limpia(t.map((w) => text(doc, w)).join(' ')) + '»').join(', '),
-    vs: xs.map((w) => L.verso.get(w)),
-  };
+  // la misma cita repetida en varios versos se dice una vez; más de seis distintas, las primeras y cuántas más
+  const unicas = [...new Map(tramos.map((t) => { const c = limpia(t.map((w) => text(doc, w)).join(' ')); return [c.toLowerCase(), c]; })).values()];
+  const MAX = 6;
+  const texto = unicas.slice(0, MAX).map((c) => '«' + c + '»').join(', ') + (unicas.length > MAX ? ` y ${unicas.length - MAX} más` : '');
+  return { texto: unicas.length ? texto : '', vs: xs.map((w) => L.verso.get(w)) };
 }
 
 const nombreColor = (c) => (COLORS.find((x) => x.id === c)?.name.es || c).toLowerCase();
@@ -70,9 +73,20 @@ function marcas(doc, legend, tipo, L) {
     else if (lg.kind === 'hilo') s = `Línea narrativa${lg.label ? ` «${lg.label}»` : ''} (${como}): ${c.texto} (${donde(c.vs)}).`;
     else if (lg.label) s = `${lg.label[0].toUpperCase() + lg.label.slice(1)} (${como}): ${c.texto} (${donde(c.vs)}).`;
     else s = `${como[0].toUpperCase() + como.slice(1)}: ${c.texto} (${donde(c.vs)}).`;
-    out.push({ v: Math.min(...c.vs), s });
+    out.push({ v: Math.min(...c.vs), s, k: claveSentido(legend, color) });
   }
-  return out.sort((a, b) => a.v - b.v).map((x) => x.s);
+  return out.sort((a, b) => a.v - b.v);
+}
+
+/** Pone cada consigna justo después de la última línea de su sentido, para leerlas juntas. */
+function intercalar(items, consigna) {
+  const out = items.map((x) => x.s);
+  const ultimo = new Map(items.map((x, i) => [x.k, i]));
+  for (const [k, i] of [...ultimo].sort((a, b) => b[1] - a[1])) {
+    const c = consigna(k);
+    if (c) out.splice(i + 1, 0, c);
+  }
+  return out;
 }
 
 const JUICIO = { conservar: 'Para conservar', explorar: 'Para explorar', reparar: 'Para revisar' };
@@ -82,9 +96,20 @@ function lapiz(doc) {
   const out = [];
   const ms = marcasCalculadas(doc);
   for (const d of ['conservar', 'explorar', 'reparar']) {
+    // el mismo juicio sobre la misma cita en varios versos se dice una vez, con sus versos
+    const grupos = new Map();
     for (const m of ms.filter((x) => DIRECCION[x.tipo] === d)) {
-      const v = m.v === 'título' ? 'título' : m.v.includes('-') ? `vv. ${m.v.replace('-', '–')}` : `v. ${m.v}`;
-      out.push(`${JUICIO[d]}: «${limpia(m.cita)}» (${v})${m.alta ? ', de relevancia alta' : ''}.`);
+      const k = limpia(m.cita).toLowerCase() + '|' + !!m.alta;
+      const g = grupos.get(k) || { cita: limpia(m.cita), alta: m.alta, vs: [], v: m.v, n: 0 };
+      g.n++;
+      if (m.v === 'título') g.vs.push(0);
+      else { const [x, y = x] = String(m.v).split('-').map(Number); for (let i = x; i <= y; i++) g.vs.push(i); }
+      grupos.set(k, g);
+    }
+    for (const g of grupos.values()) {
+      const una = g.v === 'título' ? 'título' : String(g.v).includes('-') ? `vv. ${String(g.v).replace('-', '–')}` : `v. ${g.v}`;
+      const v = g.n === 1 ? una : donde(g.vs);
+      out.push({ k: d, s: `${JUICIO[d]}: «${g.cita}» (${v})${g.alta ? ', de relevancia alta' : ''}.` });
     }
   }
   return out;
@@ -104,9 +129,13 @@ function conceptos(doc, L) {
       if (!b.texto) continue;
       s = `${N}: ${a.texto} con ${b.texto} (${donde([...a.vs, ...b.vs])}).`;
     } else s = `${N}: ${a.texto} (${donde(a.vs)}).${n.kind === 'nota' && n.texto ? ' ' + n.texto.trim() : ''}`;
-    out.push({ v: Math.min(...a.vs), s });
+    out.push({ v: Math.min(...a.vs), s, k: n.concepto });
   }
-  return out.sort((x, y) => x.v - y.v).map((x) => x.s);
+  // por verso, pero las de un mismo concepto juntas (en el orden en que aparece cada uno)
+  out.sort((x, y) => x.v - y.v);
+  const primero = new Map();
+  out.forEach((x, i) => { if (!primero.has(x.k)) primero.set(x.k, i); });
+  return out.sort((x, y) => primero.get(x.k) - primero.get(y.k) || x.v - y.v);
 }
 
 /** Lo que cambió de la primera versión a esta. */
@@ -120,25 +149,21 @@ function cambios(doc) {
  */
 export function lecturaVisual(doc, legend, { consignas = false } = {}) {
   const L = lugares(doc);
-  const out = {
-    resaltado: marcas(doc, legend, 'resaltado', L),
-    subrayado: marcas(doc, legend, 'subrayado', L),
-    lapiz: lapiz(doc),
-    conceptos: conceptos(doc, L),
+  const capas = { resaltado: marcas(doc, legend, 'resaltado', L), subrayado: marcas(doc, legend, 'subrayado', L), lapiz: lapiz(doc), conceptos: conceptos(doc, L) };
+  // con consignas, cada «Para trabajar» va pegado a lo que comenta (y cada concepto, a su definición)
+  const consigna = (k) => (consignas && CONSIGNAS[k] ? `${PARA_TRABAJAR}: ${CONSIGNAS[k]}` : null);
+  const guia = (c) => {
+    if (!consignas || !GUIA_CONCEPTO[c]) return null;
+    const g = GUIA_CONCEPTO[c], N = nombreConcepto(c);
+    return `${N[0].toUpperCase() + N.slice(1)}: ${g.es} ${PARA_TRABAJAR}: ${g.ejercicio}`;
+  };
+  return {
+    resaltado: intercalar(capas.resaltado, consigna),
+    subrayado: intercalar(capas.subrayado, consigna),
+    lapiz: intercalar(capas.lapiz, consigna),
+    conceptos: intercalar(capas.conceptos, guia),
     cambios: cambios(doc),
   };
-  if (consignas) {
-    for (const tipo of ['resaltado', 'subrayado']) out[tipo].push(...sentidos(doc, legend, tipo).map((k) => `${PARA_TRABAJAR}: ${CONSIGNAS[k]}`));
-    const dirs = new Set(marcasCalculadas(doc).map((m) => DIRECCION[m.tipo]));
-    out.lapiz.push(...['conservar', 'explorar', 'reparar'].filter((d) => dirs.has(d)).map((d) => `${PARA_TRABAJAR}: ${CONSIGNAS[d]}`));
-    // cada concepto del menú nombrado en el poema: qué es y un ejercicio propio, una sola vez
-    const cs = new Set((doc.notes || []).map((n) => n.concepto).filter((c) => GUIA_CONCEPTO[c]));
-    out.conceptos.push(...Object.keys(GUIA_CONCEPTO).filter((c) => cs.has(c)).map((c) => {
-      const g = GUIA_CONCEPTO[c], N = nombreConcepto(c);
-      return `${N[0].toUpperCase() + N.slice(1)}: ${g.es} ${PARA_TRABAJAR}: ${g.ejercicio}`;
-    }));
-  }
-  return out;
 }
 
 const PARA_TRABAJAR = 'Para trabajar';
