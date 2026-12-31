@@ -200,7 +200,7 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Cerrar.** Todas las ventanas tienen la cruz arriba a la derecha. En el panel, cierra primero lo que se abrió encima del verso y después el panel.
 
-## Ida y vuelta con «Revisar el poema»
+## Ida y vuelta con «Revisar el poema» y El Convivio
 
 El puente es la dirección (`puente.js`): lo que va después de `#` no sale del navegador. *Llevar a Revisar* (junto al título, o en Mis poemas) abre `https://laboratoriodelpoeta.com/revisar/#nuevo=…&titulo=…&autor=…`. Viaja el poema, no las marcas; hasta 20.000 caracteres.
 
@@ -209,6 +209,8 @@ Partitura recibe `#texto=<poema>&titulo=<título>&autor=<nombre>`, todo con `enc
 - **El mismo poema:** se abre el que ya estaba, con sus marcas.
 - **Otra versión** (mismo título y al menos el 40 % de las palabras en común, o el 75 % sin mirar el título; nunca si el autor es otro): entra en el mismo poema. Lo que no cambió conserva sus marcas, los versos cambiados suman una variante y la versión de antes queda en Avances. Deshacer la trae.
 - **Otro poema:** entra como nuevo y el que estaba queda en Mis poemas.
+
+**El Convivio** usa el mismo puente, con el acuerdo que ya tiene con Revisar. Una Hoja abre `/partitura/#poema=…&volver=/convivio/h/<id>&titulo=…&autor=…`, con `modo=leer` si quien abre no es el autor. Aparece *Volver al Convivio*, que regresa a la misma Hoja con `#version=<texto>&marcas=[{ verso, palabra, tipo: 'nota', nota }]`. Vuelven el texto y las notas propias sin resolver; no los carriles, las grabaciones ni las notas firmadas por otra persona. El verso se cuenta en la versión que llegó, donde El Convivio ancla el comentario. Allá nada se publica solo: la persona elige si publica la versión y si agrega las notas. La vuelta solo va a `/convivio` del mismo sitio y se recuerda mientras dure la ventana. Desde ahí también se puede pasar a Revisar, que recibe la misma vuelta.
 
 Con el borrador o la lectura abiertos, espera a que se cierren. Si el sitio sirve la página sin la barra final (`/partitura`), `index.html` corrige de dónde se cargan los archivos.
 

@@ -528,3 +528,4 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 /* el puente con Revisar */
 #arevisar { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; font-size: 14px; color: var(--mute); text-underline-offset: 3px } #lista .ops { display: flex; flex-wrap: wrap; gap: 0 18px } #lista a.arevisar { display: inline-flex; align-items: center; min-height: 36px; font-size: 13px; color: var(--mute); text-underline-offset: 2px }
 @media (max-width: 760px) { #arevisar { display: none } }
+#barra #alconvivio { flex: none; width: auto; min-height: 36px; padding: 0 12px; font-size: 14px } #barra #alconvivio[hidden] { display: none }

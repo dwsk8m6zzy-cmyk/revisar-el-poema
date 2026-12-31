@@ -2790,4 +2790,6 @@ export default {
   'Llegó otra versión de este poema. Lo que no cambió conserva sus marcas; la de antes quedó en Avances.': 'Another version of this poem has arrived. What did not change keeps its marks; the earlier one is in Stages.',
   'Llegó un poema. El anterior quedó en Mis poemas.': 'A poem has arrived. The previous one is in My poems.',
   'Llegó un poema.': 'A poem has arrived.',
+  'Volver al Convivio': 'Back to El Convivio',
+  'Volver a la Hoja con el texto y tus notas': 'Back to the poem’s page with the text and your notes',
 };
