@@ -1852,13 +1852,14 @@ async function laminaDe(doc, { conRevision = false } = {}) {
   const fecha = fechaLarga(new Date().toISOString());
   const primera = { titulo: t('laminaPoema'), sub: fecha, escena: await escenaDe(d) };
   if (hay.length === 1) Object.assign(primera, { rotulo: t('dvv_vista'), notas: [...L[hay[0]], ...cambios] });
-  else if (hay.length) Object.assign(primera, { rotulo: t('dvv_leer'), notas: [t('dvv_todo'), ...cambios] });
+  // con varias capas, la primera página dice qué hay en cada una de las siguientes (un índice)
+  else if (hay.length) Object.assign(primera, { rotulo: t('dvv_leer'), notas: [t('dvv_todo'), ...hay.map((c, i) => t(n[c] === 1 ? 'dvv_indice1' : 'dvv_indice', { p: i + 2, capa: nombreCapa(c), n: n[c] })), ...cambios] });
   else Object.assign(primera, { rotulo: t('dvv_cambios'), notas: cambios });
   const paginas = [primera];
   if (hay.length > 1) {
     for (const c of hay) {
       await new Promise((r) => setTimeout(r, 30)); // la pantalla respira entre página y página
-      paginas.push({ titulo: nombreCapa(c), sub: fecha, escena: await escenaDe(d, CA.CAPAS.filter((x) => x !== c)), rotulo: t('dvv_vista'), notas: L[c] });
+      paginas.push({ titulo: nombreCapa(c), sub: fecha, escena: await escenaDe(d, CA.CAPAS.filter((x) => x !== c)), rotulo: t('dvv_vista'), notas: L[c].length ? L[c] : [t('vp_soloVista')] });
     }
   }
   return avancesPDF({ titulo: doc.title || t('sinTitulo'), nombre: `Devolución de «${doc.title || t('sinTitulo')}»`, autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
