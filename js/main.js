@@ -54,7 +54,7 @@ let store, hist, tabs, drive, ejemplario;
 let avancesPendientes = false;
 const pencil = createPencil({
   doc: () => hist.doc,
-  apply: (label, fn) => apply(label, fn),
+  apply: (label, fn) => { apply(label, fn); }, // los gestos esperan lo de siempre: sin valor
   toast: (msg, action) => toast(msg, action),
   redraw: () => { if (pencil?.pen.on) { ui.mk.on = false; ui.cc.on = false; ui.cc.a = null; } draw(); },
 });
@@ -1591,7 +1591,7 @@ function destello(ws) {
 
 const cuaderno = createCuaderno({
   doc: () => hist?.doc,
-  apply: (label, fn) => apply(label, fn),
+  apply: (label, fn) => { apply(label, fn); },
   draw: () => draw(),
   toast: (m) => toast(m),
   selWords: () => (hist ? palabrasSel(hist.doc) : []),
@@ -1959,15 +1959,16 @@ function aplicarMarca(type = ui.mk.type) {
   const doc = hist.doc;
   const ws = palabrasSel(doc);
   clearSel();
+  let cambio = false;
   if (ws.length) {
     const lg = legendOf(doc);
-    if (ui.mk.quitar) apply(t('op_borrarMarca'), (d) => borrarMarcas(d, ws) > 0);
-    else apply(t(type === 'subrayado' ? 'op_subrayar' : 'op_resaltar'), (d) => {
+    if (ui.mk.quitar) cambio = apply(t('op_borrarMarca'), (d) => borrarMarcas(d, ws) > 0);
+    else cambio = apply(t(type === 'subrayado' ? 'op_subrayar' : 'op_resaltar'), (d) => {
       if (!d.legend) d.legend = M.clone(lg); // la leyenda viaja con el poema
       return marcar(d, { type, color: ui.mk.color, style: ui.mk.style, ws }) !== null;
     });
   }
-  draw();
+  if (!cambio) draw(); // si cambió, el historial ya redibujó: dibujar dos veces hacía lento cada marca
 }
 
 function abrirMarcar(on = !ui.mk.on) {
@@ -2384,10 +2385,11 @@ function veloAlTocar(e) {
   setTimeout(() => document.removeEventListener('click', tragar, true), 600);
 }
 
+/** Devuelve si el documento cambió (entonces ya se redibujó). */
 function apply(label, fn) {
   try {
-    hist.apply(label, fn);
-  } catch (e) { report(e); }
+    return hist.apply(label, fn) !== false;
+  } catch (e) { report(e); return false; }
 }
 
 // ---------- reescribir una palabra ----------
