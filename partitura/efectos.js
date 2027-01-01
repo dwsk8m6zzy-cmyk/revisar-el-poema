@@ -31,15 +31,16 @@ export function movimiento(v, um = 1) {
 }
 
 const orden = (c) => new Map(c.versos.flatMap((f, i) => f.ws.map((w) => [w.id, i])));
-/** Las flechas que abren una espera y cuándo se cierra cada una: { c, a, b, como }, con versos. b: Infinity si queda abierta. */
+/** Las flechas que abren una espera y cuándo se cierra cada una: { c, a, b, como, w, que, sabe }, con versos; w, la palabra que la abre. b: Infinity si queda abierta. */
 const ESPERAN = new Set(['fori', 'pos', 'pro', 'res', 'dis', 'rev']);
 export function pares(c) {
   const de = orden(c), out = [], con = new Set();
-  for (const q of c.laz || []) { if (!PAREJAS[q.c] || !de.has(q.a) || !de.has(q.b)) continue; const a = de.get(q.a), b = de.get(q.b); con.add(q.a); out.push({ c: q.c, a: Math.min(a, b), b: q.como === 'suspenso' ? Infinity : Math.max(a, b), como: q.como || '', atras: b < a, llega: Math.max(a, b) }); }
-  for (const [w, i] of de) if (c.doc.fori?.[w] === 'ad' && !con.has(w)) out.push({ c: 'fori', a: i, b: Infinity, como: '', atras: false, llega: null });
+  for (const q of c.laz || []) { if (!PAREJAS[q.c] || !de.has(q.a) || !de.has(q.b)) continue; const a = de.get(q.a), b = de.get(q.b); con.add(q.a); out.push({ c: q.c, a: Math.min(a, b), b: q.como === 'suspenso' ? Infinity : Math.max(a, b), como: q.como || '', atras: b < a, llega: Math.max(a, b), w: b < a ? q.b : q.a, que: q.que || '', sabe: q.sabe || '' }); }
+  for (const [w, i] of de) if (c.doc.fori?.[w] === 'ad' && !con.has(w)) out.push({ c: 'fori', a: i, b: Infinity, como: '', atras: false, llega: null, w, que: '', sabe: '' });
   return out;
 }
-const esperan = (ps) => ps.filter((q) => ESPERAN.has(q.c) && !(q.c === 'fori' && q.atras));
+/** De esas flechas, las que de verdad se esperan: una siembra, si no se nota, no se espera. */
+export const seEsperan = (ps) => ps.filter((q) => ESPERAN.has(q.c) && !(q.c === 'fori' && q.atras));
 
 const media = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 /** Los carriles que se dicen en palabras con una escala: un valor por verso, el promedio de lo marcado en él. */
@@ -47,7 +48,7 @@ const CON_ESCALA = Object.entries(POR_PALABRA).filter(([, q]) => POLOS[q.campo] 
 
 /** Cada carril con datos, verso por verso: [{ p, v, um, cuenta }]. cuenta: sale del texto, sin marcar nada. 'abierto' no es un carril: cuántas esperas hay sin cerrar. */
 export function series(c) {
-  const por = (campo) => c.versos.map((f) => media(resumen(f, c.doc[campo] || {}).map((w) => enRecta(c.doc, campo, w.id)).filter((x) => x != null))), ps = esperan(pares(c)), ten = c.versos.map((f) => f.ten ?? null);
+  const por = (campo) => c.versos.map((f) => media(resumen(f, c.doc[campo] || {}).map((w) => enRecta(c.doc, campo, w.id)).filter((x) => x != null))), ps = seEsperan(pares(c)), ten = c.versos.map((f) => f.ten ?? null);
   const out = [{ p: 'metrica', v: c.versos.map((f) => f.v.medida), um: Math.max(1.5, 0.15 * Math.max(...c.versos.map((f) => f.v.medida))), cuenta: true }, { p: 'cuanto', v: densidades(c).map((q) => q.cosas.length), um: 2, cuenta: true }, { p: 'pausas', v: c.versos.map((f) => f.ws.slice(0, -1).filter((w) => /[.,;:?!…—–)]/.test(w.post || '')).length), um: 1, cuenta: true },
     { p: 'tension', v: curvaTension(ten, c.versos.map((f) => f.gten)), um: 0.3 }, { p: 'energia', v: por('oigo'), um: 1.5 }, { p: 'relevancia', v: por('imp'), um: 2 }, ...CON_ESCALA.map(([p, k]) => ({ p, v: por(k), um: 2 })),
     { p: 'abierto', v: ps.length ? c.versos.map((_, i) => ps.filter((q) => q.a <= i && q.b > i).length) : [], um: 1 }];
@@ -105,7 +106,7 @@ export function situacion(c, is = c.versos.map((_, i) => i), usos = c.usos || []
   const ob = observar(series(c), is), ps = pares(c).filter((q) => en.has(q.a)), sin = (q) => (q.b > is.at(-1) ? Infinity : q.b), d = densidades(c), med = is.map((i) => c.versos[i].v.medida).sort((a, b) => a - b)[Math.floor((is.length - 1) / 2)];
   return {
     c, is, ops, ob, ini: is[0], fin: is.at(-1), ten: (i) => c.versos[i].ten ?? null, k: (p) => ob.find((o) => o.p === p)?.k || null, cuantas: (i) => d[i].cosas.length, breve: (i) => c.versos[i].v.medida <= Math.max(3, med * 0.75),
-    con: (...ks) => [...new Set(ks.flatMap((k) => ops.get(k) || []))].sort((a, b) => a - b), pares: ps.map((q) => ({ ...q, b: sin(q) })), esp: esperan(ps).map((q) => ({ ...q, b: sin(q) })),
+    con: (...ks) => [...new Set(ks.flatMap((k) => ops.get(k) || []))].sort((a, b) => a - b), pares: ps.map((q) => ({ ...q, b: sin(q) })), esp: seEsperan(ps).map((q) => ({ ...q, b: sin(q) })),
     /** Versos de la zona con una palabra marcada así. */
     marca: (campo, ...vs) => is.filter((i) => resumen(c.versos[i], c.doc[campo] || {}).some((w) => vs.includes(c.doc[campo]?.[w.id]))), peso: (campo, min) => is.filter((i) => resumen(c.versos[i], c.doc[campo] || {}).some((w) => (enRecta(c.doc, campo, w.id) ?? -99) >= min)), hayMarca: (campo) => is.some((i) => resumen(c.versos[i], c.doc[campo] || {}).some((w) => c.doc[campo]?.[w.id] != null)),
     repite: () => repeticiones(c.versos).map((r) => [...new Set(r.ws.map((w) => de.get(w)))].filter((i) => en.has(i))).filter((xs) => xs.length > 1), iso: () => is.map((i) => [...new Set(c.versos[i].ws.flatMap((w) => c.doc.iso?.[w.id] || []))]), sigue: is.filter((i) => c.frases?.sigue?.includes(i)),

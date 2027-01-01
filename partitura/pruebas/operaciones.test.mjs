@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE, CLASES_OPE, DE_FLECHA, DE_FUNCION, FAM_OPE, OPERACIONES, OPERACION, TALLER, buscaOpe, hechaDe, operacionesVerso, proponer, recuento } from '../operaciones.js';
+import { BASE, CLASES_OPE, DE_FLECHA, DE_FUNCION, FAM_OPE, GRADOS, OPERACIONES, OPERACION, PREGUNTAS, TALLER, buscaOpe, hechaDe, operacionesVerso, proponer, recuento } from '../operaciones.js';
 import { FUNCION } from '../funciones.js';
 import { completar, DICE, NIVELES, NOMBRES, PAREJAS } from '../capas.js';
 import { cambios, estados, filtrar } from '../grafo.js';
@@ -28,16 +28,23 @@ const INVENTARIO = {
 /** La matriz de pensamiento compositivo, familia por familia, con la operación que recoge cada verbo. */
 const MATRIZ = {
   pre: 'activar desactivar latir nombrar silenciar', ide: 'conservar cambiar repetir renovar intensificar atenuar sumar quitar densificar aligerar neutralizar desviar invertir variar transformar convertir', rel: 'vincular desvincular unir separar senalar hilar converger arrastrar',
-  fue: 'guardar replegar soltar lanzar apropiar absorber expulsar rechazar resistir amoldar ceder partirse equilibrar cargar', esp: 'preparar dejarabierto tensar descargar vaciar saturar desbordar cumplir contrariar equivoco anunciar sembrar cosechar discrepar conciliar plantear solucionar preguntar responder anticipar volver partir completar ocultar revelar insinuar culminar',
-  lug: 'demorar prolongar puente bisagra corte interrumpir anteponer postergar distanciar intercalar plazo adelantar bucle recorrer', cap: 'acoplar desacoplar trasladar contraponer unisono contrapunto canon dialogo pedal reflejar escalonar fondo heterofonia', con: 'condicionar exigir favorecer entreabrir restringir impedir pautar liberar reservar abstener autorizar',
+  con: 'condicionar exigir favorecer entreabrir restringir impedir pautar liberar reglar fundar orientar facilitar umbral filtrar clausurar reservar abstener autorizar',
+  fue: 'guardar replegar soltar lanzar apropiar absorber expulsar rechazar resistir amoldar ceder partirse equilibrar cargar', lug: 'demorar prolongar puente bisagra corte interrumpir anteponer postergar distanciar intercalar plazo adelantar bucle recorrer', cap: 'acoplar desacoplar trasladar contraponer unisono contrapunto canon dialogo pedal reflejar escalonar fondo heterofonia',
+  esp: 'preparar dejarabierto tensar descargar vaciar saturar desbordar cumplir contrariar equivoco anunciar sembrar cosechar discrepar conciliar plantear solucionar preguntar responder anticipar volver partir completar ocultar revelar insinuar culminar',
+  rec: 'airear enfocar recordar releer acostumbrar correrpregunta indecidir confiar secreto afinar gastar',
 };
 test('la matriz entera está en el menú, cada verbo en su familia', () => { for (const [f, ks] of Object.entries(MATRIZ)) for (const k of ks.split(' ')) assert.equal(OPERACION[k]?.fam, f, k); assert.deepEqual(TALLER.map((t) => t.ir), ['probar', 'borrador', 'produce', 'efectos']); });
-test('seis pares de base: no se hacen con otras, cada una tiene su par, y todo lo demás se escribe con ellas', () => {
-  assert.equal(BASE.length, 12); BASE.forEach((b, i) => { const x = OPERACION[b.k], par = BASE[i % 2 ? i - 1 : i + 1].k; assert.ok(x.base, b.k); assert.equal(x.fam, b.fam); assert.equal(x.contra, par, b.k); });
+test('cinco pares de base: no se hacen con otras, cada una tiene su par, y todo lo demás se escribe con ellas', () => {
+  assert.equal(BASE.length, 10); BASE.forEach((b, i) => { const x = OPERACION[b.k], par = BASE[i % 2 ? i - 1 : i + 1].k; assert.ok(x.base, b.k); assert.equal(x.fam, b.fam); assert.equal(x.contra, par, b.k); });
   for (const x of OPERACIONES) { const h = hechaDe(x.de); assert.ok(h.length && h.every((q) => q.k && q.n), x.k); assert.equal(h.map((q) => q.une + q.s).join(''), x.de, x.k); assert.equal(h[0].une, ''); if (x.base) assert.equal(h.length, 1); }
-  assert.deepEqual(hechaDe(OPERACION.demorar.de).map((h) => [h.une, h.k]), [['', 'entreabrir'], ['>', 'conservar'], ['>', 'activar']]);
+  assert.deepEqual(hechaDe(OPERACION.demorar.de).map((h) => [h.une, h.k]), [['', 'favorecer'], ['>', 'conservar'], ['>', 'activar']]);
 });
-test('ocho familias en el poema, y cada operación con todo lo suyo', () => {
+test('condicionar va de exigir a impedir: cinco grados, y solo los cinco pares quedan en la base', () => {
+  assert.deepEqual(GRADOS.map((g) => g.k), ['exigir', 'favorecer', 'entreabrir', 'restringir', 'impedir']); for (const g of GRADOS) { assert.ok(g.n && g.d); assert.equal(OPERACION[g.k].de, 'K', g.k); assert.equal(OPERACION[g.k].fam, 'con'); assert.ok(!OPERACION[g.k].base); }
+  assert.equal(OPERACION.exigir.contra, 'impedir'); assert.equal(OPERACIONES.filter((x) => x.base).length, 10);
+});
+test('las familias se agrupan por la pregunta que responden, sin que falte ni sobre ninguna', () => { assert.deepEqual(PREGUNTAS.flatMap(([, ks]) => ks), FAM_OPE.map((f) => f.k)); for (const [t] of PREGUNTAS) assert.match(t, /^¿.*\?$/); });
+test('nueve familias en el poema, y cada operación con todo lo suyo', () => {
   assert.deepEqual(FAM_OPE.map((f) => f.k), Object.keys(MATRIZ)); for (const f of FAM_OPE) assert.match(f.d, /^¿.*\?$/); assert.equal(new Set(OPERACIONES.map((x) => x.k)).size, OPERACIONES.length); assert.equal(new Set(OPERACIONES.map((x) => x.n)).size, OPERACIONES.length);
   for (const x of OPERACIONES) {
     assert.ok(x.n && x.d && x.antes && x.luego && x.antes !== x.luego, x.k); assert.ok(CLASES_OPE[x.clase], x.k); assert.ok(NOMBRES[x.p], `${x.k}: ${x.p}`); 
@@ -56,7 +63,7 @@ test('se encuentran por su nombre, por lo que hacen o por la teoría, con o sin 
   assert.equal(buscaOpe('anid')[0].k, 'anidar'); assert.equal(buscaOpe('METAMORFOSIS')[0].k, 'convertir'); assert.equal(buscaOpe('fusion')[0].k, 'fundir'); assert.ok(buscaOpe('tensión').some((x) => x.k === 'tensar')); assert.equal(buscaOpe('metamorfosear')[0].k, 'convertir'); assert.ok(buscaOpe('cataforizar').some((x) => x.k === 'senalar')); assert.deepEqual(buscaOpe('  '), []); assert.deepEqual(buscaOpe('zzz'), []);
 });
 test('el recuento dice cuáles se usan, dónde y qué familias faltan; la propuesta sale de las que faltan', () => {
-  const usos = [{ k: 'repetir', vs: [0] }, { k: 'repetir', vs: [3] }, { k: 'sumar', vs: [1] }, { k: 'nada', vs: [1] }], r = recuento(usos); assert.equal(r.total, 3); assert.equal(r.por.get('repetir').length, 2); assert.deepEqual(r.fams.filter((q) => q.n).map((q) => [q.f.k, q.n]), [['ide', 3]]); assert.equal(r.faltan.length, 7);
+  const usos = [{ k: 'repetir', vs: [0] }, { k: 'repetir', vs: [3] }, { k: 'sumar', vs: [1] }, { k: 'nada', vs: [1] }], r = recuento(usos); assert.equal(r.total, 3); assert.equal(r.por.get('repetir').length, 2); assert.deepEqual(r.fams.filter((q) => q.n).map((q) => [q.f.k, q.n]), [['ide', 3]]); assert.equal(r.faltan.length, 8);
   for (const a of [0, 0.3, 0.99]) { const k = proponer(usos, a); assert.notEqual(OPERACION[k].fam, 'ide'); } const todas = OPERACIONES.map((x) => ({ k: x.k, vs: [0] })); assert.ok(OPERACION[proponer(todas, 0.5)]); assert.notEqual(proponer([], 0), proponer([], 0, proponer([], 0)));
 });
 
