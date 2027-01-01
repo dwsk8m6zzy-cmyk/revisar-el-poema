@@ -124,7 +124,12 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .kact{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--g2);border-radius:12px;background:var(--surf);color:var(--ink);min-height:0;white-space:normal;height:auto}
 .kact span{font-size:13px;color:var(--mute);font-weight:normal;line-height:1.35}
 .kact:hover{border-color:var(--yel)}
+.idioma{display:flex;gap:4px}.idioma button{min-height:32px;min-width:40px;padding:2px 8px;font-size:13px;background:transparent;border:1px solid var(--g2);color:var(--mute)}.idioma button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 img.inductor{display:block;max-width:100%;max-height:360px;border-radius:12px;margin:8px 0}audio.inductor{width:100%;margin:8px 0}
+.consigna{font-family:Georgia,serif;font-size:21px;line-height:1.4;border-left:3px solid var(--yel);padding-left:14px;margin:12px 0}
+.ap-poema{font-family:Georgia,serif;font-size:18px;line-height:1.5;margin:8px 0}.ap-texto{margin:8px 0}
+.card.ev{display:block}.ev-ini{margin-top:18px}
+@media print{.aporte{break-inside:avoid}}
 .conste svg{display:block;width:100%;max-width:380px;margin:0 auto}
 .conste .hilo{stroke:var(--g2);stroke-width:1.2}.conste .hilo.mutuo{stroke-width:2.6}.conste .hilo.mio{stroke:var(--mute)}
 .conste .astro{fill:var(--mute)}.conste .astro-i{font-size:14px;font-weight:600;fill:#fff;font-family:inherit}.conste .aro{fill:none;stroke:var(--bg);stroke-width:2}.conste .aro.yo{stroke:var(--ink);stroke-width:3}
@@ -478,6 +483,114 @@ function htmlConstelacion(ms, ps, cs, yo) {
     <p class="small">Leíste a <b>${leiA.size}</b> ${leiA.size === 1 ? 'persona' : 'personas'} y te ${meLeyeron.size === 1 ? 'leyó' : 'leyeron'} <b>${meLeyeron.size}</b>. El grupo tejió ${tejido} de ${total} hilos posibles.</p>
     ${faltan.length ? `<p class="small">Todavía no leíste a: ${faltan.map((g) => { const u = ultimo(g.id); return u ? `<a ${enlace('h/' + u.id)}>${esc(nombreCorto(g.nombre || ''))}</a>` : esc(g.nombre || ''); }).join(', ')}.</p>` : ''}</section>`;
 }
+/* ---------- Mesa larga, Simposio y microproyectos ---------- */
+const TIPOS_EV = { mesa: 'Mesa larga', simposio: 'Simposio', microproyecto: 'Microproyecto de investigación' };
+const QUE_EV = { mesa: 'Una vez por mes, todas las mesas juntas: una consigna común y los hallazgos de cada uno.', simposio: 'Cada cuatro meses: trabajos breves para leer en un encuentro; se reúnen en las Actas.', microproyecto: 'Una investigación breve que propone el Laboratorio; se anota quien quiere.' };
+const TIPOS_AP = { fragmento: 'Un fragmento de un poema mío', lectura: 'Una lectura mía', reescritura: 'Una reescritura que propuse', trabajo: 'Un trabajo breve' };
+const evAbierto = (e) => !e.cierra || new Date(e.cierra) > new Date();
+const fechaCorta = (x) => new Date(x).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+function tarjetaEvento(e) {
+  return `<a class="card ev" ${enlace('e/' + e.id)}><span class="chip">${TIPOS_EV[e.tipo]}</span><p style="margin:8px 0 2px"><b>${esc(e.titulo)}</b></p>${e.consigna ? `<p class="small">${esc(e.consigna)}</p>` : ''}<p class="tiny muted">${evAbierto(e) ? (e.cierra ? (e.tipo === 'mesa' ? 'Se traen aportes hasta el ' : 'Se anota hasta el ') + esc(fechaCorta(e.cierra)) : 'Abierto') : 'Cerrado'}${e.encuentro ? ' · encuentro el ' + esc(fechaCorta(e.encuentro)) : ''}</p></a>`;
+}
+async function pantallaEncuentros() {
+  const es = await api.eventos();
+  const ab = es.filter(evAbierto), pas = es.filter((e) => !evAbierto(e));
+  app.innerHTML = marco(`<h1>Mesa larga y Simposio</h1>
+    <p class="muted">Lo que une a todos los grupos. Todo es voluntario: participa quien quiere, y nada sale de un grupo si su autor no lo trae.</p>
+    <div class="list">${Object.entries(QUE_EV).map(([k, t]) => `<p class="small"><b>${TIPOS_EV[k]}.</b> ${t}</p>`).join('')}</div>
+    ${S.perfil.es_admin ? `<details class="panel"><summary><b>Abrir un evento</b></summary><form id="fEv">
+      <label>Qué es</label>${chipUno('evTipo', Object.entries(TIPOS_EV), 'mesa', 'evt')}
+      <label for="evT">Título</label><input id="evT" required maxlength="140" placeholder="Mesa larga de febrero">
+      <label for="evC">Consigna</label><textarea id="evC" rows="2" maxlength="600" placeholder="Los comienzos: ¿qué promete un primer verso?"></textarea>
+      <label for="evD">Cómo se participa (opcional)</label><textarea id="evD" rows="3" maxlength="2000"></textarea>
+      <div class="row"><div class="sp"><label for="evCi">Hasta cuándo</label><input id="evCi" type="date"></div><div class="sp"><label for="evEn">Encuentro en vivo (opcional)</label><input id="evEn" type="datetime-local"></div></div>
+      <label for="evL">Enlace del encuentro (opcional)</label><input id="evL" type="url" maxlength="500" placeholder="https://">
+      <div id="evCupoBox" hidden><label for="evCu">Cupo</label><input id="evCu" type="number" min="1" max="200" value="8" style="max-width:140px"></div>
+      <p class="tiny muted">Al abrirlo, a todos les llega un aviso.</p>
+      <p><button class="pri">Abrir</button></p></form></details>` : ''}
+    <h2>Abiertos</h2>${ab.length ? `<div class="list grupos">${ab.map(tarjetaEvento).join('')}</div>` : '<p class="small muted">Por ahora no hay ninguno abierto.</p>'}
+    ${pas.length ? `<h2>Anteriores</h2><div class="list grupos">${pas.map(tarjetaEvento).join('')}</div>` : ''}`, 'Mesa larga y Simposio');
+  ligarMarco();
+  let tipo = 'mesa';
+  $$('[data-evt]').forEach((b) => b.onclick = () => { tipo = b.dataset.evt; $$('[data-evt]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#evCupoBox').hidden = tipo !== 'microproyecto'; });
+  const f = $('#fEv'); if (f) f.onsubmit = async (e) => {
+    e.preventDefault(); const l = $('#evL').value.trim(); if (l && !urlOk(l)) return toast('El enlace tiene que empezar con https://.');
+    try { const id = await api.crearEvento({ tipo, titulo: $('#evT').value.trim(), consigna: $('#evC').value.trim() || null, descripcion: $('#evD').value.trim() || null, cierra: $('#evCi').value ? new Date($('#evCi').value + 'T23:59').toISOString() : null, encuentro: $('#evEn').value ? new Date($('#evEn').value).toISOString() : null, enlace: l || null, ...(tipo === 'microproyecto' ? { cupo: +$('#evCu').value || null } : {}) }); toast('Abierto. Les llega un aviso a todos.'); ir('e/' + id); } catch (er) { error(er); }
+  };
+}
+async function pantallaEvento(eid) {
+  const e = await api.evento(eid); if (!e) return ir('encuentros');
+  const abierto = evAbierto(e), yo = S.yo.id, adm = !!S.perfil.es_admin;
+  const conAportes = e.tipo !== 'microproyecto', conAnotados = e.tipo !== 'mesa';
+  const [aps, els, ans] = await Promise.all([conAportes ? api.aportes(eid) : [], conAportes ? api.elecciones(eid) : [], conAnotados ? api.anotados(eid) : []]);
+  const mia = els.find((x) => x.usuario_id === yo), misAp = aps.filter((a) => a.autor === yo), yoAnot = ans.find((x) => x.usuario_id === yo);
+  const verConteo = !abierto || adm;
+  const cuenta = (a) => els.filter((x) => x.aporte_id === a.id);
+  const orden = verConteo ? [...aps].sort((a, b) => cuenta(b).length - cuenta(a).length || a.creado_en.localeCompare(b.creado_en)) : aps;
+  const tiposAp = e.tipo === 'simposio' ? ['trabajo', 'fragmento', 'lectura', 'reescritura'] : ['fragmento', 'lectura', 'reescritura'];
+  let enMesas = new Set(); if (adm && conAnotados) try { enMesas = new Set((await api.misAportesTodos()).map((x) => x.autor)); } catch (er) { /* nada */ }
+  app.innerHTML = marco(`<div class="resumen">
+    <p class="no-print"><a ${enlace('encuentros')}>Mesa larga y Simposio</a></p>
+    <span class="chip">${TIPOS_EV[e.tipo]}</span><h1 style="margin-top:8px">${esc(e.titulo)}</h1>
+    ${e.consigna ? `<p class="consigna">${esc(e.consigna)}</p>` : ''}${e.descripcion ? `<p>${escEnlaces(e.descripcion)}</p>` : ''}
+    <p class="small muted">${abierto ? (e.cierra ? (conAportes ? 'Se traen aportes y se elige hasta el ' : 'Se anota hasta el ') + esc(fechaCorta(e.cierra)) + '.' : 'Abierto.') : 'Cerrado.'}${e.encuentro ? ` Encuentro en vivo: <b>${esc(fmtFecha(e.encuentro))}</b>${urlOk(e.enlace) ? ` · <a href="${esc(e.enlace)}" target="_blank" rel="noopener">entrar</a>` : ''}.` : ''}${e.cupo ? ` Cupo: ${e.cupo}.` : ''}</p>
+    ${conAnotados ? `<div class="panel no-print"><b>${yoAnot ? 'Estás anotado' : e.tipo === 'simposio' ? 'Quiero presentar un trabajo' : 'Quiero participar'}</b>
+      ${yoAnot ? `<p class="small">${yoAnot.nota ? esc(yoAnot.nota) : ''}</p>${abierto ? '<button id="desanotar">Ya no</button>' : ''}` : abierto && (!e.cupo || ans.length < e.cupo) ? `<label for="anNota" class="small">Qué te interesa o qué pensás traer (opcional)</label><input id="anNota" maxlength="400"><p><button class="pri" id="anotar" style="margin-top:8px">Anotarme</button></p>` : `<p class="small muted">${abierto ? 'El cupo está completo.' : 'Ya cerró.'}</p>`}
+      <p class="tiny muted">${ans.length} ${ans.length === 1 ? 'anotado' : 'anotados'}${ans.length ? ': ' + ans.map((x) => esc(x.nombre || 'Alguien')).join(', ') : ''}.</p>
+      ${adm && ans.length ? `<details><summary class="small">Lo que escribió cada uno</summary>${ans.map((x) => `<p class="small"><b>${esc(x.nombre || 'Alguien')}</b>${enMesas.has(x.usuario_id) ? ' <span class="chip">participó en la Mesa larga</span>' : ''}${x.nota ? ': ' + esc(x.nota) : ''}</p>`).join('')}</details>` : ''}</div>` : ''}
+    ${conAportes && abierto && misAp.length < 3 ? `<details class="panel no-print" id="apPanel"><summary><b>Llevar un aporte</b></summary><form id="fAp">
+      <p class="tiny muted" style="margin:6px 0">Solo lo tuyo. Lo que traés lo ven todos los grupos del Convivio, con tu nombre. Podés traer hasta tres.</p>
+      ${chipUno('apTipo', tiposAp.map((k) => [k, TIPOS_AP[k]]), tiposAp[0], 'apt')}
+      <div id="apDesde"></div>
+      <div id="apTitBox" ${tiposAp[0] === 'trabajo' ? '' : 'hidden'}><label for="apTit">Título</label><input id="apTit" maxlength="140"></div>
+      <label for="apTx">El texto</label><textarea id="apTx" rows="5" maxlength="6000" required></textarea>
+      <label for="apPq">Por qué lo traés</label><input id="apPq" maxlength="400" placeholder="Qué muestra sobre la consigna">
+      <p><button class="pri" style="margin-top:10px">Traerlo</button></p></form></details>` : ''}
+    ${conAportes ? `<h2>${aps.length ? aps.length + (aps.length === 1 ? ' aporte' : ' aportes') : 'Todavía no hay aportes'}</h2>
+      ${abierto && aps.length ? `<p class="small muted no-print">${mia ? 'Ya elegiste. Podés cambiar tu elección hasta el cierre.' : 'Elegí el que más te enseñó, con un porqué. Los conteos se ven al cierre.'}</p>` : ''}
+      ${orden.map((a) => { const c = cuenta(a), esMia = mia?.aporte_id === a.id; return `<div class="card aporte"><div class="row"><span class="chip">${esc(TIPOS_AP[a.tipo] || a.tipo)}</span><span class="sp"></span><span class="tiny muted">${esc(a.autor_nombre || 'Alguien')}</span></div>
+        ${a.titulo ? `<p style="margin:8px 0 2px"><b>${esc(a.titulo)}</b></p>` : ''}<div class="${a.tipo === 'fragmento' ? 'ap-poema' : 'ap-texto'}">${esc(a.texto).replace(/\n/g, '<br>')}</div>
+        ${a.porque ? `<p class="small muted"><i>Por qué lo trae: ${esc(a.porque)}</i></p>` : ''}
+        ${verConteo && c.length ? `<p class="small"><b>Lo ${c.length === 1 ? 'eligió 1 persona' : 'eligieron ' + c.length}</b></p>${c.map((x) => `<p class="tiny muted">«${esc(x.porque)}»</p>`).join('')}` : ''}
+        <div class="acts no-print">${esMia ? `<span class="small"><b>Tu elección</b></span>${abierto ? '<button class="link" data-deseleg="1">Cambiar</button>' : ''}` : abierto && !mia && a.autor !== yo ? `<button class="link" data-eleg="${a.id}">Elegir este</button>` : ''}${a.autor === yo || adm ? `<button class="link" data-ret="${a.id}">Retirar</button>` : ''}</div>
+        <div class="eleg no-print" id="eleg-${a.id}" hidden><label for="pq-${a.id}" class="small">Por qué lo elegís (una línea)</label><input id="pq-${a.id}" maxlength="300"><p><button class="pri" data-confeleg="${a.id}" style="margin-top:6px">Elegirlo</button></p></div></div>`; }).join('')}` : ''}
+    ${adm ? `<p class="no-print" style="margin-top:18px"><button id="imprimirE">${e.tipo === 'simposio' ? 'Actas' : 'Cuaderno'}: imprimir o guardar en PDF</button> <button class="link" id="borrarE">Borrar el evento</button></p>` : ''}
+    <p class="tiny muted" style="margin-top:20px">El Convivio · Laboratorio del Poeta · ${esc(TIPOS_EV[e.tipo])}: ${esc(e.titulo)}</p>
+  </div>`, `<a ${enlace('encuentros')}>Mesa larga y Simposio</a>`);
+  ligarMarco();
+  const re = () => pantallaEvento(eid);
+  if ($('#anotar')) $('#anotar').onclick = async () => { try { await api.anotarme(eid, $('#anNota').value.trim() || null); toast('Te anotaste.'); re(); } catch (er) { error(er); } };
+  if ($('#desanotar')) $('#desanotar').onclick = async () => { try { await api.desanotarme(eid); re(); } catch (er) { error(er); } };
+  $$('[data-eleg]').forEach((b) => b.onclick = () => { $$('.eleg').forEach((x) => { x.hidden = true; }); const box = $('#eleg-' + b.dataset.eleg); box.hidden = false; box.querySelector('input').focus(); });
+  $$('[data-confeleg]').forEach((b) => b.onclick = async () => { const pq = $('#pq-' + b.dataset.confeleg).value.trim(); if (pq.length < 10) return toast('Contá por qué en una línea, aunque sea breve.'); try { await api.elegir(eid, b.dataset.confeleg, pq); toast('Elegido.'); re(); } catch (er) { error(er); } });
+  $$('[data-deseleg]').forEach((b) => b.onclick = async () => { try { await api.desElegir(eid); re(); } catch (er) { error(er); } });
+  $$('[data-ret]').forEach((b) => b.onclick = async () => { if (!confirm('¿Retirar este aporte?')) return; try { await api.retirarAporte(b.dataset.ret); re(); } catch (er) { error(er); } });
+  if ($('#imprimirE')) $('#imprimirE').onclick = () => window.print();
+  if ($('#borrarE')) $('#borrarE').onclick = async () => { if (!confirm('¿Borrar el evento con sus aportes y elecciones? No se puede deshacer.')) return; try { await api.borrarEvento(eid); ir('encuentros'); } catch (er) { error(er); } };
+  // Llevar un aporte: se elige de lo propio y se recorta.
+  const f = $('#fAp'); if (!f) return;
+  let tipo = $('[data-apt].on')?.dataset.apt || 'fragmento', fuentes = null;
+  const cargar = async () => {
+    const box = $('#apDesde'); $('#apTitBox').hidden = tipo !== 'trabajo';
+    if (tipo === 'trabajo') { box.innerHTML = ''; return; }
+    if (!fuentes) { fuentes = { poemas: [], lecturas: [] }; try { if (!S.grupos?.length) S.grupos = await api.grupos(); for (const g of S.grupos) (await api.poemas(g.id)).forEach((p) => { if (p.autor === yo && !p.autor_externo) fuentes.poemas.push(p); }); } catch (er) { /* nada */ } try { fuentes.lecturas = await api.misLecturas(); } catch (er) { /* nada */ } }
+    const xs = tipo === 'fragmento' ? fuentes.poemas.map((p) => [p.id, p.titulo, p.ultima?.texto || '']) : fuentes.lecturas.filter((c) => (tipo === 'reescritura') === (c.tipo === 'enmienda')).map((c) => [c.id, (c.titulo ? '«' + c.titulo + '» · ' : '') + (c.cuerpo || c.enmienda_texto || '').slice(0, 60), tipo === 'reescritura' ? [c.cita && 'Antes: ' + c.cita, c.enmienda_texto && 'Después: ' + c.enmienda_texto, c.cuerpo].filter(Boolean).join('\n') : (c.cuerpo || '')]);
+    box.innerHTML = xs.length ? `<label for="apSel">${tipo === 'fragmento' ? 'De cuál poema' : 'Cuál'}</label><select id="apSel"><option value="">Elegí…</option>${xs.map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select><p class="tiny muted">${tipo === 'fragmento' ? 'Se copia el poema: dejá solo el fragmento que querés traer.' : 'Se copia el texto; podés recortarlo.'}</p>` : `<p class="small muted">${tipo === 'fragmento' ? 'Todavía no subiste poemas.' : 'Todavía no hay nada tuyo de este tipo.'} Podés escribirlo abajo.</p>`;
+    const sel = $('#apSel'); if (sel) sel.onchange = () => { const x = xs.find((y) => y[0] === sel.value); if (x) { $('#apTx').value = x[2]; if (tipo === 'fragmento') $('#apTit').value = x[1]; } };
+  };
+  $$('[data-apt]').forEach((b) => b.onclick = () => { tipo = b.dataset.apt; $$('[data-apt]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); cargar(); });
+  $('#apPanel').addEventListener('toggle', () => { if ($('#apPanel').open) cargar(); }, { once: true });
+  f.onsubmit = async (ev) => { ev.preventDefault(); const tx = $('#apTx').value.trim(); if (!tx) return; try { await api.traerAporte({ evento_id: eid, tipo, titulo: $('#apTit').value.trim() || null, texto: tx, porque: $('#apPq').value.trim() || null }); toast('Aporte traído.'); re(); } catch (er) { error(er); } };
+}
+/** En el inicio: la Mesa larga, el Simposio o el microproyecto que estén abiertos. */
+async function pintarEncuentros() {
+  const box = $('#encuentros'); if (!box) return;
+  let es = []; try { es = (await api.eventos()).filter(evAbierto); } catch (e) { return; }
+  if (!$('#encuentros')) return;
+  if (S.p10 && $('.pie-izq') && !$('.pie-izq').textContent.includes('Mesa larga')) { const a = document.createElement('a'); a.setAttribute('href', BASE + '/encuentros' + (DEMO ? '?demo' : '')); a.textContent = 'Mesa larga y Simposio'; a.onclick = (ev) => { ev.preventDefault(); ir('encuentros'); }; $('.pie-izq a:nth-of-type(3)')?.after(a); }
+  if (!es.length) return;
+  box.innerHTML = `<div class="panel ev-ini"><div class="row"><b class="sp">Para todos los grupos</b><a class="small" ${enlace('encuentros')}>Ver todo</a></div>${es.slice(0, 3).map((e) => `<a class="ronda-p" ${enlace('e/' + e.id)}><span class="sp"><span class="tiny muted">${TIPOS_EV[e.tipo]}</span><br><b>${esc(e.titulo)}</b>${e.consigna ? `<br><span class="small">${esc(e.consigna)}</span>` : ''}</span>${e.cierra ? `<span class="tiny muted">hasta el ${new Date(e.cierra).getDate()}/${new Date(e.cierra).getMonth() + 1}</span>` : ''}</a>`).join('')}</div>`;
+}
 /** Próximos: convites con fecha y eventos de la Sobremesa de todos mis grupos. */
 async function pintarProximos() {
   const box = $('#proximos'); if (!box || !S.grupos?.length) return;
@@ -537,6 +650,20 @@ function apiSupabase() {
     async perfil() { return ok(await sb.from('perfiles').select('*').eq('id', yo.id).single()); },
     async guardarPerfil(c) { ok(await sb.from('perfiles').update(c).eq('id', yo.id)); },
     async invitar(u, tipo, ref) { ok(await sb.rpc('invitar', { p_usuario: u, p_tipo: tipo, p_ref: ref || null })); },
+    async eventos() { const r = await sb.from('eventos').select('*').order('creado_en', { ascending: false }); S.p10 = !r.error; return r.error ? [] : r.data; },
+    async evento(id) { const e = ok(await sb.from('eventos').select('*').eq('id', id).single()); S.p10 = true; return e; },
+    async crearEvento(x) { return ok(await sb.from('eventos').insert(x).select('id').single()).id; },
+    async borrarEvento(id) { ok(await sb.from('eventos').delete().eq('id', id)); },
+    async aportes(e) { return ok(await sb.from('aportes').select('*').eq('evento_id', e).order('creado_en')); },
+    async traerAporte(x) { ok(await sb.from('aportes').insert({ ...x, autor: yo.id })); },
+    async retirarAporte(id) { ok(await sb.from('aportes').delete().eq('id', id)); },
+    async elecciones(e) { return ok(await sb.from('elecciones').select('*').eq('evento_id', e)); },
+    async elegir(e, a, porque) { ok(await sb.from('elecciones').insert({ evento_id: e, aporte_id: a, usuario_id: yo.id, porque })); },
+    async desElegir(e) { ok(await sb.from('elecciones').delete().match({ evento_id: e, usuario_id: yo.id })); },
+    async anotados(e) { return ok(await sb.from('anotados').select('*').eq('evento_id', e).order('creado_en')); },
+    async anotarme(e, nota) { ok(await sb.from('anotados').insert({ evento_id: e, usuario_id: yo.id, nota })); },
+    async desanotarme(e) { ok(await sb.from('anotados').delete().match({ evento_id: e, usuario_id: yo.id })); },
+    async misAportesTodos() { const r = await sb.from('aportes').select('evento_id, autor').limit(1000); return r.error ? [] : r.data; },
     async subirFoto(blob) {
       // Un archivo nuevo por foto: subir sin reemplazar solo necesita permiso de alta.
       const path = `${yo.id}/foto-${Date.now()}.jpg`;
@@ -634,7 +761,7 @@ function apiSupabase() {
       if (c.error || v.error) throw c.error || v.error; return { c: c.count, v: v.count };
     },
     async misLecturas() {
-      const cs = ok(await sb.from('comentarios').select('id, tipo, poema_id, creado_en, cuerpo, poemas!comentarios_poema_id_fkey(titulo)').eq('autor', yo.id).is('responde_a', null).order('creado_en', { ascending: false }).limit(300));
+      const cs = ok(await sb.from('comentarios').select('id, tipo, poema_id, creado_en, cuerpo, cita, enmienda_texto, poemas!comentarios_poema_id_fkey(titulo)').eq('autor', yo.id).is('responde_a', null).order('creado_en', { ascending: false }).limit(300));
       const rs = cs.length ? ok(await sb.from('reacciones').select('comentario_id, tipo').in('comentario_id', cs.map((c) => c.id)).in('tipo', ['sirvio', 'coincido'])) : [];
       return cs.map((c) => ({ ...c, titulo: c.poemas?.titulo || '', sirvio: rs.some((r) => r.comentario_id === c.id && r.tipo === 'sirvio'), coinciden: rs.filter((r) => r.comentario_id === c.id && r.tipo === 'coincido').length }));
     },
@@ -725,6 +852,18 @@ function apiDemo() {
     D.sobremesa_interes = [{ item_id: 's1', usuario_id: 'lis' }]; D.convite_enlaces = [];
     D.perfiles.forEach((p) => { if (!('zona' in p)) p.zona = ''; p.salidas = !!p.salidas; });
   }
+  if (!D.eventos) {
+    const en = (d) => new Date(ahora + d * 864e5).toISOString();
+    D.eventos = [
+      { id: 'e1', tipo: 'mesa', titulo: 'Mesa larga de enero', consigna: 'Los comienzos: ¿qué promete un primer verso y cómo lo cumple, o no, el poema?', descripcion: 'Traé un comienzo tuyo, una lectura tuya sobre un comienzo ajeno o una reescritura que propusiste. Elegimos con un porqué. Con lo mejor armamos el Cuaderno de enero.', cierra: en(20), encuentro: null, creado_en: hace(30) },
+      { id: 'e2', tipo: 'microproyecto', titulo: 'Los primeros versos de los románticos', consigna: 'Reunir y comparar los primeros versos de poemas románticos: qué operadores usan para abrir.', descripcion: 'Un microproyecto de investigación de seis semanas, por videollamada cada quince días.', cierra: en(25), encuentro: null, cupo: 8, creado_en: hace(20) },
+      { id: 'e3', tipo: 'simposio', titulo: 'Primer Simposio del Convivio', consigna: 'El proceso de un poema: de la primera versión a la última.', descripcion: 'Un trabajo breve: un poema con sus Huellas y lo que aprendiste al revisarlo. Se lee en un encuentro y se reúne en las Actas.', cierra: en(80), encuentro: en(95), enlace: '', creado_en: hace(10) },
+    ];
+    D.aportes = [{ id: 'a1', evento_id: 'e1', autor: 'luis', autor_nombre: 'Luis Ferrer', tipo: 'fragmento', texto: 'El río no tiene nombre\ny sin embargo lo llamo', porque: 'El comienzo promete una contradicción que el poema tiene que sostener.', creado_en: hace(40) },
+      { id: 'a2', evento_id: 'e1', autor: 'lis', autor_nombre: 'Lisandro Gallardón', tipo: 'lectura', titulo: 'Sobre «Rocío»', texto: 'El primer verso es una sola palabra: obliga a detenerse antes de leer el resto.', porque: 'Un comienzo mínimo también es una decisión.', creado_en: hace(20) }];
+    D.elecciones = [{ evento_id: 'e1', aporte_id: 'a1', usuario_id: 'lis', porque: 'Abre con una tensión que sostiene todo el poema.', creado_en: hace(10) }];
+    D.anotados = [{ evento_id: 'e2', usuario_id: 'luis', nombre: 'Luis Ferrer', nota: 'Me interesa Bécquer.', creado_en: hace(12) }];
+  }
   if (D.perfiles && !D.perfiles.some((p) => 'proyecto' in p)) {
     const extra = { luis: ['Un libro de sonetos sobre el puerto', 'lecturas de ritmo y métrica', 'alguien que me diga si las imágenes funcionan'], lis: ['Un ensayo sobre los operadores del poema', 'lecturas de imágenes y del cierre', 'lectores que me digan dónde se pierde el ritmo'], yo: ['', '', ''] };
     D.perfiles.forEach((p) => { const e = extra[p.id] || ['', '', '']; p.proyecto = e[0]; p.doy = e[1]; p.busco = e[2]; });
@@ -758,6 +897,20 @@ function apiDemo() {
     yo: () => ({ id: yoId }),
     perfil: () => t(pf(yoId)),
     async guardarPerfil(c) { Object.assign(pf(yoId), c); save(); },
+    eventos: () => { S.p10 = true; return t([...D.eventos].sort((a, b) => b.creado_en.localeCompare(a.creado_en))); },
+    evento: (eid) => { S.p10 = true; return t(D.eventos.find((x) => x.id === eid)); },
+    async crearEvento(x) { const e = { id: id(), creado_en: new Date().toISOString(), ...x }; D.eventos.push(e); save(); return e.id; },
+    async borrarEvento(eid) { D.eventos = D.eventos.filter((x) => x.id !== eid); save(); },
+    aportes: (e) => t(D.aportes.filter((x) => x.evento_id === e)),
+    async traerAporte(x) { if (D.aportes.filter((a) => a.evento_id === x.evento_id && a.autor === yoId).length >= 3) throw new Error('Hasta tres aportes por persona.'); D.aportes.push({ id: id(), creado_en: new Date().toISOString(), ...x, autor: yoId, autor_nombre: pf(yoId).nombre }); save(); },
+    async retirarAporte(aid) { D.aportes = D.aportes.filter((x) => x.id !== aid); D.elecciones = D.elecciones.filter((x) => x.aporte_id !== aid); save(); },
+    elecciones: (e) => t(D.elecciones.filter((x) => x.evento_id === e)),
+    async elegir(e, a, porque) { if (D.elecciones.some((x) => x.evento_id === e && x.usuario_id === yoId)) throw new Error('Ya elegiste uno.'); D.elecciones.push({ evento_id: e, aporte_id: a, usuario_id: yoId, porque, creado_en: new Date().toISOString() }); save(); },
+    async desElegir(e) { D.elecciones = D.elecciones.filter((x) => !(x.evento_id === e && x.usuario_id === yoId)); save(); },
+    anotados: (e) => t(D.anotados.filter((x) => x.evento_id === e)),
+    async anotarme(e, nota) { D.anotados.push({ evento_id: e, usuario_id: yoId, nombre: pf(yoId).nombre, nota, creado_en: new Date().toISOString() }); save(); },
+    async desanotarme(e) { D.anotados = D.anotados.filter((x) => !(x.evento_id === e && x.usuario_id === yoId)); save(); },
+    misAportesTodos: () => t(D.aportes.map((a) => ({ evento_id: a.evento_id, autor: a.autor }))),
     async invitar(u, tipo, ref) { if (!pf(u)) throw new Error('Invitación no válida'); D.invitados = (D.invitados || []).concat([{ u, tipo, ref }]); save(); },
     async subirFoto(blob) { return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
     grupos: () => t(D.miembros.filter((m) => m.usuario_id === yoId).map((m) => ({ ...D.grupos.find((g) => g.id === m.grupo_id), rol: m.rol }))),
@@ -894,7 +1047,7 @@ function marco(contenido, crumb = '') {
   </div></header>
   <main class="wrap">${contenido}</main>
   <footer class="pie no-print"><div class="wrap">
-    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
+    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa larga y Simposio</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
     <div class="pie-der">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}<a href="https://laboratoriodelpoeta.com" rel="noopener">© ${new Date().getFullYear()} Laboratorio del Poeta</a></div>
   </div></footer>`;
 }
@@ -972,6 +1125,7 @@ function recorrido(k) {
   mostrar();
 }
 function ligarMarco() {
+  document.documentElement.lang = "es";
   const vr = $('#verRecorrido'); if (vr) vr.onclick = () => recorrido(claveRecorrido());
   setTimeout(ofrecerRecorrido, 0);
   const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
@@ -1015,6 +1169,8 @@ async function render() {
     if (r[0] === 'g' && r[1]) return await pantallaGrupo(r[1], r[2] || 'poemas');
     if (r[0] === 'subir' && r[1]) return await pantallaSubir(r[1]);
     if (r[0] === 'perfil') return await pantallaPerfil();
+    if (r[0] === 'encuentros') return await pantallaEncuentros();
+    if (r[0] === 'e' && r[1]) return await pantallaEvento(r[1]);
     if (r[0] === 'avisos') return await pantallaAvisos();
     if (r[0] === 'condiciones') return pantallaCondiciones(true);
     if (r[0] === 'como') return pantallaComo();
@@ -1029,30 +1185,58 @@ async function refrescarAvisos() {
 }
 
 /* ---------- entrar ---------- */
+/** La entrada, en castellano o en inglés: lo primero que ve alguien de afuera. El resto, después del piloto. */
+const ENTRADA = {
+  es: { lab: 'Laboratorio del Poeta', lema: 'La conversación sobre el poema, verso a verso.', que: '¿Qué es El Convivio?',
+    queTxt: 'Un lugar cerrado donde un grupo pequeño conversa sobre sus poemas, verso a verso. Quien lee señala la palabra o el verso y cuenta qué le hace; el autor escucha, decide y sube versiones nuevas. Se entra por invitación de quien coordina el grupo.',
+    guia: 'Cómo se usa, paso a paso: el <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo (PDF)</a>.',
+    inv: 'Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.', correo: 'Tu correo', ph: 'nombre@correo.com', pedir: 'Mandame el código',
+    enlace: 'El enlace del correo no pudo abrir la sesión acá (pasa si se abre en otro aparato o en otra aplicación) y ese código ya quedó usado. Tocá <b>Mandame otro código</b> y escribí el nuevo.',
+    revisa: '<b>Revisá tu correo.</b> Mandamos un código a <b id="aQuien"></b>. Escribilo acá; no hace falta tocar el enlace del correo.',
+    codigo: 'Código', entrar: 'Entrar', otro: 'Mandame otro código', otroC: 'Usar otro correo', spam: 'Si no llega en unos minutos, mirá en «Spam» o «Promociones».',
+    sin: 'Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.', nuevo: 'Te mandamos un código nuevo. Usá el último que llegue.',
+    aviso: '' },
+  en: { lab: 'Poet’s Laboratory', lema: 'The conversation about the poem, line by line.', que: 'What is El Convivio?',
+    queTxt: 'A closed space where a small group talks about their poems, line by line. Readers point to the word or the line and say what it does to them; the author listens, decides and uploads new versions. You join by invitation from whoever runs the group.',
+    guia: 'Step by step: the <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">handbook (PDF, in Spanish)</a>.',
+    inv: 'You have an invitation to a group. Sign in with your email and we will add you.', correo: 'Your email', ph: 'name@email.com', pedir: 'Send me the code',
+    enlace: 'The link in the email could not open the session here (this happens when it opens on another device or app) and that code is now used. Tap <b>Send me another code</b> and type the new one.',
+    revisa: '<b>Check your email.</b> We sent a code to <b id="aQuien"></b>. Type it here; you don’t need to tap the link in the email.',
+    codigo: 'Code', entrar: 'Sign in', otro: 'Send me another code', otroC: 'Use another email', spam: 'If it does not arrive in a few minutes, check «Spam» or «Promotions».',
+    sin: 'No password. To see how it works with made-up data: <a href="${BASE}/?demo">demo mode</a>.', nuevo: 'We sent you a new code. Use the last one that arrives.',
+    aviso: 'For now, El Convivio itself is in Spanish; the English version comes in 2027. Poems can be written in any language.' },
+};
+const idioma = () => localStorage.getItem('conv-lang') || (/^en/i.test(navigator.language || '') ? 'en' : 'es');
 function pantallaEntrar() {
   const r = ruta();
   if (r[0] === 'i' && r[1]) localStorage.setItem('conv-invitacion', r[1]);
   const conInv = !!localStorage.getItem('conv-invitacion');
+  const lg = idioma(), L = ENTRADA[lg], B_ = (x) => x.replace(/\$\{BASE\}/g, BASE);
+  document.documentElement.lang = lg;
+  const em0 = $('#email')?.value || '';
   app.innerHTML = `<main class="wrap center"><div class="box">
-    <p class="muted small">Laboratorio del Poeta</p>
+    <div class="row"><p class="muted small sp" style="margin:0">${L.lab}</p><div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-lg="es" lang="es" aria-pressed="${lg === 'es'}" class="${lg === 'es' ? 'on' : ''}">ES</button><button type="button" data-lg="en" lang="en" aria-pressed="${lg === 'en'}" class="${lg === 'en' ? 'on' : ''}">EN</button></div></div>
     <h1>El Convivio</h1>
-    <p>La conversación sobre el poema, verso a verso.</p>
-    <details style="margin:6px 0 10px"><summary class="small">¿Qué es El Convivio?</summary><p class="small" style="margin-top:8px">Un lugar cerrado donde un grupo pequeño conversa sobre sus poemas, verso a verso. Quien lee señala la palabra o el verso y cuenta qué le hace; el autor escucha, decide y sube versiones nuevas. Se entra por invitación de quien coordina el grupo.</p><p class="tiny muted">Cómo se usa, paso a paso: el <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo (PDF)</a>.</p></details>
-    ${conInv ? '<p class="card small">Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.</p>' : ''}
+    <p>${L.lema}</p>
+    <details style="margin:6px 0 10px"><summary class="small">${L.que}</summary><p class="small" style="margin-top:8px">${L.queTxt}</p><p class="tiny muted">${B_(L.guia)}</p></details>
+    ${L.aviso ? `<p class="tiny muted">${L.aviso}</p>` : ''}
+    ${conInv ? `<p class="card small">${L.inv}</p>` : ''}
     <form id="fEntrar">
-      <label for="email">Tu correo</label>
-      <input id="email" type="email" autocomplete="email" required placeholder="nombre@correo.com">
-      <p><button class="pri" style="width:100%;margin-top:12px">Mandame el código</button></p>
+      <label for="email">${L.correo}</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="${L.ph}">
+      <p><button class="pri" style="width:100%;margin-top:12px">${L.pedir}</button></p>
     </form>
     <div id="enviado" hidden class="card">
-      <p id="avisoEnlace" class="small" hidden style="background:var(--yel2);border-radius:8px;padding:8px 10px">El enlace del correo no pudo abrir la sesión acá (pasa si se abre en otro aparato o en otra aplicación) y ese código ya quedó usado. Tocá <b>Mandame otro código</b> y escribí el nuevo.</p>
-      <p><b>Revisá tu correo.</b> Mandamos un código a <b id="aQuien"></b>. Escribilo acá; no hace falta tocar el enlace del correo.</p>
-      <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Código" style="margin-top:4px"><button class="pri" style="margin-top:8px;width:100%">Entrar</button></form>
-      <p class="row small" style="margin-top:10px;gap:14px"><button type="button" class="link" id="otroCodigo">Mandame otro código</button><button type="button" class="link" id="otroCorreo">Usar otro correo</button></p>
-      <p class="small muted">Si no llega en unos minutos, mirá en «Spam» o «Promociones».</p>
+      <p id="avisoEnlace" class="small" hidden style="background:var(--yel2);border-radius:8px;padding:8px 10px">${L.enlace}</p>
+      <p>${L.revisa}</p>
+      <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="${L.codigo}" aria-label="${L.codigo}" style="margin-top:4px"><button class="pri" style="margin-top:8px;width:100%">${L.entrar}</button></form>
+      <p class="row small" style="margin-top:10px;gap:14px"><button type="button" class="link" id="otroCodigo">${L.otro}</button><button type="button" class="link" id="otroCorreo">${L.otroC}</button></p>
+      <p class="small muted">${L.spam}</p>
     </div>
-    <p class="small muted" style="margin-top:18px">Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.</p>
+    <p class="small muted" style="margin-top:18px">${B_(L.sin)}</p>
   </div></main>`;
+  if (em0) $('#email').value = em0;
+  $$('[data-lg]').forEach((b) => b.onclick = () => { localStorage.setItem('conv-lang', b.dataset.lg); pantallaEntrar(); $(`[data-lg="${b.dataset.lg}"]`)?.focus(); });
   // El pedido de código se recuerda una hora en este aparato: al volver, se va directo a escribirlo.
   const pend = (() => { try { const x = JSON.parse(localStorage.getItem('conv-pendiente') || 'null'); return x && Date.now() - x.t < 36e5 ? x : null; } catch (e) { return null; } })();
   const mostrarCodigo = (em) => { $('#enviado').hidden = false; $('#fEntrar').hidden = true; $('#aQuien').textContent = em; setTimeout(() => $('#codigo')?.focus(), 50); };
@@ -1070,7 +1254,7 @@ function pantallaEntrar() {
   };
   $('#otroCodigo').onclick = async (e) => {
     const em = $('#aQuien').textContent; if (!em) return; e.target.disabled = true;
-    try { await api.entrar(em); localStorage.setItem('conv-pendiente', JSON.stringify({ email: em, t: Date.now() })); $('#avisoEnlace').hidden = true; $('#codigo').value = ''; toast('Te mandamos un código nuevo. Usá el último que llegue.'); }
+    try { await api.entrar(em); localStorage.setItem('conv-pendiente', JSON.stringify({ email: em, t: Date.now() })); $('#avisoEnlace').hidden = true; $('#codigo').value = ''; toast(L.nuevo); }
     catch (er) { error(er); } finally { e.target.disabled = false; }
   };
   $('#otroCorreo').onclick = () => { localStorage.removeItem('conv-pendiente'); $('#enviado').hidden = true; $('#fEntrar').hidden = false; $('#email').focus(); };
@@ -1146,6 +1330,7 @@ async function pantallaInicio() {
     ${S.perfil.es_admin ? `<form id="fGrupo" class="card" hidden><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200">${P7() ? htmlEntrada('gE', false, []) : ''}<p class="row" style="margin-top:12px"><button class="pri">Crear el grupo</button><button type="button" class="link" id="crearNo">Cancelar</button></p></form>` : ''}
     ${S.grupos.length ? `<div class="list grupos">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}<span class="nov-g" data-nov="${g.id}"></span></a>`).join('')}</div>`
       : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo${P7() ? ', o pedí sumarte a uno de los de abajo' : ''}.</p></div>`}
+    <div id="encuentros"></div>
     <div id="proximos"></div>
     <div id="mundo"></div>
   `);
@@ -1163,6 +1348,7 @@ async function pantallaInicio() {
   if ($('#crearNo')) $('#crearNo').onclick = () => { f.hidden = true; cb.hidden = false; cb.setAttribute('aria-expanded', 'false'); };
   if ($('#gE')) ligarEntrada('gE');
   if (f) f.onsubmit = async (e) => { e.preventDefault(); try { const g = await api.crearGrupo($('#gn').value.trim(), $('#gd').value.trim()); if ($('#gE')) { const ab = $('input[name="gE-modo"]:checked')?.value === 'abierto', et = leerEt('gE-et'); if (ab || et.length) await api.guardarGrupo(g, { abierto: ab, etiquetas: et }); } ir('g/' + g); } catch (er) { error(er); } };
+  pintarEncuentros();
   pintarProximos();
   pintarMundo();
 }
@@ -1270,6 +1456,7 @@ async function pantallaGrupo(gid, tab) {
     cuerpo = await htmlSobremesa(gid, coord);
   } else {
     let ps = [], cs = []; try { ps = await api.poemas(gid); cs = await api.lecturasGrupo(ps.map((p) => p.id)); } catch (e) { /* sin constelación */ }
+    if (!S.grupos?.length) try { S.grupos = await api.grupos(); } catch (e) { /* nada */ }
     const misPoemas = ps.filter((p) => p.autor === S.yo.id && !p.autor_externo), otrosGrupos = (S.grupos || []).filter((x) => x.id !== gid && x.rol && x.rol !== 'participante');
     const invitarHtml = (u) => `<details class="invitar"><summary class="link">Invitar</summary><div class="inv-ops">
       ${misPoemas.length ? `<label class="tiny muted" for="ip-${u}">A leer un poema tuyo</label><div class="row"><select id="ip-${u}" class="sp">${misPoemas.map((x) => `<option value="${x.id}">${esc(x.titulo)}</option>`).join('')}</select><button type="button" data-inv="${u}" data-t="leer">Invitar</button></div>` : ''}
