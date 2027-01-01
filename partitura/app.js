@@ -11,6 +11,7 @@ import { crearLectura, guardarAudio, traerAudio } from './lectura.js';
 import { deLineas, deTexto, aLineas, renglon as filaNueva, comoTexto as textoDe } from './renglones.js';
 import { hayMapa, trasladar } from './mapa.js';
 import { tomarOriginal, guardarAvance, buscar, quitarAvance, volverA, estado, igualA, diferencia, huella, podar } from './avances.js';
+import { reparto, trazos, versoEn, ventana } from './entero.js';
 import { CLASES_OPE, DE_FLECHA, DE_FUNCION, FAM_OPE, OPERACION, buscaOpe, operacionesVerso, proponer, recuento } from './operaciones.js';
 import { FAMILIAS, FUNCION, PARES, PAR_PRINCIPALES, funcionesVerso } from './funciones.js';
 import { MEDIDAS, partir, entre, versosDe, guardarUnidad, abrirUnidad, conPeso, relVivas, medidaDe } from './unidades.js';
@@ -487,7 +488,7 @@ function medir() {
     const v = verso(palabrasDe(l), doc), f = { l, n: ++n, v, x, g: sil.length };
     v.sil.forEach((s, i) => sil.push({ x: x + i * U, s, f }));
     versos.push(f);
-    x += Math.max(1, v.sil.length) * U + Math.max(58, U * 1.3);
+    x += Math.max(1, v.sil.length) * U + Math.max(34, U * 1.32);
   }
   M = { versos, sil, ancho: x };
   M.rimas = rimas(versos.map((f) => f.v)); M.ecos = ecos(versos.map((f) => f.v)); M.frases = frases(versos.map((f) => f.v));
@@ -1219,14 +1220,12 @@ function carriles() {
   const propia = miMesa();
   if (propia) { if (capaDe(ui.foco) && ui.orden.includes(ui.foco) && !propia.ps.includes(ui.foco)) propia.ps.unshift(ui.foco); return mesaPropia(propia); }
   if (ui.foco && capaDe(ui.foco)) ui.cerradas = ui.cerradas.filter((g) => g !== capaDe(ui.foco)[0]);
-  const ps1 = plana(), zona = Object.fromEntries(ZONA.map(([z, q, gs], i) => [gs[0][0], `<div class="pista zona ${i > 2 ? 'aparte' : ''}"><div class="cab"><b>${z}</b></div><div class="carril" style="width:${M.ancho}px"><span>${q}</span></div></div>`]));
-  const gris = (ps) => `<div class="grises">${ps.map((p) => `<button data-a="sumar" data-p="${p}" title="${DICE[p]}">${NOMBRES[p]}</button>`).join('')}</div>`;
+  const ps1 = plana(), zona = Object.fromEntries(ZONA.map(([z, q, gs], i) => [gs[0][0], `<div class="pista zona ${i > 2 ? 'aparte' : ''}"><div class="cab"><b>${z}</b></div><div class="carril" style="width:${M.ancho}px"><span>${q}${((n) => (n ? `<button class="mas1" data-a="pistas" data-g="${gs[0][0]}" title="${$t('Elegir qué otros carriles ver')}">${$t`Sumar: ${n} más`}</button>` : ''))(gs.flatMap((g) => g[1]).filter((p) => !ui.orden.includes(p)).length)}</span></div></div>`]));
   return GRUPOS.map(([g, ps]) => (zona[g] || '') + (() => {
-    const mios = ui.orden.filter((p) => ps.includes(p)), faltan = ps.filter((p) => !mios.includes(p));
-    if (!mios.length) return `<div class="pista capa ausente"><div class="cab"><span>${nombreCapa(g)}</span></div><div class="carril">${gris(faltan)}</div></div>`;
+    const mios = ui.orden.filter((p) => ps.includes(p)); if (!mios.length) return ''; // los que no están a la vista se suman desde el título de su zona
     const cerrada = ui.cerradas.includes(g), cuentan = mios.filter((p) => M.cam[p]);
     const res = !cerrada || !cuentan.length ? '' : M.versos.map((f, i) => { const si = cuentan.filter((p) => M.cam[p][i] === 1), k = si.length; return `<div class="resumen" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * ui.U}px;--k:${Math.round((k / cuentan.length) * 100)}%"><span>${i ? (k ? $t`cambia ${lista(si.map((p) => NOMBRES[p].toLowerCase()))}` : $t('sin cambios')) : $t('comienza')}</span></div>`; }).join('');
-    return `<div class="pista capa ${cerrada ? '' : 'abierta'}"><div class="cab"><button class="nombre" data-a="capa" data-k="${g}" aria-expanded="${!cerrada}"><svg viewBox="0 0 24 24"><path d="${cerrada ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6'}"/></svg><span>${nombreCapa(g)}<small>${mios.length}</small></span></button></div><div class="carril" style="width:${M.ancho}px;min-height:${cerrada ? 46 : 38}px">${res}</div></div>${cerrada ? '' : mios.map((p) => pista(p, ps1.indexOf(p), ps1.length)).join('') + (faltan.length ? $t`<div class="pista ausente"><div class="cab"><small>para sumar</small></div><div class="carril">${gris(faltan)}</div></div>` : '')}`;
+    return `<div class="pista capa ${cerrada ? '' : 'abierta'}"><div class="cab"><button class="nombre" data-a="capa" data-k="${g}" aria-expanded="${!cerrada}"><svg viewBox="0 0 24 24"><path d="${cerrada ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6'}"/></svg><span>${nombreCapa(g)}<small>${mios.length}</small></span></button></div><div class="carril" style="width:${M.ancho}px;min-height:${cerrada ? 46 : 38}px">${res}</div></div>${cerrada ? '' : mios.map((p) => pista(p, ps1.indexOf(p), ps1.length)).join('')}`;
   })()).join('');
 }
 // Primero se dibuja lo que se ve, para que el toque responda enseguida. Los carriles que quedaron fuera de la vista siguen como estaban y se ponen al
@@ -1262,10 +1261,12 @@ function pista(p, i, cuantas) {
   const nivs = conEscala(p) && p !== 'isos' && p !== 'personajes' ? `<button class="nivs" data-a="niveles" data-p="${p}" aria-pressed="${ui.niveles.includes(p)}" title="${$t('Una línea para cada medida, de la palabra al poema entero')}">${$t('Niveles')}</button>` : '', fijan = botonesMarca(p), dis = !aca && botonDistancia(p);
   const orden = $t`<button class="des" data-a="sube" data-p="${p}" ${i ? '' : 'disabled'} aria-label="Subir ${NOMBRES[p]}">${flecha(-1)}</button><button class="des" data-a="baja" data-p="${p}" ${i < cuantas - 1 ? '' : 'disabled'} aria-label="Bajar ${NOMBRES[p]}">${flecha(1)}</button>`;
   const hojita = b('informe', '<svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M10 12h5M10 15.5h5"/></svg>', null, $t('Informe de')).replace(' aria-pressed="null"', ' class="hojita"');
-  const mandos = `<div class="mandos">${b('solo', $t('Solo'), ui.solo === p, $t('Solo'))}${b('muda', $t('Callar'), ui.mudas.includes(p), $t('Callar'))}${orden}</div>`;
+  const mandos = `<div class="mandos">${b('solo', $t('Solo'), ui.solo === p, $t('Solo'))}${b('muda', $t('Callar'), ui.mudas.includes(p), $t('Callar'))}</div><div class="mandos">${orden}${hojita}</div>`;
   const nom = `<button class="nombre${/\S{9}|.{12}/.test(NOMBRES[p]) ? ' ancho' : ''}" data-a="foco" data-p="${p}" aria-pressed="${ui.foco === p}">${NOMBRES[p].replace(/(\S{10})(\S{4,})/, '$1\u00AD$2')}</button>`;
-  const cab = POR_PALABRA[p] ? $t`<div class="mandos junto">${nom}<button class="abre" data-a="abrir" data-p="${p}" aria-expanded="${!!abierto}" aria-label="Subcarriles de ${NOMBRES[p]}" title="Subcarriles">${flecha(abierto ? -1 : 1)}</button></div>` : nom;
-  return $t`<div class="pista ${p} ${callada(p) ? 'muda' : ''} ${p === 'energia' && ui.trazo ? 'traza' : ''} ${aca ? 'fijada' : ''} ${ui.dist === p ? 'dist' : ''}" data-pista="${p}"><div class="cab"><span class="asa" title="Arrastrar para mover" aria-hidden="true"></span>${hojita}${p === 'isos' ? `<div class="mandos">${cab}</div>${doc.isos.length ? cuerpo : ''}${fijan ? `<div class="mandos lapiz">${fijan}</div>` : ''}${mandos}` : `${cab}${dis || (nota ? `<small>${nota}</small>` : '')}${fijan || nivs ? `<div class="mandos lapiz">${fijan}${nivs}</div>` : ''}${lapiz}${mandos}`}</div><div class="carril" style="width:${M.ancho}px;min-height:${p === 'isos' ? h + 20 : h}px">${html}</div></div>`;
+  const mano = ui.mano === p, cab = `<div class="mandos junto">${nom}<button class="mano" data-a="mano" data-p="${p}" aria-expanded="${mano}" aria-label="${$t`Mandos de ${NOMBRES[p]}`}" title="${$t('Mandos')}"><svg viewBox="0 0 24 24"><path d="${mano ? 'M6 15l6-6 6 6' : 'M6 12h.01M12 12h.01M18 12h.01'}"/></svg></button></div>`;
+  const sub = POR_PALABRA[p] ? `<button class="nivs" data-a="abrir" data-p="${p}" aria-expanded="${!!abierto}" aria-pressed="${!!abierto}" title="${$t('Un renglón para cada valor')}">${$t('Subcarriles')}</button>` : '';
+  const todos = !mano ? (aca ? `<div class="mandos lapiz">${fijan}</div>` : callada(p) || ui.solo === p ? `<div class="mandos">${ui.solo === p ? b('solo', $t('Solo'), true, $t('Solo')) : ui.mudas.includes(p) ? b('muda', $t('Callar'), true, $t('Callar')) : ''}</div>` : '') : `${fijan ? `<div class="mandos lapiz">${fijan}</div>` : ''}${nivs || sub ? `<div class="mandos lapiz">${nivs}${sub}</div>` : ''}${mandos}`;
+  return $t`<div class="pista ${p} ${callada(p) ? 'muda' : ''} ${p === 'energia' && ui.trazo ? 'traza' : ''} ${aca ? 'fijada' : ''} ${ui.dist === p ? 'dist' : ''}" data-pista="${p}"><div class="cab ${mano ? 'conmandos' : ''}"><span class="asa" title="Arrastrar para mover" aria-hidden="true"></span>${cab}${p === 'isos' ? (doc.isos.length ? cuerpo : '') : dis || (nota ? `<small title="${String(nota).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}">${nota}</small>` : '')}${mano || ui.grafo === 'invisible' ? lapiz : ''}${todos}</div><div class="carril" style="width:${M.ancho}px;min-height:${p === 'isos' ? h + 20 : h}px">${html}</div></div>`;
 }
 
 const LEJOS = 32, ZOOM = [22, 72]; // por debajo de LEJOS se lee por palabras enteras; por encima, por sílabas
@@ -2235,8 +2236,57 @@ function dibujarPistas() {
   if (pendientes.length) alRato = setTimeout(seguirDibujando, 50);
   $('mCerrar').hidden = !ui.grafo; $('mesa').classList.toggle('vista', !!ui.grafo);
   altoPanel(ui.altoP); dibujarHoja(); $('verpagina').setAttribute('aria-pressed', ui.grafo === 'pagina' || conHoja()); $('modo').value = doc.modo;
-  $('deshacer').disabled = !atras.length; $('rehacer').disabled = !adelante.length;
+  $('deshacer').disabled = !atras.length; $('rehacer').disabled = !adelante.length; ponerEntero();
 }
+// ---------- el poema entero: una franja angosta con todos los carriles a la vista; tocarla lleva a ese verso ----------
+const ent = { clave: '', carriles: [], t: 0, filas: [], al: 0 };
+/** Lo que no tiene marcas propias en un lugar: no entra en la franja. */
+const SIN_ENTERO = new Set(['perfil', 'hilo', 'fluidez', 'cruces']);
+const anchoVer = () => $('mesa').clientWidth - ($('mesa').querySelector('.cab')?.offsetWidth || 0), versosX = () => M.versos.map((f) => ({ x0: f.x, x1: f.x + Math.max(1, f.v.sil.length) * ui.U }));
+/** Las marcas de un carril, cada una en su lugar del poema: { x0, x1, v: cuánto vale, c: color }. */
+function marcasEntero(p) {
+  const D = datosInforme(p), de = new Map(D.filas.map((f, i) => [f.k, { c: f.c, i }])), n = D.filas.length, V = versosX(), caja = (ws) => { const c = cajaDe(ws); return c && { x0: c[0] + 1, x1: c[1] - 1 }; };
+  if (D.serie) { const hi = Math.max(...D.serie.ys, 1); return V.map((f, i) => ({ ...f, v: D.serie.ys[i] / hi, c: D.filas.at(-1).c })); }
+  const out = D.marcas.filter((m) => !m.leve && m.ws?.length).map((m) => { const q = de.get(m.f), b = caja(m.ws); return b && { ...b, v: D.orden && n > 1 ? (q?.i + 1) / n : 0.8, c: q?.c }; });
+  for (const r of D.flechas) { const a = caja(r.A), b = caja(r.B), c = de.get(r.f)?.c; if (!a || !b) continue; out.push({ ...a, v: 0.8, c }, { ...b, v: 0.8, c }, { x0: Math.min(a.x1, b.x1), x1: Math.max(a.x0, b.x0), v: 0.2, c }); }
+  return out.filter(Boolean);
+}
+/** Se muestra si el poema no entra en la mesa. Las marcas se reúnen enseguida después de dibujar, de a pocas, para no demorar el toque. */
+function ponerEntero() {
+  const e = $('entero'), si = !ui.grafo && M.versos.length > 1 && M.ancho > anchoVer() + 30; clearTimeout(ent.t);
+  if (e.hidden === si) { e.hidden = !si; altoPanel(ui.altoP); } if (!si) return; marcoEntero();
+  ent.t = setTimeout(() => {
+    const ps = plana().filter((p) => !SIN_ENTERO.has(p) && !callada(p)), k = `${ps.join()}|${ui.U}|${ui.escala}|${JSON.stringify(doc)}`; if (k === ent.clave) return pintarEntero();
+    const van = [...ps], out = [], paso = () => { const t = performance.now(); while (van.length && performance.now() - t < 9) { const p = van.shift(); let marcas = []; try { marcas = marcasEntero(p); } catch { /* ese renglón queda vacío */ } out.push({ k: p, n: NOMBRES[p], capa: nombreCapa(capaDe(p)[0]), marcas }); } if (van.length) { ent.t = setTimeout(paso, 12); return; } ent.carriles = out; ent.clave = k; pintarEntero(); }; paso();
+  }, 90);
+}
+function pintarEntero() {
+  const e = $('entero'), lz = e.querySelector('.lienzo'), cv = e.querySelector('canvas'), grande = !!ui.entero, V = versosX(), faja = 8, chico = innerWidth <= 760 ? 24 : 34, con = grande ? ent.carriles : ent.carriles.filter((c) => c.marcas.length);
+  const R = grande ? { filas: con.map((c) => ({ ...c, juntos: [c] })), alto: 17 } : reparto(con, chico), al = grande ? faja + 4 + R.filas.length * R.alto + 4 : faja + chico + 4; ent.filas = R.filas; ent.al = R.alto; ent.faja = faja + 4;
+  e.classList.toggle('grande', grande); $('enteroMas').setAttribute('aria-expanded', grande); const rot = grande ? $t('Achicar el poema entero') : $t('Agrandar el poema entero'); $('enteroMas').setAttribute('aria-label', rot); $('enteroMas').title = rot;
+  e.querySelector('.nombres').innerHTML = grande ? R.filas.map((f) => `<button data-a="acarril" data-p="${f.k}">${f.n}</button>`).join('') : ''; lz.style.height = `${al}px`;
+  const w = lz.clientWidth, d = Math.min(3, devicePixelRatio || 1), css = getComputedStyle(document.documentElement), tinta = css.getPropertyValue('--ink').trim(), x = cv.getContext('2d'); cv.width = Math.round(w * d); cv.height = Math.round(al * d); x.scale(d, d);
+  x.fillStyle = '#f6da4a'; for (const f of V) x.fillRect((f.x0 / M.ancho) * w, 2, Math.max(2, ((f.x1 - f.x0) / M.ancho) * w), faja - 3);
+  const claro = getComputedStyle(e).color; R.filas.forEach((f, i) => { const y = faja + 4 + i * R.alto, h = Math.max(1, R.alto - (grande ? 4 : 1)); if (grande) { x.globalAlpha = 0.1; x.fillStyle = claro || tinta; x.fillRect(0, y + h + 1, w, 1); }
+    for (const m of trazos(f, V, M.ancho)) { const q = Math.max(1, h * (m.c ? 0.25 + 0.75 * m.v : 1)); x.globalAlpha = m.c ? (m.v < 0.3 ? 0.55 : 1) : 0.15 + 0.7 * m.v; x.fillStyle = !m.c || m.c === '#1d1d1f' ? claro : m.c; x.fillRect(m.x0 * w, y + h - q, Math.max(1.5, (m.x1 - m.x0) * w), q); } }); x.globalAlpha = 1;
+  marcoEntero();
+}
+function marcoEntero() {
+  const e = $('entero'); if (e.hidden) return; const m = $('mesa'), { a, b } = ventana(m.scrollLeft, anchoVer(), M.ancho), k = e.querySelector('.marco').style, q = e.querySelector('.aca').style, i = nadaElegido() ? -1 : M.versos.findIndex((f) => f.l.id === ui.sel.l), f = versosX()[i], lz = e.querySelector('.lienzo');
+  k.left = `${a * 100}%`; k.width = `${(b - a) * 100}%`; q.display = f ? '' : 'none'; if (f) { q.left = `${(f.x0 / M.ancho) * 100}%`; q.width = `${((f.x1 - f.x0) / M.ancho) * 100}%`; } lz.setAttribute('aria-valuemax', M.versos.length); lz.setAttribute('aria-valuenow', i + 1 || 1);
+}
+/** Lleva la mesa a un lugar del poema (de 0 a 1), con ese lugar en el medio. */
+const alLugar = (r) => { $('mesa').scrollLeft = r * M.ancho - anchoVer() / 2; };
+let paseo = null;
+{ const lz = document.querySelector('#entero .lienzo'), dice = lz.querySelector('output');
+  const ir = (e) => { const r = lz.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = versoEn(x, versosX(), M.ancho); paseo.i = i; alLugar(x); dice.textContent = `v${i + 1} · ${texto(palabrasDe(M.versos[i].l))}`; dice.style.left = `${Math.max(4, Math.min(r.width - dice.offsetWidth - 4, x * r.width - dice.offsetWidth / 2))}px`; };
+  lz.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary) return; paseo = { id: e.pointerId, y: e.clientY - lz.getBoundingClientRect().top, y0: e.clientY, t: lz.parentElement.scrollTop }; if (!ui.entero || e.pointerType === 'mouse') lz.setPointerCapture(e.pointerId); cerrarFicha(); lz.classList.add('pasea'); ir(e); });
+  lz.addEventListener('pointermove', (e) => { if (paseo?.id === e.pointerId) ir(e); });
+  const fin = (e) => { if (paseo?.id !== e.pointerId) return; const { i, y, t } = paseo, va = e.type === 'pointerup' && lz.parentElement.scrollTop === t; paseo = null; lz.classList.remove('pasea'); if (!va || i == null) return; elegir(M.versos[i].l.id); const f = ui.entero && ent.filas[Math.floor((y - ent.faja) / ent.al)]; if (f && y > ent.faja) { if (innerWidth <= 760) ui.entero = false; ACC.acarril({ p: f.k }); } dibujar(); };
+  lz.addEventListener('pointerup', fin); lz.addEventListener('pointercancel', fin);
+  lz.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = Math.max(0, Math.min(M.versos.length - 1, M.versos.findIndex((f) => f.l.id === ui.sel.l) + d)); elegir(M.versos[i].l.id); dibujar(); traer(M.versos[i].l.id); });
+  $('enteroMas').onclick = () => { ui.entero = !ui.entero; pintarEntero(); altoPanel(ui.altoP); guardar(); };
+  $('mesa').addEventListener('scroll', marcoEntero, { passive: true }); window.addEventListener('resize', () => { if (!$('entero').hidden) pintarEntero(); else ponerEntero(); }); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!$('entero').hidden) pintarEntero(); }); document.fonts?.ready.then(() => ponerEntero()); }
 /**
  * Después de elegir en un menú la pantalla se redibuja. A quien usa el teclado se le devuelve el foco, para que siga
  * donde estaba; con el dedo o el mouse no, y en iPhone y iPad nunca: ahí, dar foco a un menú lo vuelve a abrir.
@@ -2329,7 +2379,7 @@ const ACC = {
   dver: (d) => { const ws = deClave(d.k); if (ws.length) { elegirU(ws); setTimeout(() => traer(versoCon(ws[0]).id)); } }, dverso: (d) => { const ws = deClave(d.k); if (ws.length) abrirBorrador(ws[0]); },
   dbusca: (d) => { cambiar(() => adoptar(doc, d.p, d.k)); avisar($t('Lo que se oye ahí es ahora lo que buscás. Deshacer lo devuelve.')); }, ddeja: (d) => cambiar(() => dejarDos(doc, d.p, d.k)),
   son: (d) => { ui.sonido = d.k; },
-  borrador: abrirBorrador, pistas: abrirPistas,
+  borrador: abrirBorrador, pistas: (d) => abrirPistas(d.g),
   pf: (d) => { ui.pf = ui.pf.includes(d.k) ? ui.pf.filter((x) => x !== d.k) : [...ui.pf, d.k]; if (!ui.pf.includes('signo') && !ui.pf.includes('distancia')) { ui.pf.push(d.k === 'signo' ? 'distancia' : 'signo'); avisar($t('Hace falta al menos ánimo o intensidad para dibujar la curva.')); } },
   sinpunto: () => cambiar(() => { const k = llave(ui.sel.w, 'val'); delete doc.val[k]; sinGrado(doc, 'val', k); }),
   tab: (d) => { ui.ex.tab = d.k; ui.ex.marca = null; },
@@ -2480,6 +2530,8 @@ const ACC = {
   vercarril: (d) => { cerrarFicha(); ui.foco = d.p; ui.panel = true; ui.grafo = false; if (!ui.orden.includes(d.p)) ACC.sumar(d); setTimeout(() => document.querySelector(`.pista[data-pista="${d.p}"]`)?.scrollIntoView({ block: 'nearest', behavior: QUIETO.matches ? 'auto' : 'smooth' })); },
   subir: (d) => cambiar(() => { const c = campoDe(d.p), ws = sube(d.p); if (!ws) return; const k = llave(ui.sel.w, c, true), g = doc.gra[c]?.[ws[0]]; doc[c][k] = doc[c][ws[0]]; if (g != null) (doc.gra[c] ||= {})[k] = g; for (const w of ws) { sinGrado(doc, c, w); delete doc[c][w]; } }),
   enescala: (d) => { if (ficha || ui.foco) ultimaP = ficha?.p || ui.foco; const w = ficha?.w || ui.sel.w; aEscala(d.k, w); if (ficha?.p === 'verso' || ficha?.p === 'palabra') ficha = { ...ficha, p: 'palabra', l: ui.sel.l, w: ui.sel.w, u: null }; else if (ficha && conMedida(ficha.p)) ficha = { ...ficha, l: ui.sel.l, u: null, ...(ficha.w ? { w: ui.sel.w } : {}) }; },
+  acarril: (d) => { const e = document.querySelector(`.pista[data-pista="${d.p}"]`); if (e) setTimeout(() => e.scrollIntoView({ block: 'center', inline: 'nearest' })); },
+  mano: (d) => { ui.mano = ui.mano === d.p ? null : d.p; },
   niveles: (d) => { ui.niveles = ui.niveles.includes(d.p) ? ui.niveles.filter((p) => p !== d.p) : [...ui.niveles, d.p]; }, alnivel: (d) => aEscala(d.k, ui.sel.w),
   nido: (d, e) => { ultimaP = d.p; const ws = deExtremos(d.u), w = conPeso(ws, M.c.versos, doc.lengua)[0]; aEscala(d.m, d.m === 'palabra' ? ws[0] : w, ws); if (conMenu() && d.p !== 'isos') abrirFicha(PROPIA[d.p] ? { p: d.p, l: ui.sel.l, ...(d.m === 'verso' ? {} : { u: d.u }) } : { p: d.p, w: ui.sel.w }, e); },
   pasar: (d) => pasar(+d.k),
@@ -2517,7 +2569,7 @@ $('pistas').addEventListener('change', (e) => {
   if (e.target.id !== 'nivel' || !e.target.value) return;
   const n = NIVELES.find(([k]) => k === e.target.value); dejarGuia(); ui.mesa = null; ui.orden = n[2].slice(); ui.cerradas = n[0] === 'inicial' ? [] : GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Preparación y compleción', 'Musicalidad', 'Página'].includes(g));
   if (ui.foco && NOMBRES[ui.foco] && !ui.orden.includes(ui.foco)) ui.foco = null; if (!ui.orden.includes(ui.solo)) ui.solo = null;
-  dibujar(); avisar($t`${n[1]}: ${n[2].length} carriles.${n[0] === 'experto' ? $t(' Cerrá las capas que no uses.') : $t(' Los demás quedan en gris; tocá uno para sumarlo.')}`);
+  dibujar(); avisar($t`${n[1]}: ${n[2].length} carriles.${n[0] === 'experto' ? $t(' Cerrá las capas que no uses.') : $t(' Los demás se suman desde el título de cada parte.')}`);
 });
 const alVerso = (e) => { const b = e.target.closest('.ln'); if (!b) return false; if (enFiguras()) { ACC.figv({ i: b.dataset.l }); dibujar(); return true; } if (!['fases', 'cuanto', 'estructura', 'operaciones', 'tension', 'extension', 'historia', 'enunciacion', 'transiciones', 'intencion', 'lector', 'actos', 'fluidez', 'comparar', 'union'].includes(ui.foco)) ui.foco = null; elegir(b.dataset.l, b.dataset.w); ui.panel = true; dibujar(); traer(b.dataset.l); return true; };
 $('pagina').addEventListener('click', alVerso);
@@ -3240,10 +3292,10 @@ $('mas').onclick = () => verMas(!$('barra').classList.contains('abierta')); wind
 
 // ---------- elegir pistas ----------
 
-function abrirPistas() {
+function abrirPistas(g) {
   $('escalaP').innerHTML = $t`El grado se dice en ${elegirEscala()}`;
-  $('listaP').innerHTML = GRUPOS.map(([g, ps]) => $t`<fieldset><legend>${nombreCapa(g)} <button type="button" data-a="grupo" data-k="${g}">Solo estos</button></legend>${ps.map((p) => `<label><input type="checkbox" value="${p}" ${ui.orden.includes(p) ? 'checked' : ''}><span><b>${NOMBRES[p]}</b> ${DICE[p]}</span></label>`).join('')}</fieldset>`).join('');
-  if (!$('dlgP').open) $('dlgP').showModal();
+  $('listaP').innerHTML = GRUPOS.map(([g, ps]) => $t`<fieldset data-g="${g}"><legend>${nombreCapa(g)} <button type="button" data-a="grupo" data-k="${g}">Solo estos</button></legend>${ps.map((p) => `<label><input type="checkbox" value="${p}" ${ui.orden.includes(p) ? 'checked' : ''}><span><b>${NOMBRES[p]}</b> ${DICE[p]}</span></label>`).join('')}</fieldset>`).join('');
+  if (!$('dlgP').open) $('dlgP').showModal(); if (g) $('dlgP').querySelector(`[data-g="${g}"]`)?.scrollIntoView({ block: 'start' });
 }
 $('verpagina').onclick = () => { ACC.verpagina(); dibujar(); };
 $('listaP').onchange = (e) => { const p = e.target.value; ui.orden = ui.orden.filter((x) => x !== p); if (e.target.checked) { ui.orden.push(p); miMesa()?.ps.push(p); } else { if (ui.foco === p) ui.foco = null; if (ui.solo === p) ui.solo = null; } dibujar(); };

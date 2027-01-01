@@ -15,7 +15,7 @@
 <link rel="modulepreload" href="gramatica.js"><link rel="modulepreload" href="hojamapa.js"><link rel="modulepreload" href="idioma.js"><link rel="modulepreload" href="implicito.js">
 <link rel="modulepreload" href="informe.js"><link rel="modulepreload" href="ingles.js"><link rel="modulepreload" href="lamina.js"><link rel="modulepreload" href="lectura.js">
 <link rel="modulepreload" href="mapa.js"><link rel="modulepreload" href="mesa.js"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="notar.js">
-<link rel="modulepreload" href="notas.js"><link rel="modulepreload" href="operaciones.js"><link rel="modulepreload" href="pdf.js"><link rel="modulepreload" href="perfil.js"><link rel="modulepreload" href="planos.js">
+<link rel="modulepreload" href="notas.js"><link rel="modulepreload" href="entero.js"><link rel="modulepreload" href="operaciones.js"><link rel="modulepreload" href="pdf.js"><link rel="modulepreload" href="perfil.js"><link rel="modulepreload" href="planos.js">
 <link rel="modulepreload" href="probar.js"><link rel="modulepreload" href="puente.js"><link rel="modulepreload" href="remendar.js"><link rel="modulepreload" href="renglones.js"><link rel="modulepreload" href="trama.js">
 <link rel="modulepreload" href="unidades.js"><link rel="modulepreload" href="varias.js"><link rel="modulepreload" href="signos.js"><link rel="modulepreload" href="dialogo.js">
 <link rel="modulepreload" href="tono.js"><link rel="modulepreload" href="voz.js">
@@ -44,6 +44,7 @@
   </div>
   <div id="lengua" role="group" aria-label="Idioma"><button data-l="es" lang="es" title="Español">ES</button><button data-l="en" lang="en" title="English">EN</button></div>
 </header>
+<div id="entero" hidden><div class="nombres"></div><div class="lienzo" role="slider" tabindex="0" aria-label="El poema entero: tocá o arrastrá para ir a un verso" aria-valuemin="1"><canvas></canvas><i class="aca"></i><i class="marco"></i><output></output></div><button id="enteroMas" aria-expanded="false" aria-label="Agrandar el poema entero" title="Agrandar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <main id="mesa" aria-label="Carriles"><div class="alborde"><button id="mCerrar" class="cruz" aria-label="Cerrar" title="Cerrar" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pistas"></div></main>
 <aside id="pagina" aria-label="El poema en la página" hidden></aside>
 <section id="panel" aria-label="Parámetros"></section>
