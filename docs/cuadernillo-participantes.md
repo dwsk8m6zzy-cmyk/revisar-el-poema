@@ -24,7 +24,7 @@ El nombre viene del banquete: un lugar donde uno se sienta con otros a conversar
 ## Entrar
 
 1. Entrá a **laboratoriodelpoeta.com/convivio**.
-2. Escribí tu correo y tocá **Mandame el código**. Te llega un código por correo: escribilo en la pantalla. No hay contraseña que recordar. (El correo también trae un enlace, que sirve igual.)
+2. Escribí tu correo y tocá **Mandame el código**. Te llega un código por correo: escribilo en la pantalla. No hay contraseña que recordar. Usá el código, no el enlace del correo: el enlace solo funciona si se abre en el mismo aparato y gasta el código. Si cerrás la página, al volver te lleva directo a escribirlo; si no sirve, tocá **Mandame otro código**.
 3. Leé y aceptá las condiciones de participación (están más abajo, en «Lo que hay que saber»).
 
 > **Si sos alumno de un taller.** Entrá con el enlace que te manda tu mentor: te lleva directo al Grupo de tu taller, con un poema arriba.

@@ -668,6 +668,8 @@ function ligarMarco() {
 /** Los errores técnicos más comunes, dichos en castellano. */
 function mensajeError(e) {
   const m = String(e?.message || e || '');
+  if (/only request this after|security purposes/i.test(m)) return 'Esperá un minuto antes de pedir otro código.';
+  if (/token has expired|otp.*(expired|invalid)|invalid.*token|expired or is invalid/i.test(m)) return 'Ese código ya no sirve: venció o ya se usó (por ejemplo, si se tocó el enlace del correo). Tocá «Mandame otro código» y escribí el nuevo.';
   if (/failed to fetch|networkerror|load failed|network request failed|fetch/i.test(m)) return 'No hay conexión con el Convivio. Revisá tu internet y probá de nuevo. Si sigue, avisale a quien coordina: puede estar en pausa.';
   if (/jwt|token.*(expired|invalid)|refresh token/i.test(m)) return 'Tu sesión venció. Salí y volvé a entrar con tu correo.';
   if (/row-level security|permission denied|violates.*policy/i.test(m)) return 'No tenés permiso para hacer eso.';
@@ -725,22 +727,39 @@ function pantallaEntrar() {
       <p><button class="pri" style="width:100%;margin-top:12px">Mandame el código</button></p>
     </form>
     <div id="enviado" hidden class="card">
-      <p><b>Revisá tu correo.</b> Te mandamos un código para entrar. Escribilo acá:</p>
+      <p id="avisoEnlace" class="small" hidden style="background:var(--yel2);border-radius:8px;padding:8px 10px">El enlace del correo no pudo abrir la sesión acá (pasa si se abre en otro aparato o en otra aplicación) y ese código ya quedó usado. Tocá <b>Mandame otro código</b> y escribí el nuevo.</p>
+      <p><b>Revisá tu correo.</b> Mandamos un código a <b id="aQuien"></b>. Escribilo acá; no hace falta tocar el enlace del correo.</p>
       <form id="fCodigo"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Código" style="margin-top:4px"><button class="pri" style="margin-top:8px;width:100%">Entrar</button></form>
-      <p class="small muted" style="margin-top:10px">Si no llega en unos minutos, mirá en «Spam» o «Promociones». El correo también trae un enlace: si lo usás, abrilo en este mismo navegador.</p>
+      <p class="row small" style="margin-top:10px;gap:14px"><button type="button" class="link" id="otroCodigo">Mandame otro código</button><button type="button" class="link" id="otroCorreo">Usar otro correo</button></p>
+      <p class="small muted">Si no llega en unos minutos, mirá en «Spam» o «Promociones».</p>
     </div>
     <p class="small muted" style="margin-top:18px">Sin contraseña. Para mirar cómo funciona con datos inventados: <a href="${BASE}/?demo">modo de prueba</a>.</p>
   </div></main>`;
+  // El pedido de código se recuerda una hora en este aparato: al volver, se va directo a escribirlo.
+  const pend = (() => { try { const x = JSON.parse(localStorage.getItem('conv-pendiente') || 'null'); return x && Date.now() - x.t < 36e5 ? x : null; } catch (e) { return null; } })();
+  const mostrarCodigo = (em) => { $('#enviado').hidden = false; $('#fEntrar').hidden = true; $('#aQuien').textContent = em; setTimeout(() => $('#codigo')?.focus(), 50); };
+  // Vuelta de un enlace del correo que no abrió sesión (otro aparato, otra aplicación, enlace ya usado).
+  const q = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+  if (q.has('error') || q.has('error_description') || q.has('code')) {
+    history.replaceState(null, '', location.pathname + (DEMO ? '?demo' : ''));
+    if (pend) { mostrarCodigo(pend.email); $('#avisoEnlace').hidden = false; }
+  } else if (pend) mostrarCodigo(pend.email);
   $('#fEntrar').onsubmit = async (e) => {
     e.preventDefault(); const em = $('#email').value.trim(); if (!em) return;
     const b = e.submitter || $('#fEntrar button'); b.disabled = true;
-    try { await api.entrar(em); $('#enviado').hidden = false; $('#fEntrar').hidden = true; sessionStorage.setItem('conv-email', em); }
+    try { await api.entrar(em); localStorage.setItem('conv-pendiente', JSON.stringify({ email: em, t: Date.now() })); mostrarCodigo(em); }
     catch (er) { error(er); } finally { b.disabled = false; }
   };
+  $('#otroCodigo').onclick = async (e) => {
+    const em = $('#aQuien').textContent; if (!em) return; e.target.disabled = true;
+    try { await api.entrar(em); localStorage.setItem('conv-pendiente', JSON.stringify({ email: em, t: Date.now() })); $('#avisoEnlace').hidden = true; $('#codigo').value = ''; toast('Te mandamos un código nuevo. Usá el último que llegue.'); }
+    catch (er) { error(er); } finally { e.target.disabled = false; }
+  };
+  $('#otroCorreo').onclick = () => { localStorage.removeItem('conv-pendiente'); $('#enviado').hidden = true; $('#fEntrar').hidden = false; $('#email').focus(); };
   $('#fCodigo').onsubmit = async (e) => {
-    e.preventDefault();
-    try { S.yo = await api.verificarCodigo(sessionStorage.getItem('conv-email') || $('#email').value.trim(), $('#codigo').value.trim()); render(); }
-    catch (er) { error(er); }
+    e.preventDefault(); const b = e.submitter || $('#fCodigo button'); b.disabled = true;
+    try { S.yo = await api.verificarCodigo($('#aQuien').textContent || $('#email').value.trim(), $('#codigo').value.trim().replace(/\s/g, '')); localStorage.removeItem('conv-pendiente'); render(); }
+    catch (er) { error(er); } finally { b.disabled = false; }
   };
 }
 
