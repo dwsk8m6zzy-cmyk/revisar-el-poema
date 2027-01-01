@@ -61,13 +61,24 @@ export const PAREJAS = {
   /** La segunda parte necesita a la primera: si se saca la siembra, la cosecha no se sostiene. */
   sie: { p: 'siembra', v: $t('cosecha'), va: $t('se cosecha'), a: $t('lo que se siembra'), b: $t('lo que se cosecha'), rot: $t('La siembra queda:'), como: [['nota', $t('A la vista')], ['oculta', $t('Desapercibida')]] },
   /** «suspenso»: nunca se decide; la flecha llega hasta donde se la siguió esperando. */
-  pos: { p: 'posible', v: $t('es el resultado de'), va: $t('se decide'), a: $t('lo que puede pasar'), b: $t('lo que resulta'), rot: $t('Qué pasa:'), como: [['cumple', $t('Se cumple')], ['evita', $t('Se evita')], ['desvia', $t('Se desvía')], ['suspenso', $t('Queda en suspenso')]] },
+  pos: { p: 'posible', v: $t('es el resultado de'), va: $t('se decide'), a: $t('lo que puede pasar'), b: $t('lo que resulta'), rot: $t('Qué pasa:'), como: [['cumple', $t('Se cumple')], ['letra', $t('Se cumple solo a la letra')], ['evita', $t('Se evita')], ['desvia', $t('Se desvía')], ['suspenso', $t('Queda en suspenso')]] },
   pro: { p: 'problema', v: $t('busca solucionar'), va: $t('se soluciona'), a: $t('el problema'), b: $t('la solución'), rot: $t('Qué logra:'), como: [['todo', $t('Lo soluciona')], ['parte', $t('Solo en parte')], ['otro', $t('Trae otro problema')], ['falla', $t('No alcanza')]] },
   res: { p: 'respuesta', v: $t('responde a'), va: $t('responde'), a: $t('la pregunta'), b: $t('la respuesta'), rot: $t('Cómo responde:'), como: [['cierra', $t('La cierra')], ['amplia', $t('La amplía')], ['contradice', $t('La contradice')], ['esquiva', $t('La esquiva')], ['abre', $t('Abre otra pregunta')]] },
   dis: { p: 'resolucion', v: $t('resuelve'), va: $t('resuelve'), a: $t('la discrepancia'), b: $t('la resolución'), rot: $t('Cómo se resuelve:'), como: [['todo', $t('Del todo')], ['parte', $t('En parte')], ['golpe', $t('De golpe')], ['poco', $t('Poco a poco')], ['otra', $t('Con otra discrepancia')], ['falsa', $t('Solo en apariencia')]] },
   vac: { p: 'vacio', v: $t('transforma'), va: $t('se transforma'), a: $t('cómo estaba'), b: $t('cómo quedó'), rot: $t('Qué cambió:'), como: [['llena', $t('Se llena')], ['colma', $t('Se satura')], ['vacia', $t('Se vacía')], ['invierte', $t('Se invierte')]] },
   rev: { p: 'revelacion', v: $t('revela lo que oculta'), va: $t('revela'), a: $t('lo que se oculta'), b: $t('lo que se muestra'), rot: $t('Cómo se revela:'), como: [['todo', $t('Del todo')], ['parte', $t('En parte')], ['golpe', $t('De golpe')], ['poco', $t('Poco a poco')], ['engano', $t('No era lo que parecía')]] },
 };
+/** Lo que se puede decir de toda espera, además de cómo termina: qué es lo que se espera, y quién lo sabe ya. */
+export const LO_ESPERADO = {
+  que: [$t('Se espera saber:'), [['que', $t('Qué pasa')], ['quien', $t('Quién')], ['cuando', $t('Cuándo')], ['como', $t('Cómo')], ['porque', $t('Por qué')]]],
+  sabe: [$t('Ya lo sabe:'), [['nadie', $t('Nadie')], ['lee', $t('Solo quien lee')], ['poema', $t('Solo alguien del poema')], ['todos', $t('Todos')]]],
+};
+export const SABER = {
+  nadie: $t('Quien lee y quien está en el poema lo van a descubrir juntos.'), lee: $t('Quien lee sabe más que quien está en el poema: cada gesto inocente queda cargado.'),
+  poema: $t('En el poema alguien sabe algo que no dice: quien lee quiere averiguarlo.'), todos: $t('Si todos saben qué va a pasar, la atención pasa a cómo pasa.'),
+};
+/** Las parejas que hacen esperar. Un anuncio hacia adelante, en Anticipo y retoma, también. */
+export const HACE_ESPERAR = new Set(['sie', 'pos', 'pro', 'res', 'rev']);
 /** De qué manera llega: la que se eligió o, donde lo dice el grado, su paso. '' si falta decirlo. */
 export const claseComo = (q) => (PAREJAS[q.c]?.porGrado ? (q.g == null ? '' : String(paso(q.g))) : q.como || '');
 export const comoLlega = (q) => PAREJAS[q.c]?.como.find((x) => x[0] === claseComo(q))?.[1] || '';
@@ -203,7 +214,7 @@ export function completar(d) {
   for (const q of d.lazos) if (q.c === 'pre' && q.como) { q.g ??= { igual: 0, varia: 2, desarrolla: 5, transforma: 8 }[q.como]; delete q.como; } // antes, con nombres
   d.planos ||= []; // lo marcado en partes más largas que una palabra, cada escala por su lado
   d.isos ||= []; d.pers ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.opes ||= []; d.inf ||= []; d.micro ||= []; for (const m of d.micro) for (const [k, r] of Object.entries(m.roles ||= {})) if (typeof r === 'string') { m.roles[k] = [r]; if (typeof m.gra?.[k] === 'number') m.gra[k] = { [r]: m.gra[k] }; } // antes, uno solo por palabra
-  d.figs ||= []; d.notas ||= []; d.cad ||= {};
+  d.figs ||= []; d.notas ||= []; d.cad ||= {}; d.efe ||= {};
   busDe(d); mostrar(d, null); // lo que se busca, aparte de lo que se oye
   return d;
 }

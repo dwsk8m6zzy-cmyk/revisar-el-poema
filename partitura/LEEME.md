@@ -72,6 +72,14 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 
 «Escuchar» toca la prosodia: golpe grave en los acentos, un tono por vocal, volumen según la intensidad, tercera mayor o menor según la valencia. No lee las palabras.
 
+**El poema entero.** Arriba, una franja muestra todos los carriles a la vez, un renglón por carril y un trazo por marca; el recuadro es lo que se ve en la mesa, y arrastrarlo la mueve. La flecha de la derecha la agranda o la achica.
+
+**Sumar.** Cada zona ofrece los carriles que no están a la vista; la cabecera de cada carril deja un solo botón, con el resto adentro.
+
+**El primer minuto.** La primera vez se ve el poema entero y una sola pregunta: con las palabras que se tocan aparece la primera curva. Se puede saltear. Cada gesto se explica la primera vez que se entra a un carril que lo usa, y no vuelve (`ui.gestos`).
+
+**Tus costumbres.** En *Mis poemas*, con dos poemas propios o más: qué operaciones se usan casi siempre, cuáles no se probaron y cómo suelen terminar. Ofrece probar una que falta.
+
 ## Mover los carriles
 
 Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mueve a cualquier lugar: se arrastra desde su cabecera (en el teléfono, desde los puntos de la izquierda), se usan las flechas, o en su panel se elige **Comparar con…** y el otro viene a quedar debajo.
@@ -112,12 +120,22 @@ Dos carriles juntos se comparan mejor que dos separados. Cualquier carril se mue
 
 **Lo que aparece.** Junto a la pregunta, hasta unas pocas observaciones que salen de cruzar marcas (figura con tensión, ánimo que pesa donde la tensión sube, final sin cierre). Nombran el lugar y devuelven una pregunta: nunca dicen si está bien o mal. Tocar una lleva al verso.
 
-**Operaciones.** El menú completo: 157 operaciones en nueve familias, cada una con su color. Hacer aparecer, hacer que pase, sostener, cambiar, vincular, unir y separar, trasladar, preparar el terreno, sacar y terminar. Se busca por el nombre, por lo que hace o por el término de la teoría. Tiene dos modos:
+**Operaciones.** El menú completo: 213 operaciones en ocho familias, cada una con su color y su pregunta. Presencia (¿está o no está?), Identidad (¿sigue igual o cambia?), Relación (¿qué tiene que ver con qué?), Fuerza (¿hacia dónde empuja?), Expectativa (¿qué se abre y cómo se cierra?), Lugar (¿dónde va y con qué papel?), Carriles (¿cómo van los carriles entre sí?) y Condición (¿qué se vuelve posible, y cuánto?). Aparte, Proceso (inventar, organizar, revisar, evaluar) no se marca en el poema: lleva a la herramienta que corresponde. Se busca por el nombre, por lo que hace o por el término de la teoría. Tiene dos modos:
 
 - *Para componer*: se elige una y aparece un antes y un después, con qué se hace, su contraria y el carril donde se ve. «Probarla en el verso» abre una variante nueva y deja a la vista lo que se está probando; el original queda como estaba. «Proponeme una» elige entre las familias que el poema usa menos.
 - *Para analizar*: se tocan las que se reconocen en la parte elegida. Al lado, con qué está hecho el poema: cuántas de cada familia, cuáles faltan y el recorrido verso por verso. Tocar una alumbra dónde está. Cuenta también lo marcado en Función y en las flechas (`DE_FUNCION` y `DE_FLECHA`).
 
-Cada operación guarda su fórmula con los nueve operadores (G generar, U actualizar, P persistir, V variar, R relacionar, C componer y separar, T transferir, K condicionar, Z cesar), que se lee en «En teoría» de derecha a izquierda: acumular es C ∘ P ∘ T. El orden importa. Las fórmulas son una propuesta para discutir, no un resultado. Lo marcado está en `doc.opes` (`{ id, u: parte, k: operación }`).
+Todo se hace con seis pares de base (`BASE`): activar y desactivar, mantener y cambiar, vincular y desvincular, unir y separar, habilitar e impedir, poner una regla y soltarla. En la ficha de cada operación, «Se hace con» lo dice en palabras; la fórmula queda en «En teoría», con dos signos: ⊳ (luego) y ∥ (a la vez). Demorar, por ejemplo, es habilitar ⊳ mantener ⊳ activar. El orden importa. Las fórmulas y parte de los nombres son una propuesta para discutir, no un resultado. Las claves `k` de las operaciones no cambian aunque cambie su nombre o su familia: los poemas guardados siguen abriendo. Lo marcado está en `doc.opes` (`{ id, u: parte, k: operación }`).
+
+**Efectos.** Mira todos los carriles a la vez, en el poema o en una estrofa. Tres pasos:
+
+- *Observar*: cómo se mueve cada carril (se sostiene, sube, baja, cima, valle, va y viene, salto) y cómo van juntos (juntos, al revés, uno sigue al otro, uno queda quieto, cada uno por su lado, entran de a uno, el final vuelve al principio). Cada configuración se puede marcar como operación en esos versos. Lo que apenas se mueve cuenta como quieto: el umbral de cada carril está en `series`.
+- *Evaluar y decidir*: dieciséis efectos (expectativa, suspenso, sorpresa, asombro, alivio, calma, vértigo, extrañamiento, reconocimiento, todo cambia al final, epifanía, ternura, melancolía, plenitud, inquietud, resonancia). Cada uno dice sus condiciones, cuál ya está y en qué versos, cuál no aparece y cuál falta marcar para saberlo; y qué operaciones lo producen. La decisión se escribe entera (qué, dónde, cuánto y para qué), se prueba en una variante o se anota. «Lo busco» y «Lo siento» quedan en `doc.efe`. Las condiciones son un indicio: si se siente, lo dice quien lee.
+- *Crear una forma*: se elige cómo se mueve cada carril, o se parte de la forma que suele tener un efecto; dice qué dibujan juntos y la deja como Busco, en línea cortada, sin tocar lo que se oye.
+
+**La espera.** Las flechas que hacen esperar (siembra, posibilidad, problema, pregunta, ocultamiento y los anuncios hacia adelante) se despliegan en dos datos más: qué se espera saber (qué, quién, cuándo, cómo, por qué) y quién lo sabe ya (nadie, solo quien lee, solo alguien del poema, todos). Están en la flecha, como `que` y `sabe`.
+
+**Qué produce.** Verso por verso, la cadena entera: qué se hizo (Operaciones), para qué está (Función) y qué pasa con la tensión. Donde no van para el mismo lado, pregunta.
 
 **Probar.** Ejercicios breves, con un antes y un después, para buscar un efecto, y preguntas que llevan al carril donde se responden.
 
@@ -308,7 +326,10 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `figuras.js`: módulo puro con la gramática de las figuras del margen: nombres, contraria, espejo, combinaciones y búsqueda.
 - `forma.js`: módulo puro con posiciones, nexos, entonación, extensión y tensión.
 - `operaciones.js`: el catálogo de operaciones por familia, con la búsqueda, el recuento y la propuesta. Su prueba comprueba que cada comportamiento del inventario del que salió tenga su lugar.
-- `probar.js`: los ejercicios de «Probar».
+- `efectos.js`: módulo puro con los movimientos de un carril, las configuraciones entre carriles, los dieciséis efectos con sus condiciones y las formas para crear.
+- `cadena.js`: módulo puro con la cadena de «Qué produce»; `costumbres.js`, con lo que se repite de un poema a otro.
+- `entero.js`: módulo puro con la franja del poema entero; `primero.js`, el primer minuto.
+- `probar.js`: los ejercicios de «Probar». Leer, los informes, la lámina y el primer minuto se piden recién cuando hacen falta (`import()` en `app.js`).
 - `planos.js`: módulo puro con las marcas de cada escala.
 - `busca.js`: módulo puro con las dos lecturas de una capa, lo que se busca y lo que se oye, y la distancia entre las dos.
 - `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASES_OPE, DE_FLECHA, DE_FUNCION, FAM_OPE, OPERACIONES, OPERACION, buscaOpe, operacionesVerso, proponer, recuento } from '../operaciones.js';
+import { BASE, CLASES_OPE, DE_FLECHA, DE_FUNCION, FAM_OPE, OPERACIONES, OPERACION, TALLER, buscaOpe, hechaDe, operacionesVerso, proponer, recuento } from '../operaciones.js';
 import { FUNCION } from '../funciones.js';
 import { completar, DICE, NIVELES, NOMBRES, PAREJAS } from '../capas.js';
 import { cambios, estados, filtrar } from '../grafo.js';
@@ -25,15 +25,26 @@ const INVENTARIO = {
   facilitar: [171], impedir: [172], condicionar: [174], restringir: [175], fondo: [180], umbral: [183, 194], contrastar: [188], recordar: [190], indecidir: [203], reconocer: [204], desplegar: [213], replegar: [214], polarizar: [239],
 };
 
-test('nueve familias, y cada operación con todo lo suyo', () => {
-  assert.equal(FAM_OPE.length, 9); assert.equal(FAM_OPE.map((f) => f.s).join(''), 'GUPVRCTKZ'); assert.equal(new Set(OPERACIONES.map((x) => x.k)).size, OPERACIONES.length); assert.equal(new Set(OPERACIONES.map((x) => x.n)).size, OPERACIONES.length);
+/** La matriz de pensamiento compositivo, familia por familia, con la operación que recoge cada verbo. */
+const MATRIZ = {
+  pre: 'activar desactivar latir nombrar silenciar', ide: 'conservar cambiar repetir renovar intensificar atenuar sumar quitar densificar aligerar neutralizar desviar invertir variar transformar convertir', rel: 'vincular desvincular unir separar senalar hilar converger arrastrar',
+  fue: 'guardar replegar soltar lanzar apropiar absorber expulsar rechazar resistir amoldar ceder partirse equilibrar cargar', esp: 'preparar dejarabierto tensar descargar vaciar saturar desbordar cumplir contrariar equivoco anunciar sembrar cosechar discrepar conciliar plantear solucionar preguntar responder anticipar volver partir completar ocultar revelar insinuar culminar',
+  lug: 'demorar prolongar puente bisagra corte interrumpir anteponer postergar distanciar intercalar plazo adelantar bucle recorrer', cap: 'acoplar desacoplar trasladar contraponer unisono contrapunto canon dialogo pedal reflejar escalonar fondo heterofonia', con: 'condicionar exigir favorecer entreabrir restringir impedir pautar liberar reservar abstener autorizar',
+};
+test('la matriz entera está en el menú, cada verbo en su familia', () => { for (const [f, ks] of Object.entries(MATRIZ)) for (const k of ks.split(' ')) assert.equal(OPERACION[k]?.fam, f, k); assert.deepEqual(TALLER.map((t) => t.ir), ['probar', 'borrador', 'produce', 'efectos']); });
+test('seis pares de base: no se hacen con otras, cada una tiene su par, y todo lo demás se escribe con ellas', () => {
+  assert.equal(BASE.length, 12); BASE.forEach((b, i) => { const x = OPERACION[b.k], par = BASE[i % 2 ? i - 1 : i + 1].k; assert.ok(x.base, b.k); assert.equal(x.fam, b.fam); assert.equal(x.contra, par, b.k); });
+  for (const x of OPERACIONES) { const h = hechaDe(x.de); assert.ok(h.length && h.every((q) => q.k && q.n), x.k); assert.equal(h.map((q) => q.une + q.s).join(''), x.de, x.k); assert.equal(h[0].une, ''); if (x.base) assert.equal(h.length, 1); }
+  assert.deepEqual(hechaDe(OPERACION.demorar.de).map((h) => [h.une, h.k]), [['', 'entreabrir'], ['>', 'conservar'], ['>', 'activar']]);
+});
+test('ocho familias en el poema, y cada operación con todo lo suyo', () => {
+  assert.deepEqual(FAM_OPE.map((f) => f.k), Object.keys(MATRIZ)); for (const f of FAM_OPE) assert.match(f.d, /^¿.*\?$/); assert.equal(new Set(OPERACIONES.map((x) => x.k)).size, OPERACIONES.length); assert.equal(new Set(OPERACIONES.map((x) => x.n)).size, OPERACIONES.length);
   for (const x of OPERACIONES) {
-    assert.ok(x.n && x.d && x.antes && x.luego && x.antes !== x.luego, x.k); assert.ok(CLASES_OPE[x.clase], x.k); assert.ok(NOMBRES[x.p], `${x.k}: ${x.p}`); assert.ok(x.con.length && x.con.every(Boolean), x.k);
+    assert.ok(x.n && x.d && x.antes && x.luego && x.antes !== x.luego, x.k); assert.ok(CLASES_OPE[x.clase], x.k); assert.ok(NOMBRES[x.p], `${x.k}: ${x.p}`); 
     if (x.contra) assert.ok(OPERACION[x.contra] && x.contra !== x.k, `${x.k}: ${x.contra}`); for (const f of x.f) assert.ok(FUNCION[f], `${x.k}: ${f}`); assert.ok(!/usted|\bviol|dispar|explot/i.test(`${x.d} ${x.luego}`), x.k);
   }
-  for (const f of FAM_OPE) { assert.ok(f.gs.length >= 3 && f.gs.length <= 5, f.k); for (const g of f.gs) assert.ok(g.n && g.ks.length >= 2 && g.ks.length <= 8, `${f.k}: ${g.n}`); }
+  for (const f of FAM_OPE) { assert.ok(f.gs.length >= 3 && f.gs.length <= 6, f.k); for (const g of f.gs) assert.ok(g.n && g.ks.length >= 2 && g.ks.length <= 8, `${f.k}: ${g.n}`); }
 });
-test('cada operación se hace, entre otras, con la de su familia', () => { const no = OPERACIONES.filter((x) => !x.con.includes(x.fam)).map((x) => x.k); assert.deepEqual(no, []); });
 test('el inventario general entero tiene su lugar: del 1 al 251, sin huecos', () => {
   for (const k of Object.keys(INVENTARIO)) assert.ok(OPERACION[k], k); const hay = new Set(Object.values(INVENTARIO).flat()), faltan = Array.from({ length: 251 }, (_, i) => i + 1).filter((i) => !hay.has(i)); assert.deepEqual(faltan, []); assert.equal(Object.values(INVENTARIO).flat().length, 251);
 });
@@ -42,11 +53,11 @@ test('cada función del poema tiene su operación, y las flechas, las suyas', ()
   for (const [c, ks] of Object.entries(DE_FLECHA)) { assert.ok(PAREJAS[c], c); for (const k of ks) if (k) assert.ok(OPERACION[k], k); }
 });
 test('se encuentran por su nombre, por lo que hacen o por la teoría, con o sin acentos', () => {
-  assert.equal(buscaOpe('anid')[0].k, 'anidar'); assert.equal(buscaOpe('METAMORFOSIS')[0].k, 'convertir'); assert.equal(buscaOpe('fusion')[0].k, 'fundir'); assert.ok(buscaOpe('tensión').some((x) => x.k === 'suspender')); assert.deepEqual(buscaOpe('  '), []); assert.deepEqual(buscaOpe('zzz'), []);
+  assert.equal(buscaOpe('anid')[0].k, 'anidar'); assert.equal(buscaOpe('METAMORFOSIS')[0].k, 'convertir'); assert.equal(buscaOpe('fusion')[0].k, 'fundir'); assert.ok(buscaOpe('tensión').some((x) => x.k === 'tensar')); assert.equal(buscaOpe('metamorfosear')[0].k, 'convertir'); assert.ok(buscaOpe('cataforizar').some((x) => x.k === 'senalar')); assert.deepEqual(buscaOpe('  '), []); assert.deepEqual(buscaOpe('zzz'), []);
 });
 test('el recuento dice cuáles se usan, dónde y qué familias faltan; la propuesta sale de las que faltan', () => {
-  const usos = [{ k: 'repetir', vs: [0] }, { k: 'repetir', vs: [3] }, { k: 'sumar', vs: [1] }, { k: 'nada', vs: [1] }], r = recuento(usos); assert.equal(r.total, 3); assert.equal(r.por.get('repetir').length, 2); assert.deepEqual(r.fams.filter((q) => q.n).map((q) => [q.f.k, q.n]), [['per', 2], ['com', 1]]); assert.equal(r.faltan.length, 7);
-  for (const a of [0, 0.3, 0.99]) { const k = proponer(usos, a); assert.ok(!['per', 'com'].includes(OPERACION[k].fam)); } const todas = OPERACIONES.map((x) => ({ k: x.k, vs: [0] })); assert.ok(OPERACION[proponer(todas, 0.5)]); assert.notEqual(proponer([], 0), proponer([], 0, proponer([], 0)));
+  const usos = [{ k: 'repetir', vs: [0] }, { k: 'repetir', vs: [3] }, { k: 'sumar', vs: [1] }, { k: 'nada', vs: [1] }], r = recuento(usos); assert.equal(r.total, 3); assert.equal(r.por.get('repetir').length, 2); assert.deepEqual(r.fams.filter((q) => q.n).map((q) => [q.f.k, q.n]), [['ide', 3]]); assert.equal(r.faltan.length, 7);
+  for (const a of [0, 0.3, 0.99]) { const k = proponer(usos, a); assert.notEqual(OPERACION[k].fam, 'ide'); } const todas = OPERACIONES.map((x) => ({ k: x.k, vs: [0] })); assert.ok(OPERACION[proponer(todas, 0.5)]); assert.notEqual(proponer([], 0), proponer([], 0, proponer([], 0)));
 });
 
 let n = 0;
@@ -66,5 +77,5 @@ test('en un verso cuentan las suyas y las de sus partes, no las de una estrofa',
 });
 test('si casi todo es de una familia, lo hace notar', () => {
   const vs = poema(['Uno dos', 'tres cuatro', 'cinco seis', 'siete ocho']), con = (ks) => notar(ctx(completar({ lineas: [], opes: ks.map((k, i) => ({ id: i, u: { v: [`L${i}`] }, k })) }), vs)).map((x) => x.id);
-  assert.ok(con(['omitir', 'vaciar', 'quitar', 'aislar']).includes('unafamilia')); assert.ok(!con(['omitir', 'repetir', 'quitar', 'acumular']).includes('unafamilia')); assert.ok(!con(['omitir', 'vaciar', 'quitar']).includes('unafamilia'));
+  assert.ok(con(['omitir', 'silenciar', 'despojar', 'apagar']).includes('unafamilia')); assert.ok(!con(['omitir', 'repetir', 'aislar', 'acumular']).includes('unafamilia')); assert.ok(!con(['omitir', 'silenciar', 'despojar']).includes('unafamilia'));
 });

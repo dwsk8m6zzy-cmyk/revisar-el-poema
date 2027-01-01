@@ -109,7 +109,7 @@ export const TEORIA = {
   diatesis: [$t('diátesis'), $t('la relación entre el sujeto y lo que dice el verbo; la voz es la forma que toma')],
   foco: [$t('periferia izquierda'), $t('el borde de la oración, delante del sujeto y del verbo, donde caben un enlace, uno o más temas y un foco')],
   oracional: [$t('modalidad de la enunciación'), $t('no es lo mismo que el acto: una pregunta puede ser un ruego')],
-  operaciones: [$t('operadores'), $t('acciones sobre un material: nueve de base, que combinadas y en cierto orden producen todas las demás')],
+  operaciones: [$t('operadores'), $t('acciones sobre un material: seis pares de base que, uno después de otro o a la vez, producen todas las demás')],
   estructura: [$t('función compositiva'), $t('el papel de una parte dentro del todo; el conjunto de funciones es la estructura del poema')],
   fases: [$t('exposición, desarrollo y desenlace'), $t('todo lo que transcurre los tiene, a cualquier tamaño: un poema, una estrofa, una oración')],
   nucleo: [$t('núcleo y satélites'), $t('en el relato, núcleos y catálisis (Barthes); en la oración, núcleo, complementos y adjuntos; en música, lo que va antes es anacrusa y lo que va después, coda')],

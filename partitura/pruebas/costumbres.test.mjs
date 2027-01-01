@@ -8,6 +8,6 @@ test('es costumbre si pasa en más de la mitad', () => {
   assert.equal(costumbres([A, D]).finales.tension, null);
 });
 test('las palabras que vuelven de un poema a otro', () => assert.deepEqual(costumbres([A, B, D]).palabras, [{ t: 'lluvia', en: 2 }]));
-test('dice qué familias no aparecen y propone una de ellas', () => { const h = costumbres([A, B]); assert.ok(h.nunca.length && !h.nunca.some((f) => f.k === 'com')); assert.equal(OPERACION[paraProbar(h)].fam, h.nunca[0].k); });
+test('dice qué familias no aparecen y propone una de ellas', () => { const h = costumbres([A, B]); assert.ok(h.nunca.length && !h.nunca.some((f) => f.k === 'ide')); assert.equal(OPERACION[paraProbar(h)].fam, h.nunca[0].k); });
 test('lo que lee cuenta aparte', () => { const h = costumbres([A, B, resumen('x', 'Ajeno', C([['una rosa']], [['espejar', 0]]), false)]); assert.equal(h.n, 2); assert.deepEqual(h.ajenas, ['espejar']); });
 test('sin poemas no dice nada', () => { const h = costumbres([]); assert.equal(h.n, 0); assert.deepEqual(h.siempre, []); assert.deepEqual(h.nunca, []); assert.equal(h.largos, null); });

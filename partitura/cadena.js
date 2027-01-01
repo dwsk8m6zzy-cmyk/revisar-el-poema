@@ -6,10 +6,10 @@ import { FUNCION } from './funciones.js';
 
 /** Lo que una operación suele hacer con la tensión. Solo las que de verdad suelen: las demás no esperan nada. */
 const SUELE = {
-  sube: 'intensificar acumular saturar acelerar impulsar desbordar polarizar desestabilizar quebrar irrumpir preguntar preparar sembrar anticipar ocultar impedir umbral interrumpir culminar competir rechazar',
-  deja: 'suspender demorar postergar contener', // no la sueltan: sostenerla o subirla es lo mismo
-  quieta: 'aquietar apagar', // la dejan donde está o la bajan
-  baja: 'cumplir completar responder descargar atenuar airear disolver cerrar equilibrar',
+  sube: 'intensificar acumular saturar acelerar impulsar desbordar polarizar desestabilizar quebrar irrumpir preguntar preparar sembrar anticipar ocultar impedir umbral interrumpir culminar competir rechazar tensar densificar discrepar plantear anunciar partir plazo exigir',
+  deja: 'suspender demorar postergar contener anteponer distanciar dejarabierto insinuar', // no la sueltan: sostenerla o subirla es lo mismo
+  quieta: 'aquietar apagar neutralizar aligerar', // la dejan donde está o la bajan
+  baja: 'cumplir completar responder descargar atenuar airear disolver cerrar equilibrar solucionar conciliar soltar',
 };
 const VALE = { sube: ['sube'], deja: ['igual', 'sube'], quieta: ['igual', 'baja'], baja: ['baja'] };
 export const ESPERA = Object.fromEntries(Object.entries(SUELE).flatMap(([e, ks]) => ks.split(' ').map((k) => [k, e])));
