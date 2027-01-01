@@ -72,6 +72,10 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **subir un poema nuevo** | en algunos grupos, antes de tu próximo poema se leen dos de los compañeros; la pantalla te dice cuántos te faltan |
 | **proponer un convite** | en **Convites**, **Proponer un convite**: tocá una tarjeta y se completa sola. Elegí cómo (por escrito, videollamada, presencial o evento de afuera) y cuándo, tocando botones |
 | **compartir una noticia, un libro o un evento** | en **Sobremesa**, **Compartir algo**. Los demás marcan **Me interesa**; si es un evento, **Proponer ir juntos** lo convierte en convite |
+| **contar qué das y qué buscás** | en tu perfil: en qué estás trabajando, qué podés dar y qué buscás. Si alguien da lo que buscás, lo vas a ver en **Quiénes somos** |
+| **invitar a alguien** | en **Quiénes somos**, **Invitar** debajo de su nombre: a leer un poema tuyo, a hacer un convite juntos o a sumarse a otro grupo tuyo |
+| **ver quién leyó a quién** | en **Quiénes somos**, la constelación: cada hilo es una lectura. Abajo dice a quién todavía no leíste |
+| **ver lo que viene** | en el inicio, **Próximos**: convites con fecha y eventos de la Sobremesa |
 | **usar el lápiz** | al pasar el lápiz por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |
