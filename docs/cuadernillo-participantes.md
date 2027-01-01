@@ -65,6 +65,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **volver adonde estabas** | la flecha de volver del teléfono o del navegador te deja en el mismo lugar de la pantalla anterior, no al principio |
 | **proponer una reescritura** | elegí **Reescribir**, marcá el pasaje, elegí el movimiento (Cambiar, Sacar, Agregar, Reordenar, Negar, Cortar, Unir) y escribí cómo quedaría; debajo de la lectura de otro, **Probalo** hace lo mismo sobre ese pasaje. El autor decide si la usa |
 | **llevarte el registro (mentor)** | en **Quiénes somos**, **Registro de lecturas del grupo**: por persona y período, con sus comentarios y sus reescrituras; elegís qué incluir e imprimís o guardás en PDF. El **Resumen** de cada poema tiene la misma elección |
+| **ver dónde está cada cosa** | la primera vez que entrás a una pantalla te ofrece un recorrido corto; lo repetís desde **Recorrido de esta pantalla**, abajo de todo |
+| **cambiar entre claro y oscuro** | tocá la luna (o el sol) arriba a la derecha |
 | **usar el lápiz** | al pasar el lápiz por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |
