@@ -23,11 +23,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6da4a'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='700' text-anchor='middle' fill='%233a3a3c'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Libre+Baskerville:ital@0;1&display=swap" rel="stylesheet"></noscript>
 <style>
 /* Dos voces, como en todo el Laboratorio: el poema en revisión en Latin Modern Roman; lo demás en Outfit. */
-:root{--serif:"Latin Modern Roman","Latin Modern",Georgia,'Times New Roman',serif}
+:root{--serif:"Latin Modern Roman","Latin Modern",Georgia,'Times New Roman',serif;--serif-fin:"Libre Baskerville",Georgia,'Times New Roman',serif}
+/* Criterio de diseño: el poema cerrado o de autor consagrado va en Libre Baskerville, sin negrita. */
+.consagrado{--serif:var(--serif-fin)}.consagrado .poem,.poem.consagrado{line-height:1.9;font-size:calc(var(--tam-poema,19px)*.92)}
 :root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#767679;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e;--surf:#fff;--on-act:#fff;--ok-bg:#eef7ee;--pend-bg:#fffdf3;color-scheme:light}
 :root[data-tema="oscuro"]{--bg:#141416;--surf:#1d1d20;--ink:#ececf0;--mute:#a4a4ab;--g1:#242428;--g2:#323237;--g3:#46464c;--g4:#9c9ca3;--act:#e4e4e8;--on-act:#141416;--yel:#e8c93a;--yel2:#4a4320;--ok:#6fcf97;--no:#ff8a80;--ok-bg:#1c3125;--pend-bg:#25220f;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--bg:#141416;--surf:#1d1d20;--ink:#ececf0;--mute:#a4a4ab;--g1:#242428;--g2:#323237;--g3:#46464c;--g4:#9c9ca3;--act:#e4e4e8;--on-act:#141416;--yel:#e8c93a;--yel2:#4a4320;--ok:#6fcf97;--no:#ff8a80;--ok-bg:#1c3125;--pend-bg:#25220f;color-scheme:dark}}
@@ -1566,7 +1568,7 @@ async function pantallaGrupo(gid, tab) {
       const espera = !p.nComentarios ? `<span class="chip st">${p.autor === S.yo.id ? 'todavía sin lecturas' : 'espera su primera lectura'}</span>` : '';
       const pv = versos(p.ultima?.texto).slice(0, 2).map((v) => v.t).join(' / ');
       return `<a class="card" data-q="${esc(normal([p.titulo, p.autor_externo, p.autorPerfil?.nombre, p.ultima?.texto].join(' ')))}" ${enlace('h/' + p.id)}><div class="row">${avatar(p.autorPerfil, 's')}<span class="small">${firma(p)}</span><span class="sp"></span>${nov}${espera}<span class="tiny muted">${cuando(p.ultima?.creado_en || p.creado_en)}</span></div>
-        <p style="font-family:var(--serif);font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted" style="font-family:var(--serif)">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? '\u00a0…' : ''}</p>
+        <p class="${p.autor_externo ? 'consagrado' : ''}" style="font-family:var(--serif);font-size:19px;margin:8px 0 2px">${esc(p.titulo)}</p><p class="small muted${p.autor_externo ? ' consagrado' : ''}" style="font-family:var(--serif)">${esc(pv)}${versos(p.ultima?.texto).length > 2 ? '\u00a0…' : ''}</p>
         <p class="tiny muted">${p.nVersiones > 1 ? p.nVersiones + ' versiones · ' : ''}${p.nComentarios} ${p.nComentarios === 1 ? 'comentario' : 'comentarios'}${p.reservado ? ' · reservado' : ''}</p></a>`;
     }).join('')}</div>`;
   } else if (tab === 'convites') {
@@ -1949,7 +1951,7 @@ async function pantallaResumen(pid) {
     if (cs.length) porVerso += `<h3 style="font-family:var(--serif);font-weight:normal;margin:16px 0 4px"><span class="tiny muted">${l.n}</span> ${esc(l.ws.join(' '))}</h3>${cs.map((c) => item(c, true)).join('')}`;
   });
   const entero = top.filter((c) => c.version_num === V.numero && !fragmentos(c).length), antes = top.filter((c) => c.version_num !== V.numero);
-  app.innerHTML = marco(`<div class="resumen">
+  app.innerHTML = marco(`<div class="resumen${P.autor_externo ? ' consagrado' : ''}">
     <p class="no-print row" style="flex-wrap:wrap;gap:8px">${selIncluir()}<button class="pri" id="imprimir">Imprimir o guardar en PDF</button><a class="link" ${enlace('h/' + pid)}>Volver a la Hoja</a></p>
     <h1 style="font-family:var(--serif);font-weight:normal">${esc(P.titulo)}</h1>
     <p class="small muted">${firma(P)} · versión ${V.numero} de ${vs.length} · ${todos.length} ${todos.length === 1 ? 'intervención' : 'intervenciones'}${Object.keys(cuenta).length ? ': ' + Object.entries(cuenta).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ') : ''}</p>
@@ -2050,12 +2052,12 @@ function pintarHoja() {
       <label for="nvHuella">Huella: ¿qué cambiaste y por qué? Una línea.</label><input id="nvHuella" maxlength="240" required placeholder="«Melodía» no se filma. Una lámpara, sí.">
       <div class="row" style="margin-top:10px"><button class="pri" id="nvPub">Publicar la versión ${ultima.numero + 1}</button><button class="link" id="nvCancel">Cancelar</button></div></div>` : '';
   app.innerHTML = marco(`
-    <div class="poem-head" id="poemHead">
+    <div class="poem-head${P.autor_externo ? ' consagrado' : ''}" id="poemHead">
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
         ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
-      <div class="poem" id="poema">${poema}</div>
+      <div class="poem${P.autor_externo ? ' consagrado' : ''}" id="poema">${poema}</div>
       ${V.numero > 1 && H.versiones.find((v) => v.numero === V.numero - 1) ? `<div class="huella">${V.huella ? `<b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)} ` : ''}<button class="link" id="verDif" aria-expanded="${!!H.verDif}">${H.verDif ? 'Ocultar los cambios' : 'Ver qué cambió'}</button>
         ${H.verDif ? `<div class="poem dif" aria-label="Cambios de la versión ${V.numero - 1} a la ${V.numero}">${difVersiones(H.versiones.find((v) => v.numero === V.numero - 1).texto, V.texto)}</div><p class="tiny muted" style="margin:0">Tachado: lo que salió. En amarillo: lo que entró.</p>` : ''}</div>` : ''}
       ${htmlPide(P, V, esAutor, top)}
