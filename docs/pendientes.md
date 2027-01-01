@@ -31,3 +31,8 @@ Una lista para retomar sin buscar en los chats. Se tacha lo hecho; no se borra.
 ## Nada pendiente en código
 
 El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
+
+
+## Séptima parte de la base (1 de enero de 2027)
+
+- [ ] Correr `supabase/07-abrir-al-mundo.sql` desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Agrega grupos y convites abiertos, pedidos de ingreso, intereses y reciprocidad. Hasta que se corra, el Convivio funciona igual que antes y esas opciones no aparecen.
