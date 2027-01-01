@@ -15,7 +15,7 @@
 <link rel="modulepreload" href="forma.js"><link rel="modulepreload" href="funciones.js"><link rel="modulepreload" href="glosas.js"><link rel="modulepreload" href="grafo.js">
 <link rel="modulepreload" href="gramatica.js"><link rel="modulepreload" href="idioma.js"><link rel="modulepreload" href="implicito.js">
 <link rel="modulepreload" href="ingles.js">
-<link rel="modulepreload" href="mesa.js"><link rel="modulepreload" href="modos.js"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="notar.js">
+<link rel="modulepreload" href="mesa.js"><link rel="modulepreload" href="modos.js"><link rel="modulepreload" href="hojas.js"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="notar.js">
 <link rel="modulepreload" href="notas.js"><link rel="modulepreload" href="entero.js"><link rel="modulepreload" href="cadena.js"><link rel="modulepreload" href="efectos.js"><link rel="modulepreload" href="quien.js"><link rel="modulepreload" href="costumbres.js"><link rel="modulepreload" href="operaciones.js"><link rel="modulepreload" href="perfil.js"><link rel="modulepreload" href="planos.js">
 <link rel="modulepreload" href="probar.js"><link rel="modulepreload" href="puente.js"><link rel="modulepreload" href="remendar.js"><link rel="modulepreload" href="renglones.js"><link rel="modulepreload" href="trama.js">
 <link rel="modulepreload" href="unidades.js">
@@ -42,6 +42,7 @@
     <button id="borrador">Borrador</button>
     <button id="verpdf" class="seg" title="Elaborar un PDF con las capas que elijas" aria-haspopup="dialog">PDF</button>
     <button id="leerpoema" title="Leer el poema en voz alta y marcar lo que se siente">Leer</button>
+    <button id="ahojas" title="Una página breve para enviar: tres partes, con sus lugares del poema" hidden></button>
     <button id="mas" aria-expanded="false" aria-controls="barra">Más</button>
   </div>
   <div id="lengua" role="group" aria-label="Idioma"><button data-l="es" lang="es" title="Español">ES</button><button data-l="en" lang="en" title="English">EN</button></div>
@@ -51,7 +52,8 @@
 <aside id="pagina" aria-label="El poema en la página" hidden></aside>
 <section id="panel" aria-label="Parámetros"></section>
 <div id="ficha" role="dialog" aria-label="Qué es esto" hidden></div>
-<section id="guiada" role="dialog" aria-label="Vista guiada" hidden></section>
+<section id="guiada" tabindex="-1" role="dialog" aria-label="Vista guiada" hidden></section>
+<section id="hojas" tabindex="-1" role="dialog" hidden></section>
 <section id="lectura" aria-label="Leer en voz alta" hidden></section>
 <div id="globo" aria-live="polite" hidden></div>
 <div id="franja" role="alert" hidden></div>

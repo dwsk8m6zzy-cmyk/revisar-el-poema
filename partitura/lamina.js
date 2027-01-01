@@ -1,7 +1,7 @@
 // La lámina: el poema con algunos de sus carriles en una sola imagen, como una hoja de música. Cada verso es un renglón
 // y debajo van sus carriles. Acá se decide dónde va cada cosa; pintarlo es tarea de quien tenga un lienzo. Módulo puro (sin DOM).
 
-export const TINTA = { fondo: '#ffffff', tinta: '#1d1d1f', tenue: '#66666b', regla: '#ddd8ce', carril: '#f6f4ee', sello: '#f6da4a' };
+export const TINTA = { fondo: '#ffffff', tinta: '#1d1d1f', tenue: '#66666b', regla: '#ddd8ce', carril: '#f6f4ee', sello: '#f5dd6b' };
 const SER = '"Latin Modern Roman", Georgia, serif', SAN = 'Outfit, system-ui, sans-serif';
 
 /** Reparte un texto en renglones que entren en un ancho. */

@@ -3,7 +3,7 @@
 import { texto } from './motor.js';
 
 import { derecho } from './busca.js';
-const copia = (x) => JSON.parse(JSON.stringify(x)), AJENO = new Set(['pid', 'cid', 'av', 'muestra', 'notas']); // no son parte del poema
+const copia = (x) => JSON.parse(JSON.stringify(x)), AJENO = new Set(['pid', 'cid', 'av', 'muestra', 'notas', 'hojas']); // no son parte del poema
 const vacio = (x) => x == null || x === '' || (typeof x === 'object' && !Object.keys(x).length);
 const orden = (x) => (Array.isArray(x) ? x.map(orden) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().filter((k) => !vacio(x[k])).map((k) => [k, orden(x[k])])) : x);
 /** El poema en una forma comparable: dos iguales dan lo mismo aunque sus datos estén en otro orden. */
@@ -30,7 +30,7 @@ export function quitarAvance(libro, pid, id) { const x = libro[pid]; x.lista = x
  * del comienzo: las marcas de ahora se conservan, y lo escrito después sigue como variante de cada verso.
  */
 export function volverA(libro, d, id) {
-  const propio = { pid: d.pid, av: id, ...(d.cid ? { cid: d.cid } : {}), notas: copia(d.notas || []) }; // las notas al margen siguen: no son del poema
+  const propio = { pid: d.pid, av: id, ...(d.cid ? { cid: d.cid } : {}), notas: copia(d.notas || []), ...(d.hojas ? { hojas: copia(d.hojas) } : {}) }; // las notas al margen y las hojas siguen: no son del poema
   if (id !== 'o') { const a = buscar(libro, d.pid, id); return a && { ...copia(a.doc), ...propio }; }
   const o = libro[d.pid]?.original; if (!o) return null; const q = copia(d);
   q.lineas = copia(o.lineas).map((l) => { const y = !l.corte && q.lineas.find((x) => x.id === l.id && !x.corte); if (!y) return l; const n = { ...y, va: [l.va[0], ...y.va.slice(1)], act: 0 }; if (l.sang) n.sang = l.sang; else delete n.sang; return n; });

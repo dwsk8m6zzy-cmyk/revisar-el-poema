@@ -1,17 +1,19 @@
 // La vista guiada en pantalla: el poema, una pregunta, el subrayado con el dedo y el dibujo al costado. Las cuentas están en guiada.js.
 import { $t } from './idioma.js';
 import { NOMBRES } from './capas.js';
+import { HOJA } from './hojas.js';
+import { crearDedo, enBotones, enfocar, vecina } from './dedo.js';
 import { GRUPOS_G, PREGUNTAS_G, PREGUNTA_G, contestadas, dibujo, eje, enHoja, flechasDe, leer, marcar, ordenadas, ordenar } from './guiada.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const CORTO = 8, SIN_CLIC = 500, JUNTAS = 3, AIRE = 10;
+const JUNTAS = 3, AIRE = 10;
 
 /**
  * A: lo que la app le presta. doc(), C() (versos, ids, lengua), X() (la muestra, si es ella), hoja() → { titulo, ls: [{ l, ws, sang, blanco }] },
- * cambiar(fn), deshacer(), nid(), mio(), completa(), carriles(ks).
+ * cambiar(fn), deshacer(), nid(), mio(), completa(), carriles(ks), escribir() (la hoja de un texto ajeno).
  */
 export function crearGuiada(caja, A) {
-  let pant, k, lado, junto, sola, hechos, C, X, us, G, pal, orden, trazo = null, sinClic = -1e9, nacen = new Set(), dedonde = false;
+  let pant, k, lado, junto, sola, hechos, C, X, us, G, pal, nacen = new Set(), dedonde = false;
   const $ = (s) => caja.querySelector(s), q = () => PREGUNTA_G[k], marcado = (x) => leer(A.doc(), C, x, X), ya = () => contestadas(A.doc(), C, X);
   const color = (x, s) => (x === 'juntas' ? A.doc().isos.find((g) => g.id === s)?.color || 'var(--metrica)' : `var(--${PREGUNTA_G[x].c})`);
 
@@ -53,7 +55,7 @@ export function crearGuiada(caja, A) {
   }
   function pie() {
     const n = ya(), resto = n.filter((x) => x !== k); if (pant === 'menu') return `<button data-g="mio">${$t('Usar un poema mío')}</button><span></span>${n.length > 1 ? `<button data-g="todo">${$t('Ver todo junto')}</button>` : ''}${n.length ? `<button data-g="carriles" class="${n.length > 1 ? 'fuerte' : ''}">${$t('Verlo en los carriles')}</button>` : ''}`;
-    if (pant === 'todo') return `<button data-g="menu">${$t('Otra pregunta')}</button><span></span><button data-g="carriles" class="fuerte">${$t('Verlo en los carriles')}</button>`;
+    if (pant === 'todo') { const o = HOJA[A.doc().modo]; return `<button data-g="menu">${$t('Otra pregunta')}</button><span></span><button data-g="carriles" class="${o ? '' : 'fuerte'}">${$t('Verlo en los carriles')}</button>${o ? `<button data-g="escribir" class="fuerte">${o.n}</button>` : ''}`; } // de un texto ajeno, lo visto se cuenta en una hoja
     const minis = resto.length ? `<div class="minis" role="group" aria-label="${$t('Lo que ya respondiste')}">${resto.map((x) => `<button data-g="junto" data-k="${x}" aria-pressed="${junto === x}" aria-label="${esc(PREGUNTA_G[x].q)}" title="${esc(PREGUNTA_G[x].q)}">${mini(x)}</button>`).join('')}</div>` : '';
     return `${pant === 'orden' ? `<button data-g="atras">${$t('Volver')}</button>` : !resto.length && k === 'fuerte' ? `<button data-g="mio">${$t('Usar un poema mío')}</button>` : ''}${minis}<span></span><button data-g="sigue" class="${us.length ? 'fuerte' : ''}">${us.length ? $t('Seguir') : $t('Otra pregunta')}</button>`;
   }
@@ -83,45 +85,26 @@ export function crearGuiada(caja, A) {
   }
 
   // ---------- el dedo ----------
-  const entre = (a, b) => { const i = orden.indexOf(a), j = orden.indexOf(b); return orden.slice(Math.min(i, j), Math.max(i, j) + 1); };
   const esta = (w) => us.some((u) => u.s === lado && u.ws.includes(w));
-  /** La palabra que está bajo el dedo o, si cayó al costado, la más cercana de ese renglón. */
-  function cerca(x, y) { let m = null, d = 1e9; for (const [w, r] of trazo.cajas) { const e = Math.max(0, r.top - y, y - r.bottom) * 6 + Math.max(0, r.left - x, x - r.right); if (e < d) { d = e; m = w; } } return m; }
-  caja.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest?.('.vers') || pant !== 'pregunta' || !e.isPrimary || e.button) return;
-    trazo = { id: e.pointerId, x: e.clientX, y: e.clientY, va: false, cajas: [...pal].map(([w, b]) => [w, b.getBoundingClientRect()]) }; trazo.w = cerca(e.clientX, e.clientY);
-  });
-  caja.addEventListener('pointermove', (e) => {
-    if (trazo?.id !== e.pointerId) return; const dx = Math.abs(e.clientX - trazo.x), dy = Math.abs(e.clientY - trazo.y);
-    if (!trazo.va) { if (e.pointerType === 'mouse' ? Math.max(dx, dy) < 5 : dx < CORTO || dx < dy) return; trazo.va = true; trazo.pon = !esta(trazo.w); try { $('.vers').setPointerCapture(e.pointerId); } catch { /* ya soltó */ } }
-    const h = cerca(e.clientX, e.clientY); if (h === trazo.h) return; trazo.h = h; trazo.ws = entre(trazo.w, h); palabras(trazo);
-  });
-  const soltar = (e, vale) => { if (trazo?.id !== e.pointerId) return false; const t = trazo; trazo = null; if (!t.va) return false; sinClic = e.timeStamp; if (vale) aplicar(t.ws, t.pon); else palabras(); return true; };
-  // después de deslizar rápido, el navegador puede perder el toque siguiente: con el dedo se responde al levantarlo, sin esperar el clic. Lo que sale de esta vista sí lo espera
-  let toca = null; caja.addEventListener('pointerdown', (e) => { sinClic = -1e9; toca = e.isPrimary && e.pointerType !== 'mouse' ? { b: e.target.closest('button'), x: e.clientX, y: e.clientY } : null; }, true);
-  caja.addEventListener('pointerup', (e) => { const t = toca; toca = null; if (soltar(e, true) || !t?.b || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10 || ['completa', 'carriles', 'mio'].includes(t.b.dataset.g)) return; sinClic = e.timeStamp; hacer(t.b); });
-  caja.addEventListener('pointercancel', (e) => { toca = null; soltar(e, false); });
+  // lo que sale de esta vista espera el clic: si no, el toque seguiría en lo que aparece debajo
+  const dedo = crearDedo(caja, { puede: () => pant === 'pregunta', pal: () => pal, esta, muestra: (t) => palabras(t), aplicar, hacer: (b) => hacer(b), clic: (b) => ['completa', 'carriles', 'mio', 'escribir'].includes(b.dataset.g) });
 
   const HACE = {
-    completa: () => { cerrar(); A.completa(); }, carriles: () => { const n = ya(); cerrar(); A.carriles(n); }, mio: () => A.mio(), menu: () => ir('menu'), todo: () => ir('todo'), pregunta: (d) => ir('pregunta', d.k), atras: () => ir('pregunta', 'fuerte'),
+    completa: () => { cerrar(); A.completa(); }, carriles: () => { const n = ya(); cerrar(); A.carriles(n); }, mio: () => A.mio(), escribir: () => { cerrar(); A.escribir(); }, menu: () => ir('menu'), todo: () => ir('todo'), pregunta: (d) => ir('pregunta', d.k), atras: () => ir('pregunta', 'fuerte'),
     sigue: () => { if (pant === 'pregunta' && k === 'fuerte' && us.length) { const w = us.flatMap((u) => u.ws); if (w.length === 1 && !ordenadas(A.doc(), C).length) { A.cambiar(() => ordenar(A.doc(), C, w[0])); hechos++; } return ir('orden'); } ir('menu'); },
     lado: (d) => { lado = d.s; pintar(); }, junto: (d) => { junto = junto === d.k ? null : d.k; nacen.add(junto); pintar(); }, sola: (d) => { sola = sola === d.k ? null : d.k; nacen.add(sola); pintar(); }, dedonde: () => { dedonde = !dedonde; pintar(); }, deshacer: () => { if (!hechos) return; hechos--; A.deshacer(); refrescar(); },
   };
-  caja.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !(e.detail && e.timeStamp - sinClic < SIN_CLIC)) hacer(b); });
   function hacer(b) {
     if (b.disabled) return; if (b.dataset.g) { const a = b.dataset, foco = `[data-g="${a.g}"]${a.k ? `[data-k="${a.k}"]` : ''}${a.s ? `[data-s="${CSS.escape(a.s)}"]` : ''}`; HACE[a.g]({ ...a }); if (!caja.hidden && !b.isConnected && !['sigue', 'menu', 'todo', 'pregunta', 'atras'].includes(a.g)) $(foco)?.focus({ preventScroll: true }); return; }
-    const w = b.dataset.w; if (!w) return; foco(w);
+    const w = b.dataset.w; if (!w) return; enfocar(pal, w);
     if (pant === 'orden') { A.cambiar(() => ordenar(A.doc(), C, w)); hechos++; refrescar(); } else if (pant === 'pregunta') aplicar([w], !esta(w));
   }
-  /** Con el teclado se entra una sola vez al poema; adentro, las flechas van de palabra en palabra, y con Mayúsculas subrayan. */
-  function foco(w) { for (const e of pal.values()) e.tabIndex = -1; const e = pal.get(w); if (e) { e.tabIndex = 0; e.focus({ preventScroll: true }); } return e; }
   caja.addEventListener('keydown', (e) => {
-    const w = e.target.dataset?.w, d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'u', ArrowDown: 'd' }[e.key];
+    const w = e.target.dataset?.w;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (dedonde) HACE.dedonde(); else if (pant === 'menu') HACE.completa(); else ir('menu'); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); HACE.deshacer(); }
-    e.stopPropagation(); if (!w || !d) return; e.preventDefault(); let n;
-    if (typeof d === 'number') n = orden[orden.indexOf(w) + d]; else { const v = C.versos.findIndex((f) => f.ws.some((x) => x.id === w)), o = C.versos[v + (d === 'u' ? -1 : 1)], i = C.versos[v].ws.findIndex((x) => x.id === w); n = o?.ws[Math.min(i, o.ws.length - 1)]?.id; }
-    if (!n) return; if (e.shiftKey && pant === 'pregunta') aplicar(entre(w, n), true); foco(n)?.scrollIntoView({ block: 'nearest' });
+    e.stopPropagation(); if (!w || !e.key.startsWith('Arrow')) return; e.preventDefault(); const n = vecina(C.versos, w, e.key);
+    if (!n) return; if (e.shiftKey && pant === 'pregunta') aplicar(dedo.entre(w, n), true); enfocar(pal, n)?.scrollIntoView({ block: 'nearest' });
   });
 
   const otra = () => { if (caja.hidden || pant === 'menu') return; G = null; trazar(); };
@@ -129,12 +112,12 @@ export function crearGuiada(caja, A) {
   return {
     /** x: con qué pregunta; sin ella, la primera, o el menú si esa ya tiene respuesta. */
     abrir(x) {
-      const h = A.hoja(); C = A.C(); X = A.X(); hechos = 0; trazo = null; caja.hidden = false; k = 'fuerte';
+      const h = A.hoja(); C = A.C(); X = A.X(); hechos = 0; dedo.limpiar(); caja.hidden = false; k = 'fuerte';
       caja.innerHTML = `<div class="sobre"><div class="vistas" role="group" aria-label="${$t('Qué vista usar')}"><button aria-pressed="true" disabled>${$t('Guiada')}</button><button data-g="completa" aria-pressed="false">${$t('Completa\u200b')}</button></div><button data-g="deshacer" class="desh" aria-label="${$t('Deshacer')}" title="${$t('Deshacer')}"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button></div>
         <header><p class="entra">${$t('Empezá con una pregunta. Las demás se suman cuando quieras.')}</p><h2 tabindex="-1"></h2><p class="bajo" aria-live="polite"></p><div class="lapices" role="group"></div></header>
-        <div class="centro"><div class="hojap"><h3>${esc(h.titulo)}</h3><div class="conc"><div class="vers">${h.ls.map((v) => `<p class="${v.blanco ? 'blanco' : ''}" style="--s:${v.sang || 0}">${v.ws.map((w) => `<button data-w="${esc(w.id)}" tabindex="-1" aria-pressed="false">${esc(`${w.pre || ''}${w.t}${w.post || ''}`)}</button>`).join('')}</p>`).join('')}</div><div class="curva"></div></div></div><div class="menug"></div></div><div class="de" hidden></div><footer></footer>`;
-      pal = new Map([...caja.querySelectorAll('[data-w]')].map((b) => [b.dataset.w, b])); orden = [...pal.keys()]; if (pal.size) pal.get(orden[0]).tabIndex = 0; addEventListener('resize', otra); document.fonts?.ready.then(otra);
-      if (x) ir('pregunta', x); else if (ya().length) ir('menu'); else ir('pregunta', 'fuerte');
+        <div class="centro"><div class="hojap"><h3>${esc(h.titulo)}</h3><div class="conc"><div class="vers">${enBotones(h.ls, esc)}</div><div class="curva"></div></div></div><div class="menug"></div></div><div class="de" hidden></div><footer></footer>`;
+      pal = new Map([...caja.querySelectorAll('[data-w]')].map((b) => [b.dataset.w, b])); if (pal.size) [...pal.values()][0].tabIndex = 0; addEventListener('resize', otra); document.fonts?.ready.then(otra);
+      if (x === 'todo' && ya().length > 1) ir('todo'); else if (x && x !== 'todo') ir('pregunta', x); else if (ya().length) ir('menu'); else ir('pregunta', 'fuerte');
     },
     get abierta() { return !caja.hidden; },
   };

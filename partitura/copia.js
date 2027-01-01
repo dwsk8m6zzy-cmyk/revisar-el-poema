@@ -3,6 +3,7 @@
 // Lo que llega de un archivo es ajeno: se revisa entero antes de sumarlo.
 import { huella } from './avances.js';
 import { sumarNotas } from './notas.js';
+import { sumarHojas } from './hojas.js';
 
 const clon = (x) => JSON.parse(JSON.stringify(x));
 /** El texto del archivo. docs: poemas; avances y lecturas: { [pid]: … }, solo los de esos poemas; voces: { [id de la lectura]: { tipo, b, env, hz } }. */
@@ -34,12 +35,12 @@ export function leerCopia(tx) {
 }
 /**
  * Suma la copia al cuaderno sin reemplazar nada: un poema igual al que ya está no se repite; uno que cambió entra aparte, con otro nombre.
- * Las notas de un poema igual se suman al que ya está.
+ * Las notas de un poema igual se suman al que ya está; de las hojas, solo las partes que faltaban.
  * Las lecturas que faltan se suman a las que hay.
- * → { sumados: [id del cuaderno], iguales, distintos, notas, lecturas, voces: [[id en la copia, id acá]] }
+ * → { sumados: [id del cuaderno], iguales, distintos, notas, hojas, lecturas, voces: [[id en la copia, id acá]] }
  */
 export function sumarCopia(cuaderno, libro, { poemas, avances, lecturas: suyas = {} }, nuevo, rotulo, lecturas = {}) {
-  const r = { sumados: [], iguales: 0, distintos: 0, notas: 0, lecturas: 0, voces: [] };
+  const r = { sumados: [], iguales: 0, distintos: 0, notas: 0, hojas: 0, lecturas: 0, voces: [] };
   const leidas = (era, pid) => {
     if (!suyas[era]?.length) return; const ls = lecturas[pid] || [], hay = new Set(Object.values(lecturas).flat().map((l) => l.id));
     for (const l of suyas[era]) { const ya = ls.some((x) => x.id === l.id), q = clon(l); if (!ya) { if (hay.has(q.id)) q.id = nuevo(); ls.push(q); r.lecturas++; } if (l.voz) r.voces.push([l.id, q.id]); }
@@ -47,7 +48,7 @@ export function sumarCopia(cuaderno, libro, { poemas, avances, lecturas: suyas =
   };
   for (const p of poemas) {
     const d = clon(p), ya = cuaderno.find((q) => (d.cid && q.id === d.cid) || (d.pid && q.doc.pid === d.pid)), era = d.pid, av = avances[era];
-    if (ya && huella(ya.doc) === huella(d)) { r.iguales++; r.notas += sumarNotas(ya.doc, d.notas); if (av && !libro[ya.doc.pid]) libro[ya.doc.pid] = clon(av); leidas(era, ya.doc.pid); continue; }
+    if (ya && huella(ya.doc) === huella(d)) { r.iguales++; r.notas += sumarNotas(ya.doc, d.notas); r.hojas += sumarHojas(ya.doc, d.hojas); if (av && !libro[ya.doc.pid]) libro[ya.doc.pid] = clon(av); leidas(era, ya.doc.pid); continue; }
     if (ya) { r.distintos++; d.titulo = rotulo(d.titulo || ''); }
     d.cid = nuevo(); if (ya || !d.pid || libro[d.pid]) d.pid = nuevo(); delete d.muestra; if (av) libro[d.pid] = clon(av); else delete d.av; leidas(era, d.pid);
     cuaderno.push({ id: d.cid, doc: d }); r.sumados.push(d.cid);

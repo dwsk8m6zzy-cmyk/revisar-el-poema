@@ -76,6 +76,8 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 
 **Sumar.** Cada zona ofrece los carriles que no están a la vista; la cabecera de cada carril deja un solo botón, con el resto adentro.
 
+**El color.** El fondo es neutro y cada color dice algo. El negro macizo queda para dos cosas: la palabra elegida y el botón que conviene tocar ahora; una opción puesta lleva fondo suave y borde (`--elegido`). La franja del poema entero va a media tinta, para que mande el verso. En la Red, los vínculos de la palabra elegida van adelante y los demás quedan de fondo.
+
 **Dos vistas del mismo poema.** «Guiada» y «Completa», con un botón para ir y volver. La guiada es la puerta de entrada: la primera vez se abre sola; quien ya usaba Partitura sigue entrando por los carriles. Cada gesto se explica la primera vez que se entra a un carril que lo usa, y no vuelve (`ui.gestos`).
 
 **Vista guiada.** El poema entero, una pregunta por vez y un dibujo que aparece al costado.
@@ -224,6 +226,12 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 En los tres que no son propios el verso queda fijo, se marca solo lo que se oye y el poema no cuenta en «Tus costumbres». Al comentar y al orientar, lo primero que se ofrece en cada verso es dejar una nota. Los nombres y las preguntas de comentar y orientar están en `modos.js`; las otras dos y las glosas, en `glosas.js`. Lo que antes era «Leo a otro autor» se abre como «Analizo». *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
 
+**La hoja para enviar.** De un texto ajeno se sale con una página breve: *Comentario* (lo que me quedó, dónde me detuve, me pregunto), *Devolución* (lo que funciona, una pregunta, una sola cosa para probar) o *Procedimiento* (qué produce, cómo está hecho, para un texto mío). Cada parte es una pregunta: se marca el lugar en el poema con el dedo, como en la guiada, y se escriben dos o tres líneas. Lo que queda en blanco no aparece. Al final se firma y se envía como PDF o se copia como mensaje; si el poema vino del Convivio, vuelve con lo escrito como notas.
+
+- Se abre con el botón que lleva su nombre en la barra, desde el verso, o al final de la vista guiada.
+- Las notas que ya se dejaron en el poema se pueden traer con un toque.
+- Se guarda en `doc.hojas[modo][parte] = { t, ws }`. No es parte del poema: los avances no la tocan y una copia solo completa lo que falta.
+
 **Página.** El poema de arriba hacia abajo, al lado de los carriles o solo. *Silueta* dibuja el contorno en línea, sin tapar el texto: por verso, por estrofa o todo junto. Guarda la sangría.
 
 **Figuras del margen** (en Explorar y en Extensión). El margen derecho dibuja figuras según el largo de los versos. Se eligen los versos tocándolos, seguidos o a distancia, y aparecen uno pegado al otro con el nombre de lo que dibujan. Hay 3 figuras de dos versos, 9 de tres y 27 de cuatro: son todas las posibles; con más versos se combinan. El nombre calculado se puede cambiar por una lectura propia. El menú dice dónde aparece cada una en el poema, y las guardadas quedan en el carril Extensión.
@@ -357,6 +365,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
 - `modos.js`: para qué se abre un poema, y las preguntas de cada carril para comentar y para orientar.
+- `hojas.js`: módulo puro con las preguntas del comentario, la devolución y el procedimiento, y la página que sale de ellas; `hojear.js`, esa vista en pantalla; `dedo.js`, el subrayado con el dedo, el mismo para la guiada y las hojas.
 - `glosas.js`: las preguntas de cada carril para revisar y para analizar, cómo se leen sus signos y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
 - `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.
