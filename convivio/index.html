@@ -2,8 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("conv-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <title>El Convivio · Laboratorio del Poeta</title>
 <meta name="description" content="Conversar sobre poemas, verso a verso, en grupos pequeños del Laboratorio del Poeta. Se entra por invitación.">
 <meta property="og:type" content="website">
@@ -23,38 +26,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
-:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#767679;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e}
+:root{--bg:#fff;--ink:#1d1d1f;--mute:#6e6e73;--g1:#f5f5f7;--g2:#e5e5ea;--g3:#d1d1d6;--g4:#767679;--act:#3a3a3c;--yel:#f6da4a;--yel2:#fbefb0;--ok:#2f7d4f;--no:#b3261e;--surf:#fff;--on-act:#fff;--ok-bg:#eef7ee;--pend-bg:#fffdf3;color-scheme:light}
+:root[data-tema="oscuro"]{--bg:#141416;--surf:#1d1d20;--ink:#ececf0;--mute:#a4a4ab;--g1:#242428;--g2:#323237;--g3:#46464c;--g4:#9c9ca3;--act:#e4e4e8;--on-act:#141416;--yel:#e8c93a;--yel2:#4a4320;--ok:#6fcf97;--no:#ff8a80;--ok-bg:#1c3125;--pend-bg:#25220f;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--bg:#141416;--surf:#1d1d20;--ink:#ececf0;--mute:#a4a4ab;--g1:#242428;--g2:#323237;--g3:#46464c;--g4:#9c9ca3;--act:#e4e4e8;--on-act:#141416;--yel:#e8c93a;--yel2:#4a4320;--ok:#6fcf97;--no:#ff8a80;--ok-bg:#1c3125;--pend-bg:#25220f;color-scheme:dark}}
+.chip.nuevo,.nov-hoja,.poem .w.mira,.poem .w.sel{color:#1d1d1f}
+.av{color:#fff}
+
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--g2);background:#fff;border-radius:10px;padding:8px 12px;min-height:40px}
-button.pri,a.btn{background:var(--act);border:1px solid var(--act);color:#fff;font-weight:500}
+button{cursor:pointer;border:1px solid var(--g2);background:var(--surf);border-radius:10px;padding:8px 12px;min-height:40px}
+button.pri,a.btn{background:var(--act);border:1px solid var(--act);color:var(--on-act);font-weight:500}
 a.btn{display:inline-flex;align-items:center;border-radius:10px;padding:8px 12px;min-height:40px;text-decoration:none}
 button.link{border:0;background:none;padding:6px 0;min-height:32px;color:var(--mute);font-size:14px}
 button.link:hover,button.link.on{color:var(--ink)} button.link.on{font-weight:600}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--act);outline-offset:2px}
-input,textarea,select{width:100%;border:1px solid var(--g3);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+input,textarea,select{width:100%;border:1px solid var(--g3);border-radius:10px;padding:10px 12px;background:var(--surf);font-size:16px}
 textarea{resize:vertical}
 label{display:block;font-size:14px;color:var(--mute);margin:14px 0 4px}
 h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:600}
 h2{font-size:20px;margin:18px 0 8px;font-weight:600}
 p{margin:6px 0}
 .wrap{max-width:780px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
+header.top{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .brand{font-weight:600;text-decoration:none;white-space:nowrap}
 .crumb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .crumb a{text-decoration:none}
 .bell{position:relative;border:0;background:none;padding:6px;min-height:40px}
-.bell b{position:absolute;top:2px;right:0;background:var(--act);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;min-width:17px;text-align:center}
-.av{width:34px;height:34px;border-radius:50%;background:var(--g4);color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:15px;flex:none;object-fit:cover;border:0;padding:0;min-height:0}
+.bell b{position:absolute;top:2px;right:0;background:var(--act);color:var(--on-act);font-size:11px;border-radius:9px;padding:0 5px;min-width:17px;text-align:center}
+.av{width:34px;height:34px;border-radius:50%;background:var(--g4);color:var(--on-act);display:inline-grid;place-items:center;font-weight:600;font-size:15px;flex:none;object-fit:cover;border:0;padding:0;min-height:0}
 .av.s{width:24px;height:24px;font-size:12px}
 .av.l{width:72px;height:72px;font-size:28px}
 main{padding:12px 0 40px}
 .muted{color:var(--mute)} .small{font-size:14px} .tiny{font-size:12px}
-.card{border:1px solid var(--g2);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+.card{border:1px solid var(--g2);border-radius:14px;padding:14px;margin:10px 0;background:var(--surf)}
 .list a.card{display:block;text-decoration:none}
 .list a.card:hover{border-color:var(--g3)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -62,15 +70,15 @@ main{padding:12px 0 40px}
 .tabs{display:flex;gap:18px;border-bottom:1px solid var(--g2);margin:6px 0 10px;overflow-x:auto}
 .tabs a{padding:10px 0;text-decoration:none;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs a.on{color:var(--ink);border-color:var(--act);font-weight:500}
-.chip{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin:0 4px 2px 0;border:1px solid var(--g2);background:#fff;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin:0 4px 2px 0;border:1px solid var(--g2);background:var(--surf);white-space:nowrap}
 .chip.anc{background:var(--yel2);border-color:transparent;cursor:pointer;white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .chip.ok{color:var(--ok)} .chip.no{color:var(--no)} .chip.st{background:var(--g1)}
-.poem-head{background:#fff;border-bottom:1px solid var(--g2);padding:10px 16px 8px;margin:0 -16px}
+.poem-head{background:var(--surf);border-bottom:1px solid var(--g2);padding:10px 16px 8px;margin:0 -16px}
 @media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:56px;z-index:5;max-height:52vh;overflow:auto}}
 .poem-head h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:24px;margin:2px 0}
 .vers{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .vers button{min-height:32px;padding:3px 10px;font-size:14px}
-.vers button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.vers button.on{background:var(--act);color:var(--on-act);border-color:var(--act)}
 .poem{font-family:Georgia,'Times New Roman',serif;font-size:var(--tam-poema,19px);line-height:1.75;margin:8px 0}
 .tam{display:inline-flex;gap:2px;margin-left:auto}.tam button{min-height:30px;padding:0 9px;font-size:13px;font-family:Georgia,serif}
 #micro,#comparar,.filtro,#hilo,#poemHead{scroll-margin-top:70px;scroll-margin-bottom:200px}
@@ -84,10 +92,10 @@ main{padding:12px 0 40px}
 body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,var(--yel),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:carga 1s linear infinite;z-index:99}
 @keyframes carga{from{background-position:-50% 0}to{background-position:150% 0}}
 .hilo-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
-.hilo-tools button{min-height:30px;padding:2px 10px;font-size:13px}.hilo-tools button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.hilo-tools button{min-height:30px;padding:2px 10px;font-size:13px}.hilo-tools button.on{background:var(--act);color:var(--on-act);border-color:var(--act)}
 .hilo-tools .orden{margin-left:auto}
 .ciega{background:var(--g1);border-radius:12px;padding:14px;margin:14px 0}
-.chip.sirvio{background:#eef7ee;border-color:transparent;color:var(--ok)}
+.chip.sirvio{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
 .señalado{margin:6px 0 0;padding:0;list-style:none}.señalado li{font-size:14px;margin:4px 0}
 .lectura-barra{display:flex;align-items:center;gap:8px;font-size:14px;margin:3px 0}.lectura-barra span:first-child{width:110px;flex:none}.lectura-barra i{display:inline-block;height:8px;border-radius:4px;background:var(--g3)}
 .lectura-barra i.ok{background:var(--ok)}.lectura-barra i.no{background:var(--no)}
@@ -96,7 +104,7 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 @media print{header.top,.demo,.no-print,#toast{display:none!important}body{font-size:12pt}.resumen .item{break-inside:avoid}a{color:inherit;text-decoration:none}}
 .dif del{color:var(--g4);text-decoration:line-through;text-decoration-color:var(--g3)}.dif ins{background:var(--yel2);text-decoration:none;border-radius:3px}
 .dif{font-size:calc(var(--tam-poema,19px) - 1px);margin:6px 0 2px}
-.pend{border-color:var(--yel);background:#fffdf3}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
+.pend{border-color:var(--yel);background:var(--surf)df3}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
 .chip.nuevo{background:var(--yel);border-color:transparent;font-weight:600}
 .editc textarea{width:100%;margin:4px 0 6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--g3);border-radius:10px;resize:vertical}
 .ronda .ronda-p{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--g2);color:var(--ink);text-decoration:none}
@@ -104,7 +112,7 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .buscar{width:100%;margin:2px 0 10px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--g3);border-radius:10px}
 .list a.card[hidden]{display:none}
 @media (any-hover:hover){.poem .w:hover{background:var(--yel2);border-radius:3px}.poem .vn:hover{color:var(--ink)}}
-.nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
+.nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:var(--on-act);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
 .nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
@@ -133,7 +141,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .pide b{font-weight:600}
 .asp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .asp button{min-height:32px;padding:2px 10px;font-size:14px}
-.asp button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.asp button.on{background:var(--act);color:var(--on-act);border-color:var(--act)}
 .hint{font-size:13px;color:var(--mute)}
 .huella{font-size:14px;background:var(--g1);border-radius:10px;padding:8px 10px;margin:6px 0}
 .cm{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed var(--g2)}
@@ -143,16 +151,16 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .rep{display:flex;gap:8px;padding:6px 0;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
-.composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
+.composer{position:sticky;bottom:0;background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 @media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
-.types button.on{background:var(--act);color:#fff;border-color:var(--act)}
+.types button.on{background:var(--act);color:var(--on-act);border-color:var(--act)}
 .send{display:flex;gap:8px;align-items:flex-end}
 .send textarea{min-height:44px;max-height:30vh}
 .send button{flex:none}
 .panel{border:1px solid var(--g3);border-radius:14px;padding:14px;margin:12px 0;background:var(--g1)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--act);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--act);color:var(--on-act);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .person{border:1px solid var(--g2);border-radius:14px;padding:14px}
@@ -165,7 +173,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .como{margin:8px 0;font-size:15px}.como dt{font-weight:600;margin-top:10px}.como dd{margin:2px 0 0;color:var(--ink)}
 .nota-gris{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .demo{background:var(--yel2);font-size:13px;text-align:center;padding:4px 8px}
-pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:#fff;border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
+pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:var(--surf);border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
 .check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px;color:var(--ink)}
 .check input{width:20px;height:20px;flex:none;margin-top:2px}
 @media (min-width:700px){.poem{font-size:var(--tam-poema,20px)}h1{font-size:32px}}
@@ -477,6 +485,7 @@ function apiSupabase() {
     async sumarse(cid, horarios) { ok(await sb.from('convite_respuestas').upsert({ convite_id: cid, usuario_id: yo.id, horarios })); },
     async retirarse(cid) { ok(await sb.from('convite_respuestas').delete().match({ convite_id: cid, usuario_id: yo.id })); },
     async estadoConvite(id, estado) { ok(await sb.from('convites').update({ estado }).eq('id', id)); },
+    async titulos(ids) { return ids.length ? ok(await sb.from('poemas').select('id, titulo').in('id', ids)) : []; },
     async avisos() { return ok(await sb.from('avisos').select('*').eq('usuario_id', yo.id).order('creado_en', { ascending: false }).limit(50)); },
     async leerAviso(id) { ok(await sb.from('avisos').update({ leido: true }).eq('id', id)); },
     async leerTodos() { ok(await sb.from('avisos').update({ leido: true }).eq('usuario_id', yo.id).eq('leido', false)); },
@@ -596,6 +605,7 @@ function apiDemo() {
     async sumarse(cid, horarios) { D.convite_respuestas = D.convite_respuestas.filter((r) => !(r.convite_id === cid && r.usuario_id === yoId)); D.convite_respuestas.push({ convite_id: cid, usuario_id: yoId, horarios }); save(); },
     async retirarse(cid) { D.convite_respuestas = D.convite_respuestas.filter((r) => !(r.convite_id === cid && r.usuario_id === yoId)); save(); },
     async estadoConvite(cid, estado) { D.convites.find((c) => c.id === cid).estado = estado; save(); },
+    titulos: (ids) => t(D.poemas.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, titulo: p.titulo }))),
     avisos: () => t(D.avisos.filter((a) => a.usuario_id === yoId).sort((a, b) => b.creado_en.localeCompare(a.creado_en))),
     async leerAviso(aid) { const a = D.avisos.find((x) => x.id === aid); if (a) a.leido = true; save(); },
     async leerTodos() { D.avisos.forEach((a) => { if (a.usuario_id === yoId) a.leido = true; }); save(); },
@@ -1592,8 +1602,11 @@ async function pantallaPerfil() {
       <p><button class="pri" style="margin-top:8px">Guardar</button></p>
     </form>
     <div id="formaLeer"></div>
+    <h2>Apariencia</h2><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <p class="tiny muted">Automática sigue al teléfono: clara de día, oscura si lo tenés en modo oscuro.</p>
     <h2>Cuenta</h2><p class="small"><a ${enlace('como')}>Cómo funciona</a> · <a ${enlace('condiciones')}>Condiciones de participación</a></p>
     <p><button id="salir">Salir</button></p>`, 'Tu perfil');
+  $$('[data-tema]').forEach((b) => b.onclick = () => { const t = b.dataset.tema; if (t) localStorage.setItem('conv-tema', t); else localStorage.removeItem('conv-tema'); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; $$('[data-tema]').forEach((x) => x.classList.toggle('on', x === b)); });
   ligarMarco();
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
   pintarFormaLeer();
@@ -1632,8 +1645,11 @@ function achicar(file, lado) {
 /* ---------- avisos ---------- */
 async function pantallaAvisos() {
   S.avisos = await api.avisos();
+  // Cada aviso dice sobre qué poema es, sin tener que abrirlo.
+  const pidDe = (a) => (String(a.enlace || '').match(/\/h\/([^/?#]+)/) || [])[1];
+  const tit = {}; try { (await api.titulos([...new Set(S.avisos.map(pidDe).filter(Boolean))])).forEach((x) => { tit[x.id] = x.titulo; }); } catch (e) { /* sin títulos, igual se listan */ }
   app.innerHTML = marco(`<div class="row"><h1 class="sp">Avisos</h1>${S.avisos.some((a) => !a.leido) ? '<button id="todos">Marcar todo como leído</button>' : ''}</div>
-    ${S.avisos.length ? S.avisos.map((a) => `<a class="card" style="display:block;text-decoration:none;${a.leido ? 'color:var(--mute)' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${a.leido ? '' : '<b>'}${esc(a.texto)}${a.leido ? '' : '</b>'}<div class="tiny muted">${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos.</p>'}`, 'Avisos');
+    ${S.avisos.length ? S.avisos.map((a) => `<a class="card" style="display:block;text-decoration:none;${a.leido ? 'color:var(--mute)' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${a.leido ? '' : '<b>'}${esc(a.texto)}${a.leido ? '' : '</b>'}<div class="tiny muted">${tit[pidDe(a)] ? `en «${esc(tit[pidDe(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}`, 'Avisos');
   ligarMarco();
   const t = $('#todos'); if (t) t.onclick = async () => { await api.leerTodos(); pantallaAvisos(); };
   $$('[data-aviso]').forEach((a) => a.onclick = async (e) => {

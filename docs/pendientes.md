@@ -22,7 +22,7 @@ Una lista para retomar sin buscar en los chats. Se tacha lo hecho; no se borra.
 
 ## Del Convivio (Lisandro)
 
-- **Sexta parte de la base de datos** (cuando puedas, son dos minutos): abrir https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq, tocar Copiar, pegar en el SQL Editor de Supabase y tocar Run. Tiene que decir «El Convivio: sexta parte lista». Activa «Me sirvió», el cambio de roles, la marca «editado» y permisos más finos (el autor de un poema ya no puede cambiar el texto ni la firma de los comentarios de otros). Si ya la habías corrido antes del 31 de diciembre a la noche, corrila otra vez: se puede repetir sin problema.
+- ~~**Sexta parte de la base de datos**~~ Hecha el 1 de enero de 2027 («sexta parte lista»). (cuando puedas, son dos minutos): abrir https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq, tocar Copiar, pegar en el SQL Editor de Supabase y tocar Run. Tiene que decir «El Convivio: sexta parte lista». Activa «Me sirvió», el cambio de roles, la marca «editado» y permisos más finos (el autor de un poema ya no puede cambiar el texto ni la firma de los comentarios de otros). Si ya la habías corrido antes del 31 de diciembre a la noche, corrila otra vez: se puede repetir sin problema.
 
 - Cuando termine la inscripción del desafío, **cerrar la cerradura** del enlace fijo (botón «Cerrar»). Quien ya entró sigue entrando.
 - Si el Convivio no carga: Supabase pausa el proyecto tras una semana sin uso. Entrar a Supabase y tocar «Resume».
