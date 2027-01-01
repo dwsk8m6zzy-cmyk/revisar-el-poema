@@ -25,7 +25,7 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 | Necesidad | por palabra: necesaria, favorece, prescindible |
 | Cruces | automático: cuántos carriles a la vista cambian al entrar en cada verso |
 | Pregunta y respuesta | flecha entre dos partes distintas: una propone y otra le contesta; cómo responde |
-| Discrepancia y resolución | flecha de lo que no encaja a lo que lo acomoda; cómo se resuelve |
+| Discrepancia y conciliación | flecha de lo que no encaja a lo que lo acomoda; cómo se concilia |
 | Inercia y tendencia | por palabra o por parte: reposo o movimiento, y con el grado, cuánto tira a dejar de estar así (0 es inercia). Según la dinámica de fuerzas de Talmy |
 | Emociones | por palabra o por parte: ocho simples con tres grados y sus 28 compuestas (rueda de Plutchik); el color dice cuál y la altura, cuánta |
 | Siembra y cosecha | flecha de lo que se pone a lo que después lo necesita; si la siembra queda a la vista o desapercibida |
