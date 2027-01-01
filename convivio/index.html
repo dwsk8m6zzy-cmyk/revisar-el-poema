@@ -399,7 +399,14 @@ const PLATAFORMAS = { meet: 'Meet', zoom: 'Zoom', otra: 'Otra' };
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], FRANJAS = [['mañana', 'a la mañana'], ['tarde', 'a la tarde'], ['noche', 'a la noche']];
 const TIPOS_SM = { noticia: 'Noticia', libro: 'Libro', evento: 'Evento', convocatoria: 'Convocatoria', enlace: 'Enlace' };
 const urlOk = (u) => /^https?:\/\/[^\s]+$/i.test(String(u || '').trim());
-const fmtFecha = (x) => new Date(x).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+/** La región horaria de este dispositivo, dicha con palabras: «hora de Buenos Aires», «hora de Madrid». */
+const ZONA = (() => {
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; const c = tz.split('/').pop().replace(/_/g, ' ');
+    if (c && !/^(UTC|GMT|Etc)/i.test(c)) return 'hora de ' + c; } catch (e) { /* sin Intl */ }
+  const m = -new Date().getTimezoneOffset(); return 'hora UTC' + (m >= 0 ? '+' : '−') + Math.floor(Math.abs(m) / 60) + (m % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : '');
+})();
+/** Fecha y hora en la zona de quien mira, siempre con su región. */
+const fmtFecha = (x) => new Date(x).toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (' + ZONA + ')';
 const chipUno = (id, pares, sel, attr) => `<div class="asp" id="${id}" role="group">${pares.map(([k, t]) => `<button type="button" data-${attr}="${esc(k)}" class="${sel === k ? 'on' : ''}" aria-pressed="${sel === k}">${esc(t)}</button>`).join('')}</div>`;
 /** Cómo y dónde de un convite, para mostrar. */
 /** El inductor de un convite: la foto se ve, el audio se escucha, lo demás es un enlace. */
@@ -1166,7 +1173,7 @@ function marco(contenido, crumb = '') {
   </div></header>
   <main class="wrap">${contenido}</main>
   <footer class="pie no-print"><div class="wrap">
-    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
+    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.html">Cuadernillo</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
     <div class="pie-der">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}<a href="https://laboratoriodelpoeta.com" rel="noopener">© ${new Date().getFullYear()} Laboratorio del Poeta</a></div>
   </div></footer>`;
 }
@@ -1310,7 +1317,7 @@ async function refrescarAvisos() {
 const ENTRADA = {
   es: { lab: 'Laboratorio del Poeta', sub: 'verso a verso', lema: 'La conversación sobre el poema, en grupos pequeños.', que: '¿Qué es el Convivio?',
     queTxt: 'Un lugar cerrado donde un grupo pequeño conversa sobre sus poemas, verso a verso. Quien lee señala la palabra o el verso y cuenta qué le hace; el autor escucha, decide y sube versiones nuevas. Se entra por invitación de quien coordina el grupo.',
-    guia: 'Cómo se usa, paso a paso: el <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo (PDF)</a>.',
+    guia: 'Cómo se usa, paso a paso: el <a href="${BASE}/cuadernillo.html">cuadernillo</a>.',
     inv: 'Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.', correo: 'Tu correo', ph: 'nombre@correo.com', pedir: 'Mandame el código',
     enlace: 'El enlace del correo no pudo abrir la sesión acá (pasa si se abre en otro aparato o en otra aplicación) y ese código ya quedó usado. Tocá <b>Mandame otro código</b> y escribí el nuevo.',
     revisa: '<b>Revisá tu correo.</b> Mandamos un código a <b id="aQuien"></b>. Escribilo acá; no hace falta tocar el enlace del correo.',
@@ -1319,7 +1326,7 @@ const ENTRADA = {
     aviso: '' },
   en: { lab: 'Poet’s Laboratory', sub: 'line by line', lema: 'The conversation about the poem, in small groups.', que: 'What is Convivio?',
     queTxt: 'A closed space where a small group talks about their poems, line by line. Readers point to the word or the line and say what it does to them; the author listens, decides and uploads new versions. You join by invitation from whoever runs the group.',
-    guia: 'Step by step: the <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">handbook (PDF, in Spanish)</a>.',
+    guia: 'Step by step: the <a href="${BASE}/cuadernillo.html">handbook (in Spanish)</a>.',
     inv: 'You have an invitation to a group. Sign in with your email and we will add you.', correo: 'Your email', ph: 'name@email.com', pedir: 'Send me the code',
     enlace: 'The link in the email could not open the session here (this happens when it opens on another device or app) and that code is now used. Tap <b>Send me another code</b> and type the new one.',
     revisa: '<b>Check your email.</b> We sent a code to <b id="aQuien"></b>. Type it here; you don’t need to tap the link in the email.',
@@ -1399,7 +1406,7 @@ const COMO = `<dl class="como">
 <dt>Convite</dt><dd>Una invitación a hacer algo juntos: revisar, leer a un autor, escribir, investigar. Lo propone cualquiera; quien quiere, se suma.</dd>
 <dt>Avisos</dt><dd>La campanita: te cuenta cuando alguien comenta tu poema o te responde.</dd>
 </dl>
-<p class="tiny muted">Para más detalle, el <a href="https://dwsk8m6zzy-cmyk.github.io/revisar-el-poema/convivio/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo para participantes (PDF)</a>.</p>`;
+<p class="tiny muted">Para más detalle, el <a href="${BASE}/cuadernillo.html">cuadernillo para participantes</a>.</p>`;
 function pantallaComo() {
   app.innerHTML = marco(`<h1>Cómo funciona</h1><p class="muted">El Convivio es un lugar para conversar sobre poemas, verso a verso, en grupos pequeños.</p>${COMO}<p class="small"><a ${enlace('condiciones')}>Condiciones de participación</a></p>`, 'Cómo funciona');
 }
@@ -1752,7 +1759,7 @@ function ligarConvites(gid) {
     let horarios = [], fecha = null;
     if (m !== 'escrito') {
       if (st.cuando === 'fecha') { if ($('#kF').value) fecha = new Date($('#kF').value).toISOString(); else return toast('Elegí la fecha y la hora, o tocá «Elegimos entre opciones».'); }
-      else { const ds = $$('#kDias [data-dia].on').map((b) => b.dataset.dia), fs = $$('#kFr [data-fr].on').map((b) => FRANJAS.find((x) => x[0] === b.dataset.fr)[1]); if (!ds.length || !fs.length) return toast('Marcá al menos un día y una franja.'); horarios = ds.flatMap((d) => fs.map((x) => d + ' ' + x)).slice(0, 8); }
+      else { const ds = $$('#kDias [data-dia].on').map((b) => b.dataset.dia), fs = $$('#kFr [data-fr].on').map((b) => FRANJAS.find((x) => x[0] === b.dataset.fr)[1]); if (!ds.length || !fs.length) return toast('Marcá al menos un día y una franja.'); horarios = ds.flatMap((d) => fs.map((x) => d + ' ' + x + ' (' + ZONA + ')')).slice(0, 8); }
     }
     if (m === 'evento' && !urlOk(ev)) return toast('Pegá el enlace del evento (empieza con https://).');
     if (m === 'presencial' && !lug) return toast('Escribí el lugar y el barrio.');
