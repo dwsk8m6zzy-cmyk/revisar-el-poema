@@ -1,11 +1,11 @@
 // El poema entero de un vistazo: cada carril, un renglón; cada marca, un trazo en su lugar. Módulo puro (sin DOM).
 
-/** Cuántos renglones entran y de qué alto. Si no entran todos, se reúnen por capa. */
-export function reparto(carriles, alto, { minimo = 2.5, maximo = 7 } = {}) {
+/** Cuántos renglones entran y de qué alto. Si no entran todos, se reúnen por capa; los de solos conservan el suyo. */
+export function reparto(carriles, alto, { minimo = 2, maximo = 7, solos = [] } = {}) {
   const n = carriles.length; if (!n) return { filas: [], alto: 0 };
   if (n * minimo <= alto) return { filas: carriles.map((c) => ({ ...c, juntos: [c] })), alto: Math.min(maximo, alto / n) };
-  const por = new Map(); for (const c of carriles) { if (!por.has(c.capa)) por.set(c.capa, []); por.get(c.capa).push(c); }
-  const filas = [...por].map(([capa, juntos]) => ({ k: capa, n: capa, capa, juntos })); return { filas, alto: Math.min(maximo, alto / filas.length) };
+  const por = new Map(); for (const c of carriles) { if (solos.includes(c.k)) { por.set(c.k, [c]); continue; } if (!por.has(c.capa)) por.set(c.capa, []); por.get(c.capa).push(c); }
+  const filas = [...por].map(([capa, juntos]) => ({ k: juntos.length > 1 ? capa : juntos[0].k, n: capa, capa: juntos[0].capa, tono: juntos[0].tono, juntos })); return { filas, alto: Math.min(2 * maximo, alto / filas.length) };
 }
 
 /**
@@ -14,7 +14,7 @@ export function reparto(carriles, alto, { minimo = 2.5, maximo = 7 } = {}) {
  */
 export function trazos(fila, versos, ancho) {
   if (fila.juntos.length === 1) return fila.juntos[0].marcas.map((m) => ({ x0: m.x0 / ancho, x1: m.x1 / ancho, v: m.v ?? 1, c: m.c }));
-  return versos.flatMap((f) => { const k = fila.juntos.filter((c) => c.marcas.some((m) => m.x1 > f.x0 && m.x0 < f.x1)).length; return k ? [{ x0: f.x0 / ancho, x1: f.x1 / ancho, v: k / fila.juntos.length, c: null }] : []; });
+  return versos.flatMap((f) => { const k = fila.juntos.filter((c) => c.marcas.some((m) => m.x1 > f.x0 && m.x0 < f.x1)).length; return k ? [{ x0: f.x0 / ancho, x1: f.x1 / ancho, v: k / fila.juntos.length, c: fila.tono || null }] : []; });
 }
 
 /** El verso que está en x (0 a 1), o el más cercano. */

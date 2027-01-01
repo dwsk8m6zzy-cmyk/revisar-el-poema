@@ -1,2 +1,3 @@
 - Latin Modern Roman (lmroman17-regular, lmroman12-italic): GUST Font License (licencia libre, derivada de LPPL). https://www.gust.org.pl/projects/e-foundry/latin-modern
+- lmroman17-latin.woff2 es una versión derivada y modificada: lmroman17-regular con solo las letras del español y del inglés, sin otros cambios. Misma licencia; la original entera está al lado.
 - Outfit: SIL Open Font License 1.1 (OUTFIT-LICENSE.txt).

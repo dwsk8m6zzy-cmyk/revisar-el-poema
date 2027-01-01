@@ -6,19 +6,20 @@
 <title>Partitura</title>
 <meta name="claude:search" content="Partitura poética: editor de poemas por carriles, parecido a GarageBand. El poema corre de izquierda a derecha y debajo van métrica, sonido, sintaxis, campos de sentido, relaciones de causa y efecto, historia, intensidad, ánimo, sorpresa y necesidad. Se edita un verso, se guardan variantes, y se explora el poema con filtros, caminos entre palabras, una red y un plano donde se cruzan intensidad, relevancia y otros parámetros. Para revisar borradores en español o en inglés; la interfaz está en los dos idiomas (Partitura, poetry score: a GarageBand-like editor for poems, in Spanish and English).">
 <script>if (/\/partitura$/.test(location.pathname)) { history.replaceState(null, '', location.pathname + '/' + location.search + location.hash); const b = document.createElement('base'); b.href = location.pathname; document.head.prepend(b); }</script>
+<link rel="preload" as="font" type="font/woff2" href="fuentes/lmroman17-latin.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fuentes/outfit-latin-400-normal.woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 <!-- todas las partes se piden juntas, para que abra antes con internet lento -->
 <link rel="modulepreload" href="app.js"><link rel="modulepreload" href="antes.js"><link rel="modulepreload" href="avances.js"><link rel="modulepreload" href="borrador.js">
 <link rel="modulepreload" href="busca.js"><link rel="modulepreload" href="capas.js"><link rel="modulepreload" href="comparar.js"><link rel="modulepreload" href="copia.js">
 <link rel="modulepreload" href="emociones.js"><link rel="modulepreload" href="enunciado.js"><link rel="modulepreload" href="escala.js"><link rel="modulepreload" href="figuras.js">
 <link rel="modulepreload" href="forma.js"><link rel="modulepreload" href="funciones.js"><link rel="modulepreload" href="glosas.js"><link rel="modulepreload" href="grafo.js">
-<link rel="modulepreload" href="gramatica.js"><link rel="modulepreload" href="hojamapa.js"><link rel="modulepreload" href="idioma.js"><link rel="modulepreload" href="implicito.js">
-<link rel="modulepreload" href="informe.js"><link rel="modulepreload" href="ingles.js"><link rel="modulepreload" href="lamina.js"><link rel="modulepreload" href="lectura.js">
-<link rel="modulepreload" href="mapa.js"><link rel="modulepreload" href="mesa.js"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="notar.js">
-<link rel="modulepreload" href="notas.js"><link rel="modulepreload" href="entero.js"><link rel="modulepreload" href="operaciones.js"><link rel="modulepreload" href="pdf.js"><link rel="modulepreload" href="perfil.js"><link rel="modulepreload" href="planos.js">
+<link rel="modulepreload" href="gramatica.js"><link rel="modulepreload" href="idioma.js"><link rel="modulepreload" href="implicito.js">
+<link rel="modulepreload" href="ingles.js">
+<link rel="modulepreload" href="mesa.js"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="notar.js">
+<link rel="modulepreload" href="notas.js"><link rel="modulepreload" href="entero.js"><link rel="modulepreload" href="cadena.js"><link rel="modulepreload" href="costumbres.js"><link rel="modulepreload" href="operaciones.js"><link rel="modulepreload" href="perfil.js"><link rel="modulepreload" href="planos.js">
 <link rel="modulepreload" href="probar.js"><link rel="modulepreload" href="puente.js"><link rel="modulepreload" href="remendar.js"><link rel="modulepreload" href="renglones.js"><link rel="modulepreload" href="trama.js">
-<link rel="modulepreload" href="unidades.js"><link rel="modulepreload" href="varias.js"><link rel="modulepreload" href="signos.js"><link rel="modulepreload" href="dialogo.js">
-<link rel="modulepreload" href="tono.js"><link rel="modulepreload" href="voz.js">
+<link rel="modulepreload" href="unidades.js">
+
 </head>
 <body>
 <header id="barra">
@@ -49,6 +50,7 @@
 <aside id="pagina" aria-label="El poema en la página" hidden></aside>
 <section id="panel" aria-label="Parámetros"></section>
 <div id="ficha" role="dialog" aria-label="Qué es esto" hidden></div>
+<section id="primero" role="dialog" aria-label="Para empezar" hidden></section>
 <section id="lectura" aria-label="Leer en voz alta" hidden></section>
 <div id="globo" aria-live="polite" hidden></div>
 <div id="franja" role="alert" hidden></div>

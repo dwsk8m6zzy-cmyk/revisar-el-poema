@@ -203,7 +203,7 @@ export function completar(d) {
   for (const q of d.lazos) if (q.c === 'pre' && q.como) { q.g ??= { igual: 0, varia: 2, desarrolla: 5, transforma: 8 }[q.como]; delete q.como; } // antes, con nombres
   d.planos ||= []; // lo marcado en partes más largas que una palabra, cada escala por su lado
   d.isos ||= []; d.pers ||= []; d.gra ||= {}; for (const s of d.isos) { s.g ??= [0, 2, 5, 8][s.fuerza ?? 2]; delete s.fuerza; } d.rel ||= []; d.funs ||= []; d.opes ||= []; d.inf ||= []; d.micro ||= []; for (const m of d.micro) for (const [k, r] of Object.entries(m.roles ||= {})) if (typeof r === 'string') { m.roles[k] = [r]; if (typeof m.gra?.[k] === 'number') m.gra[k] = { [r]: m.gra[k] }; } // antes, uno solo por palabra
-  d.figs ||= []; d.notas ||= [];
+  d.figs ||= []; d.notas ||= []; d.cad ||= {};
   busDe(d); mostrar(d, null); // lo que se busca, aparte de lo que se oye
   return d;
 }
