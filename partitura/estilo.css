@@ -202,7 +202,7 @@ dialog p { font-size: 14px; color: var(--mute); margin: 0 0 14px }
 .silueta .ln { gap: 18px } .silueta .ln span { color: color-mix(in srgb, currentColor 30%, transparent); background: none !important; box-shadow: none !important; text-decoration: none !important } .silueta .ln.sel span { color: var(--ink) } .contorno { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none } .contorno path { fill: color-mix(in srgb, var(--metrica) 8%, transparent); stroke: var(--metrica); stroke-width: 1.8; stroke-linejoin: round }
 .sola { padding: 14px 16px 40px; position: sticky; left: 0; width: max-content; max-width: 100% } .sola .hoja { margin: 26px 0 0 }
 /* diálogos */
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .modos { display: flex; flex-wrap: wrap; gap: 4px 20px } .modos label { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink) } .modos input { width: 20px; height: 20px; accent-color: var(--boton) }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), max-content)); gap: 4px 20px } .modos label { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink) } .modos input { width: 20px; height: 20px; accent-color: var(--boton) }
 #dlgM { width: min(720px, calc(100vw - 32px)) } #mVersos label { margin-bottom: 8px } #mVersos b { color: var(--ink); font-weight: 500 } #mVersos input { padding-block: 4px } #mVersos .blanco { height: 18px }
 @media (max-width: 760px) { .marca { flex-wrap: wrap; justify-content: space-between } .valores li { grid-template-columns: 122px minmax(0, 1fr) } #nivel { font-size: 13px; padding: 0 } }
 @media (max-width: 760px) { #pistas .capa .nombre { font-size: 14px; grid-template-columns: 14px 1fr; gap: 4px } #pistas .capa .nombre svg { width: 14px } .capa .nombre small { margin-left: 3px } .capa .cab { padding-inline: 5px 2px } }
@@ -459,7 +459,7 @@ div.enpoema { touch-action: pan-y; user-select: none; -webkit-user-select: none 
 /* la ventanita: anterior y siguiente al lado de la cruz */
 #ficha header > div { margin-right: auto } #ficha header button:disabled { opacity: .25 }
 /* más lugar para la partitura: en pantallas anchas todo el encabezado va en un renglón, y en el iPad vertical los botones no se parten */
-#barra #modo, #barra #avance, .pista.fija select { min-height: 36px } .numv::after { content: ''; position: absolute; inset: -4px -14px -2px -8px }
+#barra #modo, #barra #avance, .pista.fija select { min-height: 36px } #barra #modo { text-overflow: ellipsis } @media (max-width: 430px) { #barra #modo { font-size: 13.5px; padding: 0 2px 0 7px } } .numv::after { content: ''; position: absolute; inset: -4px -14px -2px -8px }
 @media (min-width: 761px) { #barra { padding: 7px 116px 7px 14px; gap: 6px 12px } #barra .grupo:nth-last-child(2) { margin-right: -102px } #barra .grupo { gap: 5px } #barra .grupo:nth-last-child(2) button { padding: 0 9px; font-size: 15px } }
 @media (min-width: 1100px) { #barra { flex-wrap: nowrap } #barra .grupo:nth-last-child(2) { margin-right: 0 } #barra .grupo { flex-wrap: nowrap; flex: none } .marca { flex: 0 1 auto; min-width: 0 } .tit { flex-wrap: nowrap } #barra h1 { min-width: 0; font-size: 23px } #titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #barra #avance { flex: none; max-width: 130px } }
 @media (min-width: 1100px) { #lengua { top: 50%; translate: 0 -50% } }

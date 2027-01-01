@@ -10,11 +10,11 @@ export function volverSeguro(v) {
   const t = String(v || '').trim(), ruta = t.split(/[#?]/)[0], bien = (r) => (r === '/convivio' || r.startsWith('/convivio/')) && !r.includes('\\') && !r.includes('//') && !r.split('/').includes('..');
   if (/[\s\\\u0000-\u001f]/.test(t) || t.includes('://') || !bien(ruta)) return ''; try { return bien(decodeURIComponent(ruta)) ? t : ''; } catch { return ''; }
 }
-/** #texto=…&titulo=…&autor=…&modo=leer → { texto, titulo, autor, leer }, o null si no trae un poema. También entiende #nuevo=…, el de Revisar, y #poema=…&volver=…, el del Convivio. */
+/** #texto=…&titulo=…&autor=…&modo=leer → { texto, titulo, autor, leer }, o null si no trae un poema. modo también puede ser comentar u orientar. También entiende #nuevo=…, el de Revisar, y #poema=…&volver=…, el del Convivio. */
 export function entrada(hash) {
   const q = {}; for (const par of String(hash || '').replace(/^#/, '').split('&')) { const i = par.indexOf('='); if (i > 0) try { q[par.slice(0, i)] = decodeURIComponent(par.slice(i + 1).replace(/\+/g, ' ')); } catch { return null; } }
   const tx = String(q.texto || q.nuevo || q.poema || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').replace(/[\u00a0\u2028\u2029]/g, ' ').slice(0, MAXIMO); if (!/[\p{L}\p{N}]/u.test(tx)) return null;
-  const corto = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return { texto: tx, titulo: corto(q.titulo, 160), autor: corto(q.autor, 120), leer: q.modo === 'leer' || q.tipo === 'autor', ...(volverSeguro(q.volver) ? { volver: volverSeguro(q.volver) } : {}) };
+  const corto = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); return { texto: tx, titulo: corto(q.titulo, 160), autor: corto(q.autor, 120), leer: q.modo === 'leer' || q.tipo === 'autor', ...(['comentar', 'orientar'].includes(q.modo) ? { modo: q.modo } : {}), ...(volverSeguro(q.volver) ? { volver: volverSeguro(q.volver) } : {}) };
 }
 /** La dirección que abre Revisar con el poema, o null si es más largo de lo que recibe. Uno que vino del Convivio sigue sabiendo adónde volver. */
 export function haciaRevisar({ texto, titulo, autor, leer, volver }) {

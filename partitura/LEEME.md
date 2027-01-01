@@ -213,7 +213,16 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 **Niveles.** Inicial, 8 carriles; Intermedio, 34; Avanzado, 51; Experto, 64. Lo que falta se ve en gris y se suma tocándolo.
 
-**Leer y revisar.** Con un texto ajeno el verso queda fijo y cada carril pregunta cómo lo hizo el autor; con uno propio se edita y pregunta si es lo que se buscaba. Las preguntas y las glosas están en `glosas.js`. *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
+**Para qué se abre un poema.** Cuatro maneras, cada una con su verbo. El orden no es una jerarquía: primero los tres textos que todavía pueden cambiar y al final el que ya está terminado.
+
+| En pantalla | `doc.modo` | Para qué | En Tensión pregunta |
+|---|---|---|---|
+| Reviso un texto mío | `revisar` | decidir | ¿Se relaja demasiado pronto? |
+| Comento el de un compañero | `comentar` | compartir cómo llegó | ¿Dónde se te aflojó al leerlo? |
+| Oriento a un alumno | `orientar` | ayudar a aprender | ¿Qué verso le mostrarías para que note dónde se afloja? |
+| Analizo un texto de referencia | `leer` | extraer cómo está hecho | ¿Dónde sube la tensión, y cómo hace para que no se afloje antes? |
+
+En los tres que no son propios el verso queda fijo, se marca solo lo que se oye y el poema no cuenta en «Tus costumbres». Al comentar y al orientar, lo primero que se ofrece en cada verso es dejar una nota. Los nombres y las preguntas de comentar y orientar están en `modos.js`; las otras dos y las glosas, en `glosas.js`. Lo que antes era «Leo a otro autor» se abre como «Analizo». *Escribir uno con esta forma* da, verso por verso, medida, acentos, rima y función del modelo, y después compara los dos.
 
 **Página.** El poema de arriba hacia abajo, al lado de los carriles o solo. *Silueta* dibuja el contorno en línea, sin tapar el texto: por verso, por estrofa o todo junto. Guarda la sangría.
 
@@ -263,13 +272,13 @@ En *Función*, la flecha es un par: el nombre dice qué hace cada punta. Las par
 
 El puente es la dirección (`puente.js`): lo que va después de `#` no sale del navegador. *Llevar a Revisar* (junto al título, o en Mis poemas) abre `https://laboratoriodelpoeta.com/revisar/#nuevo=…&titulo=…&autor=…`. Viaja el poema, no las marcas; hasta 20.000 caracteres.
 
-Partitura recibe `#texto=<poema>&titulo=<título>&autor=<nombre>`, todo con `encodeURIComponent`; `modo=leer` es para el poema de otro autor. Al recibirlo la dirección queda limpia. Tres casos:
+Partitura recibe `#texto=<poema>&titulo=<título>&autor=<nombre>`, todo con `encodeURIComponent`; `modo=leer` es para un texto de referencia; también entiende `modo=comentar` y `modo=orientar`. Al recibirlo la dirección queda limpia. Tres casos:
 
 - **El mismo poema:** se abre el que ya estaba, con sus marcas.
 - **Otra versión** (mismo título y al menos el 40 % de las palabras en común, o el 75 % sin mirar el título; nunca si el autor es otro): entra en el mismo poema. Lo que no cambió conserva sus marcas, los versos cambiados suman una variante y la versión de antes queda en Avances. Deshacer la trae.
 - **Otro poema:** entra como nuevo y el que estaba queda en Mis poemas.
 
-**El Convivio** usa el mismo puente, con el acuerdo que ya tiene con Revisar. Una Hoja abre `/partitura/#poema=…&volver=/convivio/h/<id>&titulo=…&autor=…`, con `modo=leer` si quien abre no es el autor. Aparece *Volver al Convivio*, que regresa a la misma Hoja con `#version=<texto>&marcas=[{ verso, palabra, tipo: 'nota', nota }]`. Vuelven el texto y las notas propias sin resolver; no los carriles, las grabaciones ni las notas firmadas por otra persona. El verso se cuenta en la versión que llegó, donde El Convivio ancla el comentario. Allá nada se publica solo: la persona elige si publica la versión y si agrega las notas. La vuelta solo va a `/convivio` del mismo sitio y se recuerda mientras dure la ventana. Desde ahí también se puede pasar a Revisar, que recibe la misma vuelta.
+**El Convivio** usa el mismo puente, con el acuerdo que ya tiene con Revisar. Una Hoja abre `/partitura/#poema=…&volver=/convivio/h/<id>&titulo=…&autor=…`, con `modo=leer` si quien abre no es el autor: acá entra como «Comento el de un compañero». Aparece *Volver al Convivio*, que regresa a la misma Hoja con `#version=<texto>&marcas=[{ verso, palabra, tipo: 'nota', nota }]`. Vuelven el texto y las notas propias sin resolver; no los carriles, las grabaciones ni las notas firmadas por otra persona. El verso se cuenta en la versión que llegó, donde El Convivio ancla el comentario. Allá nada se publica solo: la persona elige si publica la versión y si agrega las notas. La vuelta solo va a `/convivio` del mismo sitio y se recuerda mientras dure la ventana. Desde ahí también se puede pasar a Revisar, que recibe la misma vuelta.
 
 Un poema que no salió de una Hoja se lleva con *Llevar al Convivio* (`/convivio/#nuevo=…`): allá se elige el grupo y se publica, si se quiere. Los cambios que necesitan las otras dos aplicaciones están en `puentes/`.
 
@@ -347,7 +356,8 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte
 - `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
-- `glosas.js`: las preguntas de cada carril, cómo se leen sus signos y la glosa de cada valor.
+- `modos.js`: para qué se abre un poema, y las preguntas de cada carril para comentar y para orientar.
+- `glosas.js`: las preguntas de cada carril para revisar y para analizar, cómo se leen sus signos y la glosa de cada valor.
 - `comparar.js`: módulo puro con la firma de cada verso y el parecido entre firmas.
 - `implicito.js`: módulo puro con los tipos de lo implícito, los inductores y los tres textos.
 - `perfil.js`: módulo puro con los puntos, tramos y lectura del perfil.

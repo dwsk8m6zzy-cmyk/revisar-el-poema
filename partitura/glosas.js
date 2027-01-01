@@ -5,7 +5,7 @@ import { OPERACIONES } from './operaciones.js';
 import { GRAMATICA } from './gramatica.js';
 import { EMOCIONES, partesEmo, primaria } from './emociones.js';
 
-/** Por carril: la pregunta para leer a otro autor y la pregunta para revisar un texto propio. */
+/** Por carril: la pregunta para analizar un texto de referencia y la pregunta para revisar uno propio. Las de comentar y orientar están en modos.js. */
 export const PREGUNTA = {
   clase: [$t('¿Qué clase de palabra manda: la que nombra, la que hace, la que califica?'), $t('Si sacás los adjetivos, ¿qué queda en pie?')],
   funsin: [$t('¿Quién hace y qué recibe la acción? ¿Dónde se demora la oración?'), $t('¿El sujeto está donde se lo espera, o se hace esperar? ¿Para qué?')],
@@ -37,7 +37,7 @@ export const PREGUNTA = {
   sonido: [$t('¿Qué sonido vuelve, y se parece a lo que nombra?'), $t('¿Hay un choque de sonidos que no buscabas?')],
   rima: [$t('¿Qué palabras quedan unidas por la rima?'), $t('¿La rima trajo la palabra justa, o la que rimaba?')],
   cadencia: [$t('¿Dónde deja la voz en el aire?'), $t('¿Todos tus versos bajan igual al final?')],
-  tension: [$t('¿Dónde sube la tensión, y dónde se relaja?'), $t('¿Se relaja demasiado pronto?')],
+  tension: [$t('¿Dónde sube la tensión, y cómo hace para que no se afloje antes?'), $t('¿Se relaja demasiado pronto?')],
   pausas: [$t('¿Dónde obliga a callar?'), $t('¿Qué pasaría con un silencio más?')],
   extension: [$t('¿Qué dice el verso más breve?'), $t('¿El dibujo del margen acompaña lo que decís?')],
   isos: [$t('¿Qué familias de palabras se cruzan?'), $t('¿Hay una palabra que no pertenezca a ninguna familia?')],

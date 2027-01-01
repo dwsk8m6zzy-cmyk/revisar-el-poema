@@ -203,11 +203,14 @@ export function alternarRol(m, k, r) {
 }
 export const VOCES = [['yo', $t('yo')], ['vos', $t('vos, tú')], ['el', $t('él, ella')], ['nos', $t('nosotros')], ['ellos', $t('ellos, ustedes')], ['imp', $t('impersonal')]];
 
+/** Para qué se abre un poema (modos.js). Primero, los que todavía pueden cambiar; al final, el que ya está terminado. */
+export const MODOS = ['revisar', 'comentar', 'orientar', 'leer'];
+
 /** Un documento guardado con una versión anterior recibe los campos que le faltan. */
 export function completar(d) {
   d.lengua ||= detectar((d.lineas || []).filter((l) => !l.corte).map((l) => l.va[l.act].map((w) => (w.pre || '') + w.t).join(' ')).join('\n')) || LENGUA; // la del poema, no la de la pantalla
   for (const k of ['union', 'tonica', 'iso', 'busco', 'oigo', 'val', 'den', 'sen', 'sor', 'nec', 'fori', 'foria', 'imp', 'pla', 'sub', 'fig', 'mod', 'din', 'esc', 'amb', 'rec', 'des', 'ind', 'esp', 'emo', 'ine', 'nuc', 'per', ...Object.values(CAMPO)]) d[k] ||= {};
-  d.modo ||= 'revisar'; d.autor ||= '';
+  if (!MODOS.includes(d.modo)) d.modo = 'revisar'; d.autor ||= '';
   const entero = (m) => ({ p: {}, t: {}, e: {}, s: {}, u: [], f: [], h: [], r: [], ...m }); d.lec = entero(d.lec); d.lecs = (d.lecs || []).map((x) => ({ ...x, m: entero(x.m) })); // el mapa de lectura que se dibuja, y los otros
   d.lazos ||= []; // flechas de composición (c: 'fun') y de lo que anticipa o retoma (c: 'fori'); antes, una sola por palabra, en foria
   for (const [a, b] of Object.entries(d.foria)) if (['ad', 'at'].includes(d.fori[a])) { d.lazos.push({ id: `f${a}`, c: 'fori', a, b, ...(d.esp[a] ? { esp: d.esp[a] } : {}) }); delete d.foria[a]; delete d.esp[a]; }
