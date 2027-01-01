@@ -70,6 +70,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **encontrar otros grupos y convites** | en el inicio, **Convites abiertos** y **Grupos que reciben participantes**; primero aparece lo que coincide con tus intereses. En un convite abierto te sumás solo a esa actividad; a un grupo, pedís sumarte y quien coordina decide |
 | **decir qué te interesa** | en tu perfil, **Qué te interesa**: sirve para sugerirte convites y grupos afines |
 | **subir un poema nuevo** | en algunos grupos, antes de tu próximo poema se leen dos de los compañeros; la pantalla te dice cuántos te faltan |
+| **proponer un convite** | en **Convites**, **Proponer un convite**: tocá una tarjeta y se completa sola. Elegí cómo (por escrito, videollamada, presencial o evento de afuera) y cuándo, tocando botones |
+| **compartir una noticia, un libro o un evento** | en **Sobremesa**, **Compartir algo**. Los demás marcan **Me interesa**; si es un evento, **Proponer ir juntos** lo convierte en convite |
 | **usar el lápiz** | al pasar el lápiz por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |

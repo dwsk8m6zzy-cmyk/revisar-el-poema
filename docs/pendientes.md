@@ -35,4 +35,5 @@ El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
 
 ## Séptima parte de la base (1 de enero de 2027)
 
-- [ ] Correr `supabase/07-abrir-al-mundo.sql` desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Agrega grupos y convites abiertos, pedidos de ingreso, intereses y reciprocidad. Hasta que se corra, el Convivio funciona igual que antes y esas opciones no aparecen.
+- [x] Correr `supabase/07-abrir-al-mundo.sql` desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Agrega grupos y convites abiertos, pedidos de ingreso, intereses y reciprocidad. Hasta que se corra, el Convivio funciona igual que antes y esas opciones no aparecen.
+- [ ] Correr `supabase/08-encuentros-y-sobremesa.sql` desde la misma página para copiar. Hasta que se corra, la Sobremesa, la zona y el enlace privado de la videollamada no aparecen; el menú de convites funciona igual.
