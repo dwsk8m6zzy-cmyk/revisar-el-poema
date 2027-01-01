@@ -64,7 +64,8 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Octava parte de la base de datos (1 de enero de 2027): encuentros (lugar, enlace, fecha), zona y salidas en el perfil, Sobremesa (`supabase/08-encuentros-y-sobremesa.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
 - [x] Novena parte de la base de datos (1 de enero de 2027): proyecto, doy y busco; bienvenida al primer poema; invitar; convite desde una imagen o un sonido (`supabase/09-encuentros-entre-personas.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
 - [x] Décima parte de la base de datos (1 de enero de 2027): Mesa abierta, Simposio y microproyectos (`supabase/10-mesa-larga-y-simposio.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
-- [ ] Undécima parte de la base de datos: el aviso de eventos dice «Mesa abierta» (`supabase/11-mesa-abierta.sql`).
+- [x] Undécima parte de la base de datos: el aviso de eventos dice «Mesa abierta» (`supabase/11-mesa-abierta.sql`).
+- [ ] Duodécima parte de la base de datos: Busco y ofrezco, muestra de obra y consultas (`supabase/12-busco-y-ofrezco.sql`).
 - [ ] Abrir la primera Mesa abierta desde **Mesa abierta y Simposio** → **Abrir un evento** (solo la ve el Laboratorio).
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 

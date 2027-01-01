@@ -39,4 +39,5 @@ El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
 - [x] Correr `supabase/08-encuentros-y-sobremesa.sql` desde la misma página para copiar. Hasta que se corra, la Sobremesa, la zona y el enlace privado de la videollamada no aparecen; el menú de convites funciona igual.
 - [x] Correr `supabase/09-encuentros-entre-personas.sql` desde la misma página para copiar. Hasta que se corra no aparecen doy y busco, Invitar ni el aviso de bienvenida; la constelación, Próximos y «Primeros poemas que esperan» ya funcionan.
 - [x] Correr `supabase/10-mesa-larga-y-simposio.sql` desde la misma página para copiar; después, abrir la primera Mesa abierta.
-- [ ] Correr `supabase/11-mesa-abierta.sql` (mínima: el aviso de eventos dice «Mesa abierta»).
+- [x] Correr `supabase/11-mesa-abierta.sql` (mínima: el aviso de eventos dice «Mesa abierta»).
+- [ ] Correr `supabase/12-busco-y-ofrezco.sql` (Busco y ofrezco, muestra de obra y consultas).

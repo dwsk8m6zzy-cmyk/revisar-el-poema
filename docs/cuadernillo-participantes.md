@@ -72,7 +72,9 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **subir un poema nuevo** | en algunos grupos, antes de tu próximo poema se leen dos de los compañeros; la pantalla te dice cuántos te faltan |
 | **proponer un convite** | en **Convites**, **Proponer un convite**: tocá una tarjeta y se completa sola. Elegí cómo (por escrito, videollamada, presencial o evento de afuera) y cuándo, tocando botones |
 | **compartir una noticia, un libro o un evento** | en **Sobremesa**, **Compartir algo**. Los demás marcan **Me interesa**; si es un evento, **Proponer ir juntos** lo convierte en convite |
-| **contar qué das y qué buscás** | en tu perfil: en qué estás trabajando, qué podés dar y qué buscás. Si alguien da lo que buscás, lo vas a ver en **Quiénes somos** |
+| **contar qué buscás y qué ofrecés** | en tu perfil, tocá lo que buscás (un grupo, publicar un libro, lectores…) y lo que ofrecés sin costo; podés sumarlo con tus palabras y dejar un enlace a tu obra. Si alguien ofrece lo que buscás, lo vas a ver en **Quiénes somos** |
+| **encontrar quién ofrece algo** | en el pie, **Busco y ofrezco**: tocá lo que buscás y aparecen quienes lo ofrecen, de cualquier grupo. Para un mentor o un taller, aparece la mentoría del Laboratorio |
+| **consultarle a alguien** | **Consultarle**, debajo de su nombre: elegís el tema y escribís unas líneas. Le llega un aviso; si acepta, ves el contacto que eligió mostrar. Tu contacto lo ve solo quien tenga una consulta aceptada con vos (**Tus consultas**) |
 | **invitar a alguien** | en **Quiénes somos**, **Invitar** debajo de su nombre: a leer un poema tuyo, a hacer un convite juntos o a sumarse a otro grupo tuyo |
 | **ver quién leyó a quién** | en **Quiénes somos**, la constelación: cada hilo es una lectura. Abajo dice a quién todavía no leíste |
 | **ver lo que viene** | en el inicio, **Próximos**: convites con fecha y eventos de la Sobremesa |
