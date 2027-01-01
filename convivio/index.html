@@ -463,6 +463,91 @@ function complementa(doy, busco) {
   const w = (x) => new Set(normal(x).split(/[^a-zñ]+/).filter((t) => t.length >= 5));
   const a = w(doy), b = w(busco); return [...a].some((t) => b.has(t));
 }
+/** ¿Está corrida la duodécima parte (busco y ofrezco, consultas)? */
+const P12 = () => !!S.perfil && 'ofrece' in S.perfil;
+const BUSCA = [['lectores', 'Lectores para un poema'], ['grupo', 'Un grupo'], ['mentor', 'Un mentor'], ['taller', 'Un taller'], ['libro', 'Publicar un libro'], ['revista', 'Una revista donde publicar'], ['traduccion', 'Una traducción'], ['voz', 'Leer en voz alta'], ['companero', 'Escribir en compañía'], ['ilustracion', 'Ilustración']];
+const OFRECE = [['lectores', 'Leer poemas con atención'], ['grupo', 'Un grupo que recibe gente'], ['libro', 'Orientar sobre cómo publicar'], ['revista', 'Una revista o antología'], ['traduccion', 'Traducir poemas'], ['voz', 'Un ciclo de lectura en voz alta'], ['companero', 'Escribir en compañía'], ['ilustracion', 'Ilustrar poemas o libros']];
+const TEMA = Object.fromEntries(BUSCA), OFR = Object.fromEntries(OFRECE);
+/** La mentoría y los talleres no se ofrecen entre miembros: los da el Laboratorio. */
+const DEL_LAB = ['mentor', 'taller'];
+const MENTORIA = 'https://laboratoriodelpoeta.com/#mentoria';
+const chipsMulti = (id, pares, sel, etiqueta) => `<div class="asp" id="${id}" role="group" aria-label="${etiqueta}">${pares.map(([k, t]) => `<button type="button" data-k="${k}" class="${sel.includes(k) ? 'on' : ''}" aria-pressed="${sel.includes(k)}">${esc(t)}</button>`).join('')}</div>`;
+const leerK = (id) => $$('#' + id + ' [data-k].on').map((b) => b.dataset.k);
+/** Lo que el otro ofrece y yo busco (da), y lo que yo ofrezco y el otro busca (busca). */
+const coincide = (otro, yo) => ({ da: (otro.ofrece || []).filter((k) => (yo.busca || []).includes(k)), busca: (yo.ofrece || []).filter((k) => (otro.busca || []).includes(k)) });
+function cruceChip(p) {
+  if (!p.id || p.id === S.yo.id) return '';
+  const c = coincide(p, S.perfil), da = c.da.length || complementa(p.doy, S.perfil.busco), bu = c.busca.length || complementa(S.perfil.doy, p.busco);
+  if (!da && !bu) return '';
+  return `<p class="tiny"><span class="chip">${da ? 'ofrece lo que buscás' + (c.da.length ? ': ' + esc(TEMA[c.da[0]].toLowerCase()) : '') : 'busca lo que ofrecés'}</span></p>`;
+}
+function htmlBuscoOfrezco(p) {
+  const o = (p.ofrece || []).map((k) => OFR[k]).filter(Boolean), b = (p.busca || []).map((k) => TEMA[k]).filter(Boolean);
+  return `${o.length ? `<p class="small"><span class="muted">Ofrece:</span> ${o.map(esc).join(' · ')}</p>` : ''}${b.length ? `<p class="small"><span class="muted">Busca:</span> ${b.map(esc).join(' · ')}</p>` : ''}${urlOk(p.obra_url) ? `<p class="small"><a href="${esc(p.obra_url.trim())}" target="_blank" rel="noopener">Ver su obra</a></p>` : ''}`;
+}
+/** «Consultarle»: un pedido breve; si la otra persona acepta, se ve su contacto. */
+function consultarHtml(p, temas) {
+  const ks = temas && temas.length ? temas : BUSCA.map((x) => x[0]).filter((k) => !DEL_LAB.includes(k));
+  return `<details class="invitar"><summary class="link">Consultarle</summary><form class="inv-ops" data-cons="${p.id}">
+    <label class="tiny muted" for="ct-${p.id}">Sobre qué</label><select id="ct-${p.id}">${ks.map((k) => `<option value="${k}">${esc(TEMA[k])}</option>`).join('')}</select>
+    <label class="tiny muted" for="cm-${p.id}">Tu consulta, en pocas líneas</label><textarea id="cm-${p.id}" rows="3" maxlength="300" placeholder="Qué necesitás y por qué pensaste en esta persona."></textarea>
+    <button class="pri" type="submit">Enviar la consulta</button><p class="tiny muted">Le llega un aviso. Si acepta, vas a ver el contacto que eligió mostrar.</p></form></details>`;
+}
+function ligarConsultas() {
+  $$('[data-cons]').forEach((f) => f.onsubmit = async (ev) => {
+    ev.preventDefault(); const u = f.dataset.cons, m = $('#cm-' + u).value.trim();
+    if (m.length < 10) { toast('Contale un poco más: al menos diez letras.'); return; }
+    const b = f.querySelector('button'); b.disabled = true;
+    try { await api.consultar(u, $('#ct-' + u).value, m); toast('Consulta enviada.'); f.closest('details').open = false; $('#cm-' + u).value = ''; } catch (e) { error(e); }
+    b.disabled = false;
+  });
+}
+/** Quién ofrece qué, en todo el Convivio. */
+async function pantallaOfrecen(sel) {
+  S.perfil = S.perfil || await api.perfil();
+  const todos = await api.ofrecen(), yo = S.yo.id;
+  const k = sel ?? ((S.perfil.busca || [])[0] || '');
+  const lab = DEL_LAB.includes(k);
+  const gente = todos.filter((p) => p.id !== yo && (lab ? p.es_admin : k ? (p.ofrece || []).includes(k) : (p.ofrece || []).length));
+  const tarjeta = (p) => `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b>${p.es_admin ? '<br><span class="tiny muted">Laboratorio del Poeta</span>' : ''}</div></div>
+    ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${htmlBuscoOfrezco({ ofrece: p.ofrece, obra_url: p.obra_url })}${p.doy ? `<p class="small"><span class="muted">Con sus palabras:</span> ${esc(p.doy)}</p>` : ''}
+    ${consultarHtml(p, lab ? [k] : k ? [k] : (p.ofrece || []).filter((x) => TEMA[x]))}</div>`;
+  app.innerHTML = marco(`<h1>Busco y ofrezco</h1>
+    <p class="muted">Lo que cada uno ofrece en el Convivio, sin costo. Tocá lo que buscás.</p>
+    ${chipUno('ofT', [['', 'Todo'], ...BUSCA], k, 'oft')}
+    ${lab ? `<div class="panel"><b>Mentoría y talleres</b><p class="small">En el Convivio, la mentoría y los talleres los da el Laboratorio del Poeta. Podés consultar acá o ver cómo funciona.</p><p class="small"><a class="muted" href="${MENTORIA}" target="_blank" rel="noopener">Conocer la mentoría</a></p></div>` : ''}
+    <div class="people">${gente.map(tarjeta).join('')}</div>
+    ${gente.length ? '' : `<p class="muted">Todavía nadie ofrece esto. ${(S.perfil.ofrece || []).length ? '' : 'Si vos podés, '}<a ${enlace('perfil')}>sumalo en tu perfil</a>.</p>`}
+    ${(S.perfil.ofrece || []).length || !gente.length ? '' : `<p class="small muted">¿Qué podés ofrecer vos? <a ${enlace('perfil')}>Elegilo en tu perfil</a>.</p>`}
+    <p class="small"><a ${enlace('consultas')}>Tus consultas</a></p>`, 'Busco y ofrezco');
+  ligarMarco(); ligarConsultas();
+  $$('[data-oft]').forEach((b) => b.onclick = () => pantallaOfrecen(b.dataset.oft));
+}
+async function pantallaConsultas() {
+  const qs = await api.consultas(), yo = S.yo.id, otro = (q) => (q.de === yo ? q.para : q.de);
+  const contactos = {};
+  await Promise.all(qs.filter((q) => q.estado === 'aceptada').map(async (q) => { try { contactos[otro(q)] = await api.contactoDe(otro(q)); } catch (e) { /* sin contacto */ } }));
+  let mio = ''; try { mio = await api.miContacto(); } catch (e) { /* sin contactos */ }
+  const card = (q) => { const rec = q.para === yo, c = contactos[otro(q)];
+    return `<div class="card" style="margin:8px 0"><div class="row"><b class="sp">${esc((rec ? q.de_nombre : q.para_nombre) || 'Alguien')}</b><span class="tiny muted">${cuando(q.creado_en)}</span></div>
+    <p class="tiny muted" style="margin:2px 0">Sobre: ${esc(TEMA[q.tema] || q.tema)}</p><p class="small">${esc(q.mensaje)}</p>
+    ${q.estado === 'pendiente' ? (rec ? `<div class="row"><button class="pri" data-qsi="${q.id}">Aceptar y mostrar mi contacto</button><button class="link" data-qno="${q.id}">No por ahora</button></div>` : '<p class="tiny muted">Esperando respuesta.</p>')
+      : q.estado === 'declinada' ? `<p class="tiny muted">${rec ? 'La dejaste pasar.' : 'No pudo tomarla por ahora.'}</p>`
+      : `<p class="small"><span class="muted">${rec ? 'Su contacto' : 'Contacto'}:</span> ${c ? escEnlaces(c) : 'todavía no dejó uno.'}</p>${rec ? '<p class="tiny muted">Ya ve tu contacto.</p>' : ''}`}</div>`; };
+  const rec = qs.filter((q) => q.para === yo), env = qs.filter((q) => q.de === yo);
+  app.innerHTML = marco(`<h1>Tus consultas</h1>
+    <div class="panel"><label for="miContacto"><b>Tu contacto</b></label><div class="row"><input id="miContacto" class="sp" maxlength="200" value="${esc(mio || '')}" placeholder="Correo, Telegram o un enlace"><button id="gContacto">Guardar</button></div>
+    <p class="tiny muted">Solo lo ve quien tenga una consulta aceptada con vos.</p></div>
+    <h2>Recibidas</h2>${rec.length ? rec.map(card).join('') : '<p class="muted small">Todavía ninguna.</p>'}
+    <h2>Enviadas</h2>${env.length ? env.map(card).join('') : `<p class="muted small">Todavía ninguna. En <a ${enlace('ofrecen')}>Busco y ofrezco</a> ves quién ofrece qué.</p>`}`, 'Tus consultas');
+  ligarMarco();
+  $('#gContacto').onclick = async () => { const v = $('#miContacto').value.trim(); if (v && v.length < 3) return toast('El contacto es muy corto.'); try { await api.guardarContacto(v); toast('Contacto guardado.'); } catch (e) { error(e); } };
+  $$('[data-qsi],[data-qno]').forEach((b) => b.onclick = async () => {
+    const si = !!b.dataset.qsi;
+    if (si && !$('#miContacto').value.trim()) { toast('Primero escribí tu contacto arriba, para que pueda escribirte.'); $('#miContacto').focus(); return; }
+    try { if (si) await api.guardarContacto($('#miContacto').value.trim()); await api.responderConsulta(b.dataset.qsi || b.dataset.qno, si); toast(si ? 'Aceptada. Ya ve tu contacto.' : 'Respondida.'); pantallaConsultas(); } catch (e) { error(e); }
+  });
+}
 /** Quién leyó a quién, como constelación: cada punto una persona, cada hilo una lectura. */
 function htmlConstelacion(ms, ps, cs, yo) {
   const gente = ms.map((m) => m.perfiles).filter((x) => x?.id); const n = gente.length; if (n < 3) return '';
@@ -655,6 +740,13 @@ function apiSupabase() {
     async perfil() { return ok(await sb.from('perfiles').select('*').eq('id', yo.id).single()); },
     async guardarPerfil(c) { ok(await sb.from('perfiles').update(c).eq('id', yo.id)); },
     async invitar(u, tipo, ref) { ok(await sb.rpc('invitar', { p_usuario: u, p_tipo: tipo, p_ref: ref || null })); },
+    async ofrecen() { return ok(await sb.rpc('ofrecen')) || []; },
+    async consultar(u, tema, m) { ok(await sb.rpc('consultar', { p_para: u, p_tema: tema, p_mensaje: m })); },
+    async consultas() { return ok(await sb.from('consultas').select('*').order('creado_en', { ascending: false }).limit(100)); },
+    async responderConsulta(q, si) { ok(await sb.rpc('responder_consulta', { p_id: q, p_acepta: si })); },
+    async contactoDe(u) { return ok(await sb.rpc('contacto_de', { p_usuario: u })); },
+    async miContacto() { return (ok(await sb.from('contactos').select('texto').eq('usuario_id', yo.id).maybeSingle()) || {}).texto || ''; },
+    async guardarContacto(tx) { if (tx) ok(await sb.from('contactos').upsert({ usuario_id: yo.id, texto: tx })); else ok(await sb.from('contactos').delete().eq('usuario_id', yo.id)); },
     async eventos() { const r = await sb.from('eventos').select('*').order('creado_en', { ascending: false }); S.p10 = !r.error; return r.error ? [] : r.data; },
     async evento(id) { const e = ok(await sb.from('eventos').select('*').eq('id', id).single()); S.p10 = true; return e; },
     async crearEvento(x) { return ok(await sb.from('eventos').insert(x).select('id').single()).id; },
@@ -885,6 +977,15 @@ function apiDemo() {
       D.convites.push({ id: 'k9', grupo_id: 'g2', autor: 'marta', proposito: 'Leer a Bashō', descripcion: 'Tres encuentros para leer «Sendas de Oku» y escribir un haiku por semana.', cupo: 6, modalidad: 'En vivo por video', frecuencia: 'Semanal', horarios: ['martes 19 h', 'jueves 10 h'], estado: 'abierto', abierto: true, creado_en: hace(20) });
     }
   }
+  // Duodécima parte: busco y ofrezco, una consulta recibida.
+  if (D.perfiles && D.perfiles.some((p) => !('ofrece' in p))) {
+    const bo = { luis: [['lectores', 'revista'], ['ilustracion'], 'https://example.org/sonetos-del-puerto'], marta: [['grupo', 'companero'], ['voz'], ''], yo: [[], ['lectores', 'libro'], ''], lis: [[], [], ''] };
+    D.perfiles.forEach((p) => { if ('ofrece' in p) return; const e = bo[p.id] || [[], [], '']; p.ofrece = e[0]; p.busca = e[1]; p.obra_url = e[2] || null; if (p.id === 'lis') p.es_admin = true; });
+  }
+  if (!D.consultas) {
+    D.contactos = { luis: 'Telegram @luisferrer' };
+    D.consultas = [{ id: 'q1', de: 'marta', para: 'yo', de_nombre: 'Marta Sosa', para_nombre: 'Ana Ruiz', tema: 'companero', mensaje: 'Vi que escribís poemas cortos. ¿Te gustaría que escribamos juntas una serie de haikus?', estado: 'pendiente', creado_en: hace(3) }];
+  }
   const textoDe = (pid, n) => D.versiones.find((v) => v.poema_id === pid && v.numero === n)?.texto || '';
   const tituloDe = (pid) => D.poemas.find((p) => p.id === pid)?.titulo || '';
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
@@ -916,6 +1017,17 @@ function apiDemo() {
     async anotarme(e, nota) { D.anotados.push({ evento_id: e, usuario_id: yoId, nombre: pf(yoId).nombre, nota, creado_en: new Date().toISOString() }); save(); },
     async desanotarme(e) { D.anotados = D.anotados.filter((x) => !(x.evento_id === e && x.usuario_id === yoId)); save(); },
     misAportesTodos: () => t(D.aportes.map((a) => ({ evento_id: a.evento_id, autor: a.autor }))),
+    ofrecen: () => t(D.perfiles.filter((p) => (p.ofrece || []).length || p.es_admin).map((p) => ({ id: p.id, nombre: p.nombre, foto_url: p.foto_url, frase: p.frase, ofrece: p.ofrece || [], doy: p.doy, obra_url: p.obra_url, es_admin: !!p.es_admin }))),
+    async consultar(u, tema, m) {
+      D.consultas = D.consultas || []; const p = pf(u); if (!p || u === yoId) throw new Error('Esa persona no está en el Convivio');
+      if (D.consultas.some((q) => q.de === yoId && q.para === u && q.estado === 'pendiente')) throw new Error('Ya tenés una consulta esperando respuesta de esa persona');
+      D.consultas.push({ id: id(), de: yoId, para: u, de_nombre: pf(yoId).nombre, para_nombre: p.nombre, tema, mensaje: m, estado: 'pendiente', creado_en: new Date().toISOString() }); save();
+    },
+    consultas: () => t((D.consultas || []).filter((q) => q.de === yoId || q.para === yoId).sort((a, b) => b.creado_en.localeCompare(a.creado_en))),
+    async responderConsulta(q, si) { const c = D.consultas.find((x) => x.id === q); c.estado = si ? 'aceptada' : 'declinada'; c.respondida_en = new Date().toISOString(); save(); },
+    contactoDe: (u) => t((u === yoId || (D.consultas || []).some((q) => q.estado === 'aceptada' && ((q.de === yoId && q.para === u) || (q.para === yoId && q.de === u)))) ? (D.contactos || {})[u] || null : null),
+    miContacto: () => t((D.contactos || {})[yoId] || ''),
+    async guardarContacto(tx) { D.contactos = D.contactos || {}; if (tx) D.contactos[yoId] = tx; else delete D.contactos[yoId]; save(); },
     async invitar(u, tipo, ref) { if (!pf(u)) throw new Error('Invitación no válida'); D.invitados = (D.invitados || []).concat([{ u, tipo, ref }]); save(); },
     async subirFoto(blob) { return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); }); },
     grupos: () => t(D.miembros.filter((m) => m.usuario_id === yoId).map((m) => ({ ...D.grupos.find((g) => g.id === m.grupo_id), rol: m.rol }))),
@@ -1052,7 +1164,7 @@ function marco(contenido, crumb = '') {
   </div></header>
   <main class="wrap">${contenido}</main>
   <footer class="pie no-print"><div class="wrap">
-    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
+    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
     <div class="pie-der">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}<a href="https://laboratoriodelpoeta.com" rel="noopener">© ${new Date().getFullYear()} Laboratorio del Poeta</a></div>
   </div></footer>`;
 }
@@ -1175,6 +1287,8 @@ async function render() {
     if (r[0] === 'subir' && r[1]) return await pantallaSubir(r[1]);
     if (r[0] === 'perfil') return await pantallaPerfil();
     if (r[0] === 'encuentros') return await pantallaEncuentros();
+    if (r[0] === 'ofrecen') return await pantallaOfrecen();
+    if (r[0] === 'consultas') return await pantallaConsultas();
     if (r[0] === 'e' && r[1]) return await pantallaEvento(r[1]);
     if (r[0] === 'avisos') return await pantallaAvisos();
     if (r[0] === 'condiciones') return pantallaCondiciones(true);
@@ -1474,13 +1588,13 @@ async function pantallaGrupo(gid, tab) {
       <p><button class="pri" id="guardarAjustes">Guardar</button></p></div><div id="pedidos"></div>` : ''}${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p>
       <label class="check"><input type="checkbox" id="invPerm"> <span>Enlace fijo, con cerradura: para un correo automático o un evento. Siempre es el mismo enlace; vos lo abrís y lo cerrás.</span></label>
       <button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div><div id="invPerms"></div></div>` : ''}
-    ${htmlConstelacion(ms, ps, cs, S.yo.id)}
+    ${htmlConstelacion(ms, ps, cs, S.yo.id)}${P12() ? `<p class="small"><a ${enlace('ofrecen')}>Busco y ofrezco: quién ofrece qué en todo el Convivio</a></p>` : ''}
     <div class="people">${ms.map((m) => { const p = m.perfiles || {}; return `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${m.rol === 'participante' ? '' : m.rol === 'coordinador' ? 'coordina' : m.rol}</span></div></div>
       ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}${p.zona || p.salidas ? `<p class="tiny muted">${[p.zona && esc(p.zona), p.salidas && 'le interesan salidas'].filter(Boolean).join(' · ')}</p>` : ''}
       ${p.proyecto ? `<p class="small"><span class="muted">Trabaja en:</span> ${esc(p.proyecto)}</p>` : ''}${p.doy ? `<p class="small"><span class="muted">Da:</span> ${esc(p.doy)}</p>` : ''}${p.busco ? `<p class="small"><span class="muted">Busca:</span> ${esc(p.busco)}</p>` : ''}
-      ${p.id !== S.yo.id && (complementa(p.doy, S.perfil.busco) || complementa(S.perfil.doy, p.busco)) ? `<p class="tiny"><span class="chip">${complementa(p.doy, S.perfil.busco) ? 'da lo que buscás' : 'busca lo que das'}</span></p>` : ''}
-      ${P9() && p.id && p.id !== S.yo.id ? invitarHtml(p.id) : ''}
-      ${p.id === S.yo.id && P9() && !p.doy && !p.busco ? `<p class="small"><a ${enlace('perfil')}>Contá qué das y qué buscás</a></p>` : ''}
+      ${P12() ? htmlBuscoOfrezco(p) + cruceChip(p) : p.id !== S.yo.id && (complementa(p.doy, S.perfil.busco) || complementa(S.perfil.doy, p.busco)) ? `<p class="tiny"><span class="chip">${complementa(p.doy, S.perfil.busco) ? 'da lo que buscás' : 'busca lo que das'}</span></p>` : ''}
+      ${P9() && p.id && p.id !== S.yo.id ? invitarHtml(p.id) : ''}${P12() && p.id && p.id !== S.yo.id ? consultarHtml(p) : ''}
+      ${p.id === S.yo.id && P9() && !p.doy && !p.busco && !(p.ofrece || []).length && !(p.busca || []).length ? `<p class="small"><a ${enlace('perfil')}>Contá qué das y qué buscás</a></p>` : ''}
       ${p.id === S.yo.id && !p.frase && !p.micro ? `<p class="small"><a ${enlace('perfil')}>Completá tu presentación</a></p>` : ''}
       ${coord && p.id && p.id !== S.yo.id ? `<label class="tiny muted" for="rol-${p.id}" style="margin-top:8px">Rol en el grupo</label><select id="rol-${p.id}" data-rol="${p.id}" style="max-width:220px">${[['participante', 'Participante'], ['mentor', 'Mentor'], ['coordinador', 'Coordina']].map(([v, t]) => `<option value="${v}" ${m.rol === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>`; }).join('')}</div>
     ${coord ? `<p><a class="btn suave" ${enlace('g/' + gid + '/registro')}>Registro de lecturas del grupo</a></p>` : ''}
@@ -1500,6 +1614,7 @@ async function pantallaGrupo(gid, tab) {
     const u = b.dataset.inv, t = b.dataset.t, ref = t === 'leer' ? $('#ip-' + u).value : t === 'grupo' ? $('#ig-' + u).value : gid;
     b.disabled = true; try { await api.invitar(u, t, ref); toast('Invitación enviada.'); b.closest('details').open = false; } catch (e) { error(e); } b.disabled = false;
   });
+  ligarConsultas();
   $$('[data-rol]').forEach((sel) => sel.onchange = async () => {
     const antes = ms.find((m) => m.perfiles?.id === sel.dataset.rol)?.rol;
     try { await api.cambiarRol(gid, sel.dataset.rol, sel.value); delete S.cache['m-' + gid]; toast('Rol cambiado.'); } catch (e) { sel.value = antes; error(e); }
@@ -2405,8 +2520,12 @@ async function pantallaPerfil() {
       ${P8() ? `<label for="zona">Tu zona (opcional)</label><input id="zona" maxlength="80" value="${esc(p.zona || '')}" placeholder="Ciudad y barrio: Buenos Aires, Almagro"><p class="tiny muted" style="margin:2px 0 0">Aproximada, nunca la dirección. La ven solo las personas de tus grupos.</p>
       <label class="check"><input type="checkbox" id="salidas" ${p.salidas ? 'checked' : ''}> <span>Me interesan salidas: lecturas, presentaciones, charlas sin fines de lucro</span></label>` : ''}
       ${P9() ? `<label for="proyecto">En qué estás trabajando (opcional)</label><input id="proyecto" maxlength="200" value="${esc(p.proyecto || '')}" placeholder="Un libro de poemas sobre el río">
-      <label for="doy">Qué podés dar</label><input id="doy" maxlength="200" value="${esc(p.doy || '')}" placeholder="Lecturas de ritmo, de imágenes, de cierres…">
-      <label for="busco">Qué buscás</label><input id="busco" maxlength="200" value="${esc(p.busco || '')}" placeholder="Alguien que me diga dónde se pierde el ritmo">
+      ${P12() ? `<label>Busco</label><p class="tiny muted" style="margin:0 0 4px">Elegí los que quieras.</p>${chipsMulti('pBusca', BUSCA, p.busca || [], 'Busco')}
+      <label>Ofrezco, sin costo</label><p class="tiny muted" style="margin:0 0 4px">Lo ve todo el Convivio, en «Busco y ofrezco». La mentoría y los talleres los da el Laboratorio.</p>${chipsMulti('pOfrece', OFRECE, p.ofrece || [], 'Ofrezco')}
+      <label for="obra">Una muestra de tu obra (opcional)</label><input id="obra" inputmode="url" autocapitalize="off" maxlength="300" value="${esc(p.obra_url || '')}" placeholder="https://… un poema, un libro, una revista">
+      <label for="contacto">Tu contacto (opcional)</label><input id="contacto" maxlength="200" placeholder="Correo, Telegram o un enlace"><p class="tiny muted" style="margin:2px 0 0">Solo lo ve quien tenga una consulta aceptada con vos. <a ${enlace('consultas')}>Tus consultas</a></p>` : ''}
+      <label for="doy">${P12() ? 'Con tus palabras, qué podés dar' : 'Qué podés dar'}</label><input id="doy" maxlength="200" value="${esc(p.doy || '')}" placeholder="Lecturas de ritmo, de imágenes, de cierres…">
+      <label for="busco">${P12() ? 'Con tus palabras, qué buscás' : 'Qué buscás'}</label><input id="busco" maxlength="200" value="${esc(p.busco || '')}" placeholder="Alguien que me diga dónde se pierde el ritmo">
       <p class="tiny muted" style="margin:2px 0 0">Sirve para encontrarte con quien da lo que buscás, y al revés.</p>` : ''}
       <label for="espera">Qué esperás del grupo</label><textarea id="espera" maxlength="200" rows="2">${esc(p.espera)}</textarea>${cnt('espera', 200)}
       <p><button class="pri" style="margin-top:8px">Guardar</button></p>
@@ -2416,6 +2535,8 @@ async function pantallaPerfil() {
   $$('[data-tema]').forEach((b) => b.onclick = () => ponerTema(b.dataset.tema));
   ligarMarco();
   if ($('#pIntereses')) ligarEt('pIntereses');
+  $$('#pBusca [data-k],#pOfrece [data-k]').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
+  let contactoAntes = ''; if ($('#contacto')) api.miContacto().then((v) => { contactoAntes = v || ''; if ($('#contacto') && !$('#contacto').value) $('#contacto').value = contactoAntes; }).catch(() => {});
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
   pintarFormaLeer();
   $('#foto').onchange = async (e) => {
@@ -2432,7 +2553,13 @@ async function pantallaPerfil() {
   };
   $('#fPerfil').onsubmit = async (e) => {
     e.preventDefault();
-    try { await api.guardarPerfil({ nombre: $('#nombre').value.trim(), frase: $('#frase').value.trim() || null, micro: $('#micro').value.trim() || null, espera: $('#espera').value.trim() || null, ...(P7() ? { intereses: leerEt('pIntereses') } : {}), ...(P8() ? { zona: $('#zona').value.trim() || null, salidas: $('#salidas').checked } : {}), ...(P9() ? { proyecto: $('#proyecto').value.trim() || null, doy: $('#doy').value.trim() || null, busco: $('#busco').value.trim() || null } : {}) }); S.perfil = await api.perfil(); toast('Guardado.'); }
+    let obra = $('#obra') ? $('#obra').value.trim() : '';
+    if (obra && !/^https?:\/\//i.test(obra)) obra = 'https://' + obra;
+    if (obra && !urlOk(obra)) { toast('La muestra de obra tiene que ser un enlace.'); return; }
+    const ct = $('#contacto') ? $('#contacto').value.trim() : '';
+    if (ct && ct.length < 3) { toast('El contacto es muy corto.'); return; }
+    try { if ($('#contacto') && ct !== contactoAntes) { await api.guardarContacto(ct); contactoAntes = ct; }
+      await api.guardarPerfil({ ...(P12() ? { busca: leerK('pBusca'), ofrece: leerK('pOfrece'), obra_url: obra || null } : {}), nombre: $('#nombre').value.trim(), frase: $('#frase').value.trim() || null, micro: $('#micro').value.trim() || null, espera: $('#espera').value.trim() || null, ...(P7() ? { intereses: leerEt('pIntereses') } : {}), ...(P8() ? { zona: $('#zona').value.trim() || null, salidas: $('#salidas').checked } : {}), ...(P9() ? { proyecto: $('#proyecto').value.trim() || null, doy: $('#doy').value.trim() || null, busco: $('#busco').value.trim() || null } : {}) }); S.perfil = await api.perfil(); toast('Guardado.'); }
     catch (er) { error(er); }
   };
   $('#salir').onclick = async () => { await api.salir(); S.yo = null; S.perfil = null; location.href = BASE + '/'; };
