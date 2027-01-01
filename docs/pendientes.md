@@ -38,4 +38,5 @@ El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
 - [x] Correr `supabase/07-abrir-al-mundo.sql` desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Agrega grupos y convites abiertos, pedidos de ingreso, intereses y reciprocidad. Hasta que se corra, el Convivio funciona igual que antes y esas opciones no aparecen.
 - [x] Correr `supabase/08-encuentros-y-sobremesa.sql` desde la misma página para copiar. Hasta que se corra, la Sobremesa, la zona y el enlace privado de la videollamada no aparecen; el menú de convites funciona igual.
 - [x] Correr `supabase/09-encuentros-entre-personas.sql` desde la misma página para copiar. Hasta que se corra no aparecen doy y busco, Invitar ni el aviso de bienvenida; la constelación, Próximos y «Primeros poemas que esperan» ya funcionan.
-- [ ] Correr `supabase/10-mesa-larga-y-simposio.sql` desde la misma página para copiar; después, abrir la primera Mesa larga.
+- [x] Correr `supabase/10-mesa-larga-y-simposio.sql` desde la misma página para copiar; después, abrir la primera Mesa abierta.
+- [ ] Correr `supabase/11-mesa-abierta.sql` (mínima: el aviso de eventos dice «Mesa abierta»).

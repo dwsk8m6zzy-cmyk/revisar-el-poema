@@ -1,6 +1,6 @@
--- El Convivio · décima parte: Mesa larga, Simposio y microproyectos
+-- El Convivio · décima parte: Mesa abierta, Simposio y microproyectos
 -- Se puede correr más de una vez sin problema.
---   · Mesa larga (una vez por mes): una consigna común a todos los grupos; cada uno trae, si quiere,
+--   · Mesa abierta (una vez por mes): una consigna común a todos los grupos; cada uno trae, si quiere,
 --     un hallazgo propio (un fragmento de su poema, una lectura, una reescritura) y se elige con un porqué.
 --   · Simposio (cada cuatro meses): trabajos breves para leer en un encuentro; se reúnen en Actas.
 --   · Microproyectos de investigación: los propone el Laboratorio; se anota quien quiere.
@@ -129,7 +129,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   insert into avisos (usuario_id, tipo, texto, enlace)
   select id, 'evento',
-         (case new.tipo when 'mesa' then 'Mesa larga: ' when 'simposio' then 'Simposio: ' else 'Microproyecto: ' end) || new.titulo || '. Si querés, sumate.',
+         (case new.tipo when 'mesa' then 'Mesa abierta: ' when 'simposio' then 'Simposio: ' else 'Microproyecto: ' end) || new.titulo || '. Si querés, sumate.',
          '/convivio/e/' || new.id
   from perfiles where id <> coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid);
   return new;
