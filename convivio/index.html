@@ -116,6 +116,8 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .ronda .chip.ok{color:var(--ok)}
 .buscar{width:100%;margin:2px 0 10px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--g3);border-radius:10px}
 .list a.card[hidden]{display:none}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.grupos a.card{margin:0;padding:18px}
 @media (any-hover:hover){.poem .w:hover{background:var(--yel2);border-radius:3px}.poem .vn:hover{color:var(--ink)}}
 .nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:var(--on-act);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
 .nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
@@ -177,6 +179,21 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .legal{max-height:46vh;overflow:auto;border:1px solid var(--g2);border-radius:12px;padding:6px 14px;font-size:14px;background:var(--g1)}
 .legal h3{font-size:15px;margin:12px 0 4px}
 .como{margin:8px 0;font-size:15px}.como dt{font-weight:600;margin-top:10px}.como dd{margin:2px 0 0;color:var(--ink)}
+.pie{margin-top:72px;border-top:1px solid var(--g2);padding:22px 0 calc(34px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute)}
+.pie .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 28px;flex-wrap:wrap}
+.pie nav,.pie-der{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.pie-der{margin-left:auto;justify-content:flex-end}
+.pie a,.pie .link{color:var(--mute);text-decoration:none;font-size:13px;padding:6px 0;min-height:0}
+.pie a:hover,.pie .link:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:560px){.pie .wrap{flex-direction:column}.pie-der{margin-left:0;justify-content:flex-start}}
+.rec-oferta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:12px 0 4px;padding:8px 14px;border-left:3px solid var(--yel);background:var(--surf);border-radius:0 10px 10px 0;font-size:14px}
+.rec-oferta .link{font-size:14px}
+#rec{position:fixed;inset:0;z-index:60}
+.rec-luz{position:fixed;border-radius:12px;outline:2px solid var(--yel);box-shadow:0 0 0 9999px rgba(12,12,14,.55);pointer-events:none}
+.rec-globo{position:fixed;background:var(--surf);color:var(--ink);border:1px solid var(--yel);border-radius:14px;padding:14px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.rec-globo p{margin:6px 0 8px;font-size:15px}
+.rec-flecha{position:absolute;width:14px;height:14px;background:var(--surf);border:1px solid var(--yel);transform:rotate(45deg)}
+.rec-flecha.arriba{top:-8px;border-right:0;border-bottom:0}.rec-flecha.abajo{bottom:-8px;border-left:0;border-top:0}.rec-flecha:not(.arriba):not(.abajo){display:none}
+@media (prefers-reduced-motion:no-preference){.rec-luz,.rec-globo{transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease}}
 .nota-gris{font-size:13px;color:var(--mute);margin:4px 0 10px}
 .demo{background:var(--yel2);font-size:13px;text-align:center;padding:4px 8px}
 pre.vt{white-space:pre-wrap;font-family:Georgia,serif;font-size:17px;background:var(--surf);border:1px solid var(--g2);border-radius:10px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto}
@@ -675,6 +692,8 @@ document.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 const enlace = (path) => `href="${BASE}/${path}${DEMO ? '?demo' : ''}" data-ir="${path}"`;
 
+/** Partitura y Revisar el poema aparecen cuando hacen falta: para quien coordina o es mentor, y para quien ya subió una segunda versión. */
+const herramientasListas = () => !!(S.perfil?.es_admin || localStorage.getItem('conv-herr') || (S.grupos || []).some((g) => g.rol && g.rol !== 'participante') || ['mentor', 'coordinador'].includes(S.cache?.['r-' + S.yo?.id]));
 /** Modo claro u oscuro: la preferencia guardada o, si no hay, la del teléfono. */
 const oscuroAhora = () => { const t = document.documentElement.dataset.tema; return t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches; };
 const iconoTema = () => oscuroAhora()
@@ -695,9 +714,88 @@ function marco(contenido, crumb = '') {
     <button class="bell" id="bell" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
     <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
   </div></header>
-  <main class="wrap">${contenido}</main>`;
+  <main class="wrap">${contenido}</main>
+  <footer class="pie no-print"><div class="wrap">
+    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">Cuadernillo (PDF)</a><a ${enlace('condiciones')}>Condiciones</a>${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
+    <div class="pie-der">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}<a href="https://laboratoriodelpoeta.com" rel="noopener">© ${new Date().getFullYear()} Laboratorio del Poeta</a></div>
+  </div></footer>`;
+}
+/* ---------- recorrido guiado ---------- */
+const RECORRIDOS = {
+  inicio: [
+    ['.grupos a.card', 'Tus grupos', 'Tocá un grupo para entrar: adentro están sus poemas, sus convites y quiénes son.'],
+    ['#crearBtn', 'Crear un grupo', 'Abre un grupo nuevo. Después invitás a quienes quieras con un enlace.'],
+    ['#temaBtn', 'Claro u oscuro', 'Un toque cambia entre el modo claro y el oscuro.'],
+    ['#bell', 'Avisos', 'Te cuenta cuando alguien comenta tus poemas o te responde.'],
+    ['header.top a[aria-label="Tu perfil"]', 'Tu perfil', 'Tu presentación, tu forma de leer y la apariencia.'],
+  ],
+  grupo: [
+    ['.tabs', 'Tres lugares', 'Los poemas del grupo, los convites (invitaciones a hacer algo juntos) y quiénes son.'],
+    ['.ronda', 'Tu ronda', 'Cada semana, dos poemas para leer. Así todos reciben lecturas.'],
+    ['a.btn[data-ir^="subir/"]', 'Subir un poema', 'Lo lee solo el grupo. Podés decir en qué querés que se fijen.'],
+    ['.list a.card', 'Un poema', 'Tocalo para abrir su Hoja y conversar verso a verso.'],
+  ],
+  hoja: [
+    ['#poema', 'El poema', 'Tocá una palabra, o deslizá hacia el costado para marcar varias. Sobre los números de la izquierda, versos enteros.'],
+    ['.types', 'Qué querés decir', 'Elegí: funciona, no funciona, pregunta, reescribir… Escribí y enviá.'],
+    ['#hilo', 'La conversación', 'Acá quedan las lecturas. Podés responder, coincidir o probar una reescritura con «Probalo».'],
+    ['.vers', 'Versiones', 'El autor sube versiones nuevas; cada una cuenta en una línea por qué cambió.'],
+  ],
+};
+function claveRecorrido() {
+  const r = ruta();
+  if (!r[0]) return 'inicio';
+  if (r[0] === 'g' && r[1] && (!r[2] || r[2] === 'poemas')) return 'grupo';
+  if (r[0] === 'h' && r[1] && !r[2]) return 'hoja';
+  return null;
+}
+function ofrecerRecorrido() {
+  const k = claveRecorrido(); if (!k || localStorage.getItem('conv-rec-' + k) || $('#recOferta') || $('#rec')) return;
+  const m = $('main.wrap'); if (!m) return;
+  const d = document.createElement('div'); d.id = 'recOferta'; d.className = 'rec-oferta no-print'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Recorrido');
+  d.innerHTML = `<span class="sp">¿Primera vez acá? Te muestro dónde está cada cosa.</span><button class="link" id="recSi">Mostrame</button><button class="link" id="recNo">Ahora no</button>`;
+  m.prepend(d);
+  const cerrar = () => { localStorage.setItem('conv-rec-' + k, '1'); d.remove(); };
+  $('#recSi').onclick = () => { cerrar(); recorrido(k); };
+  $('#recNo').onclick = cerrar;
+}
+function recorrido(k) {
+  const pasos = (RECORRIDOS[k] || []).filter(([sel]) => { const el = $(sel); return el && el.getClientRects().length; });
+  if (!pasos.length || $('#rec')) return;
+  let i = 0; const antes = document.activeElement;
+  const capa = document.createElement('div'); capa.id = 'rec';
+  capa.innerHTML = `<div class="rec-luz"></div><div class="rec-globo" role="dialog" aria-modal="true" aria-labelledby="recT" aria-describedby="recX"><i class="rec-flecha"></i><b id="recT"></b><p id="recX"></p><div class="row"><span class="tiny muted sp" id="recN"></span><button class="link" id="recSaltar">Saltar</button><button class="pri" id="recSig">Siguiente</button></div></div>`;
+  document.body.appendChild(capa);
+  const luz = capa.querySelector('.rec-luz'), globo = capa.querySelector('.rec-globo'), flecha = capa.querySelector('.rec-flecha');
+  const pon = () => {
+    const el = $(pasos[i][0]); if (!el) return;
+    const r = el.getBoundingClientRect(), m = 6, H = innerHeight, W = innerWidth;
+    const top = Math.max(4, r.top - m), bot = Math.min(H - 4, r.bottom + m);
+    Object.assign(luz.style, { top: top + 'px', left: Math.max(4, r.left - m) + 'px', width: Math.min(W - 8, r.width + 2 * m) + 'px', height: Math.max(0, bot - top) + 'px' });
+    const gw = Math.min(330, W - 24), gh = globo.offsetHeight || 150;
+    const gl = Math.min(Math.max(12, r.left + r.width / 2 - gw / 2), W - gw - 12);
+    let gt, dir;
+    if (H - bot >= gh + 18) { gt = bot + 14; dir = 'arriba'; } else if (top >= gh + 18) { gt = top - gh - 14; dir = 'abajo'; } else { gt = H - gh - 16; dir = ''; }
+    Object.assign(globo.style, { width: gw + 'px', left: gl + 'px', top: gt + 'px' });
+    flecha.className = 'rec-flecha ' + dir; flecha.style.left = Math.min(Math.max(16, r.left + r.width / 2 - gl - 7), gw - 30) + 'px';
+  };
+  const mostrar = () => {
+    const [sel, t, x] = pasos[i]; const el = $(sel);
+    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 190) el.scrollIntoView({ block: r.height > innerHeight * 0.5 ? 'start' : 'center' });
+    $('#recT').textContent = t; $('#recX').textContent = x; $('#recN').textContent = `${i + 1} de ${pasos.length}`;
+    $('#recSig').textContent = i === pasos.length - 1 ? 'Listo' : 'Siguiente';
+    requestAnimationFrame(() => { pon(); requestAnimationFrame(pon); }); $('#recSig').focus();
+  };
+  const fin = () => { capa.remove(); removeEventListener('resize', pon); removeEventListener('scroll', pon); document.removeEventListener('keydown', tecla, true); localStorage.setItem('conv-rec-' + k, '1'); antes?.focus?.(); };
+  const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); fin(); } else if (e.key === 'ArrowRight') { e.preventDefault(); $('#recSig').click(); } else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); i--; mostrar(); } };
+  $('#recSig').onclick = () => { if (i === pasos.length - 1) return fin(); i++; mostrar(); };
+  $('#recSaltar').onclick = fin;
+  addEventListener('resize', pon); addEventListener('scroll', pon, { passive: true }); document.addEventListener('keydown', tecla, true);
+  mostrar();
 }
 function ligarMarco() {
+  const vr = $('#verRecorrido'); if (vr) vr.onclick = () => recorrido(claveRecorrido());
+  setTimeout(ofrecerRecorrido, 0);
   const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
   const tb = $('#temaBtn'); if (tb) tb.onclick = () => ponerTema(oscuroAhora() ? 'claro' : 'oscuro');
   const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
@@ -758,7 +856,7 @@ function pantallaEntrar() {
     <p class="muted small">Laboratorio del Poeta</p>
     <h1>El Convivio</h1>
     <p>La conversación sobre el poema, verso a verso.</p>
-    <details style="margin:6px 0 10px"><summary class="small">¿Qué es El Convivio?</summary>${COMO}</details>
+    <details style="margin:6px 0 10px"><summary class="small">¿Qué es El Convivio?</summary><p class="small" style="margin-top:8px">Un lugar cerrado donde un grupo pequeño conversa sobre sus poemas, verso a verso. Quien lee señala la palabra o el verso y cuenta qué le hace; el autor escucha, decide y sube versiones nuevas. Se entra por invitación de quien coordina el grupo.</p><p class="tiny muted">Cómo se usa, paso a paso: el <a href="${BASE}/cuadernillo.pdf" target="_blank" rel="noopener">cuadernillo (PDF)</a>.</p></details>
     ${conInv ? '<p class="card small">Tenés una invitación a un grupo. Entrá con tu correo y te sumamos.</p>' : ''}
     <form id="fEntrar">
       <label for="email">Tu correo</label>
@@ -863,11 +961,10 @@ async function pantallaInicio() {
   app.innerHTML = marco(`
     <h1>Hola, ${esc(nombreCorto(S.perfil.nombre))}</h1>
     ${T && S.grupos.length ? `<div class="panel" id="traido"><b>Traés «${esc(T.titulo || 'un poema')}»</b><p class="small">¿A qué grupo lo querés subir? Todavía no lo ve nadie.</p><div class="list">${S.grupos.map((g) => `<a class="btn" ${enlace('subir/' + g.id)}>${esc(g.nombre)}</a>`).join(' ')}</div><button class="link" id="noTraer">No subirlo</button></div>` : ''}
-    ${S.grupos.length ? `<h2>Tus grupos</h2><div class="list">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}<span class="nov-g" data-nov="${g.id}"></span></a>`).join('')}</div>`
+    ${S.grupos.length || S.perfil.es_admin ? `<div class="row" style="align-items:center;margin-top:20px"><h2 class="sp" style="margin:0">Tus grupos</h2>${S.perfil.es_admin ? '<button id="crearBtn" aria-expanded="false" aria-controls="fGrupo">+ Crear un grupo</button>' : ''}</div>` : ''}
+    ${S.perfil.es_admin ? `<form id="fGrupo" class="card" hidden><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200"><p class="row" style="margin-top:12px"><button class="pri">Crear el grupo</button><button type="button" class="link" id="crearNo">Cancelar</button></p></form>` : ''}
+    ${S.grupos.length ? `<div class="list grupos">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}<span class="nov-g" data-nov="${g.id}"></span></a>`).join('')}</div>`
       : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo.</p></div>`}
-    ${S.perfil.es_admin ? `<h2>Crear un grupo</h2><form id="fGrupo" class="card"><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200"><p><button class="pri" style="margin-top:12px">Crear el grupo</button></p></form>` : ''}
-    <p class="nota-gris" style="margin-top:24px"><a ${enlace('como')}>Cómo funciona El Convivio</a></p>
-    <p class="nota-gris">También en el Laboratorio: <a href="${CFG.partitura}">Partitura</a> · <a href="${CFG.revisar}">Revisar el poema</a></p>
   `);
   ligarMarco();
   // Novedades por grupo, sin demorar la pantalla.
@@ -878,7 +975,9 @@ async function pantallaInicio() {
     } catch (e) { /* sin novedades */ }
   });
   const nt = $('#noTraer'); if (nt) nt.onclick = () => { soltarTraido(); $('#traido').remove(); };
-  const f = $('#fGrupo');
+  const f = $('#fGrupo'), cb = $('#crearBtn');
+  if (cb) cb.onclick = () => { f.hidden = false; cb.hidden = true; cb.setAttribute('aria-expanded', 'true'); $('#gn').focus(); };
+  if ($('#crearNo')) $('#crearNo').onclick = () => { f.hidden = true; cb.hidden = false; cb.setAttribute('aria-expanded', 'false'); };
   if (f) f.onsubmit = async (e) => { e.preventDefault(); try { const g = await api.crearGrupo($('#gn').value.trim(), $('#gd').value.trim()); ir('g/' + g); } catch (er) { error(er); } };
 }
 
@@ -1292,7 +1391,7 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        <button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
+        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
       <div class="poem" id="poema">${poema}</div>
       ${V.numero > 1 && H.versiones.find((v) => v.numero === V.numero - 1) ? `<div class="huella">${V.huella ? `<b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)} ` : ''}<button class="link" id="verDif" aria-expanded="${!!H.verDif}">${H.verDif ? 'Ocultar los cambios' : 'Ver qué cambió'}</button>
         ${H.verDif ? `<div class="poem dif" aria-label="Cambios de la versión ${V.numero - 1} a la ${V.numero}">${difVersiones(H.versiones.find((v) => v.numero === V.numero - 1).texto, V.texto)}</div><p class="tiny muted" style="margin:0">Tachado: lo que salió. En amarillo: lo que entró.</p>` : ''}</div>` : ''}
@@ -1611,14 +1710,14 @@ function ligarHoja() {
     H.tipo = 'enmienda'; H.cita = c.id; H.op = null; H.nuevo = ''; H.nuevoTocado = false; H.todo = false; repintar();
     $('#reescribir')?.scrollIntoView({ block: 'center' });
   });
-  $('#abrirRevisar').onclick = () => {
+  if ($('#abrirRevisar')) $('#abrirRevisar').onclick = () => {
     sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
     const volver = CFG.base + '/h/' + H.id; // Revisar el poema solo vuelve a /convivio del sitio
     const url = CFG.revisar + '#poema=' + encodeURIComponent(V.texto) + '&volver=' + encodeURIComponent(volver) + '&titulo=' + encodeURIComponent(H.poema.titulo) + '&autor=' + encodeURIComponent(H.poema.autor_externo || H.poema.autorPerfil?.nombre || '');
     if (api.demo) { toast('En el modo de prueba no se abre Revisar el poema; se simula la vuelta.'); setTimeout(() => { H.vuelta = { version: V.texto.replace('cuando los cuerpos gritan?', 'cuando sale de los cuerpos?'), marcas: [{ verso: 1, palabra: versos(V.texto)[0]?.ws[0] || '', tipo: 'resaltar amarillo', nota: 'Imagen de luz' }, { verso: 2, palabra: '', tipo: 'nota', nota: 'El verso más visual' }], desde: V.numero }; repintar(); $('#vuelta').scrollIntoView({ block: 'center' }); }, 700); return; }
     location.href = url;
   };
-  $('#abrirPartitura').onclick = () => {
+  if ($('#abrirPartitura')) $('#abrirPartitura').onclick = () => {
     if (api.demo) return toast('En el modo de prueba no se abre Partitura.');
     sessionStorage.setItem('conv-revisar-' + H.id, V.numero);
     const c = encodeURIComponent, autor = H.poema.autor_externo || H.poema.autorPerfil?.nombre || '';
@@ -1696,7 +1795,7 @@ async function publicarVersion(texto, huella, origen, boton) {
   if (texto === ultima.texto.replace(/\s+$/, '')) return toast('El texto es igual a la versión anterior.');
   if (!huella) return toast('Escribí la Huella: una línea sobre qué cambiaste y por qué.');
   boton.disabled = true;
-  try { await api.nuevaVersion(H.id, ultima.numero + 1, texto, huella, origen); H.editando = false; if (origen === 'revisar-el-poema') H.vuelta = { ...H.vuelta, version: '' }; if (H.vuelta && !H.vuelta.marcas.length) H.vuelta = null; await pantallaHoja(H.id); toast('Versión ' + (ultima.numero + 1) + ' publicada.'); }
+  try { await api.nuevaVersion(H.id, ultima.numero + 1, texto, huella, origen); localStorage.setItem('conv-herr', '1'); H.editando = false; if (origen === 'revisar-el-poema') H.vuelta = { ...H.vuelta, version: '' }; if (H.vuelta && !H.vuelta.marcas.length) H.vuelta = null; await pantallaHoja(H.id); toast('Versión ' + (ultima.numero + 1) + ' publicada.'); }
   catch (e) { error(e); boton.disabled = false; }
 }
 /** Las marcas de Revisar el poema ({verso, palabra, tipo, nota}) como comentarios anclados. */
