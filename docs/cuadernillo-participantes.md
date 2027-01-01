@@ -62,6 +62,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **filtrar y ordenar los comentarios** | arriba de la conversación: **Todos**, **Funciona**, **No funciona**, **Preguntas**, **Otros**; y **Orden: por fecha** o **del poema**, que los pone verso por verso |
 | **leer a ciegas** | si el autor lo pidió, no ves las lecturas de los demás hasta dejar la tuya. Así cada uno lee con sus propios ojos. Si solo querés leer, **Ver las lecturas igual** |
 | **no olvidarte de responder** | arriba de la Hoja, **Te queda por responder** junta las preguntas que te hicieron, los «no funciona» sin resolver de tus poemas y los «¿por qué?» que te pidieron. Tocá uno para ir al comentario |
+| **volver adonde estabas** | la flecha de volver del teléfono o del navegador te deja en el mismo lugar de la pantalla anterior, no al principio |
+| **usar el lápiz** | con el lápiz del iPad marcás deslizando directamente, sin esperar; al pasar por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |
 | **enterarte en el momento** | si estás mirando un poema y alguien comenta o sube una versión, aparece arriba **Llegó un comentario nuevo · Ver**; tocalo y se suma sin perder tu lugar |
@@ -202,3 +204,5 @@ El Convivio empieza con lo básico, en un piloto con alumnos del grupo de poesí
 ## Si algo no funciona
 
 Escribile a tu mentor o a quien coordine tu Grupo (por correo o por mensaje), o escribí al correo del Laboratorio, contando qué estabas haciendo y qué pasó. Si podés, mandá una captura. Estamos empezando: tus comentarios cambian cómo se construye.
+
+Si abajo aparece **Hay una versión nueva del Convivio · Actualizar**, tocalo: se recarga con las mejoras y lo que estabas escribiendo queda guardado. Después de la primera visita, el Convivio abre al instante y también sin conexión (para ver lo nuevo hace falta internet).
