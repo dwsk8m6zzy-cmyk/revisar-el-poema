@@ -76,6 +76,8 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **invitar a alguien** | en **Quiénes somos**, **Invitar** debajo de su nombre: a leer un poema tuyo, a hacer un convite juntos o a sumarse a otro grupo tuyo |
 | **ver quién leyó a quién** | en **Quiénes somos**, la constelación: cada hilo es una lectura. Abajo dice a quién todavía no leíste |
 | **ver lo que viene** | en el inicio, **Próximos**: convites con fecha y eventos de la Sobremesa |
+| **sumarte a la Mesa larga o al Simposio** | en el inicio, **Para todos los grupos**, o abajo, **Mesa larga y Simposio**. Traé un hallazgo tuyo con **Llevar un aporte** y elegí el que más te enseñó con **Elegir este**, diciendo por qué |
+| **anotarte en un microproyecto** | en su página, **Anotarme**, con una línea sobre qué te interesa |
 | **usar el lápiz** | al pasar el lápiz por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |

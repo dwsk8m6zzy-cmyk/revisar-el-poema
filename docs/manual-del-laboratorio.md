@@ -62,7 +62,9 @@ El Convivio es el espacio de conversación del Laboratorio del Poeta donde **el 
 - [x] Sexta parte de la base de datos (1 de enero de 2027): «Me sirvió», cambio de roles en el grupo, marca «editado» y permisos por columna (`supabase/06-sirvio-y-roles.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta correrla, el Convivio funciona igual; solo «Me sirvió» y el cambio de rol avisan que falta.
 - [x] Séptima parte de la base de datos (1 de enero de 2027): grupos y convites abiertos, pedidos de ingreso, intereses y reciprocidad (`supabase/07-abrir-al-mundo.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
 - [x] Octava parte de la base de datos (1 de enero de 2027): encuentros (lugar, enlace, fecha), zona y salidas en el perfil, Sobremesa (`supabase/08-encuentros-y-sobremesa.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
-- [ ] Novena parte de la base de datos: proyecto, doy y busco; bienvenida al primer poema; invitar; convite desde una imagen o un sonido (`supabase/09-encuentros-entre-personas.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
+- [x] Novena parte de la base de datos (1 de enero de 2027): proyecto, doy y busco; bienvenida al primer poema; invitar; convite desde una imagen o un sonido (`supabase/09-encuentros-entre-personas.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
+- [ ] Décima parte de la base de datos: Mesa larga, Simposio y microproyectos (`supabase/10-mesa-larga-y-simposio.sql`). Página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq
+- [ ] Abrir la primera Mesa larga desde **Mesa larga y Simposio** → **Abrir un evento** (solo la ve el Laboratorio).
 - [ ] Leer y aprobar las condiciones de uso que redacta Claude (modelo, §20 y decisión 17; sin revisión de un abogado, por decisión del 25 de diciembre de 2026).
 
 ### 4.2 Aprobar un espacio institucional
