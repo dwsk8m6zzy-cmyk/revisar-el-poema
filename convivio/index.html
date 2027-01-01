@@ -103,6 +103,8 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 .ronda .chip.ok{color:var(--ok)}
 .buscar{width:100%;margin:2px 0 10px;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--g3);border-radius:10px}
 .list a.card[hidden]{display:none}
+@media (any-hover:hover){.poem .w:hover{background:var(--yel2);border-radius:3px}.poem .vn:hover{color:var(--ink)}}
+.nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
 .nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
@@ -614,8 +616,11 @@ function ruta() {
   if (p.startsWith(BASE)) p = p.slice(BASE.length);
   return p.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
 }
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function ir(path, reemplazar) {
   const url = BASE + (path ? '/' + path : '/') + (DEMO ? '?demo' : '');
+  // La posición de la pantalla que se deja queda anotada en su entrada del historial.
+  if (!reemplazar) history.replaceState({ ...(history.state || {}), y: window.scrollY }, '', location.href);
   if (reemplazar) history.replaceState(null, '', url); else history.pushState(null, '', url);
   render();
   window.scrollTo(0, 0);
@@ -625,7 +630,13 @@ document.addEventListener('click', (e) => {
   if (!a || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); ir(a.dataset.ir);
 });
-addEventListener('popstate', () => render());
+addEventListener('popstate', async (e) => { const y = e.state?.y || 0; await render(); if (y) requestAnimationFrame(() => window.scrollTo(0, y)); });
+// El poema empieza a cargarse apenas se toca su enlace, antes de que la pantalla cambie.
+document.addEventListener('pointerdown', (e) => {
+  const a = e.target.closest('a[data-ir^="h/"]'); if (!a || !S.yo) return;
+  const pid = a.dataset.ir.split('/')[1]; if (!pid || a.dataset.ir.split('/')[2] || (S.pre && S.pre.id === pid && Date.now() - S.pre.t < 15000)) return;
+  const pr = api.poema(pid); pr.catch(() => {}); S.pre = { id: pid, t: Date.now(), p: pr };
+}, { passive: true });
 const enlace = (path) => `href="${BASE}/${path}${DEMO ? '?demo' : ''}" data-ir="${path}"`;
 
 function marco(contenido, crumb = '') {
@@ -979,7 +990,8 @@ async function pantallaSubir(gid) {
 
 /* ---------- la Hoja ---------- */
 async function pantallaHoja(pid, conservar) {
-  const [d] = await Promise.all([api.poema(pid), S.grupos?.length ? null : api.grupos().then((g) => { S.grupos = g; }, () => {})]);
+  const pre = !conservar && S.pre && S.pre.id === pid && Date.now() - S.pre.t < 15000 ? S.pre.p : null; S.pre = null;
+  const [d] = await Promise.all([pre ? pre.catch(() => api.poema(pid)) : api.poema(pid), S.grupos?.length ? null : api.grupos().then((g) => { S.grupos = g; }, () => {})]);
   const gid = d.poema.grupo_id;
   if (!S.cache['m-' + gid]) { try { S.cache['m-' + gid] = await api.miembros(gid); } catch (e) { S.cache['m-' + gid] = []; } }
   S.cache['m-' + gid].forEach((m) => { if (m.perfiles) { S.cache['n-' + m.perfiles.id] = m.perfiles.nombre; S.cache['r-' + m.perfiles.id] = m.rol; } });
@@ -1639,6 +1651,18 @@ async function pantallaAvisos() {
   try { S.yo = await api.session(); } catch (e) { S.yo = null; }
   api.onAuth(async (u) => { const antes = S.yo?.id; S.yo = u; if (u && u.id !== antes) { S.perfil = null; render(); } if (!u && antes) render(); });
   // Al volver a la pestaña, se actualiza lo que haya cambiado.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register(BASE + '/sw.js', { scope: BASE + '/' }).catch(() => {});
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data !== 'convivio-version-nueva' || $('#novVersion')) return;
+      const b = document.createElement('button'); b.id = 'novVersion'; b.type = 'button'; b.className = 'nov-version no-print';
+      b.textContent = 'Hay una versión nueva del Convivio · Actualizar';
+      b.onclick = () => { const t = $('#cTexto'); if (t && S.h) borr.guardar(S.h.id, t.value); location.reload(); };
+      document.body.appendChild(b);
+    });
+    const consultar = () => navigator.serviceWorker.controller?.postMessage('convivio-consulta');
+    setTimeout(consultar, 1500); setTimeout(consultar, 6000);
+  }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.yo) { refrescarAvisos(); if (S.h && ruta()[0] === 'h' && !S.h.editando && !S.h.editandoC && !S.h.responder && !($('#cTexto')?.value)) recargar(); } });
   setInterval(() => { if (S.yo && document.visibilityState === 'visible') refrescarAvisos(); }, 60000);
   // En la Hoja, cada 30 segundos: si alguien comentó o subió una versión, se avisa arriba sin mover la lectura.
