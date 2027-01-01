@@ -51,7 +51,7 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | Para… | Hacé esto |
 |---|---|
 | **leer un poema** | elegilo en tu Grupo; queda fijo arriba mientras bajás por los comentarios. Con **A−** y **A+** cambiás el tamaño de la letra |
-| **señalar algo** | tocá las palabras que querés comentar o deslizá sobre ellas para marcar varias de una vez (con el dedo, mantené apretado un instante y deslizá); deslizá sobre los números de la izquierda para marcar versos enteros. Lo marcado se suma, aunque esté en versos distintos. Para borrar, tocá o empezá a deslizar sobre algo ya marcado; **↶ deshacer** y **rehacer ↷** recorren tus marcas |
+| **señalar algo** | tocá las palabras que querés comentar o deslizá sobre ellas para marcar varias de una vez (deslizá hacia el costado, con el dedo o con el lápiz: se marcan de una; si te desviás un poco del renglón, sigue en el mismo verso); deslizá sobre los números de la izquierda para marcar versos enteros. Lo marcado se suma, aunque esté en versos distintos. Para borrar, tocá o empezá a deslizar sobre algo ya marcado; **↶ deshacer** y **rehacer ↷** recorren tus marcas |
 | **comentar el poema entero** | tocá **Comentar el poema entero** y después el tipo de comentario |
 | **elegir el tipo** | **Funciona**, **No funciona**, **Interesante**, **Pregunta**, **Explicar**, **Comparar** o **Micropoema**. El campo te sugiere una pregunta para empezar: en «No funciona», «¿Qué esperabas encontrar ahí y qué encontraste?» |
 | **preguntar** | marcá la palabra o el verso y tocá **Pregunta** |
@@ -63,7 +63,7 @@ En **Quiénes somos** ves las presentaciones de todos los de tu Grupo. Las ven s
 | **leer a ciegas** | si el autor lo pidió, no ves las lecturas de los demás hasta dejar la tuya. Así cada uno lee con sus propios ojos. Si solo querés leer, **Ver las lecturas igual** |
 | **no olvidarte de responder** | arriba de la Hoja, **Te queda por responder** junta las preguntas que te hicieron, los «no funciona» sin resolver de tus poemas y los «¿por qué?» que te pidieron. Tocá uno para ir al comentario |
 | **volver adonde estabas** | la flecha de volver del teléfono o del navegador te deja en el mismo lugar de la pantalla anterior, no al principio |
-| **usar el lápiz** | con el lápiz del iPad marcás deslizando directamente, sin esperar; al pasar por encima, la palabra se ilumina antes de tocarla |
+| **usar el lápiz** | al pasar el lápiz por encima, la palabra se ilumina antes de tocarla |
 | **no perder lo escrito** | lo que escribís se guarda solo mientras escribís; si se cierra la página, al volver sigue ahí |
 | **corregir lo que escribiste** | tocá **Editar** debajo de tu comentario, corregilo y tocá **Guardar**; queda marcado «editado» para que nadie se confunda |
 | **enterarte en el momento** | si estás mirando un poema y alguien comenta o sube una versión, aparece arriba **Llegó un comentario nuevo · Ver**; tocalo y se suma sin perder tu lugar |
