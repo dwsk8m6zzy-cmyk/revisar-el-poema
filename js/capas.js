@@ -63,6 +63,16 @@ export function soloOriginal(doc) {
   return doc;
 }
 
+/** Sin marcas: se borran todas las capas (marcas, lápiz, conceptos y sellos); el texto queda como está. */
+export function sinMarcas(doc) {
+  const habia = (doc.marks || []).length + (doc.strokes || []).length + (doc.notes || []).length + (doc.stamps || []).length;
+  doc.marks = [];
+  doc.strokes = [];
+  doc.notes = [];
+  doc.stamps = [];
+  return habia > 0;
+}
+
 /** Las palabras del poema que nombra una anotación, esté donde esté el dato (ws, raw.w, a, b…). */
 function palabrasDe(x, words, out = new Set()) {
   if (typeof x === 'string') { if (words[x]) out.add(x); }

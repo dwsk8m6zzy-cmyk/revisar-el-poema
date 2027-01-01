@@ -2684,7 +2684,18 @@ function wire() {
   $('#bigger').onclick = () => setSize(ui.size + 1);
   // en el teléfono no entran trece botones: los de uso ocasional van en «Más», que se abre sobre la barra
   $('#masRail').onclick = () => menuMas();
-  $('#restore').onclick = async () => { if (await preguntar(t('confirmarRestaurar'))) apply(t('op_restaurar'), (d) => M.restore(d)); };
+  // Restaurar: el texto como llegó, sin marcas, o las dos cosas (punto de partida limpio). Todo se deshace.
+  $('#restore').onclick = async () => {
+    const q = await elegir(t('rest_titulo'), [
+      { valor: 'texto', texto: t('rest_texto') },
+      { valor: 'marcas', texto: t('rest_marcas') },
+      { valor: 'ambos', texto: t('rest_ambos') },
+    ]);
+    if (q === 'texto') apply(t('op_restaurar'), (d) => { M.restore(d); return true; });
+    else if (q === 'marcas') apply(t('op_sinMarcas'), (d) => CA.sinMarcas(d));
+    else if (q === 'ambos') apply(t('op_soloOriginal'), (d) => { CA.soloOriginal(d); return true; });
+    if (q) toast(t('rest_hecho'));
+  };
 
   addEventListener('keydown', (e) => {
     if (!hist || e.target.closest('input, textarea')) return;

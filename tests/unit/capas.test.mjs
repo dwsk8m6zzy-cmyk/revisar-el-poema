@@ -98,3 +98,17 @@ test('blanco: en pantalla se oculta lo que se apoya en las palabras en blanco; e
   assert.equal(d.strokes.length, 3, 'el documento no cambia');
   assert.equal(vista(d, []), d, 'sin la opción (PDF), nada se oculta');
 });
+
+test('sinMarcas: quita todas las capas y deja el texto', async () => {
+  const CA = await import('../../js/capas.js');
+  const M = await import('../../js/model.js');
+  const d = M.createDoc('uno dos\ntres');
+  const w = d.cur[0].ws[0];
+  d.marks = [{ id: 'm', type: 'resaltado', color: 'verde', ws: [w] }];
+  d.strokes = [{ id: 's', type: 'sello', w }];
+  const antes = JSON.stringify(d.cur);
+  assert.equal(CA.sinMarcas(d), true);
+  assert.equal(d.marks.length + d.strokes.length, 0);
+  assert.equal(JSON.stringify(d.cur), antes);
+  assert.equal(CA.sinMarcas(d), false);
+});
