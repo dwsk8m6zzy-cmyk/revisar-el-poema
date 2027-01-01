@@ -125,6 +125,7 @@ article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:1
 .poem .w.sel{background:var(--yel)}
 #poema{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #poema .vn{touch-action:none}
+#poema .w{touch-action:pan-y}
 #poema.barriendo{cursor:crosshair}
 .poem .w.hl{background:var(--yel2)}
 .cmp{border-top:1px solid var(--g2);padding-top:10px;margin-top:10px}
@@ -1211,7 +1212,7 @@ function pintarHoja() {
       ${htmlPendientes(P, esAutor, top)}
       ${H.hist?.length || H.fut?.length ? `<div class="row tiny" style="gap:6px;margin:0"><button class="link" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca">↶ deshacer</button><button class="link" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer">rehacer ↷</button></div>` : ''}
       <p class="tiny" style="margin:4px 0"><button class="${H.todo && !H.sel?.size ? 'pri' : ''}" id="todoPoema" style="min-height:32px;padding:2px 12px;font-size:14px">Comentar el poema entero</button></p>
-      <div class="hint" id="anclaHint">${H.sel?.size ? `Marcaste: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : `Tocá o deslizá sobre el poema para marcar lo que comentás. <details class="ayuda"><summary>Cómo marcar</summary>Con el dedo, mantené apretado un instante y después deslizá; con lápiz o mouse, deslizá directo. Sobre los números de la izquierda, deslizá para marcar versos enteros. Cada marca se suma, aunque esté en otro verso. Para borrar, tocá o empezá a deslizar sobre algo ya marcado. ↶ deshace y ↷ rehace.</details>`}</div>
+      <div class="hint" id="anclaHint">${H.sel?.size ? `Marcaste: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : `Tocá o deslizá sobre el poema para marcar lo que comentás. <details class="ayuda"><summary>Cómo marcar</summary>Deslizá hacia el costado sobre las palabras, con el dedo o con el lápiz: se marcan de una. Hacia arriba o abajo, la página se mueve. Sobre los números de la izquierda, deslizá para marcar versos enteros. Cada marca se suma, aunque esté en otro verso. Para borrar, tocá o empezá a deslizar sobre algo ya marcado. ↶ deshace y ↷ rehace.</details>`}</div>
     </div>
     ${vuelta}${editor}
     ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
@@ -1272,8 +1273,8 @@ function htmlEntrante(e, i) {
   </div></article>`;
 }
 /**
- * Barrido: marcar deslizando, con el mouse, el lápiz o el dedo (con el dedo, tras mantener apretado
- * un instante, para no confundirlo con desplazar la página). Sobre las palabras marca el tramo
+ * Barrido: marcar deslizando, con el mouse, el lápiz o el dedo (con el dedo, si el primer movimiento va hacia el costado;
+ * hacia arriba o abajo se desplaza la página). Sobre las palabras marca el tramo
  * entre la primera y la actual; sobre los números, versos enteros. Siempre suma a lo ya marcado.
  */
 function barrido(V, prot, repintar, marcar) {
@@ -1284,7 +1285,16 @@ function barrido(V, prot, repintar, marcar) {
   const destino = () => (H.protegiendo ? (H.prot = H.prot || new Set()) : (H.sel = H.sel || new Set()));
   const libre = (k) => H.protegiendo || !prot.has(k);
   const pintar = (set) => palabras.forEach((w, i) => w.classList.toggle(H.protegiendo ? 'prot' : 'sel', set.has(orden[i])));
+  // Renglón de cada palabra y su franja vertical, para que un desvío leve no cambie de verso.
+  const franja = (v) => { const ws = palabras.filter((w) => w.dataset.v === v); if (!ws.length) return null; let top = Infinity, bot = -Infinity; ws.forEach((w) => { const r = w.getBoundingClientRect(); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); }); return { ws, top, bot, h: bot - top }; };
   const objetivo = (x, y) => {
+    if (st && !st.verso && st.v) {
+      const f = franja(st.v), tol = f ? Math.max(16, f.h * 0.75) : 0;
+      if (f && y >= f.top - tol && y <= f.bot + tol) {
+        let mejor = null, d = Infinity; f.ws.forEach((w) => { const r = w.getBoundingClientRect(); const dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (dx < d) { d = dx; mejor = w; } });
+        return mejor;
+      }
+    }
     const el = document.elementFromPoint(x, y), t = el && el.closest('#poema .w, #poema .vn'); if (t) return t;
     if (!st || st.verso) { const ln = el && el.closest('#poema .ln'); return ln ? ln.querySelector('.vn') : null; }
     // Entre palabras o al final del renglón: la palabra más cercana en altura y después en ancho.
@@ -1302,16 +1312,17 @@ function barrido(V, prot, repintar, marcar) {
     const base = new Set(destino()), vn = el.classList.contains('vn');
     // Empezar sobre algo ya marcado convierte el barrido en goma.
     const borrar = vn ? deVerso(+el.dataset.vn).some((k) => base.has(k)) : base.has(el.dataset.v + ':' + el.dataset.w);
-    st = vn ? { verso: true, ini: +el.dataset.vn, base, borrar, movio: false } : { verso: false, ini: orden.indexOf(el.dataset.v + ':' + el.dataset.w), base, borrar, movio: false };
+    st = vn ? { verso: true, ini: +el.dataset.vn, base, borrar, movio: false } : { verso: false, ini: orden.indexOf(el.dataset.v + ':' + el.dataset.w), v: el.dataset.v, base, borrar, movio: false };
     poema.classList.add('barriendo');
   };
   const mover = (x, y) => {
-    const ks = rango(objetivo(x, y)); if (!ks) return;
+    const ob = objetivo(x, y); if (ob && ob.classList.contains('w')) st.v = ob.dataset.v;
+    const ks = rango(ob); if (!ks) return;
     if (ks.length > 1) st.movio = true;
     const set = new Set(st.base); ks.filter(libre).forEach((k) => (st.borrar ? set.delete(k) : set.add(k))); st.set = set; pintar(set);
   };
   const terminar = () => {
-    clearTimeout(espera); espera = null; poema.classList.remove('barriendo');
+    espera = null; poema.classList.remove('barriendo');
     if (!st) return; const s = st; st = null;
     if (!s.movio || !s.set) return;
     barrido.recien = true; setTimeout(() => { barrido.recien = false; }, 400);
@@ -1320,12 +1331,14 @@ function barrido(V, prot, repintar, marcar) {
   poema.onpointerdown = (e) => {
     const el = e.target.closest('#poema .w, #poema .vn'); if (!el || e.button > 0) return;
     if (e.pointerType !== 'touch' || el.classList.contains('vn')) { empezar(el); return; }
-    const x0 = e.clientX, y0 = e.clientY;
-    espera = setTimeout(() => { espera = null; empezar(el); if (navigator.vibrate) navigator.vibrate(10); }, 280);
-    poema.dataset.x0 = x0; poema.dataset.y0 = y0;
+    // Con el dedo: se decide por la dirección del primer movimiento.
+    espera = { el, x0: e.clientX, y0: e.clientY };
   };
   poema.onpointermove = (e) => {
-    if (espera && Math.hypot(e.clientX - poema.dataset.x0, e.clientY - poema.dataset.y0) > 10) { clearTimeout(espera); espera = null; }
+    if (espera) {
+      const dx = Math.abs(e.clientX - espera.x0), dy = Math.abs(e.clientY - espera.y0);
+      if (dx + dy > 6) { const el0 = espera.el; espera = null; if (dx > dy) empezar(el0); }
+    }
     if (st) mover(e.clientX, e.clientY);
   };
   poema.onpointerup = poema.onpointercancel = terminar;
