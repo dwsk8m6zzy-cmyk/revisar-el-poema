@@ -675,12 +675,23 @@ document.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 const enlace = (path) => `href="${BASE}/${path}${DEMO ? '?demo' : ''}" data-ir="${path}"`;
 
+/** Modo claro u oscuro: la preferencia guardada o, si no hay, la del teléfono. */
+const oscuroAhora = () => { const t = document.documentElement.dataset.tema; return t ? t === 'oscuro' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const iconoTema = () => oscuroAhora()
+  ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>'
+  : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function ponerTema(t) {
+  if (t) { localStorage.setItem('conv-tema', t); document.documentElement.dataset.tema = t; } else { localStorage.removeItem('conv-tema'); delete document.documentElement.dataset.tema; }
+  const b = $('#temaBtn'); if (b) { b.innerHTML = iconoTema(); b.setAttribute('aria-label', oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'); }
+  $$('[data-tema]').forEach((x) => x.classList.toggle('on', (localStorage.getItem('conv-tema') || '') === x.dataset.tema));
+}
 function marco(contenido, crumb = '') {
   const sinLeer = S.avisos.filter((a) => !a.leido).length;
   return `${api.demo ? `<div class="demo" role="region" aria-label="Modo de prueba">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
   <header class="top"><div class="wrap">
     <a class="brand" ${enlace('')}>El Convivio</a>
     <span class="crumb">${crumb}</span>
+    <button class="bell" id="temaBtn" aria-label="${oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}" title="Modo claro u oscuro">${iconoTema()}</button>
     <button class="bell" id="bell" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
     <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
   </div></header>
@@ -688,6 +699,7 @@ function marco(contenido, crumb = '') {
 }
 function ligarMarco() {
   const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
+  const tb = $('#temaBtn'); if (tb) tb.onclick = () => ponerTema(oscuroAhora() ? 'claro' : 'oscuro');
   const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
   const rd = $('#reiniciarDemo'); if (rd) rd.onclick = (e) => { e.preventDefault(); api.reiniciar(); location.reload(); };
 }
@@ -1718,7 +1730,7 @@ async function pintarFormaLeer() {
   let ls = []; try { ls = await api.misLecturas(); } catch (e) { return; }
   if (!ls.length) { box.innerHTML = '<h2>Tu forma de leer</h2><p class="small muted">Todavía no dejaste lecturas. Empezá por un «Funciona» en la palabra que más te llegó de un poema.</p>'; return; }
   const k = (t) => ls.filter((c) => c.tipo === t).length, poemas = new Set(ls.map((c) => c.poema_id)).size;
-  const filas = [['funciona', 'Funciona', 'ok'], ['no_funciona', 'No funciona', 'no'], ['interesante', 'Interesante', ''], ['pregunta', 'Preguntas', ''], ['explicacion', 'Explicaciones', ''], ['comparacion', 'Comparaciones', ''], ['micropoema', 'Micropoemas', '']].filter(([t]) => k(t));
+  const filas = [['funciona', 'Funciona', 'ok'], ['no_funciona', 'No funciona', 'no'], ['interesante', 'Interesante', ''], ['pregunta', 'Preguntas', ''], ['explicacion', 'Explicaciones', ''], ['comparacion', 'Comparaciones', ''], ['micropoema', 'Micropoemas', ''], ['enmienda', 'Reescrituras', '']].filter(([t]) => k(t));
   const max = Math.max(...filas.map(([t]) => k(t)), 1), sirvieron = ls.filter((c) => c.sirvio).length;
   const consejo = ls.length >= 3 && !k('explicacion') && !k('pregunta') ? 'Probá preguntar o explicar el porqué de alguna lectura: es lo que más enseña, a vos y al autor.'
     : ls.length >= 4 && !k('no_funciona') ? 'Señalar lo que no funciona, con cuidado, también ayuda al autor a decidir.'
@@ -1732,7 +1744,11 @@ async function pintarFormaLeer() {
 async function pantallaPerfil() {
   S.perfil = await api.perfil();
   const p = S.perfil, cnt = (id, max) => `<div class="cnt"><span id="${id}N">${(p[id] || '').length}</span>/${max}</div>`;
-  app.innerHTML = marco(`<h1>Tu presentación</h1><p class="muted">La ven solo las personas que comparten un grupo con vos.</p>
+  app.innerHTML = marco(`<h1>Tu perfil</h1>
+    <h2 style="margin-top:8px">Apariencia</h2><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <p class="tiny muted">Automática sigue al teléfono. También podés cambiarla con la luna o el sol de arriba.</p>
+    <div id="formaLeer"></div>
+    <h2>Tu presentación</h2><p class="muted small">La ven solo las personas que comparten un grupo con vos.</p>
     <form id="fPerfil">
       <div class="row" style="margin-top:12px">${avatar(p, 'l')}<div><label for="foto" class="link" style="margin:0;display:inline-block;padding:10px 0;color:var(--ink);text-decoration:underline;cursor:pointer">${p.foto_url ? 'Cambiar la foto' : 'Elegir una foto'}</label><input type="file" id="foto" accept="image/*" hidden><div class="tiny muted">Opcional</div></div></div>
       <label for="nombre">Nombre</label><input id="nombre" maxlength="60" required value="${esc(p.nombre)}">
@@ -1741,12 +1757,9 @@ async function pantallaPerfil() {
       <label for="espera">Qué esperás del grupo</label><textarea id="espera" maxlength="200" rows="2">${esc(p.espera)}</textarea>${cnt('espera', 200)}
       <p><button class="pri" style="margin-top:8px">Guardar</button></p>
     </form>
-    <div id="formaLeer"></div>
-    <h2>Apariencia</h2><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <p class="tiny muted">Automática sigue al teléfono: clara de día, oscura si lo tenés en modo oscuro.</p>
     <h2>Cuenta</h2><p class="small"><a ${enlace('como')}>Cómo funciona</a> · <a ${enlace('condiciones')}>Condiciones de participación</a></p>
     <p><button id="salir">Salir</button></p>`, 'Tu perfil');
-  $$('[data-tema]').forEach((b) => b.onclick = () => { const t = b.dataset.tema; if (t) localStorage.setItem('conv-tema', t); else localStorage.removeItem('conv-tema'); if (t) document.documentElement.dataset.tema = t; else delete document.documentElement.dataset.tema; $$('[data-tema]').forEach((x) => x.classList.toggle('on', x === b)); });
+  $$('[data-tema]').forEach((b) => b.onclick = () => ponerTema(b.dataset.tema));
   ligarMarco();
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
   pintarFormaLeer();
