@@ -63,9 +63,9 @@ const comoTexto = (d) => d.lineas.map((l) => (l.corte ? '' : ' '.repeat(l.sang |
 const vivosDe = (d) => d.lineas.filter((l) => !l.corte);
 /** El mismo poema de muestra en los dos idiomas: cada marca se escribe una vez, sobre la palabra en español, y EN dice cuál le toca en inglés. */
 const EN = { y: 'and', lluvia: 'rain', cose: 'sewing', casa: 'house', noche: 'night', puntada: 'stitch', hacer: 'making', ruido: 'sound', madre: 'mother', dobla: 'folding', ropa: 'clothes', frío: 'cold', guarda: 'putting', invierno: 'winter', cajón: 'drawer', Nadie: 'Nobody', pregunta: 'asks', silla: 'chair', sola: 'empty', hilo: 'thread', sigue: 'keeps', aguja: 'needle', se: 'grows', cansa: 'tired', Cuando: 'When', amanece: 'morning', tela: 'cloth', patio: 'yard', tiene: 'taken', color: 'color', pedido: 'asked', Mi: 'My', habíamos: 'we' };
-function muestra() {
-  const ingles = LENGUA === 'en', d = {
-    titulo: $t('La costurera'), muestra: LENGUA, lengua: LENGUA, metro: ingles ? 10 : 11, union: {}, tonica: {}, iso: {}, busco: {}, oigo: {},
+function muestra(len = LENGUA) {
+  const ingles = len === 'en', d = {
+    titulo: $t('La costurera'), muestra: len, lengua: len, metro: ingles ? 10 : 11, union: {}, tonica: {}, iso: {}, busco: {}, oigo: {},
     isos: [
       { id: 'costura', nombre: $t('costura'), color: COLORES[0], valor: 1, g: 8 },
       { id: 'casa', nombre: $t('casa'), color: COLORES[1], valor: 1, g: 5 },
@@ -241,7 +241,7 @@ function cuidar(g) {
 let espera = 0;
 function alDia() {
   releer(); clearTimeout(espera); if (!porTraer || fallan.has(CLAVE)) return; const g = traerDe(CLAVE)?.doc;
-  if (document.querySelector('dialog[open]') || !$('lectura').hidden || document.activeElement?.matches?.('input, textarea') || gesto || lleva || valor) { espera = setTimeout(alDia, 700); return; }
+  if (guiando || document.querySelector('dialog[open]') || !$('lectura').hidden || document.activeElement?.matches?.('input, textarea') || gesto || lleva || valor) { espera = setTimeout(alDia, 700); return; }
   porTraer = false; if (!$('lista').hidden) verPoemas(); if (!g || serie(completar(g)) === escrito) return;
   const mismo = g.pid && g.pid === doc.pid; cerrarFicha(); cerrarAvances(); doc = g; escrito = serie(doc); atras = []; adelante = []; cambiar.ult = null;
   if (!mismo || !lineaDe(ui.sel?.l)) { ui.tramo = null; ui.cmp = { con: '', a: 0, b: 1 }; elegir(vivos()[0].id); } if (!mismo) { ui.grafo = false; $('mesa').scrollTo(0, 0); }
@@ -1211,7 +1211,7 @@ function union(p, q) {
 }
 function mesaPropia(m) {
   const ps = plana(), otros = GRUPOS.map(([g, qs]) => { const f = qs.filter((p) => !ps.includes(p)); return f.length ? `<optgroup label="${nombreCapa(g)}">${f.map((p) => `<option value="${p}">${NOMBRES[p]}</option>`).join('')}</optgroup>` : ''; }).join('');
-  const barra = ui.guia ? $t`<div class="pista barra"><div class="cab"><b>La pregunta</b></div><div class="carril"><div class="deorden"><b>${laPregunta()}</b>${ui.foco === 'explorar' ? '' : $t('<button data-a="alapregunta">Lo que aparece</button>')}<button data-a="finguia">Volver a mis carriles</button></div></div></div>` : $t`<div class="pista barra"><div class="cab"><b>Orden propio</b></div><div class="carril"><div class="deorden"><button data-a="lectura">Volver al orden de lectura</button><select id="traer" aria-label="Traer un carril"><option value="">Traer un carril…</option>${otros}</select><button data-a="uniones" aria-pressed="${ui.uniones}">Qué pasa entre carriles</button><input id="mesaNombre" value="${esc(m.nombre)}" maxlength="24" size="13" aria-label="Nombre de este orden"><button data-a="sinmesa">Quitar este orden</button></div></div></div>`;
+  const barra = ui.guia ? $t`<div class="pista barra"><div class="cab"><b>${ui.guia.k === 'guiada' ? $t('Vista guiada') : $t('La pregunta')}</b></div><div class="carril"><div class="deorden">${ui.guia.k === 'guiada' ? $t('<button data-a="guiada">Otra pregunta</button>') : `<b>${laPregunta()}</b>`}${ui.foco === 'explorar' || ui.guia.k === 'guiada' ? '' : $t('<button data-a="alapregunta">Lo que aparece</button>')}<button data-a="finguia">${ui.guia.k === 'guiada' ? $t('Ver los demás carriles') : $t('Volver a mis carriles')}</button></div></div></div>` : $t`<div class="pista barra"><div class="cab"><b>Orden propio</b></div><div class="carril"><div class="deorden"><button data-a="lectura">Volver al orden de lectura</button><select id="traer" aria-label="Traer un carril"><option value="">Traer un carril…</option>${otros}</select><button data-a="uniones" aria-pressed="${ui.uniones}">Qué pasa entre carriles</button><input id="mesaNombre" value="${esc(m.nombre)}" maxlength="24" size="13" aria-label="Nombre de este orden"><button data-a="sinmesa">Quitar este orden</button></div></div></div>`;
   return barra + (ps.map((p, i) => pista(p, i, ps.length) + (ui.uniones && i < ps.length - 1 ? union(p, ps[i + 1]) : '')).join('') || $t('<p class="tenue vacia">Este orden no tiene carriles. Traé uno.</p>'));
 }
 /** Tres niveles: la capa reúne carriles; el carril, subcarriles. Cerrada, la capa muestra cuántos de los suyos cambian en cada verso. */
@@ -1707,13 +1707,13 @@ function opcionesQue(actual) {
 }
 // ---------- preguntas: un recorrido abre los carriles que ayudan y la lectura devuelve lo que aparece ----------
 
-const laGuia = () => ui.guia && RECORRIDOS.find((r) => r.k === ui.guia.k), laPregunta = () => { const r = laGuia(); return r ? (leyendo() ? r.pl : r.p) : ''; };
+const laGuia = () => ui.guia && (ui.guia.k === 'guiada' ? { k: 'guiada', p: $t('Lo que respondiste'), pl: $t('Lo que respondiste'), carriles: ui.guia.mesa.ps, pasos: ui.guia.mesa.ps.map((p) => ({ p, t: PREGUNTA[p][leyendo() ? 0 : 1] })) } : RECORRIDOS.find((r) => r.k === ui.guia.k)), laPregunta = () => { const r = laGuia(); return r ? (leyendo() ? r.pl : r.p) : ''; };
 /** Lo que aparece en las marcas: con un recorrido abierto, solo lo que toca a su pregunta. */
 const aparece = () => notar(M.c, { leyendo: leyendo(), funcion: (k) => FUNCION[k]?.n.toLowerCase() || k, carriles: laGuia()?.carriles });
 function panelPreguntas() {
   const r = laGuia(), q = aparece(), tope = ui.ex.todo ? q.length : 3, u = (i) => avanceDe(M.c, i);
   const izq = r ? $t`<div class="fila"><h3>${laPregunta()}</h3><button data-a="finguia">Otra pregunta</button></div><ol class="gpasos">${r.pasos.map((s) => { const n = u(s.p); return `<li class="${n && n.n ? 'algo' : ''}"><button data-a="paso" data-p="${s.p}">${NOMBRES[s.p]}</button><p>${s.t}${n ? ` <small>${n.n ? $t`${n.n} de ${n.de} versos` : $t('sin marcar')}</small>` : ''}</p></li>`; }).join('')}</ol>`
-    : $t`<h3>¿Qué querés saber del poema?</h3><p class="tenue">Elegí una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Con la cruz vas directo a todos los carriles.</p><div class="pregs"><button data-a="primero"><b>¿Cuál es la palabra más fuerte de cada verso?</b><small>Un minuto, con el poema entero</small></button>${RECORRIDOS.map((x) => `<button data-a="guia" data-k="${x.k}"><b>${leyendo() ? x.pl : x.p}</b><small>${x.carriles.map((p) => NOMBRES[p]).join(', ')}</small></button>`).join('')}</div>`;
+    : $t`<h3>¿Qué querés saber del poema?</h3><p class="tenue">Elegí una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Con la cruz vas directo a todos los carriles.</p><div class="pregs"><button data-a="guiada"><b>Mirar el poema entero, de a una pregunta</b><small>Doce preguntas cortas en la vista guiada, sin carriles</small></button>${RECORRIDOS.map((x) => `<button data-a="guia" data-k="${x.k}"><b>${leyendo() ? x.pl : x.p}</b><small>${x.carriles.map((p) => NOMBRES[p]).join(', ')}</small></button>`).join('')}</div>`;
   const li = q.slice(0, tope).map((o) => `<li><button data-a="marcaex" data-k="${esc(o.id)}" aria-pressed="${ui.ex.marca === o.id}"><span>${esc(o.t)}</span><b>${esc(o.q)}</b></button></li>`).join('');
   return $t`<div>${izq}</div><div><h3>Lo que aparece</h3>${li ? $t`<ul class="obs">${li}</ul>${q.length > 3 ? `<button data-a="masobs">${ui.ex.todo ? $t('Ver menos') : $t`Ver ${q.length - 3} más`}</button>` : ''}<p class="tenue">Sale de tus marcas y de lo que se lee solo. Señala dónde mirar; no dice si está bien o mal. Tocá una para verla en el poema.</p>` : r ? $t('<p class="tenue">Todavía no hay marcas suficientes. Abrí un paso, marcá lo que pide y volvé: acá aparece lo que se junta, lo que choca y lo que falta.</p>') : $t('<p class="tenue">Todavía no hay marcas suficientes. Elegí una pregunta y marcá lo que pide.</p>')}</div>`;
 }
@@ -2459,8 +2459,9 @@ const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigato
 window.addEventListener('keydown', () => { teclado = true; }, true); window.addEventListener('pointerdown', () => { teclado = false; }, true);
 const alMenu = (el) => { if (el && teclado && !APPLE) el.focus({ preventScroll: true }); };
 let aplaza = false; // el toque va a abrir una ventanita: se dibuja una sola vez, con ella
+let guiando = false; // con la vista guiada abierta, los carriles esperan: se dibujan al salir
 function dibujar() {
-  if (aplaza) return; dibujar.n = (dibujar.n || 0) + 1;
+  if (aplaza) return; if (guiando) return guardar(); dibujar.n = (dibujar.n || 0) + 1;
   const act = document.activeElement, enCampo = act?.id === 'campo', a = act?.dataset?.a, sel = a && `[data-a="${a}"]${['p', 'i', 'k', 'n'].map((k) => (act.dataset[k] ? `[data-${k}="${act.dataset[k]}"]` : '')).join('')}`, zona = act?.closest?.('#panel') ? '#panel ' : act?.closest?.('#ficha') ? '#ficha ' : '#pistas ';
   const enPalabra = act?.classList.contains('s') && act.dataset.w;
   dibujarPistas(); dibujarFicha();
@@ -2519,7 +2520,7 @@ const ACC = {
   tension1: (d) => cambiar(() => { const l = lineaDe(d.l); l.ten = l.ten === d.k ? null : d.k; if (l.gra) delete l.gra.ten; }),
   aproposito: (d) => cambiar(() => { const q = unaCadena(d.l); if (q.dejada) delete doc.cad[d.l]; else doc.cad[d.l] = q.firma; }),
   opemodo: (d) => { ui.ex.opm = d.k; ui.ex.marca = null; },
-  primero: () => { abrirPrimero(); },
+  guiada: (d) => { abrirGuiada(d.k); },
   costumbres: () => { cerrarPoemas(); cerrarFicha(); ui.foco = 'explorar'; ui.ex.tab = 'costumbres'; ui.ex.mas = true; ui.ex.marca = null; ui.panel = true; ui.grafo = false; }, mispoemas: () => setTimeout(abrirPoemas),
   opever: (d) => { if (ui.foco === 'explorar') ui.ex.tab = 'operaciones'; ui.ex.ope = ui.ex.ope === d.k && !d.ir ? null : d.k; if (ui.ex.ope) { famAbierta = `ope/${OPERACION[d.k].fam}`; ui.ex.opm = 'componer'; ui.ex.marca = null; alaVista(); } },
   opefam: (d) => { famAbierta = `ope/${d.k}`; setTimeout(() => document.querySelector(`#panel [data-fam="ope/${d.k}"]`)?.scrollIntoView({ block: 'nearest', behavior: QUIETO.matches ? 'auto' : 'smooth' })); },
@@ -2829,6 +2830,7 @@ $('pistas').addEventListener('click', (e) => {
   if (!glosa) ui.panel = true; ui.tramo = null; elegir(s.dataset.l, s.dataset.w); if (s.matches('.fija .s')) enFila = claveSel(); dibujar();
 });
 document.addEventListener('keydown', (e) => {
+  if (guiando) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.target.matches('input, textarea')) { e.preventDefault(); e.shiftKey ? mover(adelante, atras) : mover(atras, adelante); return; }
   if (e.target.classList?.contains('gn') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
   if (ficha && /^Arrow(Left|Right)$/.test(e.key) && !e.target.matches('input, select, textarea') && !document.querySelector('dialog[open]') && vecina(ficha, e.key === 'ArrowRight' ? 1 : -1)) { e.preventDefault(); return pasar(e.key === 'ArrowRight' ? 1 : -1); }
@@ -3319,7 +3321,7 @@ function conSombra(p, L, abierto) {
   } finally { girar(doc, p, true); }
   return { ...L, h: fila ? h + 54 : h, html: html + extra + (fila ? `<div class="rotulo" style="top:${L.h}px"><span>${$t('Lo que busco')}</span></div>${fila}` : '') };
 }
-document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (trazada) soltarFlecha(false); else if (ancla) { ancla = rehace = null; cerrarFicha(); dibujar(); } else if (estira) soltarEstira(false); else if (valor?.anda) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } else if (ui.marca && !document.querySelector('dialog[open]')) { ui.marca = ui.trazo = null; dibujar(); } else if (!document.querySelector('dialog[open]') && !e.target.closest('input, textarea, select, #panel')) soltarSeleccion(); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || guiando) return; if (trazada) soltarFlecha(false); else if (ancla) { ancla = rehace = null; cerrarFicha(); dibujar(); } else if (estira) soltarEstira(false); else if (valor?.anda) soltarValor(false); else if (lleva?.va) soltarCarril(false); else if (ficha) { cerrarFicha(); } else if (ui.marca && !document.querySelector('dialog[open]')) { ui.marca = ui.trazo = null; dibujar(); } else if (!document.querySelector('dialog[open]') && !e.target.closest('input, textarea, select, #panel')) soltarSeleccion(); });
 // Mientras se lleva un carril o se pinta, la mesa no se desplaza; y nunca se selecciona texto como en un documento.
 $('mesa').addEventListener('touchmove', (e) => { if (e.cancelable && (lleva?.va || valor?.anda || trazada?.lista || estira || suma?.lista || (gesto && !gesto.tap))) e.preventDefault(); }, { passive: false });
 for (const t of ['selectstart', 'contextmenu', 'dragstart']) document.addEventListener(t, (e) => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!n?.closest('input, textarea') && (t !== 'contextmenu' || n?.closest('#mesa, #pagina'))) e.preventDefault(); });
@@ -3823,30 +3825,40 @@ function poemaNuevo() {
   nuevo = true; $('dTitulo').value = $('dAutor').value = $('dLengua').value = ''; document.querySelector('[name=dModo][value=revisar]').checked = true; $('dNombre').textContent = $t('Poema nuevo'); $('dlg').classList.add('nuevo');
   corrido = false; $('dlg').showModal(); borr.abrir([], null); verCorrido(true); $('dVer').disabled = true; decirListo(); $('dTexto').focus();
 }
-// ---------- el primer minuto: el poema entero y una sola pregunta ----------
+// ---------- la vista guiada: el poema entero, una pregunta por vez y un dibujo al costado ----------
 
-const PRIMERO = 'partitura-primero'; let primero = null, trasPrimero = false;
-async function abrirPrimero() {
-  cerrarFicha(); $('primero').hidden = false;
-  try { const { crearPrimero, asentar } = await import('./primero.js'); primero ||= crearPrimero($('primero'), {
-    /** Con el poema de muestra se empieza de cero; en uno propio ya están elegidas las que se habían marcado. */
-    poema: () => { const ls = vivos().map((l, i) => ({ l: l.id, ws: palabrasDe(l), sang: l.sang, blanco: i > 0 && M.c.versos[i].estrofa !== M.c.versos[i - 1].estrofa })), de = doc.muestra ? [] : ls.flatMap((q) => { const w = q.ws.filter((x) => doc.oigo[x.id] != null).sort((a, b) => doc.oigo[b.id] - doc.oigo[a.id])[0]; return w ? [[q.l, w.id]] : []; }); return { titulo: nombreDe(doc), ls, de, orden: de.filter(([, w]) => doc.oigo[w] >= 60).sort((a, b) => doc.oigo[b[1]] - doc.oigo[a[1]]).slice(0, 3).map(([l]) => l) }; },
-    visto: () => { try { localStorage.setItem(PRIMERO, '1'); } catch { /* sin almacenamiento */ } },
-    salta: () => {}, mio: () => { trasPrimero = true; poemaNuevo(); },
-    listo: (ms, alto) => {
-      cambiar(() => { for (const [w, v] of ms) asentar(doc.oigo, palabrasDe(versoCon(w)).map((x) => x.id), w, v); dejarGuia(); if (!ui.orden.includes('energia')) ui.orden = TODAS.filter((p) => p === 'energia' || ui.orden.includes(p)); ui.cerradas = ui.cerradas.filter((g) => g !== capaDe('energia')[0]); ui.mudas = ui.mudas.filter((p) => p !== 'energia'); ui.solo = null; ui.foco = null; ui.panel = false; ui.grafo = false; elegir(alto); });
-      ACC.acarril({ p: 'energia' }); setTimeout(() => traer(alto)); avisar($t('Es la misma curva, acostada: la línea llena de «Intensidad». Deslizá para recorrer el poema y tocá lo que quieras entender.'), true); reloj = setTimeout(() => { $('aviso').textContent = ''; }, 7000);
-    },
-  }); } catch { $('primero').hidden = true; return; }
-  primero.abrir();
+const PRIMERO = 'partitura-primero', VISTA = 'partitura-vista'; let guiada = null, trasPrimero = false;
+const verVista = () => { try { return localStorage.getItem(VISTA); } catch { return ''; } }, conVista = (v) => { try { localStorage.setItem(VISTA, v); localStorage.setItem(PRIMERO, '1'); } catch { /* sin almacenamiento */ } };
+const enGuiada = (d) => { let e = 0; const versos = []; for (const l of d.lineas) if (l.corte) e++; else versos.push({ ws: palabrasDe(l), estrofa: e }); return { versos, ids: vivosDe(d).map((l) => l.id), lengua: d.lengua }; };
+const muestras = {};
+/** La muestra, si en pantalla está ese mismo texto: sus marcas no son respuestas de quien mira. */
+const laMuestra = () => { const L = doc.lengua === 'en' ? 'en' : 'es', m = (muestras[L] ||= ((d) => ({ doc: d, C: enGuiada(d), t: comoTexto(d) }))(muestra(L))); return comoTexto(doc) === m.t ? m : null; };
+/** k: con qué pregunta; sin ella, la primera o, si ya hay respuestas, el menú. Mientras está abierta, los carriles esperan y se dibujan al salir. */
+async function abrirGuiada(k) {
+  cerrarFicha(); $('guiada').hidden = false; guiando = true;
+  try { const { crearGuiada } = await import('./subraya.js'); guiada ||= crearGuiada($('guiada'), {
+    doc: () => doc, C: () => enGuiada(doc), X: laMuestra, hoja: () => { const c = enGuiada(doc).versos; return { titulo: nombreDe(doc), ls: vivos().map((l, i) => ({ ws: palabrasDe(l), sang: l.sang, blanco: i > 0 && c[i].estrofa !== c[i - 1].estrofa })) }; },
+    cambiar: (fn) => cambiar(fn), deshacer: () => mover(atras, adelante), nid: id, mio: () => { trasPrimero = true; poemaNuevo(); },
+    completa: () => { salirGuiada(); dibujar(); $('aguiada').focus({ preventScroll: true }); }, carriles: (ks) => { salirGuiada(); verRespuestas(ks); },
+  }); } catch { guiando = false; $('guiada').hidden = true; return; }
+  conVista('guiada'); guiada.abrir(k);
+}
+function salirGuiada() { guiando = false; conVista('completa'); }
+$('aguiada').onclick = $('aguiada2').onclick = () => abrirGuiada();
+/** El mismo dibujo, en los carriles: a la vista quedan solo los de las preguntas respondidas, en el orden en que se respondieron. */
+async function verRespuestas(ks) {
+  const { carrilesDe } = await import('./guiada.js'), ps = carrilesDe(ks); dejarGuia(); const alto = vivos().flatMap(palabrasDe).filter((w) => doc.oigo[w.id] != null).sort((a, b) => doc.oigo[b.id] - doc.oigo[a.id])[0];
+  ui.guia = { k: 'guiada', antes: { orden: ui.orden, medida: ui.medida, mudas: ui.mudas, solo: ui.solo }, mesa: { id: 'guia', nombre: '', ps } }; Object.assign(ui, { orden: [...ps], medida: 'palabra', mudas: [], solo: null, tramo: null, uniones: false, foco: null, panel: false, grafo: false }); ui.ex.marca = null;
+  const l = ks.includes('fuerte') && alto ? vivos().find((x) => palabrasDe(x).includes(alto)) : vivos()[0]; elegir(l.id, l === vivos()[0] ? undefined : alto.id); dibujar(); $('mesa').scrollTop = 0; setTimeout(() => traer(l.id));
+  avisar($t('Son tus respuestas, acostadas: el poema corre de izquierda a derecha y cada carril es una pregunta.'), true); reloj = setTimeout(() => { $('aviso').textContent = ''; }, 7000);
 }
 /** Un poema sin marcas empieza por una pregunta: al elegirla quedan a la vista solo los carriles que la responden. */
 function empezar() { dejarGuia(); suelta = claveSel(); ui.foco = 'explorar'; ui.ex.tab = 'preguntas'; ui.panel = true; }
 /** El poema que se escribió de cero: sin nada del anterior, que queda en Mis poemas. */
 function estrenar(rs) {
-  const de = doc.muestra ? false : anotar(doc), d = completar({ pid: id(), titulo: $('dTitulo').value.trim(), autor: $('dAutor').value.trim(), modo: document.querySelector('[name=dModo]:checked').value, ...($('dLengua').value ? { lenguaF: $('dLengua').value } : {}), lineas: [] });
+  guiando = false; const de = doc.muestra ? false : anotar(doc), d = completar({ pid: id(), titulo: $('dTitulo').value.trim(), autor: $('dAutor').value.trim(), modo: document.querySelector('[name=dModo]:checked').value, ...($('dLengua').value ? { lenguaF: $('dLengua').value } : {}), lineas: [] });
   d.lineas = aLineas(rs, [], (ws, sang) => ({ id: id(), va: [ws], act: 0, ...(sang ? { sang } : {}) })); idiomaDe(d);
-  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; if (!trasPrimero) empezar(); }); recordar(); $('mesa').scrollTo(0, 0); if (trasPrimero) { trasPrimero = false; return void abrirPrimero(); } avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo. La métrica, el sonido y las pausas ya están leídos.'));
+  cambiar(() => { doc = d; ui.tramo = null; elegir(vivos()[0].id); ui.grafo = false; ui.cmp = { con: '', a: 0, b: 1 }; if (!trasPrimero) empezar(); }); recordar(); $('mesa').scrollTo(0, 0); if (trasPrimero) { trasPrimero = false; return void abrirGuiada(); } avisar(de ? $t('Poema nuevo. El anterior quedó en Mis poemas.') : $t('Poema nuevo. La métrica, el sonido y las pausas ya están leídos.'));
 }
 function abrirBorrador(w) { // w: la palabra desde la que se entró, para llegar con ella elegida
   $('dTitulo').value = doc.titulo; $('dAutor').value = doc.autor || ''; $('dLengua').value = doc.lenguaF || ''; document.querySelector(`[name=dModo][value=${doc.modo}]`).checked = true;
@@ -3877,8 +3889,7 @@ $('dTexto').addEventListener('input', () => { $('dVer').disabled = !palabras($('
 $('dlg').addEventListener('cancel', (e) => { e.preventDefault(); $('dlg').close('ok'); }); // Escape cierra como «Listo»: conserva
 $('dlg').addEventListener('close', () => {
   cerrarAvances(); const era = nuevo; nuevo = false; $('dlg').classList.remove('nuevo'); $('dNombre').textContent = $t('El poema');
-  if (era && trasPrimero && $('dlg').returnValue !== 'ok') { trasPrimero = false; return void abrirPrimero(); }
-  if (era) { if ($('dlg').returnValue !== 'ok') return; verCorrido(false); const rs = borr.leer(); if (rs.some((r) => !r.corte)) estrenar(rs); return; }
+  if (era) { verCorrido(false); const rs = $('dlg').returnValue === 'ok' ? borr.leer() : []; if (rs.some((r) => !r.corte)) estrenar(rs); else trasPrimero = false; return; } // sin poema, todo queda como estaba: también la vista guiada, debajo
   if ($('dlg').returnValue === 'muestra') { const quedo = alCuaderno(); cambiar(() => { doc = muestra(); elegir(vivos()[0].id); soltarFoco(); }); $('mesa').scrollLeft = 0; return avisar(quedo ? $t('Poema de muestra. El tuyo quedó en el cuaderno, con sus avances.') : $t('Poema de muestra. Deshacer trae el tuyo.')); }
   if ($('dlg').returnValue !== 'ok') return;
   verCorrido(false); const rs = borr.leer();
@@ -4104,7 +4115,7 @@ window.addEventListener('hashchange', mirarDireccion);
 const dejado = traerDe(LUGAR);
 dibujar(); volverAlLugar(dejado);
 if (entrada(location.hash)) { ui.lee = null; mirarDireccion(); }
-else if (!guardado?.doc && !ui.lee && !(() => { try { return localStorage.getItem(PRIMERO); } catch { return '1'; } })()) abrirPrimero();
+else if (!ui.lee && (verVista() === 'guiada' || (!guardado?.doc && !(() => { try { return localStorage.getItem(PRIMERO); } catch { return '1'; } })()))) abrirGuiada();
 setTimeout(recordarCopia, 1500);
 // En el sitio, Partitura abre también sin conexión: se guarda una copia de la página en el aparato, cuando ya terminó de abrir.
 window.addEventListener('offline', () => avisar($t('Sin conexión. Podés seguir: todo queda guardado en este aparato.'))); window.addEventListener('online', () => avisar($t('Volvió la conexión.')));
@@ -4117,5 +4128,5 @@ if (self === top && 'serviceWorker' in navigator && /(^|\.)laboratoriodelpoeta\.
 if (ui.lee) alLector(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
 document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); if (!volvio) volverAlLugar(dejado); });
 // Con la página ya quieta se va trayendo lo demás: así abre enseguida cuando se lo pide, también sin conexión.
-if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./primero.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
+if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
 let volvio = false; for (const t of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(t, () => { volvio = true; }, { once: true, capture: true, passive: true });

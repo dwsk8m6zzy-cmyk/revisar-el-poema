@@ -76,7 +76,17 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 
 **Sumar.** Cada zona ofrece los carriles que no están a la vista; la cabecera de cada carril deja un solo botón, con el resto adentro.
 
-**El primer minuto.** La primera vez se ve el poema entero y una sola pregunta: con las palabras que se tocan aparece la primera curva. Se puede saltear. Cada gesto se explica la primera vez que se entra a un carril que lo usa, y no vuelve (`ui.gestos`).
+**Dos vistas del mismo poema.** «Guiada» y «Completa», con un botón para ir y volver. La guiada es la puerta de entrada: la primera vez se abre sola; quien ya usaba Partitura sigue entrando por los carriles. Cada gesto se explica la primera vez que se entra a un carril que lo usa, y no vuelve (`ui.gestos`).
+
+**Vista guiada.** El poema entero, una pregunta por vez y un dibujo que aparece al costado.
+
+- La primera pregunta («¿Cuál es la palabra más fuerte?») aparece sola. Después viene el menú: doce preguntas en cuatro grupos (la fuerza, el camino, la imagen, lo que no se dice).
+- Tocar marca una palabra; deslizar de costado marca varias, sin esperar; hacia arriba o abajo, recorre el poema; pasar de nuevo por encima borra. Con el teclado: flechas para moverse y Mayúsculas con flechas para subrayar.
+- La ley que sostiene la pregunta se dice recién después de responder, en una oración; «¿De dónde sale esto?» cuenta el resto.
+- El dibujo muestra dos capas como mucho; las anteriores quedan en chico, al pie. «Ver todo junto» las reúne y, si son más de tres, pone cada grupo en su columna.
+- «Verlo en los carriles» deja a la vista solo los carriles de lo que se respondió.
+- No hay dos copias: cada respuesta se escribe en su carril y se lee de ahí. Las marcas que ya trae el poema de muestra no cuentan como respuestas, y se van con la primera respuesta de ese carril (`ajena` y `vaciarla` en `guiada.js`). `doc.guia.hechas` guarda en qué orden se respondió.
+- Mientras está abierta, los carriles no se dibujan (`guiando` en `app.js`): se ponen al día al salir.
 
 **Tus costumbres.** En *Mis poemas*, con dos poemas propios o más: qué operaciones se usan casi siempre, cuáles no se probaron y cómo suelen terminar. Ofrece probar una que falta.
 
@@ -330,8 +340,8 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `quien.js`: módulo puro con la estimación de lo que le pasa a quien lee, verso por verso, y lo que conviene mirar.
 - `efectos.js`: módulo puro con los movimientos de un carril, las configuraciones entre carriles, los dieciséis efectos con sus condiciones y las formas para crear.
 - `cadena.js`: módulo puro con la cadena de «Qué produce»; `costumbres.js`, con lo que se repite de un poema a otro.
-- `entero.js`: módulo puro con la franja del poema entero; `primero.js`, el primer minuto.
-- `probar.js`: los ejercicios de «Probar». Leer, los informes, la lámina y el primer minuto se piden recién cuando hacen falta (`import()` en `app.js`).
+- `entero.js`: módulo puro con la franja del poema entero; `guiada.js`, las doce preguntas: dónde se guarda cada respuesta y cómo se dibuja; `subraya.js`, esa vista en pantalla.
+- `probar.js`: los ejercicios de «Probar». Leer, los informes, la lámina y la vista guiada se piden recién cuando hacen falta (`import()` en `app.js`).
 - `planos.js`: módulo puro con las marcas de cada escala.
 - `busca.js`: módulo puro con las dos lecturas de una capa, lo que se busca y lo que se oye, y la distancia entre las dos.
 - `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte
