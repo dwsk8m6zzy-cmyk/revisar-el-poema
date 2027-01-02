@@ -90,7 +90,7 @@ export function recorrer(pasos, { invita, prepara = () => {}, fin = () => {} } =
   function mostrar() {
     const p = i < 0 ? invita : van[i]; if (i >= 0) { prepara(p); const e = cosas(p)[0], r = e?.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight) && r.height < innerHeight) e.scrollIntoView({ block: 'nearest' }); }
     $('h2').textContent = p.t; $('p').textContent = p.x; $('.cuenta').textContent = i < 0 ? '' : $t`${i + 1} de ${van.length}`; $('[data-r=atras]').hidden = i < 1;
-    const s = $('[data-r=salir]'), q = $('[data-r=sigue]'), o = $('[data-r=todo]'), elige = i < 0 && invita.partes; s.textContent = i < 0 ? $t('Ahora no') : $t('Cerrar'); s.hidden = i >= 0 && ultimo(); o.hidden = !(elige || (i >= 0 && ultimo() && resto.length)); o.textContent = i < 0 ? $t('Todos') : $t('Ver el resto');
+    const s = $('[data-r=salir]'), q = $('[data-r=sigue]'), o = $('[data-r=todo]'), elige = i < 0 && invita.partes; s.textContent = i < 0 ? $t('Ahora no') : $t('Cerrar'); s.hidden = i >= 0 && ultimo(); o.hidden = !(elige || (i >= 0 && ultimo() && resto.length)); o.textContent = i < 0 ? $t('Ver todos') : $t('Ver el resto');
     q.textContent = elige ? $t('Lo principal') : i < 0 ? $t('Mostrame') : ultimo() ? $t('Listo') : $t('Siguiente'); poner(); q.focus({ preventScroll: true });
   }
   function cerrar() { abierto = null; capa.remove(); removeEventListener('resize', poner); removeEventListener('keydown', tecla, true); fin(); if (antes?.isConnected) antes.focus?.({ preventScroll: true }); }

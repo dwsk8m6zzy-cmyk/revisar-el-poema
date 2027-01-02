@@ -5615,4 +5615,5 @@ export default {
   'Todos los botones': 'All the buttons',
   'Lo principal': 'The essentials',
   'Te muestro para qué sirve cada botón, de a uno. Podés ver lo principal, en un minuto, o todos.': 'Let me show you what each button is for, one at a time. You can see the essentials, in a minute, or all of them.',
+  'Ver todos': 'See all',
 };
