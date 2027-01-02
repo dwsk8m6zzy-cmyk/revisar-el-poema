@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Trayectorias</title>
+<meta name="claude:search" content="Editor visual de relatos con la técnica de la piscina con carriles. Cada personaje u objeto es una piscina, cada deseo es un carril que avanza de izquierda a derecha, y las flechas muestran causas entre eventos y entre líneas enteras. Incluye roles actanciales por carril, orden de la narración y preguntas para el autor. Se ve como una pileta de natación: diagrama narrativo, mapa de trama, story map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;650;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06202b);--ink:light-dark(#052a3a,#e6f6f8);--soft:light-dark(#46646f,#a3c3cb);--water:light-dark(#c8eef1,#0b3d4a);--deck:light-dark(#073b4f,#02131a);--line:light-dark(#9fc9d0,#28586a);--mas:light-dark(#0b45c4,#8db8ff);--menos:light-dark(#bf2313,#ff9482);--cero:light-dark(#46646f,#a3c3cb);--rope:light-dark(#e0442f,#d8503d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deck);color:#fff;padding:16px max(16px,2vw)}
+header label{display:block;font-size:14px;color:#a9dbe3}
+#titulo{width:100%;background:none;border:0;border-bottom:1px solid transparent;color:#fff;font:800 clamp(26px,4vw,40px)/1.15 Archivo,system-ui,sans-serif;padding:2px 0}
+#titulo:hover{border-color:#a9dbe3}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--rope);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(16px,2vw);align-items:center}
+nav span{flex:1}
+#aviso{margin:0;padding:0 max(16px,2vw) 10px;font-size:15px;color:var(--soft)}
+#aviso.modo{color:var(--ink);font-weight:650}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start;border-block:1px solid var(--line)}
+#pileta{overflow-x:auto;background:var(--water)}
+svg{display:block;font-family:Archivo,system-ui,sans-serif}svg text{fill:var(--ink)}
+svg [data-s]{cursor:pointer}svg [data-s^="n:"]{touch-action:none;cursor:grab}
+svg [data-s]:focus-visible{outline:3px solid var(--rope)}
+svg.modo .ajeno{pointer-events:none}
+aside{padding:16px;position:sticky;top:0;max-height:100vh;overflow:auto}
+aside h2,section h2{font-size:22px;line-height:1.15;margin:0 0 10px}aside h3{font-size:16px;margin:18px 0 6px}
+aside p{margin:0 0 10px}aside .campo{display:block;margin-bottom:12px;font-size:14px;color:var(--soft)}
+aside .campo>input,aside .campo>select,aside .campo>textarea,#texto{display:block;width:100%;min-height:44px;padding:8px 10px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:16px}
+aside .campo>input[type=range]{padding:0;accent-color:var(--rope)}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lista{display:grid;gap:6px}.lista button{text-align:left;font-size:15px;line-height:1.3}
+.check{display:flex;align-items:center;gap:8px;min-height:36px}.check input{width:20px;height:20px;accent-color:var(--rope)}
+.clave{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:15px}
+section{padding:30px max(16px,2vw)}section>p{max-width:68ch;color:var(--soft);margin:0 0 14px}
+#cuenta{display:flex;gap:0;overflow-x:auto;list-style:none;margin:0;padding:0 0 8px}
+#cuenta li{flex:0 0 150px;border-top:4px solid var(--ink);padding:0 10px 0 0}
+#cuenta li.atras{border-color:var(--rope)}
+#cuenta button{border:0;padding:8px 0;text-align:left;width:100%;line-height:1.3;background:none}
+#cuenta b{display:block;font-size:22px}#cuenta small{display:block;font-size:13px;color:var(--soft)}#cuenta .atras small{color:var(--menos);font-weight:650}
+.banda{background:var(--water)}.banda>p{color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:6px 10px 6px 0}th{font-weight:650}
+td button{width:100%;text-align:left;font-size:15px;line-height:1.3}td button.vacio{color:var(--soft);border-style:dashed}
+#preguntas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}#preguntas button{text-align:left}
+details{padding:0 max(16px,2vw) 40px}summary{cursor:pointer;font-weight:650;min-height:44px;padding-top:10px}
+#texto{min-height:140px;font-size:14px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}aside.abierto{position:sticky;bottom:0;top:auto;max-height:42vh;background:var(--bg);border-top:2px solid var(--ink)}}
+@media(max-width:600px){nav{gap:6px}nav button{padding:6px 10px;font-size:15px}nav span{display:none}}
+</style></head><body>
+<header><label for="titulo">Trayectorias</label><input id="titulo" aria-label="Título del relato" autocomplete="off"></header>
+<nav aria-label="Herramientas">
+<button id="b-actor">Nuevo personaje u objeto</button><button id="b-carril">Nuevo carril</button><button id="b-nudo">Nuevo evento</button><button id="b-flecha" aria-pressed="false">Nueva flecha</button>
+<span></span>
+<button id="b-des">Deshacer</button><button id="b-reh">Rehacer</button><button id="b-etq" aria-pressed="true">Etiquetas</button><button id="b-menos" aria-label="Alejar">−</button><button id="b-mas" aria-label="Acercar">+</button>
+</nav>
+<p id="aviso" role="status"></p>
+<main><div id="pileta"><svg id="svg" role="group" aria-label="Piscinas y carriles del relato"></svg></div><aside id="panel" aria-label="Detalle"></aside></main>
+<section><h2>Cómo se cuenta</h2><p>El tablero muestra los hechos en el orden en que ocurren. Aquí están en el orden en que los recibe quien lee.</p><ol id="cuenta"></ol></section>
+<section class="banda"><h2>Quién es quién en cada carril</h2><p>Un mismo personaje cumple papeles distintos según el deseo que se mire. Toca una casilla para cambiarla.</p><div class="scroll" id="roles"></div></section>
+<section><h2>Preguntas para el autor</h2><p>No son errores: un hueco puede ser deliberado.</p><div id="preguntas"></div></section>
+<details><summary>Guardar, traer o empezar otro relato</summary><p>El relato se guarda solo en este navegador. Para llevarlo a otro dispositivo, copia el texto y pégalo allá.</p>
+<textarea id="texto" aria-label="Relato en texto" spellcheck="false"></textarea>
+<div class="fila"><button id="b-copiar">Copiar este relato</button><button id="b-traer">Traer el texto pegado</button><button id="b-vacio">Empezar en blanco</button><button id="b-ejemplo">Volver al ejemplo de Nora</button></div></details>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TIPOS={evento:'Evento',incitador:'Incidente incitador',giro:'Punto de giro',bifurcacion:'Bifurcación: abre otro carril',alternativa:'Alternativa: elige y descarta',climax:'Clímax',logro:'Cierre: logro',fracaso:'Cierre: fracaso',renuncia:'Cierre: renuncia',abierto:'Cierre: final abierto'};
+const CIERRE=['logro','fracaso','renuncia','abierto'];
+const ESTADO={virtual:'Punteada: desea, todavía no actúa',prep:'Discontinua: se prepara o está en suspenso',accion:'Continua: actúa'};
+const DASH={virtual:'0.1 9',prep:'14 9',accion:''};
+const VERBO={observar:'Observar: cambia lo que alguien sabe',influir:'Influir: cambia lo que alguien quiere o cree',incidir:'Incidir: cambia lo que ocurre o se puede hacer'};
+const CORTO={observar:'es observado',influir:'influye',incidir:'incide'};
+const ROL={objeto:'Objeto',destinador:'Destinador',destinatario:'Destinatario',ayudante:'Ayudante',oponente:'Oponente'};
+const SIG={'1':'+','0':'·','-1':'−'},COL={'1':'var(--mas)','0':'var(--cero)','-1':'var(--menos)'};
+const N=(id,lane,t,level,label,type,state,told,lost='')=>({id,lane,t,level,label,type,state,told,lost});
+const L=(id,from,to,type,label,signs)=>({id,from,to,type,label,signs});
+const R=(lane,who,role,from='')=>({lane,who,role,from});
+const EJEMPLO={title:'La casa de la madre',
+pools:[{id:'nora',name:'Nora',kind:'personaje'},{id:'tomas',name:'Tomás',kind:'personaje'},{id:'casa',name:'La casa',kind:'objeto'},{id:'madre',name:'La madre',kind:'personaje'}],
+lanes:[{id:'c3',pool:'nora',name:'saber quién era su madre',kind:'deseo',from:'n3'},{id:'c1',pool:'nora',name:'vender la casa',kind:'deseo',from:''},{id:'c2',pool:'tomas',name:'conservar la casa',kind:'deseo',from:''},{id:'cv',pool:'casa',name:'su estado, de entera a reparada',kind:'vida',from:''}],
+nodes:[N('n1','c1',5,25,'Muere la madre y heredan la casa','evento','virtual',2),N('n2','c1',19,42,'Un comprador hace una oferta','incitador','accion',1),N('n3','c1',37,82,'Firma la reserva y vacía la casa','bifurcacion','accion',5),N('n4','c1',61,55,'Suspende la venta','giro','prep',9),N('n5','c1',89,12,'Renuncia a vender','renuncia','accion',13),
+N('m1','c3',46,15,'Encuentra las cartas','incitador','accion',6),N('m2','c3',58,55,'Lee que su madre también quiso irse','giro','accion',8),N('m3','c3',83,92,'Comprende a su madre','logro','accion',12),
+N('t1','c2',10,40,'Promete cuidar la casa','evento','prep',7),N('t2','c2',27,72,'Se niega a vender','incitador','accion',3),N('t3','c2',72,12,'Pasa la noche bajo la lluvia','climax','accion',11),N('t4','c2',92,86,'Conserva la casa','logro','accion',14),
+N('h1','cv',3,88,'Entera y cerrada','evento','accion',null),N('h2','cv',33,62,'Primera gotera','evento','accion',4),N('h3','cv',67,10,'Se cae el techo','giro','accion',10),N('h4','cv',97,72,'Techo nuevo','logro','accion',15)],
+links:[L('l1','n:n1','n:t1','influir','la muerte pide una promesa',{c2:1}),L('l2','n:n2','n:t2','influir','la oferta lo obliga a oponerse',{c2:-1,c1:1}),L('l3','n:h2','n:m1','incidir','el agua la lleva al armario',{c3:1}),L('l4','n:m2','n:n4','influir','la carta frena la venta',{c1:-1,c3:1}),L('l5','t:h2','t:t2','incidir','el deterioro debilita su búsqueda',{c2:-1,c1:-1}),L('l6','n:h3','n:t3','incidir','queda sin techo',{c2:-1,c1:-1}),L('l7','n:t3','t:m2','observar','Nora lo ve bajo la lluvia',{c3:1}),L('l8','n:m3','n:n5','influir','comprender le quita razones para vender',{c1:-1,c2:1}),L('l9','n:t4','n:h4','incidir','la reparan juntos',{cv:1,c2:1})],
+roles:[R('c1','tomas','oponente'),R('c1','casa','objeto'),R('c2','nora','oponente'),R('c2','nora','ayudante','n5'),R('c2','casa','objeto'),R('c2','madre','destinador'),R('c3','nora','destinatario'),R('c3','tomas','ayudante'),R('c3','casa','ayudante'),R('c3','madre','objeto')]};
+const CLAVE='trayectorias-v1',copia=o=>JSON.parse(JSON.stringify(o)),uid=()=>'x'+Math.random().toString(36).slice(2,9);
+const num=(v,a,b,d)=>v!==null&&v!==''&&isFinite(v)?Math.min(b,Math.max(a,+v)):d,de=(v,o,d)=>Object.hasOwn(o,v)?v:d;
+// Todo relato que entra (pegado o guardado) pasa por aquí: se descarta lo que no remite a nada.
+function norma(d){
+ if(!d||!Array.isArray(d.pools)||!Array.isArray(d.lanes)||!Array.isArray(d.nodes))throw 0;
+ const A=x=>Array.isArray(x)?x.filter(y=>y&&typeof y=='object'):[],s=x=>String(x??''),o={title:s(d.title)};
+ o.pools=A(d.pools).map(p=>({id:s(p.id),name:s(p.name),kind:p.kind=='objeto'?'objeto':'personaje'}));
+ const has=(l,i)=>l.some(x=>x.id==i);
+ o.lanes=A(d.lanes).filter(l=>has(o.pools,l.pool)).map(l=>({id:s(l.id),pool:s(l.pool),name:s(l.name),kind:l.kind=='vida'?'vida':'deseo',from:s(l.from)}));
+ o.nodes=A(d.nodes).filter(n=>has(o.lanes,n.lane)).map(n=>({id:s(n.id),lane:s(n.lane),t:num(n.t,0,100,50),level:num(n.level,0,100,50),label:s(n.label),type:de(n.type,TIPOS,'evento'),state:de(n.state,ESTADO,'accion'),told:num(n.told,1,9999,null),lost:s(n.lost)}));
+ o.lanes.forEach(l=>{if(!has(o.nodes,l.from))l.from=''});
+ const ok=r=>/^[nt]:/.test(s(r))&&has(o.nodes,s(r).slice(2));
+ o.links=A(d.links).filter(l=>ok(l.from)&&ok(l.to)&&l.from!=l.to).map(l=>({id:s(l.id),from:l.from,to:l.to,type:de(l.type,VERBO,'influir'),label:s(l.label),signs:Object.fromEntries(Object.entries(l.signs||{}).filter(([k,v])=>has(o.lanes,k)&&[1,0,-1].includes(v)))}));
+ o.roles=A(d.roles).filter(r=>has(o.lanes,r.lane)&&has(o.pools,r.who)&&Object.hasOwn(ROL,r.role)).map(r=>({lane:r.lane,who:r.who,role:r.role,from:has(o.nodes,r.from)?r.from:''}));
+ renum(o);return o}
+function renum(o){o.nodes.filter(n=>n.told!=null).sort((a,b)=>a.told-b.told).forEach((n,i)=>n.told=i+1)}
+
+let D,sel='',modo=null,zoom=1,etq=true,atras=[],delante=[],pos={},avisoT;
+const nodo=i=>D.nodes.find(n=>n.id==i),carril=i=>D.lanes.find(l=>l.id==i),actor=i=>D.pools.find(p=>p.id==i);
+const enCarril=l=>D.nodes.filter(n=>n.lane==l).sort((a,b)=>a.t-b.t);
+const sigue=n=>{const a=enCarril(n.lane);return a[a.indexOf(n)+1]};
+const laneDe=r=>nodo(r.slice(2)).lane;
+const frase=l=>l.kind=='vida'?`${actor(l.pool).name}: ${l.name}`:`${actor(l.pool).name} quiere ${l.name}`;
+const nom=r=>{const n=nodo(r.slice(2));return r[0]=='n'?n.label:`lo que sigue a «${n.label}»`};
+const signo=l=>l.signs[laneDe(l.to)]??0;
+const vivo=()=>{const [k,i]=[sel[0],sel.slice(2)];if(!sel)return;if(k=='c'){const [w,l]=i.split('|');if(!actor(w)||!carril(l))sel=''}else if(!({n:nodo,t:nodo,l:carril,p:actor,f:x=>D.links.find(f=>f.id==x)}[k](i)))sel=''};
+function guarda(){try{localStorage.setItem(CLAVE,JSON.stringify(D))}catch{}}
+function cambia(f,conPanel=true){atras.push(JSON.stringify(D));if(atras.length>100)atras.shift();delante=[];f();D=norma(D);guarda();pinta(conPanel)}
+function avisa(t){$('aviso').textContent=t;$('aviso').className='modo';clearTimeout(avisoT);avisoT=setTimeout(aviso,5000)}
+function aviso(){clearTimeout(avisoT);const a=$('aviso');a.className=modo?'modo':'';a.textContent=modo?(modo.from?`Causa: ${nom(modo.from)}. Ahora toca lo que recibe el efecto: un evento o una línea.`:'Toca la causa: puede ser un evento o una línea entera.'):'Toca cualquier cosa para editarla. Arrastra un evento para moverlo en el tiempo o acercarlo a su objeto de deseo.'}
+function elige(k){
+ if(modo){if(!/^[nt]:/.test(k))return;
+  if(!modo.from){modo.from=k;aviso();return tablero()}
+  if(modo.from==k)return;
+  const id=uid(),from=modo.from;modo=null;sel='f:'+id;
+  return cambia(()=>D.links.push({id,from,to:k,type:'influir',label:'',signs:{[laneDe(k)]:1}}))}
+ sel=k;pinta()}
+
+const PH=32,TH=26,LH=136,PAD=46;
+const corta=(s,m)=>{const o=[''];for(const w of String(s).split(/\s+/)){const u=o[o.length-1];if(u&&(u+' '+w).length>m)o.push(w);else o[o.length-1]=u?u+' '+w:w}return o.length>3?[o[0],o[1],o[2]+'…']:o};
+function figura(n,x,y,r=13){
+ const f={logro:'var(--mas)',fracaso:'var(--menos)',incitador:'var(--ink)',climax:'var(--ink)'}[n.type]||'var(--bg)',c=f=='var(--bg)'?'var(--ink)':'var(--bg)';
+ const poli=(k,R,g=0)=>Array.from({length:k},(_,i)=>{const a=g+i*2*Math.PI/k-Math.PI/2;return (x+R*Math.cos(a)).toFixed(1)+','+(y+R*Math.sin(a)).toFixed(1)}).join(' ');
+ const at=`fill="${f}" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"`;
+ const s={giro:`<polygon points="${poli(4,r+5)}" ${at}/>`,alternativa:`<polygon points="${poli(5,r+5)}" ${at}/>`,bifurcacion:`<polygon points="${poli(3,r+8,Math.PI/2)}" ${at}/>`,climax:`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r}" ${at}/>`,incitador:`<polygon points="${poli(6,r+3)}" ${at}/>`,abierto:`<circle cx="${x}" cy="${y}" r="${r}" ${at} stroke-dasharray="5 4"/>`}[n.type]||(CIERRE.includes(n.type)?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="3" ${at}/>`:`<circle cx="${x}" cy="${y}" r="${r}" ${at}/>`);
+ return s+`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" style="fill:${c}">${n.told??'–'}</text>`}
+function tablero(){
+ const svg=$('svg'),caja=$('pileta'),W=Math.max(caja.clientWidth,1060*zoom),X=t=>PAD+t/100*(W-2*PAD-30);
+ let y=0,fondo='',fijo='',lin='',fle='',nud='',txt='',chips='';pos={};const marco={},cajas=[],obst=[];
+ const fondoW=(a,h,c)=>`<rect x="0" y="${a}" width="${W}" height="${h}" fill="${c}"/>`;
+ D.pools.forEach(p=>{
+  fondo+=fondoW(y,PH,'var(--deck)');const ls=D.lanes.filter(l=>l.pool==p.id);
+  if(y==0)fondo+=`<text x="${W-14}" y="21" text-anchor="end" font-size="14" style="fill:#a9dbe3">el tiempo de los hechos avanza →</text>`;
+  fijo+=`<g data-s="p:${esc(p.id)}" tabindex="0" role="button"><rect x="0" y="${y}" width="${Math.min(W,300)}" height="${PH}" fill="transparent"/><text x="14" y="${y+22}" font-size="17" font-weight="800" style="fill:#fff">${esc(p.name)||'Sin nombre'}<tspan font-size="13" font-weight="400" dx="8">${ls.length?'':'sin carril propio'}</tspan></text></g>`;y+=PH;
+  ls.forEach((l,i)=>{
+   if(i)fondo+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--bg)" stroke-width="7"/><line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--rope)" stroke-width="7" stroke-dasharray="16 16"/>`;
+   if(sel=='l:'+l.id)fondo+=`<rect x="2" y="${y+4}" width="${W-4}" height="${TH+LH-8}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+   fondo+=`<rect data-l="${esc(l.id)}" x="0" y="${y+4}" width="${W}" height="${TH+LH-4}" fill="transparent"/>`;
+   const t=l.kind=='vida'?l.name:'quiere '+l.name;
+   fijo+=`<g data-s="l:${esc(l.id)}" tabindex="0" role="button"><rect x="0" y="${y+4}" width="${t.length*7.4+30}" height="${TH}" fill="transparent"/><text x="14" y="${y+22}" font-size="15" font-weight="650" stroke="var(--water)" stroke-width="4" paint-order="stroke">${esc(t)}</text></g>`;
+   cajas.push([8,y+6,t.length*7.4+10,20]);marco[l.id]={a:y+TH,b:y+TH+LH};y+=TH+LH})});
+ const H=Math.max(y,200);
+ const Y=n=>marco[n.lane].a+34+(1-n.level/100)*(LH-68);
+ D.nodes.forEach(n=>{pos['n:'+n.id]={x:X(n.t),y:Y(n)};cajas.push([X(n.t)-19,Y(n)-19,38,38])});
+ D.lanes.forEach(l=>{const a=enCarril(l.id);
+  if(l.from&&a[0]){const p=pos['n:'+l.from],q=pos['n:'+a[0].id],m=(p.x+q.x)/2;lin+=`<path d="M${p.x} ${p.y}C${m} ${p.y} ${m} ${q.y} ${q.x} ${q.y}" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".55"/>`}
+  a.forEach((n,i)=>{const p=pos['n:'+n.id],s=a[i+1];if(!s&&CIERRE.includes(n.type)){pos['t:'+n.id]=p;return}
+   const q=s?pos['n:'+s.id]:{x:W-8,y:p.y},m=(p.x+q.x)/2,d=`M${p.x} ${p.y}C${m} ${p.y} ${m} ${q.y} ${q.x} ${q.y}`,k='t:'+n.id;
+   pos[k]={x:m,y:(p.y+q.y)/2,t:1};
+   for(let u=.1;u<1;u+=.1){const v=1-u;obst.push([v*v*v*p.x+3*v*v*u*m+3*v*u*u*m+u*u*u*q.x-4,(v*v*v+3*v*v*u)*p.y+(3*v*u*u+u*u*u)*q.y-4,8,8])}
+   lin+=`<g data-s="${esc(k)}" tabindex="0" role="button" aria-label="${esc('Línea: '+nom(k))}">${sel==k||modo?.from==k?`<path d="${d}" fill="none" stroke="var(--rope)" stroke-width="13" opacity=".55"/>`:''}<path d="${d}" fill="none" stroke="transparent" stroke-width="26"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${DASH[n.state]}"/></g>`;
+   })});
+ const choca=(b,l)=>l.reduce((s,c)=>s+Math.max(0,Math.min(b[0]+b[2],c[0]+c[2])-Math.max(b[0],c[0]))*Math.max(0,Math.min(b[1]+b[3],c[1]+c[3])-Math.max(b[1],c[1])),0);
+ const mejor=(ops,extra)=>{let o,m=1e9;ops.forEach((b,i)=>{const s=choca(b,cajas)+choca(b,obst)*1.6+extra(b)+i;if(s<m){m=s;o=b}});cajas.push(o);return o};
+ D.links.forEach(l=>{const p=pos[l.from],q=pos[l.to],a=Math.abs(q.y-p.y)<60,s=a?-1:Math.sign(q.y-p.y);for(const[z,k]of[[p,s],[q,a?-1:-s]])if(!z.t)obst.push([z.x-6,k>0?z.y+19:z.y-59,12,40])});
+ if(etq)D.nodes.forEach(n=>{const p=pos['n:'+n.id],ls=corta(n.label,19),w=Math.max(...ls.map(s=>s.length))*6.9+4,h=ls.length*15,M=marco[n.lane],o=[];
+  for(const yy of[p.y+21,p.y-21-h])for(const xx of[p.x-w/2,p.x-12,p.x-w+12])o.push([xx,yy,w,h]);o.push([p.x+22,p.y-h/2,w,h],[p.x-22-w,p.y-h/2,w,h]);
+  const b=mejor(o,b=>40*(Math.max(0,M.a-3-b[1])+Math.max(0,b[1]+b[3]-M.b+2)+Math.max(0,6-b[0])+Math.max(0,b[0]+b[2]-W+4)));
+  txt+=`<text font-size="13" font-weight="500" text-anchor="middle" stroke="var(--water)" stroke-width="4" paint-order="stroke" pointer-events="none">${ls.map((s,i)=>`<tspan x="${b[0]+w/2}" y="${b[1]+12+i*15}">${esc(s)}</tspan>`).join('')}</text>`;
+  if(n.type=='alternativa'&&n.lost){const z=Math.min(p.y+40,M.b-8);txt+=`<path d="M${p.x} ${p.y}q14 20 44 ${z-p.y}" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="0.1 7" stroke-linecap="round"/><text x="${p.x+50}" y="${z+3}" font-size="13" text-decoration="line-through" style="fill:var(--soft)">${esc(n.lost)}</text>`}});
+ D.links.forEach(l=>{const p={...pos[l.from]},q={...pos[l.to]},c=COL[signo(l)],g=sel=='f:'+l.id,foco=!sel||!/^[ntf]/.test(sel)||g||l.from==sel||l.to==sel;
+  let dy=q.y-p.y,d,pt;const sube=Math.sign(dy)||-1,arco=Math.abs(dy)<60;
+  const s1=arco?-1:sube,s2=arco?-1:-sube;p.y+=s1*(p.t?4:19);q.y+=s2*(q.t?7:22);
+  const k=arco?46:Math.max(26,Math.abs(q.y-p.y)*.45),c1=p.y+s1*k,c2=q.y+s2*k;
+  d=`M${p.x} ${p.y}C${p.x} ${c1} ${q.x} ${c2} ${q.x} ${q.y}`;
+  pt=u=>{const v=1-u;return[(v*v*v+3*v*v*u)*p.x+(3*v*u*u+u*u*u)*q.x,v*v*v*p.y+3*v*v*u*c1+3*v*u*u*c2+u*u*u*q.y]};
+  const w={observar:1.8,influir:2.8,incidir:4.5}[l.type],h=s2,x=q.x,yq=q.y;
+  const punta=l.type=='observar'?`<circle cx="${x}" cy="${yq}" r="5" fill="var(--water)" stroke="${c}" stroke-width="2"/>`:l.type=='influir'?`<path d="M${x-7} ${yq+h*9}L${x} ${yq}L${x+7} ${yq+h*9}" fill="none" stroke="${c}" stroke-width="2.8"/>`:`<path d="M${x-8} ${yq+h*11}L${x} ${yq-h*2}L${x+8} ${yq+h*11}Z" fill="${c}"/>`;
+  const base=p.t?`<path d="M${p.x-11} ${p.y}h22" stroke="${c}" stroke-width="4"/>`:'';
+  fle+=`<g data-s="f:${esc(l.id)}" tabindex="0" role="button" aria-label="${esc(`Flecha: ${nom(l.from)}, hacia ${nom(l.to)}`)}" opacity="${foco?1:.18}"><path d="${d}" fill="none" stroke="transparent" stroke-width="20"/>${g?`<path d="${d}" fill="none" stroke="${c}" stroke-width="11" opacity=".3"/>`:''}<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>${base}${punta}</g>`;
+  const t=etq?`${SIG[signo(l)]} ${CORTO[l.type]}`:SIG[signo(l)],a=t.length*6.8+14;
+  const b=mejor([.5,.4,.6,.3,.7,.22,.78].map(u=>{const z=pt(u);return[z[0]-a/2,z[1]-10,a,20]}),()=>0);
+  chips+=`<g data-s="f:${esc(l.id)}" opacity="${foco?1:.18}"><rect x="${b[0]}" y="${b[1]}" width="${a}" height="20" rx="10" fill="var(--bg)" stroke="${c}" stroke-width="1.5"/><text x="${b[0]+a/2}" y="${b[1]+14.5}" font-size="13" font-weight="650" text-anchor="middle" style="fill:${c}">${t}</text></g>`});
+ D.nodes.forEach(n=>{const k='n:'+n.id,p=pos[k];nud+=`<g data-s="${esc(k)}" tabindex="0" role="button" aria-label="${esc(TIPOS[n.type]+': '+n.label)}">${sel==k||modo?.from==k?`<circle cx="${p.x}" cy="${p.y}" r="25" fill="var(--rope)" opacity=".55"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="22" fill="transparent"/>${figura(n,p.x,p.y)}</g>`});
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ svg.innerHTML=fondo+lin+`<g class="ajeno">${fle}</g>`+txt+nud+`<g class="ajeno">${chips}</g><g id="fijo" class="ajeno">${fijo}</g>`;svg.classList.toggle('modo',!!modo);desliza()}
+const desliza=()=>$('fijo')?.setAttribute('transform',`translate(${$('pileta').scrollLeft} 0)`);
+
+const ops=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k==v?' selected':''}>${esc(t)}</option>`).join('');
+const campo=(f,t,v,a='')=>`<label class="campo">${t}<input id="i-${f}" data-f="${f}" value="${esc(v)}" autocomplete="off" ${a}></label>`;
+const elegir=(f,t,o,v)=>`<label class="campo">${t}<select id="i-${f.replace(/\W/g,'-')}" data-f="${esc(f)}">${ops(o,v)}</select></label>`;
+const nl=Object.fromEntries;
+const ve=(k,t)=>`<button data-ve="${esc(k)}">${esc(t)}</button>`;
+const PIE=`<div class="fila"><button data-a="quitar">Quitar</button><button data-a="cerrar">Listo</button></div>`,MOV=`<div class="fila"><button data-a="sube">Subir</button><button data-a="baja">Bajar</button></div>`;
+function rolDe(w,l){const r=D.roles.filter(r=>r.who==w&&r.lane==l),b=r.filter(x=>!x.from).map(x=>ROL[x.role]);if(carril(l).pool==w)b.unshift('Sujeto');return{b,c:r.filter(x=>x.from).sort((a,b)=>nodo(a.from).t-nodo(b.from).t)}}
+function panel(){
+ const k=sel[0],i=sel.slice(2);let h='';
+ if(!sel){const m=(t)=>`<svg width="44" height="40" aria-hidden="true">${figura({type:t,told:''},22,20)}</svg>`,r=(s)=>`<svg width="48" height="14" aria-hidden="true"><path d="M4 7h40" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${DASH[s]}"/></svg>`,f=(w,p)=>`<svg width="48" height="18" aria-hidden="true"><path d="M3 9h36" stroke="var(--ink)" stroke-width="${w}"/>${p}</svg>`;
+  h=`<h2>Cómo se lee</h2><p>La línea sube cuando se acerca a lo que busca y baja cuando se aleja. El número es el orden en que se cuenta.</p><div class="clave">${Object.entries(ESTADO).map(([s,t])=>r(s)+`<span>${t}</span>`).join('')}
+  ${f(1.8,'<circle cx="41" cy="9" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>')}<span>${VERBO.observar}</span>${f(2.8,'<path d="M35 3l9 6-9 6" fill="none" stroke="var(--ink)" stroke-width="2.8"/>')}<span>${VERBO.influir}</span>${f(4.5,'<path d="M34 1l12 8-12 8z" fill="var(--ink)"/>')}<span>${VERBO.incidir}</span>
+  ${Object.entries(TIPOS).map(([t,n])=>m(t)+`<span>${n}</span>`).join('')}</div>`}
+ else if(k=='n'){const n=nodo(i),e=D.links.filter(l=>l.to==sel),s=D.links.filter(l=>l.from==sel);
+  h=`<h2>Evento</h2>${campo('label','Qué ocurre',n.label)}${elegir('type','Qué función cumple',TIPOS,n.type)}${n.type=='alternativa'?campo('lost','Qué camino descarta',n.lost):''}${CIERRE.includes(n.type)&&!sigue(n)?'':elegir('state','Cómo sigue la línea desde aquí',ESTADO,n.state)}${campo('t','Momento, de antes a después',n.t,'type="range" min="0" max="100"')}${campo('level','Lejos o cerca de lo que busca',n.level,'type="range" min="0" max="100"')}${campo('told','Lugar en la narración (vacío si no se cuenta)',n.told??'','type="number" min="1"')}${elegir('lane','Carril',nl(D.lanes.map(l=>[l.id,frase(l)])),n.lane)}
+  ${e.length?'<h3>Por qué ocurre</h3><div class="lista">'+e.map(l=>ve('f:'+l.id,l.label||nom(l.from))).join('')+'</div>':''}${s.length?'<h3>Qué produce</h3><div class="lista">'+s.map(l=>ve('f:'+l.id,l.label||nom(l.to))).join('')+'</div>':''}<div class="fila"><button data-a="desde">Flecha desde aquí</button></div>${PIE}`}
+ else if(k=='t'){const n=nodo(i),s=sigue(n);h=`<h2>Línea</h2><p>Va de «${esc(n.label)}» ${s?`a «${esc(s.label)}»`:'hasta el final del relato'}.</p>${elegir('state','Trazo',ESTADO,n.state)}<div class="fila"><button data-a="desde">Flecha desde esta línea</button><button data-a="cerrar">Listo</button></div>`}
+ else if(k=='f'){const l=D.links.find(f=>f.id==i);h=`<h2>Flecha</h2><p>De ${esc(nom(l.from))}<br>hacia ${esc(nom(l.to))}.</p>${campo('label','Cómo actúa la causa',l.label)}${elegir('type','Tipo de relación',VERBO,l.type)}<h3>A quién favorece y a quién perjudica</h3>${D.lanes.map(c=>elegir('signs.'+c.id,esc(frase(c)),{'':'No lo toca','1':'+ Lo acerca','0':'· Lo cambia sin favorecer ni perjudicar','-1':'− Lo aleja'},c.id in l.signs?String(l.signs[c.id]):'')).join('')}<div class="fila"><button data-a="invierte">Invertir</button></div>${PIE}`}
+ else if(k=='l'){const l=carril(i);h=`<h2>Carril</h2>${elegir('kind','Qué muestra la línea',{deseo:'Un deseo',vida:'Una línea de vida, sin deseo'},l.kind)}${campo('name',l.kind=='deseo'?`${esc(actor(l.pool).name)} quiere…`:'Qué se sigue a lo largo del tiempo',l.name)}${elegir('from','Nace de una bifurcación',{'':'No, empieza por su cuenta',...nl(D.nodes.filter(n=>n.lane!=i).map(n=>[n.id,n.label]))},l.from)}${MOV}${PIE}`}
+ else if(k=='p'){const p=actor(i);h=`<h2>${p.kind=='objeto'?'Objeto':'Personaje'}</h2>${campo('name','Nombre',p.name)}${elegir('kind','Es',{personaje:'Un personaje',objeto:'Un objeto o un lugar'},p.kind)}<div class="lista">${D.lanes.filter(l=>l.pool==i).map(l=>ve('l:'+l.id,frase(l))).join('')}</div>${MOV}${PIE}`}
+ else{const [w,l]=i.split('|'),r=D.roles.filter(r=>r.who==w&&r.lane==l),c=r.filter(x=>x.from);
+  h=`<h2>${esc(actor(w).name)}</h2><p>En el carril «${esc(frase(carril(l)))}».</p><h3>Desde el principio</h3>${carril(l).pool==w?'<p>Sujeto: es quien desea.</p>':''}${Object.entries(ROL).map(([v,t])=>`<label class="check"><input type="checkbox" id="r-${v}" data-rol="${v}" ${r.some(x=>!x.from&&x.role==v)?'checked':''}>${t}</label>`).join('')}<h3>Cambia de papel</h3><div class="lista">${c.map(x=>`<button data-borra="${D.roles.indexOf(x)}">Quitar: pasa a ${ROL[x.role].toLowerCase()} en «${esc(nodo(x.from).label)}»</button>`).join('')}</div><label class="campo">Pasa a ser<select id="cr-rol">${ops(ROL,'ayudante')}</select></label><label class="campo">A partir de<select id="cr-nudo">${ops(nl([...D.nodes].sort((a,b)=>a.t-b.t).map(n=>[n.id,n.label])))}</select></label><div class="fila"><button data-a="rol"${D.nodes.length?'':' disabled'}>Agregar el cambio</button><button data-a="cerrar">Listo</button></div>`}
+ $('panel').innerHTML=h;$('panel').className=sel?'abierto':'';$('panel').scrollTop=0}
+function resto(){
+ const o=D.nodes.filter(n=>n.told!=null).sort((a,b)=>a.told-b.told);
+ $('cuenta').innerHTML=o.map((n,i)=>{const a=i&&n.t<o[i-1].t;return`<li class="${a?'atras':''}"><button data-ve="n:${esc(n.id)}"><b>${n.told}</b>${esc(n.label)}<small>${esc(actor(carril(n.lane).pool).name)}${a?', vuelve atrás':''}</small></button></li>`}).join('')||'<li>Todavía no hay eventos contados.</li>';
+ const ls=D.lanes.filter(l=>l.kind=='deseo');
+ $('roles').innerHTML=ls.length?`<table><thead><tr><th></th>${ls.map(l=>`<th scope="col">${esc(frase(l))}</th>`).join('')}</tr></thead><tbody>${D.pools.map(p=>`<tr><th scope="row">${esc(p.name)}</th>${ls.map(l=>{const r=rolDe(p.id,l.id),t=(r.b.join(' y ')||(r.c.length?'Sin papel':''))+r.c.map(x=>', luego '+ROL[x.role].toLowerCase()).join('');return`<td><button class="${t?'':'vacio'}" data-ve="c:${esc(p.id)}|${esc(l.id)}">${t||'Sin papel'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`:'<p>Cuando haya un carril con un deseo, aquí se reparten los papeles.</p>';
+ const q=[];
+ ls.forEach(l=>{const a=enCarril(l.id),s='l:'+l.id;
+  if(!a.length)return q.push([s,`¿Qué evento pone en marcha el carril «${frase(l)}»?`]);
+  if(!a.some(n=>n.type=='incitador'))q.push([s,`¿Qué convierte en acción el deseo «${frase(l)}»?`]);
+  if(!a.some(n=>CIERRE.includes(n.type)))q.push([s,`¿Cómo termina «${frase(l)}»?`]);
+  if(!D.roles.some(r=>r.lane==l.id&&r.role=='oponente'))q.push([s,`¿Quién o qué se opone a que ${actor(l.pool).name} logre ${l.name}?`])});
+ D.nodes.filter(n=>['giro','climax','bifurcacion'].includes(n.type)&&!D.links.some(l=>l.to=='n:'+n.id)).forEach(n=>q.push(['n:'+n.id,`¿Qué provoca «${n.label}»?`]));
+ D.pools.filter(p=>D.roles.some(r=>r.who==p.id&&r.role=='oponente')&&!D.lanes.some(l=>l.pool==p.id)).forEach(p=>q.push(['p:'+p.id,`${p.name} se opone, pero ¿qué desea?`]));
+ if(D.pools.length>1)D.pools.filter(p=>D.lanes.some(l=>l.pool==p.id)&&!D.links.some(l=>{const a=carril(laneDe(l.from)).pool,b=carril(laneDe(l.to)).pool;return a!=b&&(a==p.id||b==p.id)})).forEach(p=>q.push(['p:'+p.id,`¿Qué une a ${p.name} con los demás? Ninguna flecha cruza su piscina.`]));
+ D.links.forEach(l=>{const a=nodo(l.from.slice(2)),b=nodo(l.to.slice(2)),fin=l.to[0]=='t'?(sigue(b)?.t??100):b.t;if(a.t>fin)q.push(['f:'+l.id,`«${nom(l.to)}» ocurre antes que su causa. ¿Es un presagio o falta un evento?`])});
+ $('preguntas').innerHTML=q.map(([k,t])=>ve(k,t)).join('')||'<p>Por ahora, ninguna: todo carril tiene comienzo, oposición y cierre.</p>'}
+function pinta(conPanel=true){vivo();tablero();if(conPanel)panel();resto();aviso();if(document.activeElement!=$('titulo'))$('titulo').value=D.title;$('b-des').disabled=!atras.length;$('b-reh').disabled=!delante.length;$('b-flecha').setAttribute('aria-pressed',!!modo)}
+function salta(a,b){if(!a.length)return;b.push(JSON.stringify(D));D=JSON.parse(a.pop());guarda();pinta()}
+
+// Tablero: tocar elige, arrastrar mueve
+let dr=null;
+$('svg').addEventListener('pointerdown',e=>{if(e.button)return;const g=e.target.closest('[data-s]'),l=e.target.closest('[data-l]');dr={k:g?.dataset.s||(l?'l:'+l.dataset.l:''),x:e.clientX,y:e.clientY};if(dr.k[0]=='n'&&!modo){const n=nodo(dr.k.slice(2));dr.t=n.t;dr.v=n.level;dr.antes=JSON.stringify(D)}});
+addEventListener('pointermove',e=>{if(!dr?.antes)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.m&&Math.hypot(dx,dy)<5)return;dr.m=1;const n=nodo(dr.k.slice(2)),W=+$('svg').getAttribute('width');n.t=Math.round(num(dr.t+dx/(W-2*PAD-30)*100,0,100,0));n.level=Math.round(num(dr.v-dy/(LH-68)*100,0,100,0));tablero()});
+addEventListener('pointerup',e=>{const d=dr;dr=null;if(!d)return;if(d.m){atras.push(d.antes);delante=[];sel=d.k;guarda();pinta()}else if(d.k&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)elige(d.k)});
+addEventListener('pointercancel',()=>{if(dr?.m){D=JSON.parse(dr.antes);pinta()}dr=null});
+$('svg').addEventListener('keydown',e=>{const g=e.target.closest('[data-s]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();elige(g.dataset.s);[...document.querySelectorAll('#svg [data-s]')].find(x=>x.dataset.s==g.dataset.s)?.focus()}});
+function nuevo(lane,t,level){const id=uid(),f=Math.max(0,...D.nodes.map(n=>n.told||0))+1;sel='n:'+id;cambia(()=>D.nodes.push(N(id,lane,t,level,'Nuevo evento','evento','accion',f)));$('i-label')?.select()}
+$('svg').addEventListener('dblclick',e=>{const l=e.target.closest('[data-l]');if(!l||modo)return;const r=$('svg').getBoundingClientRect(),W=r.width,b=l.getBoundingClientRect();nuevo(l.dataset.l,Math.round(num((e.clientX-r.left-PAD)/(W-2*PAD-30)*100,0,100,50)),Math.round(num((1-(e.clientY-b.top-TH-30)/(LH-68))*100,0,100,50)))});
+$('pileta').addEventListener('scroll',desliza);
+const laneSel=()=>{const k=sel[0],i=sel.slice(2);return k=='l'?i:k=='n'||k=='t'?nodo(i).lane:k=='p'?D.lanes.find(l=>l.pool==i)?.id:D.lanes[0]?.id};
+$('b-actor').onclick=()=>{const id=uid();modo=null;sel='p:'+id;cambia(()=>D.pools.push({id,name:'Nuevo personaje',kind:'personaje'}));$('i-name')?.select()};
+$('b-carril').onclick=()=>{const p=sel[0]=='p'?sel.slice(2):carril(laneSel())?.pool||D.pools[0]?.id;if(!p)return avisa('Primero agrega un personaje u objeto.');const id=uid();modo=null;sel='l:'+id;cambia(()=>D.lanes.push({id,pool:p,name:'algo',kind:'deseo',from:''}));$('i-name')?.select()};
+$('b-nudo').onclick=()=>{const l=laneSel();if(!l)return avisa('Primero agrega un carril.');modo=null;const a=enCarril(l),u=a[a.length-1];nuevo(l,u?Math.min(100,u.t+10):10,u?u.level:30)};
+$('b-flecha').onclick=()=>{modo=modo?null:{};pinta()};
+$('b-des').onclick=()=>salta(atras,delante);$('b-reh').onclick=()=>salta(delante,atras);
+$('b-etq').onclick=()=>{etq=!etq;$('b-etq').setAttribute('aria-pressed',etq);tablero()};
+$('b-mas').onclick=()=>{zoom=Math.min(3,zoom*1.25);tablero()};$('b-menos').onclick=()=>{zoom=Math.max(.5,zoom/1.25);tablero()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&(modo||sel)){modo=null;sel='';pinta()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?salta(delante,atras):salta(atras,delante)}});
+$('titulo').onchange=()=>cambia(()=>D.title=$('titulo').value,false);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ve]');if(b){modo=null;sel=b.dataset.ve;pinta();const p=pos[sel];if(p)$('pileta').scrollLeft=p.x-$('pileta').clientWidth/2;if(!b.closest('aside')&&/^[ntflp]/.test(sel))$('pileta').scrollIntoView({block:'start'})}});
+
+$('panel').addEventListener('change',e=>{const f=e.target.dataset.f,v=e.target.value,k=sel[0],i=sel.slice(2);
+ if(e.target.dataset.rol){const [who,lane]=i.split('|'),role=e.target.dataset.rol;return cambia(()=>{if(e.target.checked)D.roles.push(R(lane,who,role));else D.roles=D.roles.filter(r=>!(r.who==who&&r.lane==lane&&r.role==role&&!r.from))},false)}
+ if(!f)return;const o=k=='n'||k=='t'?nodo(i):k=='l'?carril(i):k=='p'?actor(i):D.links.find(x=>x.id==i);
+ cambia(()=>{
+  if(f.startsWith('signs.')){const c=f.slice(6);if(v==='')delete o.signs[c];else o.signs[c]=+v}
+  else if(f=='told')o.told=v===''?null:Math.max(1,+v)-(o.told&&+v>o.told?-.5:.5);
+  else if(f=='t'||f=='level')o[f]=+v;
+  else if(f=='lane'){const a=D.links.filter(l=>l.from.slice(2)==i||l.to.slice(2)==i);o.lane=v;if(carril(v).from==i)carril(v).from='';a.forEach(l=>{if(l.to.slice(2)==i)l.signs[v]??=0})}
+  else o[f]=v},e.target.tagName=='SELECT'&&!f.startsWith('signs.'))});
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,k=sel[0],i=sel.slice(2);
+ if(b.dataset.borra)return cambia(()=>D.roles.splice(+b.dataset.borra,1));
+ if(a=='cerrar'){sel='';pinta()}
+ if(a=='desde'){modo={from:sel};pinta()}
+ if(a=='rol'){const [who,lane]=i.split('|');cambia(()=>D.roles.push(R(lane,who,$('cr-rol').value,$('cr-nudo').value)))}
+ if(a=='invierte')cambia(()=>{const l=D.links.find(f=>f.id==i);[l.from,l.to]=[l.to,l.from];l.signs[laneDe(l.to)]??=0});
+ if(a=='sube'||a=='baja'){const s=a=='sube'?-1:1,A=k=='p'?D.pools:D.lanes,o=A.find(x=>x.id==i),g=k=='p'?A:A.filter(x=>x.pool==o.pool),z=g[g.indexOf(o)+s];if(z)cambia(()=>{const p=A.indexOf(o),q=A.indexOf(z);[A[p],A[q]]=[A[q],A[p]]})}
+ if(a=='quitar'){const q={n:'nodes',l:'lanes',p:'pools',f:'links'}[k];cambia(()=>{D[q]=D[q].filter(x=>x.id!=i);if(k=='p')D.lanes=D.lanes.filter(l=>l.pool!=i)});avisa('Quitado. Puedes recuperarlo con Deshacer.')}});
+
+$('b-copiar').onclick=async()=>{$('texto').value=JSON.stringify(D);try{await navigator.clipboard.writeText($('texto').value);avisa('Relato copiado.')}catch{$('texto').select();avisa('Selecciona el texto del recuadro y cópialo.')}};
+$('b-traer').onclick=()=>{let d;try{d=norma(JSON.parse($('texto').value))}catch{return $('texto').focus(),$('texto').value?avisa('Ese texto no es un relato de Trayectorias.'):avisa('Pega primero el texto en el recuadro.')}sel='';cambia(()=>D=d);avisa('Relato cargado.')};
+const abre=d=>{sel='';modo=null;cambia(()=>D=copia(d));$('titulo').value=D.title;scrollTo(0,0)};
+$('b-vacio').onclick=()=>abre({title:'Relato sin título',pools:[{id:uid(),name:'Protagonista',kind:'personaje'}],lanes:[],nodes:[],links:[],roles:[]});
+$('b-ejemplo').onclick=()=>abre(EJEMPLO);
+function inicia(h){let d=h?.D;if(!d)try{d=JSON.parse(localStorage.getItem(CLAVE))}catch{}
+ try{D=norma(d)}catch{D=norma(copia(EJEMPLO))}
+ pinta();let w=0;const ro=new ResizeObserver(()=>{if($('pileta').clientWidth!=w){w=$('pileta').clientWidth;tablero()}});ro.observe($('pileta'))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({D}));
+hot?.ready?hot.ready(inicia):inicia(hot?.data);
+}
+</script></body></html>
