@@ -196,6 +196,28 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
 .composer{position:sticky;bottom:calc(0px - var(--corre,0px));background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+/* La Hoja: el encabezado y la barra para escribir no se mueven. Se desplazan el poema y los comentarios,
+   cada uno por su lado; en el teléfono, donde no entran dos zonas, van juntos entre las dos partes fijas. */
+html{overscroll-behavior-y:none}
+@media screen{
+body.hoja{overflow:hidden}
+.hoja #app{position:fixed;left:0;right:0;top:var(--arriba,0px);height:var(--alto,100%);display:flex;flex-direction:column;overflow:hidden}
+.hoja .demo,.hoja header.top{flex:none}
+.hoja header.top{position:relative;top:0;touch-action:none}
+.hoja main.wrap{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;position:relative;--lado:max(16px,calc((100vw - 780px)/2 + 16px))}
+.hoja .zona{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hoja .poem-head{position:static;max-height:none;overflow:visible;margin:0;padding-left:var(--lado);padding-right:var(--lado)}
+.hoja .rollo{padding:0 var(--lado)}
+.hoja .composer{flex:none;position:static;margin:0;padding-left:var(--lado);padding-right:var(--lado);max-height:60%;overflow-y:auto;overscroll-behavior:contain;touch-action:none}
+.hoja .composer:has(#reescribir){touch-action:pan-y}
+.hoja .nov-hoja{position:absolute;top:8px;left:50%;transform:translateX(-50%)}
+.hoja #micro,.hoja #comparar,.hoja .filtro,.hoja #hilo,.hoja #poemHead{scroll-margin-top:0;scroll-margin-bottom:0}
+}
+@media screen and (min-width:700px) and (min-height:600px){
+.hoja .zona{display:flex;flex-direction:column;overflow:hidden}
+.hoja .poem-head{flex:0 1 auto;max-height:58%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hoja .rollo{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
 @media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
 .types button.on{background:var(--act);color:var(--on-act);border-color:var(--act)}
@@ -1148,7 +1170,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 function ir(path, reemplazar) {
   const url = BASE + (path ? '/' + path : '/') + (DEMO ? '?demo' : '');
   // La posición de la pantalla que se deja queda anotada en su entrada del historial.
-  if (!reemplazar) history.replaceState({ ...(history.state || {}), y: window.scrollY }, '', location.href);
+  if (!reemplazar) history.replaceState({ ...(history.state || {}), y: dondeVa() }, '', location.href);
   if (reemplazar) history.replaceState(null, '', url); else history.pushState(null, '', url);
   render();
   window.scrollTo(0, 0);
@@ -1158,7 +1180,7 @@ document.addEventListener('click', (e) => {
   if (!a || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); ir(a.dataset.ir);
 });
-addEventListener('popstate', async (e) => { const y = e.state?.y || 0; await render(); if (y) requestAnimationFrame(() => window.scrollTo(0, y)); });
+addEventListener('popstate', async (e) => { const y = e.state?.y || 0; await render(); if (y) requestAnimationFrame(() => volverA(y)); });
 // El poema empieza a cargarse apenas se toca su enlace, antes de que la pantalla cambie.
 document.addEventListener('pointerdown', (e) => {
   const a = e.target.closest('a[data-ir^="h/"]'); if (!a || !S.yo) return;
@@ -1191,14 +1213,23 @@ function acomodarPantalla() {
   const sobra = v.offsetTop + v.height - raiz.clientHeight;
   const corre = !escribiendo() && Math.abs(v.scale - 1) < 0.01 && v.offsetTop > 1 && sobra > 1 ? Math.round(Math.min(v.offsetTop, sobra)) : 0;
   if (corre) raiz.style.setProperty('--corre', corre + 'px'); else raiz.style.removeProperty('--corre');
+  // La Hoja ocupa siempre lo que se ve: con el teclado abierto, la barra queda justo encima.
+  const sinZoom = Math.abs(v.scale - 1) < 0.01;
+  if (sinZoom && v.offsetTop > 1) raiz.style.setProperty('--arriba', Math.round(v.offsetTop) + 'px'); else raiz.style.removeProperty('--arriba');
+  if (sinZoom && escribiendo() && v.height < raiz.clientHeight - 1) raiz.style.setProperty('--alto', Math.round(v.height) + 'px'); else raiz.style.removeProperty('--alto');
 }
 if (window.visualViewport) {
   ['resize', 'scroll'].forEach((t) => visualViewport.addEventListener(t, acomodarPantalla));
   document.addEventListener('focusin', acomodarPantalla);
   document.addEventListener('focusout', () => [60, 400, 900].forEach((ms) => setTimeout(acomodarPantalla, ms)));
 }
+/** Por dónde va la lectura: la página y, en la Hoja, sus zonas. */
+const ZONAS = ['.zona', '#poemHead', '.rollo'];
+const dondeVa = () => [window.scrollY, ...ZONAS.map((z) => $(z)?.scrollTop || 0)];
+function volverA(p) { const [y, ...zs] = Array.isArray(p) ? p : [p || 0]; window.scrollTo(0, y); zs.forEach((n, i) => { const z = $(ZONAS[i]); if (z) z.scrollTop = n; }); }
+function irAlPoema() { const h = $('#poemHead'); if (h) { h.scrollTop = 0; h.scrollIntoView({ block: 'start' }); } }
 function marco(contenido, crumb = '') {
-  soltarCampo();
+  soltarCampo(); document.body.classList.remove('hoja');
   const sinLeer = S.avisos.filter((a) => !a.leido).length;
   return `${api.demo ? `<div class="demo" role="region" aria-label="Modo de prueba">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
   <header class="top"><div class="wrap">
@@ -1248,7 +1279,7 @@ function ofrecerRecorrido() {
   const m = $('main.wrap'); if (!m) return;
   const d = document.createElement('div'); d.id = 'recOferta'; d.className = 'rec-oferta no-print'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Recorrido');
   d.innerHTML = `<span class="sp">¿Primera vez acá? Te muestro dónde está cada cosa.</span><button class="link" id="recSi">Mostrame</button><button class="link" id="recNo">Ahora no</button>`;
-  m.prepend(d);
+  (document.body.classList.contains('hoja') && $('#poemHead') || m).prepend(d); // en la Hoja, que no ocupe la parte fija
   const cerrar = () => { localStorage.setItem('conv-rec-' + k, '1'); d.remove(); };
   $('#recSi').onclick = () => { cerrar(); recorrido(k); };
   $('#recNo').onclick = cerrar;
@@ -1280,11 +1311,11 @@ function recorrido(k) {
     $('#recSig').textContent = i === pasos.length - 1 ? 'Listo' : 'Siguiente';
     requestAnimationFrame(() => { pon(); requestAnimationFrame(pon); }); $('#recSig').focus();
   };
-  const fin = () => { capa.remove(); removeEventListener('resize', pon); removeEventListener('scroll', pon); document.removeEventListener('keydown', tecla, true); localStorage.setItem('conv-rec-' + k, '1'); antes?.focus?.(); };
+  const fin = () => { capa.remove(); removeEventListener('resize', pon); removeEventListener('scroll', pon, true); document.removeEventListener('keydown', tecla, true); localStorage.setItem('conv-rec-' + k, '1'); antes?.focus?.(); };
   const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); fin(); } else if (e.key === 'ArrowRight') { e.preventDefault(); $('#recSig').click(); } else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); i--; mostrar(); } };
   $('#recSig').onclick = () => { if (i === pasos.length - 1) return fin(); i++; mostrar(); };
   $('#recSaltar').onclick = fin;
-  addEventListener('resize', pon); addEventListener('scroll', pon, { passive: true }); document.addEventListener('keydown', tecla, true);
+  addEventListener('resize', pon); addEventListener('scroll', pon, { passive: true, capture: true }); document.addEventListener('keydown', tecla, true);
   mostrar();
 }
 function ligarMarco() {
@@ -1373,6 +1404,7 @@ const ENTRADA = {
 };
 const idioma = () => localStorage.getItem('conv-lang') || (/^en/i.test(navigator.language || '') ? 'en' : 'es');
 function pantallaEntrar() {
+  document.body.classList.remove('hoja');
   const r = ruta();
   if (r[0] === 'i' && r[1]) localStorage.setItem('conv-invitacion', r[1]);
   const conInv = !!localStorage.getItem('conv-invitacion');
@@ -2095,7 +2127,7 @@ function pintarHoja() {
       ${htmlSenalado(ultima)}
       <label for="nvHuella">Huella: ¿qué cambiaste y por qué? Una línea.</label><input id="nvHuella" maxlength="240" required placeholder="«Melodía» no se filma. Una lámpara, sí.">
       <div class="row" style="margin-top:10px"><button class="pri" id="nvPub">Publicar la versión ${ultima.numero + 1}</button><button class="link" id="nvCancel">Cancelar</button></div></div>` : '';
-  app.innerHTML = marco(`
+  app.innerHTML = marco(`<div class="zona">
     <div class="poem-head${P.autor_externo ? ' consagrado' : ''}" id="poemHead">
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}</div>
@@ -2110,6 +2142,7 @@ function pintarHoja() {
       <p class="tiny" style="margin:4px 0"><button class="${H.todo && !H.sel?.size ? 'pri' : ''}" id="todoPoema" style="min-height:32px;padding:2px 12px;font-size:14px">Comentar el poema entero</button></p>
       <div class="hint" id="anclaHint">${H.sel?.size ? `Marcaste: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : `Tocá o deslizá sobre el poema para marcar lo que comentás. <details class="ayuda"><summary>Cómo marcar</summary>Deslizá hacia el costado sobre las palabras, con el dedo o con el lápiz: se marcan de una. Hacia arriba o abajo, la página se mueve. Sobre los números de la izquierda, deslizá para marcar versos enteros. Cada marca se suma, aunque esté en otro verso. Para borrar, tocá o empezá a deslizar sobre algo ya marcado. ↶ deshace y ↷ rehace.</details>`}</div>
     </div>
+    <div class="rollo">
     ${vuelta}${editor}
     ${H.tipo === 'comparacion' ? htmlComparar() : ''}${H.tipo === 'micropoema' ? htmlMicro(V) : ''}
     ${H.entrantes?.length && !ciega ? `<section aria-label="Comparaciones desde otros poemas"><p class="small muted" style="margin:14px 0 0">Otros poemas lo traen a la conversación:</p>${H.entrantes.map(htmlEntrante).join('')}</section>` : ''}
@@ -2117,9 +2150,11 @@ function pintarHoja() {
     ${ciega ? `<div class="ciega"><b>Lectura a ciegas</b><p class="small">El autor pidió que cada uno deje su lectura antes de ver las de los demás. Así lees el poema con tus propios ojos.</p><button class="link" id="verIgual">Ver las lecturas igual</button></div>` : herramientas}
     <section aria-label="Comentarios" id="hilo">${ciega ? '' : hilo.length ? hilo.map((c) => htmlComentario(c, V)).join('') : '<p class="muted" style="padding:16px 0">Todavía no hay comentarios. El primero puede ser un «Funciona» en la palabra que más te llegó.</p>'}</section>
     ${top.length && !ciega ? `<p class="nota-gris" style="margin:14px 0"><a ${enlace('h/' + H.id + '/resumen')}>Resumen de la conversación, para imprimir o guardar en PDF</a></p>` : ''}
+    </div></div>
     ${htmlComposer()}
   `, `<a ${enlace('g/' + H.g)}>${esc((S.grupos || []).find((g) => g.id === H.g)?.nombre || 'Grupo')}</a> · ${esc(P.titulo)}`);
-  ligarMarco(); ligarHoja();
+  document.body.classList.add('hoja'); const pie = $('footer.pie'); if (pie) $('.rollo').appendChild(pie);
+  acomodarPantalla(); ligarMarco(); ofrecerRecorrido(); ligarHoja(); // la oferta, ya: si entra después, corre la lectura
 }
 function htmlComentario(c, V) {
   const H = S.h, yo = S.yo.id, mio = c.autor === yo, esAutorPoema = H.poema.autor === yo;
@@ -2317,7 +2352,7 @@ function ligarHoja() {
   const guardarBorrador = () => { const t = $('#cTexto'); if (t) { H.borrador = t.value; borr.guardar(H.id, t.value); } };
   const ct = $('#cTexto'); if (ct) ct.addEventListener('input', () => borr.guardar(H.id, ct.value));
   const rt = $('#rTexto'); if (rt) { rt.value = borr.leer('r-' + H.responder); rt.addEventListener('input', () => borr.guardar('r-' + H.responder, rt.value)); }
-  const repintar = () => { guardarBorrador(); if (H.editPauta && $('#paNota')) H.pautaTmp = { ...(H.poema.pauta || {}), ...(leerFormPauta() || { aspectos: [], nota: '', consejo: true }) }; const y = window.scrollY; pintarHoja(); window.scrollTo(0, y); };
+  const repintar = () => { guardarBorrador(); if (H.editPauta && $('#paNota')) H.pautaTmp = { ...(H.poema.pauta || {}), ...(leerFormPauta() || { aspectos: [], nota: '', consejo: true }) }; const y = dondeVa(); pintarHoja(); volverA(y); };
   $$('[data-ver]').forEach((b) => b.onclick = () => { H.ver = +b.dataset.ver; H.sel = null; H.hist = []; H.fut = []; repintar(); });
   const prot = H.poema.autor === S.yo.id ? new Set() : protegidas(H.poema, V);
   /** Cada cambio de la selección queda en un historial: ↶ deshacer, ↷ rehacer. */
@@ -2352,7 +2387,7 @@ function ligarHoja() {
   const pe = $('#pidaEditar'); if (pe) pe.onclick = () => { H.editPauta = true; H.pautaTmp = null; const pa = H.poema.pauta; H.prot = pa?.protegidas && pa.version === V.numero ? seleccion(V.texto, pa.protegidas) : new Set(); H.sel = null; repintar(); };
   if (H.editPauta) {
     ligarFormPauta();
-    const pm = $('#protMarcar'); if (pm) pm.onclick = () => { H.protegiendo = true; repintar(); $('#poemHead').scrollIntoView({ block: 'start' }); };
+    const pm = $('#protMarcar'); if (pm) pm.onclick = () => { H.protegiendo = true; repintar(); irAlPoema(); };
     const cerrar = () => { H.editPauta = false; H.protegiendo = false; H.prot = null; H.pautaTmp = null; };
     $('#pidaCancelar').onclick = () => { cerrar(); repintar(); };
     const pq = $('#pidaQuitar'); if (pq) pq.onclick = async () => { try { await api.guardarPauta(H.id, null); cerrar(); toast('Pauta quitada.'); await recargar(); } catch (e) { error(e); } };
@@ -2372,7 +2407,7 @@ function ligarHoja() {
   $$('[data-anc-ext]').forEach((ch) => ch.onclick = () => {
     const e = H.entrantes[+ch.dataset.ancExt]; H.ver = e.version_num;
     H.sel = seleccion((H.versiones.find((v) => v.numero === e.version_num) || V).texto, e.anclas || []);
-    repintar(); $('#poemHead').scrollIntoView({ block: 'start' });
+    repintar(); irAlPoema();
   });
   $$('.cmpPoema .w').forEach((w) => w.onclick = () => {
     const c = H.cmps[+w.dataset.ci], k = w.dataset.v + ':' + w.dataset.w;
@@ -2399,9 +2434,9 @@ function ligarHoja() {
     const c = H.comentarios.find((x) => x.id === ch.dataset.anc);
     const ks = seleccion((H.versiones.find((v) => v.numero === c.version_num) || V).texto, fragmentos(c));
     if (H.ver !== c.version_num && !(H.sigue && H.sigue(c))) { H.ver = c.version_num; H.sel = new Set(); H.hist = []; H.fut = []; repintar(); }
-    $('#poemHead').scrollIntoView({ block: 'start' });
+    irAlPoema();
     const ws = [...ks].map((k) => { const [v, w] = k.split(':'); return $(`#poema .w[data-v="${v}"][data-w="${w}"]`); }).filter(Boolean);
-    ws.forEach((w) => w.classList.add('mira')); setTimeout(() => ws.forEach((w) => w.classList.remove('mira')), 1800);
+    ws[0]?.scrollIntoView({ block: 'nearest' }); ws.forEach((w) => w.classList.add('mira')); setTimeout(() => ws.forEach((w) => w.classList.remove('mira')), 1800);
   });
   $$('[data-tipo]').forEach((b) => b.onclick = () => {
     H.tipo = H.tipo === b.dataset.tipo ? null : b.dataset.tipo; repintar();
@@ -2465,7 +2500,7 @@ function ligarHoja() {
   const t = $('#cTexto'); if (t) { t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerHeight * 0.3) + 'px'; }; }
 }
 function confirmar(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
-async function recargar() { const y = window.scrollY; await pantallaHoja(S.h.id, true); window.scrollTo(0, y); }
+async function recargar() { const y = dondeVa(); await pantallaHoja(S.h.id, true); volverA(y); }
 async function enviarComentario() {
   const H = S.h, txt = ($('#cTexto')?.value || '').trim(), tipo = H.tipo;
   if (!tipo) return toast('Elegí primero qué querés hacer: Funciona, No funciona, Interesante, Pregunta, Explicar, Reescribir, Comparar o Micropoema.');
