@@ -914,6 +914,11 @@ function apiSupabase() {
     async titulos(ids) { return ids.length ? ok(await sb.from('poemas').select('id, titulo').in('id', ids)) : []; },
     async avisos() { return ok(await sb.from('avisos').select('*').eq('usuario_id', yo.id).order('creado_en', { ascending: false }).limit(50)); },
     async leerAviso(id) { ok(await sb.from('avisos').update({ leido: true }).eq('id', id)); },
+    /** Avisos afuera del Convivio: null si la decimotercera parte de la base todavía no está. */
+    async afuera() { const x = await sb.rpc('avisos_afuera_ver'); return x.error ? null : x.data; },
+    async afueraCorreo(si) { ok(await sb.rpc('avisos_afuera_correo', { p_si: si })); },
+    async afueraTelegram() { return ok(await sb.rpc('avisos_afuera_telegram')); },
+    async afueraSinTelegram() { ok(await sb.rpc('avisos_afuera_sin_telegram')); },
     async leerTodos() { ok(await sb.from('avisos').update({ leido: true }).eq('usuario_id', yo.id).eq('leido', false)); },
   };
 }
@@ -1117,6 +1122,10 @@ function apiDemo() {
     titulos: (ids) => t(D.poemas.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, titulo: p.titulo }))),
     avisos: () => t(D.avisos.filter((a) => a.usuario_id === yoId).sort((a, b) => b.creado_en.localeCompare(a.creado_en))),
     async leerAviso(aid) { const a = D.avisos.find((x) => x.id === aid); if (a) a.leido = true; save(); },
+    afuera: () => t({ hay_correo: true, hay_telegram: true, email: 'ana@ejemplo.com', correo: false, telegram: false, ...(D.afuera || {}) }),
+    async afueraCorreo(si) { D.afuera = { ...(D.afuera || {}), correo: si }; save(); },
+    async afueraTelegram() { D.afuera = { ...(D.afuera || {}), telegram: true }; save(); return null; },
+    async afueraSinTelegram() { D.afuera = { ...(D.afuera || {}), telegram: false }; save(); },
     async leerTodos() { D.avisos.forEach((a) => { if (a.usuario_id === yoId) a.leido = true; }); save(); },
   };
 }
@@ -2547,6 +2556,7 @@ async function pantallaPerfil() {
     <h2 style="margin-top:8px">Apariencia</h2><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
     <p class="tiny muted">Automática sigue al teléfono. También podés cambiarla con la luna o el sol de arriba.</p>
     <div id="formaLeer"></div>
+    <section id="afuera" aria-label="Avisos afuera del Convivio"></section>
     <h2>Tu presentación</h2><p class="muted small">La ven solo las personas que comparten un grupo con vos.</p>
     <form id="fPerfil">
       <div class="row" style="margin-top:12px">${avatar(p, 'l')}<div><label for="foto" class="link" style="margin:0;display:inline-block;padding:10px 0;color:var(--ink);text-decoration:underline;cursor:pointer">${p.foto_url ? 'Cambiar la foto' : 'Elegir una foto'}</label><input type="file" id="foto" accept="image/*" hidden><div class="tiny muted">Opcional</div></div></div>
@@ -2575,7 +2585,7 @@ async function pantallaPerfil() {
   $$('#pBusca [data-k],#pOfrece [data-k]').forEach((b) => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
   let contactoAntes = ''; if ($('#contacto')) api.miContacto().then((v) => { contactoAntes = v || ''; if ($('#contacto') && !$('#contacto').value) $('#contacto').value = contactoAntes; }).catch(() => {});
   ['frase', 'micro', 'espera'].forEach((k) => { const el = $('#' + k); el.oninput = () => { $('#' + k + 'N').textContent = el.value.length; }; });
-  pintarFormaLeer();
+  pintarFormaLeer(); pintarAfuera();
   $('#foto').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     const lab = $('label[for="foto"]'); const antes = lab.textContent; lab.textContent = 'Subiendo la foto…';
@@ -2621,12 +2631,14 @@ async function abrirCampanita() {
   const d = document.createElement('div'); d.className = 'camp'; d.id = 'camp'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Últimos avisos');
   d.innerHTML = '<p class="muted">Buscando tus avisos…</p>'; $('header.top').appendChild(d); b.setAttribute('aria-expanded', 'true');
   try { S.avisos = await api.avisos(); } catch (e) { if (d.isConnected) { cerrarCampanita(); error(e); } return; }
-  const tit = await titulosDeAvisos(S.avisos.slice(0, 8)); if (!d.isConnected) return;
+  const [tit, afuera] = await Promise.all([titulosDeAvisos(S.avisos.slice(0, 8)), api.afuera().catch(() => null)]); if (!d.isConnected) return;
   const pinta = () => {
     const hay = S.avisos.some((a) => !a.leido);
     d.innerHTML = `<div class="row"><b>Avisos</b>${hay ? '<button class="link" id="campLeidos">Marcar todo como leído</button>' : ''}</div>
       ${S.avisos.length ? S.avisos.slice(0, 8).map((a) => `<a class="aviso${a.leido ? ' leido' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${esc(a.texto)}<div class="tiny muted">${tit[pidDeAviso(a)] ? `en «${esc(tit[pidDeAviso(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}
-      ${S.avisos.length ? `<a class="todos" ${enlace('avisos')}>Ver todos</a>` : ''}`;
+      ${S.avisos.length ? `<a class="todos" ${enlace('avisos')}>Ver todos</a>` : ''}
+      ${afuera && (afuera.hay_correo || afuera.hay_telegram) ? `<button class="link" id="campAfuera">Recibirlos también por ${[afuera.hay_correo && 'correo', afuera.hay_telegram && 'Telegram'].filter(Boolean).join(' o ')}</button>` : ''}`;
+    const ca = $('#campAfuera'); if (ca) ca.onclick = () => { cerrarCampanita(); pintarAfuera.ir = true; ir('perfil'); };
     const l = $('#campLeidos'); if (l) l.onclick = async () => { try { await api.leerTodos(); S.avisos.forEach((a) => { a.leido = true; }); pinta(); refrescarAvisos(); } catch (e) { error(e); } };
     ligarAvisos(d);
   };
@@ -2644,6 +2656,36 @@ function ligarAvisos(donde) {
     const href = a.getAttribute('href') || ''; cerrarCampanita();
     ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
   });
+}
+/** En el perfil: cada uno elige si recibe los avisos también por correo o por Telegram. Empieza apagado. */
+async function pintarAfuera() {
+  const c = $('#afuera'); if (!c) return;
+  let a = null; try { a = await api.afuera(); } catch (e) { /* sin esa parte de la base, no se ofrece */ }
+  const irA = pintarAfuera.ir; pintarAfuera.ir = false;
+  if (!c.isConnected || !a || !(a.hay_correo || a.hay_telegram)) return;
+  c.innerHTML = `<h2>Avisos</h2><p class="muted small">En la campanita están siempre. Si querés, te llegan también afuera, con el enlace para volver al Convivio.</p>
+    ${a.hay_correo ? `<label class="check"><input type="checkbox" id="afCorreo" ${a.correo ? 'checked' : ''}> <span>Por correo, a ${esc(a.email || 'tu correo')}</span></label><p class="tiny muted" style="margin:0 0 10px">Solo lo que no hayas leído, todo junto, como mucho cada tres horas.</p>` : ''}
+    ${a.hay_telegram ? (a.telegram ? `<p class="row"><span class="sp">Telegram está conectado.</span><button id="afSinTg">Desconectar</button></p>` : `<p><button id="afTg">Conectar Telegram</button></p><p class="tiny muted" id="afTgNota" aria-live="polite" style="margin:0">Se abre Telegram: tocá «Iniciar» y volvé acá. Podés desconectarlo cuando quieras.</p>`) : ''}`;
+  if (irA) c.scrollIntoView({ block: 'center' });
+  const co = $('#afCorreo'); if (co) co.onchange = async () => { co.disabled = true; try { await api.afueraCorreo(co.checked); toast(co.checked ? 'Listo. Te mandamos un correo para confirmar.' : 'Ya no te van a llegar por correo.'); } catch (e) { co.checked = !co.checked; error(e); } co.disabled = false; };
+  const st = $('#afSinTg'); if (st) st.onclick = async () => { st.disabled = true; try { await api.afueraSinTelegram(); toast('Telegram quedó desconectado.'); pintarAfuera(); } catch (e) { st.disabled = false; error(e); } };
+  const tg = $('#afTg'); if (tg) tg.onclick = async () => {
+    tg.disabled = true;
+    try {
+      const u = await api.afueraTelegram();
+      if (u) { // un enlace que se toca: el iPad no deja abrir otra aplicación sola después de esperar
+        const l = document.createElement('a'); l.className = 'btn'; l.id = 'afAbrir'; l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Abrir Telegram'; tg.replaceWith(l);
+        $('#afTgNota').textContent = 'Tocá «Abrir Telegram», después «Iniciar», y volvé acá.';
+      }
+      esperarTelegram(c, Date.now() + 15 * 60000);
+    } catch (e) { tg.disabled = false; error(e); }
+  };
+}
+/** Mientras la pantalla siga abierta, pregunta si Telegram ya quedó conectado. */
+async function esperarTelegram(c, hasta) {
+  if (!c.isConnected || Date.now() > hasta) { if (c.isConnected) pintarAfuera(); return; }
+  if (document.visibilityState === 'visible') { const a = await api.afuera().catch(() => null); if (a?.telegram) { if (c.isConnected) pintarAfuera(); return toast('Telegram quedó conectado.'); } }
+  setTimeout(() => esperarTelegram(c, hasta), 3000);
 }
 async function pantallaAvisos() {
   S.avisos = await api.avisos();

@@ -41,3 +41,7 @@ El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
 - [x] Correr `supabase/10-mesa-larga-y-simposio.sql` desde la misma página para copiar; después, abrir la primera Mesa abierta.
 - [x] Correr `supabase/11-mesa-abierta.sql` (mínima: el aviso de eventos dice «Mesa abierta»).
 - [x] Correr `supabase/12-busco-y-ofrezco.sql` (Busco y ofrezco, muestra de obra y consultas).
+
+## Decimotercera parte de la base (2 de enero de 2027)
+
+- [ ] Correr `supabase/13-avisos-afuera.sql` y guardar las dos claves (Resend y el bot de Telegram) desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta entonces, el Convivio funciona igual y la opción de recibir avisos por correo o Telegram no aparece. Sin WhatsApp por decisión de Lisandro.
