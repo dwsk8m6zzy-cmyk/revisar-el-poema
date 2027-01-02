@@ -332,6 +332,12 @@ header.top{border-bottom-color:var(--linea)}
 .ev-fin{font-size:12px;color:var(--mute);margin-top:auto;padding-top:6px}
 .ev-ini h2{margin:0}
 .frase-dia{margin:2px 0 22px;font-size:16px;line-height:1.5;color:var(--mute);max-width:560px}
+/* En la Hoja no hay pie: entre el poema y la caja para comentar no tiene sentido */
+body.hoja .pie{display:none}
+/* Comentarios: la barra de filtros queda fija al desplazarse, y tocar un comentario no lo pinta de azul */
+body.hoja .hilo-tools{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px;padding-bottom:8px;margin-top:0}
+body.hoja #hilo, body.hoja #hilo *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body.hoja #hilo textarea, body.hoja #hilo input{-webkit-user-select:text;user-select:text}
 /* Recorrido: como en Partitura */
 #rec{cursor:pointer}.rec-globo{cursor:default}
 .rec-globo .rec-t{margin:0;font-size:17px;font-weight:500}
@@ -1401,6 +1407,7 @@ const RECORRIDOS = {
     ['#poema', 'El poema', 'Tocá una palabra, o deslizá de costado para marcar varias. Sobre los números de la izquierda, versos enteros.'],
     ['#selAtras, #selAdelante', 'Deshacer y rehacer', 'Un paso atrás o uno adelante en lo que marcaste. Podés probar sin miedo.', true],
     ['[data-tam]', 'Tamaño de la letra', 'Achica o agranda el poema. Queda así para la próxima vez.', true],
+    ['#ayudaHoja', 'Ayuda', 'Repite este recorrido cuando quieras.'],
     ['.vers button[data-ver]', 'Versiones', 'El autor sube versiones nuevas; cada una cuenta en una línea por qué cambió: la Huella.', true],
     ['#verDif', 'Ver qué cambió', 'Muestra lo que salió tachado y lo que entró en amarillo.'],
     ['#abrirRevisar, #abrirPartitura', 'Las otras aplicaciones', 'Llevan este poema a Revisar el poema o a Partitura, y después vuelve con lo que hiciste.', true],
@@ -2336,7 +2343,7 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}${P14() && !esAutor ? '<span class="sp"></span><button class="link" id="seguirHoja" aria-pressed="false" hidden>Seguir</button>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" role="group" aria-label="Deshacer y tamaño de la letra"><button class="ico" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca" title="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ico" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" data-tam="-1" aria-label="Letra más chica" title="Letra más chica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg></button><button class="ico" data-tam="1" aria-label="Letra más grande" title="Letra más grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg></button></span></div>
+        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" role="group" aria-label="Deshacer y tamaño de la letra"><button class="ico" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca" title="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ico" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" id="ayudaHoja" aria-label="Recorrido de esta pantalla" title="Recorrido de esta pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" data-tam="-1" aria-label="Letra más chica" title="Letra más chica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg></button><button class="ico" data-tam="1" aria-label="Letra más grande" title="Letra más grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg></button></span></div>
       <div class="poem${P.autor_externo ? ' consagrado' : ''}" id="poema">${poema}</div>
       ${V.numero > 1 && H.versiones.find((v) => v.numero === V.numero - 1) ? `<div class="huella">${V.huella ? `<b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)} ` : ''}<button class="link" id="verDif" aria-expanded="${!!H.verDif}">${H.verDif ? 'Ocultar los cambios' : 'Ver qué cambió'}</button>
         ${H.verDif ? `<div class="poem dif" aria-label="Cambios de la versión ${V.numero - 1} a la ${V.numero}">${difVersiones(H.versiones.find((v) => v.numero === V.numero - 1).texto, V.texto)}</div><p class="tiny muted" style="margin:0">Tachado: lo que salió. En amarillo: lo que entró.</p>` : ''}</div>` : ''}
@@ -2670,6 +2677,7 @@ function ligarHoja() {
     const c = encodeURIComponent, autor = H.poema.autor_externo || H.poema.autorPerfil?.nombre || '';
     location.href = CFG.partitura + '#poema=' + c(V.texto) + '&volver=' + c(CFG.base + '/h/' + H.id) + '&titulo=' + c(H.poema.titulo) + '&autor=' + c(autor) + (H.poema.autor === S.yo.id ? '' : '&modo=leer');
   };
+  const ah = $('#ayudaHoja'); if (ah) ah.onclick = () => recorrido('hoja');
   const sg = $('#seguirHoja'); if (sg) {
     const pinta = (on) => { sg.hidden = false; sg.textContent = on ? 'Siguiendo' : 'Seguir'; sg.setAttribute('aria-pressed', on); sg.title = on ? 'Te llegan avisos de cada comentario y versión nueva. Tocá para dejar de seguir.' : 'Recibí avisos de cada comentario y versión nueva, aunque no comentes.'; };
     api.sigo(H.poema.id).then(pinta).catch(() => {});
