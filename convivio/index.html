@@ -54,7 +54,8 @@ h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:600}
 h2{font-size:20px;margin:18px 0 8px;font-weight:600}
 p{margin:6px 0}
 .wrap{max-width:780px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
+/* --corre: lo que el iPad deja corrida la pantalla al cerrar el teclado (ver acomodarPantalla); normalmente, 0. */
+header.top{position:sticky;top:var(--corre,0px);z-index:10;background:var(--surf);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .brand{font-weight:600;text-decoration:none;white-space:nowrap}
 .crumb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
@@ -78,7 +79,7 @@ main{padding:12px 0 40px}
 .chip.anc{background:var(--yel2);border-color:transparent;cursor:pointer;white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .chip.ok{color:var(--ok)} .chip.no{color:var(--no)} .chip.st{background:var(--g1)}
 .poem-head{background:var(--surf);border-bottom:1px solid var(--g2);padding:10px 16px 8px;margin:0 -16px}
-@media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:56px;z-index:5;max-height:52vh;overflow:auto}}
+@media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:calc(56px + var(--corre,0px));z-index:5;max-height:52vh;overflow:auto}}
 .poem-head h1{font-family:var(--serif);font-weight:400;font-size:24px;margin:2px 0}
 .vers{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .vers button{min-height:32px;padding:3px 10px;font-size:14px}
@@ -146,7 +147,7 @@ fieldset.entrada{border:0;padding:0;margin:14px 0 0}
 fieldset.entrada legend{padding:0;margin-bottom:4px}
 @media (any-hover:hover){.poem .w:hover{background:var(--yel2);border-radius:3px}.poem .vn:hover{color:var(--ink)}}
 .nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:var(--on-act);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
-.nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
+.nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top) + var(--corre,0px));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
 .poem .gap{height:.8em}
@@ -185,7 +186,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .rep{display:flex;gap:8px;padding:6px 0;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
-.composer{position:sticky;bottom:0;background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
+.composer{position:sticky;bottom:calc(0px - var(--corre,0px));background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 @media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
@@ -1161,7 +1162,26 @@ function ponerTema(t) {
   const b = $('#temaBtn'); if (b) { b.innerHTML = iconoTema(); b.setAttribute('aria-label', oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'); }
   $$('[data-tema]').forEach((x) => x.classList.toggle('on', (localStorage.getItem('conv-tema') || '') === x.dataset.tema));
 }
+/* ---------- teclado del iPad y del iPhone ----------
+   Si se redibuja la página mientras un campo tiene el foco, el sistema cierra el teclado sin devolver
+   la pantalla a su lugar: el poema y la barra para escribir quedan corridos hacia arriba. Por eso se
+   suelta el campo antes de redibujar y, si igual quedó corrida, se compensa hasta que vuelva sola. */
+const escribiendo = () => { const a = document.activeElement; return !!a && a !== document.body && a.matches('input,textarea,select,[contenteditable]'); };
+function soltarCampo() { if (escribiendo()) document.activeElement.blur(); }
+function acomodarPantalla() {
+  const v = window.visualViewport, raiz = document.documentElement; if (!v) return;
+  // Sin zoom y sin teclado, lo visible no puede pasarse del borde de la página: si se pasa, quedó corrida.
+  const sobra = v.offsetTop + v.height - raiz.clientHeight;
+  const corre = !escribiendo() && Math.abs(v.scale - 1) < 0.01 && v.offsetTop > 1 && sobra > 1 ? Math.round(Math.min(v.offsetTop, sobra)) : 0;
+  if (corre) raiz.style.setProperty('--corre', corre + 'px'); else raiz.style.removeProperty('--corre');
+}
+if (window.visualViewport) {
+  ['resize', 'scroll'].forEach((t) => visualViewport.addEventListener(t, acomodarPantalla));
+  document.addEventListener('focusin', acomodarPantalla);
+  document.addEventListener('focusout', () => [60, 400, 900].forEach((ms) => setTimeout(acomodarPantalla, ms)));
+}
 function marco(contenido, crumb = '') {
+  soltarCampo();
   const sinLeer = S.avisos.filter((a) => !a.leido).length;
   return `${api.demo ? `<div class="demo" role="region" aria-label="Modo de prueba">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
   <header class="top"><div class="wrap">
