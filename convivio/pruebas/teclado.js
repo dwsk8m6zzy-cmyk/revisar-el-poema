@@ -16,9 +16,10 @@ const quietos=(q)=>q.hb===a.hb&&q.c===a.c&&q.ct===a.ct&&q.y===0;
 // Arrastrar con el dedo
 const cdp=await ctx.newCDPSession(p);const dedo=async(x,y,dy)=>{const T=(type,yy)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:yy===null?[]:[{x,y:yy}]});await T('touchStart',y);for(let i=1;i<=10;i++){await T('touchMove',y+dy*i/10);await p.waitForTimeout(16);}await T('touchEnd',null);await p.waitForTimeout(350);};
 await dedo(w/3,a.hb-20,200);await dedo(w/3,a.hb-20,-200);let q=await pos();di(t+'desde el encabezado no se mueve nada',quietos(q)&&q.z.every(n=>n===0),JSON.stringify(q));
-await dedo(8,a.ct+8,-200);q=await pos();di(t+'desde la barra de abajo tampoco',quietos(q)&&q.z.every(n=>n===0),JSON.stringify(q));
-if(dos){await dedo(w/2,a.hb+150,-120);q=await pos();di(t+'el poema se mueve solo',q.z[1]>50&&q.z[2]===0&&quietos(q),JSON.stringify(q));
- await dedo(w/2,a.ct-20,-120);const q2=await pos();di(t+'los comentarios se mueven solos',q2.z[2]>50&&q2.z[1]===q.z[1]&&quietos(q2),JSON.stringify(q2));}
+const X=await p.evaluate(()=>{const r=(q)=>document.querySelector(q).getBoundingClientRect(),k=r('.composer'),c=r('.rollo'),m=r('#poemHead');return{k:k.left+8,c:c.left+c.width/2,m:m.left+m.width/2}});
+await dedo(X.k,a.ct+8,-200);q=await pos();di(t+'desde la barra de abajo tampoco',quietos(q)&&q.z.every(n=>n===0),JSON.stringify(q));
+if(dos){await dedo(X.m,a.hb+150,-120);q=await pos();di(t+'el poema se mueve solo',q.z[1]>50&&q.z[2]===0&&quietos(q),JSON.stringify(q));
+ await dedo(X.c,a.ct-20,-120);const q2=await pos();di(t+'los comentarios se mueven solos',q2.z[2]>50&&q2.z[1]===q.z[1]&&quietos(q2),JSON.stringify(q2));}
 else{await dedo(w/2,(a.hb+a.ct)/2,-100);q=await pos();di(t+'se mueve lo del medio',q.z[0]>50&&quietos(q),JSON.stringify(q));}
 // Cambiar de tipo mientras se escribe: conserva lo escrito y el lugar, y suelta el campo antes de redibujar
 await p.evaluate(()=>document.querySelector('[data-tipo="pregunta"]').click());await p.fill('#cTexto','un borrador');const z0=(await pos()).z;

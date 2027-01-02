@@ -362,6 +362,22 @@ body.hoja #hilo textarea, body.hoja #hilo input{-webkit-user-select:text;user-se
 [data-tema="oscuro"] .salir{background:#3a2222;color:#f2b8b2;border-color:#5a3330}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .salir{background:#3a2222;color:#f2b8b2;border-color:#5a3330}}
 .tam button{flex:none}
+/* Perfil en tres bloques */
+.pf-bloque{margin:26px 0 8px;scroll-margin-top:70px}
+.pf-bloque-t{font-size:22px;font-weight:500;margin:0}
+.pf-bloque-p{margin:2px 0 0}
+.pf-card>h3{margin:0;font-size:18px;font-weight:500}
+/* La Hoja en pantalla ancha: el poema a la izquierda (tres quintos) y la conversación a la derecha (dos quintos),
+   cada columna con su propio desplazamiento; la caja para comentar queda fija abajo, en la columna de la conversación. */
+@media screen and (min-width:1000px) and (min-height:560px){
+.hoja main.wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;max-width:1440px;margin:0 auto}
+.hoja .zona{display:contents}
+.hoja .poem-head{grid-column:1;grid-row:1 / span 2;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 36px 40px;border-right:1px solid var(--linea);border-bottom:0}
+.hoja .rollo{grid-column:2;grid-row:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 24px}
+.hoja .composer{grid-column:2;grid-row:2;padding-left:24px;padding-right:24px;max-height:55vh}
+.hoja .hilo-tools{flex-wrap:wrap}
+.hoja header.top .wrap{max-width:1440px;padding-left:36px;padding-right:24px}
+}
 /* Recorrido: como en Partitura */
 #rec{cursor:pointer}.rec-globo{cursor:default}
 .rec-globo .rec-t{margin:0;font-size:17px;font-weight:500}
@@ -2899,59 +2915,64 @@ async function pantallaPerfil() {
   S.perfil = await api.perfil();
   const p = S.perfil, cnt = (id, max) => `<div class="cnt"><span id="${id}N">${(p[id] || '').length}</span>/${max}</div>`;
   const llave = (id, t, sub, on, dis) => `<label class="llave"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}></label>`;
-  const tarjetas = [['pfQuien', 'Quién sos'], P14() && ['pfArte', 'Tu arte'], ['pfGrupo', 'Con tu grupo'], P15() && ['pfMapa', 'En el mapa'], P12() && ['pfBo', 'Busco y ofrezco'], P14() && ['pfRecibe', 'Qué recibís'], ['afuera', 'Avisos'], ['pfLeer', 'Tu forma de leer'], ['pfCuenta', 'Cuenta']].filter(Boolean);
+  const tarjetas = [['pfVos', 'Vos'], ['pfParticipas', 'Cómo participás'], ['pfAjustes', 'Ajustes']];
   app.innerHTML = marco(`<h1>Tu perfil</h1>
     <nav class="pf-indice" aria-label="Partes del perfil">${tarjetas.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</nav>
-    <form id="fPerfil">
-    <section class="pf-card" id="pfQuien" aria-labelledby="pfQuienT"><h2 id="pfQuienT">Quién sos</h2><p class="lead">Lo ven solo las personas que comparten un grupo con vos.</p>
+    <div id="fPerfil">
+    <section class="pf-bloque" id="pfVos" aria-labelledby="pfVosT"><h2 class="pf-bloque-t" id="pfVosT">Vos</h2><p class="tiny muted pf-bloque-p">Quién sos, desde dónde escribís y dónde estás.</p>
+    <section class="pf-card" id="pfQuien" aria-labelledby="pfQuienT"><h3 id="pfQuienT">Quién sos</h3><p class="lead">Lo ven solo las personas que comparten un grupo con vos.</p>
       <div class="pf-quien">${avatar(p, 'l')}<div><label for="foto" class="link" style="margin:0;display:inline-block;padding:10px 0;color:var(--ink);text-decoration:underline;cursor:pointer">${p.foto_url ? 'Cambiar la foto' : 'Elegir una foto'}</label><input type="file" id="foto" accept="image/*" hidden><div class="tiny muted">Opcional</div></div></div>
       <label for="nombre">Nombre</label><input id="nombre" maxlength="60" required value="${esc(p.nombre)}">
       <label for="frase">Una frase o un verso que te represente</label><input id="frase" maxlength="120" value="${esc(p.frase)}">${cnt('frase', 120)}
       <label for="micro">Microbiografía</label><textarea id="micro" maxlength="280" rows="3">${esc(p.micro)}</textarea>${cnt('micro', 280)}
       ${P9() ? `<label for="proyecto">En qué estás trabajando (opcional)</label><input id="proyecto" maxlength="200" value="${esc(p.proyecto || '')}" placeholder="Un libro de poemas sobre el río">` : ''}
     </section>
-    ${P14() ? `<section class="pf-card" id="pfArte" aria-labelledby="pfArteT"><h2 id="pfArteT">Tu arte</h2><p class="lead">Desde dónde llegás. Todo es opcional.</p>
+    ${P14() ? `<section class="pf-card" id="pfArte" aria-labelledby="pfArteT"><h3 id="pfArteT">Tu arte</h3><p class="lead">Desde dónde llegás. Todo es opcional.</p>
       <label>Lenguaje</label>${chipUno('pLeng', LENGUAJES, p.lenguaje || 'literatura', 'leng')}
       <label>Géneros</label>${chipsMulti('pGen', GENEROS, p.generos || [], 'Géneros')}
       <label>Qué hacés</label>${chipUno('pRol', ROLES_ARTE, p.rol_arte || '', 'rol')}
       <label>Institución (opcional)</label>${chipUno('pInstT', INST_TIPOS, p.institucion_tipo || '', 'inst')}
       <input id="institucion" maxlength="120" value="${esc(p.institucion || '')}" placeholder="Nombre: Universidad de Buenos Aires, Taller del Puerto…" aria-label="Nombre de la institución" style="margin-top:8px">
     </section>` : ''}
-    <section class="pf-card" id="pfGrupo" aria-labelledby="pfGrupoT"><h2 id="pfGrupoT">Con tu grupo</h2><p class="lead">Sirve para sugerirte convites y grupos afines.</p>
+    ${P15() ? `<section class="pf-card" id="pfMapa" aria-labelledby="pfMapaT"><h3 id="pfMapaT">En el mapa</h3><p class="lead">Para que se vea desde dónde escribe cada uno. Si no lo elegís, no aparecés.</p>
+      ${llave('mapaVis', 'Aparecer en el mapa', 'Tu foto y tu nombre en tu ciudad, nunca en tu dirección. Lo ve quien tiene cuenta en el Convivio.', !!p.mapa_visible)}
+      <label for="pais">País</label><select id="pais"><option value="">Elegí tu país</option></select>
+      <p class="tiny muted" id="mapaPista" aria-live="polite" style="margin:8px 0 0"></p><div class="mapa mapa-elegir" id="mapaElegir"></div>
+    </section>` : ''}
+    </section>
+    <section class="pf-bloque" id="pfParticipas" aria-labelledby="pfParticipasT"><h2 class="pf-bloque-t" id="pfParticipasT">Cómo participás</h2><p class="tiny muted pf-bloque-p">Lo que esperás, lo que ofrecés y cómo venís leyendo.</p>
+    <section class="pf-card" id="pfGrupo" aria-labelledby="pfGrupoT"><h3 id="pfGrupoT">Con tu grupo</h3><p class="lead">Sirve para sugerirte convites y grupos afines.</p>
       <label for="espera">Qué esperás del grupo</label><textarea id="espera" maxlength="200" rows="2">${esc(p.espera)}</textarea>${cnt('espera', 200)}
       ${P7() ? `<label>Qué te interesa</label>${chipsEt('pIntereses', p.intereses || [])}` : ''}
       ${P8() ? `<label for="zona">Tu zona (opcional)</label><input id="zona" maxlength="80" value="${esc(p.zona || '')}" placeholder="Ciudad y barrio: Buenos Aires, Almagro"><p class="tiny muted" style="margin:2px 0 0">Aproximada, nunca la dirección.</p>
       <label class="check"><input type="checkbox" id="salidas" ${p.salidas ? 'checked' : ''}> <span>Me interesan salidas: lecturas, presentaciones, charlas sin fines de lucro</span></label>` : ''}
     </section>
-    ${P15() ? `<section class="pf-card" id="pfMapa" aria-labelledby="pfMapaT"><h2 id="pfMapaT">En el mapa</h2><p class="lead">Para que se vea desde dónde escribe cada uno. Si no lo elegís, no aparecés.</p>
-      ${llave('mapaVis', 'Aparecer en el mapa', 'Tu foto y tu nombre en tu ciudad, nunca en tu dirección. Lo ve quien tiene cuenta en el Convivio.', !!p.mapa_visible)}
-      <label for="pais">País</label><select id="pais"><option value="">Elegí tu país</option></select>
-      <p class="tiny muted" id="mapaPista" aria-live="polite" style="margin:8px 0 0"></p><div class="mapa mapa-elegir" id="mapaElegir"></div>
-    </section>` : ''}
-    ${P12() ? `<section class="pf-card" id="pfBo" aria-labelledby="pfBoT"><h2 id="pfBoT">Busco y ofrezco</h2><p class="lead">Lo que ofrecés lo ve todo el Convivio, en <a ${enlace('ofrecen')}>Busco y ofrezco</a>. La mentoría y los talleres los da el Laboratorio.</p>
+    ${P12() ? `<section class="pf-card" id="pfBo" aria-labelledby="pfBoT"><h3 id="pfBoT">Busco y ofrezco</h3><p class="lead">Lo que ofrecés lo ve todo el Convivio, en <a ${enlace('ofrecen')}>Busco y ofrezco</a>. La mentoría y los talleres los da el Laboratorio.</p>
       <label>Busco</label>${chipsMulti('pBusca', BUSCA, p.busca || [], 'Busco')}
       <label>Ofrezco, sin costo</label>${chipsMulti('pOfrece', OFRECE, p.ofrece || [], 'Ofrezco')}
       <label for="doy">Con tus palabras, qué podés dar</label><input id="doy" maxlength="200" value="${esc(p.doy || '')}" placeholder="Lecturas de ritmo, de imágenes, de cierres…">
       <label for="busco">Con tus palabras, qué buscás</label><input id="busco" maxlength="200" value="${esc(p.busco || '')}" placeholder="Alguien que me diga dónde se pierde el ritmo">
       <label for="obra">Una muestra de tu obra (opcional)</label><input id="obra" inputmode="url" autocapitalize="off" maxlength="300" value="${esc(p.obra_url || '')}" placeholder="https://… un poema, un libro, una revista">
       <label for="contacto">Tu contacto (opcional)</label><input id="contacto" maxlength="200" placeholder="Correo, Telegram o un enlace"><p class="tiny muted" style="margin:2px 0 0">Solo lo ve quien tenga una consulta aceptada con vos. <a ${enlace('consultas')}>Tus consultas</a></p>
-    </section>` : P9() ? `<section class="pf-card" id="pfBo"><h2>Qué das y qué buscás</h2>
+    </section>` : P9() ? `<section class="pf-card" id="pfBo"><h3>Qué das y qué buscás</h3>
       <label for="doy">Qué podés dar</label><input id="doy" maxlength="200" value="${esc(p.doy || '')}" placeholder="Lecturas de ritmo, de imágenes, de cierres…">
       <label for="busco">Qué buscás</label><input id="busco" maxlength="200" value="${esc(p.busco || '')}" placeholder="Alguien que me diga dónde se pierde el ritmo"></section>` : ''}
-    ${P14() ? `<section class="pf-card" id="pfRecibe" aria-labelledby="pfRecibeT"><h2 id="pfRecibeT">Qué recibís</h2><p class="lead">Decidí qué te pueden proponer. Si apagás algo, quien quiera invitarte no verá esa opción.</p>
+    <section class="pf-card" id="pfLeer"><div id="formaLeer"></div></section>
+    </section>
+    <section class="pf-bloque" id="pfAjustes" aria-labelledby="pfAjustesT"><h2 class="pf-bloque-t" id="pfAjustesT">Ajustes</h2><p class="tiny muted pf-bloque-p">Qué te llega, por dónde, y tu cuenta.</p>
+    ${P14() ? `<section class="pf-card" id="pfRecibe" aria-labelledby="pfRecibeT"><h3 id="pfRecibeT">Qué recibís</h3><p class="lead">Decidí qué te pueden proponer. Si apagás algo, quien quiera invitarte no verá esa opción.</p>
       ${RECIBE.map(([k, t, sub]) => llave('rc-' + k, t, sub, (p.recibe || []).includes(k))).join('')}
       <p class="small" style="margin:12px 0 2px"><b>Hojas que seguís</b></p><div id="pfSigo"><p class="tiny muted">Cargando…</p></div>
-    </section>
     </section>` : ''}
-    <div class="guardar-fijo"><button class="pri">Guardar</button></div>
-    </form>
     <section class="pf-card" id="afuera" aria-label="Avisos afuera del Convivio"></section>
-    <section class="pf-card" id="pfLeer"><div id="formaLeer"></div></section>
-    <section class="pf-card" id="pfCuenta" aria-labelledby="pfCuentaT"><h2 id="pfCuentaT">Cuenta</h2>
+    <section class="pf-card" id="pfCuenta" aria-labelledby="pfCuentaT"><h3 id="pfCuentaT">Cuenta</h3>
       <p class="small" style="margin:8px 0 4px">Apariencia</p><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <p class="small" style="margin-top:14px"><a ${enlace('como')}>Cómo funciona</a> · <a ${enlace('condiciones')}>Condiciones de participación</a></p>
       <p><button type="button" id="salir" class="salir">Salir de la cuenta</button></p>
-    </section>`, 'Tu perfil');
+    </section>
+    </section>
+    <div class="guardar-fijo"><button type="button" class="pri" id="guardarPerfil">Guardar</button></div>
+    </div>`, 'Tu perfil');
   $$('[data-tema]').forEach((b) => b.onclick = () => ponerTema(b.dataset.tema));
   ligarMarco();
   if ($('#pIntereses')) ligarEt('pIntereses');
@@ -2980,8 +3001,8 @@ async function pantallaPerfil() {
     catch (er) { lab.textContent = antes; error(er); }
     e.target.value = '';
   };
-  $('#fPerfil').onsubmit = async (e) => {
-    e.preventDefault();
+  $('#guardarPerfil').onclick = async () => {
+    if (!$('#nombre').value.trim()) { $('#nombre').focus(); toast('Falta tu nombre.'); return; }
     let obra = $('#obra') ? $('#obra').value.trim() : '';
     if (obra && !/^https?:\/\//i.test(obra)) obra = 'https://' + obra;
     if (obra && !urlOk(obra)) { toast('La muestra de obra tiene que ser un enlace.'); return; }
