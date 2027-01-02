@@ -21,10 +21,10 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html, body { margin: 0; height: 100%; }
+html { height: 100%; } body { margin: 0; min-height: 100%; } html { margin: 0; } /* body sin alto fijo: con alto fijo la barra de arriba se iba con el texto en los poemas largos */
 /* Sin zoom por doble toque en ninguna parte: el doble toque es un gesto de la
    aplicación (cortar, unir, verso nuevo). El pellizco con dos dedos sigue andando. */
-html { touch-action: manipulation; }
+html { touch-action: manipulation; overscroll-behavior: none; } /* sin rebote de la página entera: la botonera y la barra de arriba quedan quietas al desplazar */
 body { background: var(--bg); color: var(--ink); font: 16px/1.4 var(--sans); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
@@ -86,7 +86,7 @@ html, body { overflow-x: clip; }
 :root[data-theme=dark] .ib.primary, :root[data-theme=dark] .btn.primary { color: #16130f; }
 
 /* ---------- distribución ---------- */
-.app { display: grid; grid-template-columns: var(--rail) 1fr; min-height: calc(100% - 52px); }
+.app { display: grid; grid-template-columns: var(--rail) 1fr; min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px); }
 .rail {
   position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); height: calc(100dvh - 52px);
   display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; border-right: 1px solid var(--rule);
@@ -899,3 +899,5 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 @media (pointer: coarse) {
   input, select, textarea, [contenteditable=true] { font-size: 16px !important; }
 }
+/* en Lectura, Puntero y Salir quedan arriba a la derecha: la columna empieza debajo, sin pisarse */
+body.lectura .fcol { padding-top: 52px; }
