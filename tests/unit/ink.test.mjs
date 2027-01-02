@@ -156,3 +156,12 @@ test('lápiz: una raya recta justo debajo de las letras subraya', async () => {
   const pts = []; for (let i = 0; i <= 20; i++) pts.push({ x: 98 + i * 3.2, y: 121 });
   assert.deepEqual(classify(pts, ctx), { type: 'subrayar', ws: ['a'] });
 });
+
+test('una raya vertical en el margen une los versos que abarca', async () => {
+  const { classify } = await import('../../js/ink.js');
+  const w1 = { id: 'a', line: 'L1', x0: 100, x1: 160, y0: 100, y1: 124 }, w2 = { id: 'b', line: 'L2', x0: 100, x1: 160, y0: 150, y1: 174 };
+  const ctx = { em: 20, words: [w1, w2], lines: [{ id: 'L1', mid: 112, right: 160 }, { id: 'L2', mid: 162, right: 160 }], textLeft: 96 };
+  const pts = []; for (let i = 0; i <= 20; i++) pts.push({ x: 70 + (i % 2), y: 104 + i * 3.2 });
+  const r = classify(pts, ctx);
+  assert.equal(r.type, 'nido'); assert.equal(r.la, 'L1'); assert.equal(r.lb, 'L2');
+});

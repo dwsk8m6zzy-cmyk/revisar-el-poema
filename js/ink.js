@@ -182,7 +182,9 @@ export function classify(pts, ctx) {
   }
 
   // margen izquierdo: todo a la izquierda del texto, las dos puntas hacia el texto
-  if (b.x1 < ctx.textLeft + 4 && b.h >= em * 0.5 && p0.x - b.x0 > 5 && p1.x - b.x0 > 5) {
+  // (o una raya casi vertical en el margen, sin doblar las puntas: también une los versos que abarca)
+  const vertical = b.h >= em * 0.9 && b.w <= Math.max(14, b.h * 0.25);
+  if (b.x1 < ctx.textLeft + 4 && b.h >= em * 0.5 && ((p0.x - b.x0 > 5 && p1.x - b.x0 > 5) || vertical)) {
     const a = nearestLine(ctx, Math.min(p0.y, p1.y)), z = nearestLine(ctx, Math.max(p0.y, p1.y));
     if (a && z) return { type: 'nido', kind: nestKind(pts), la: a.id, lb: z.id };
   }

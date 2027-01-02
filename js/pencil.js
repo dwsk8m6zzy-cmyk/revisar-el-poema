@@ -971,6 +971,9 @@ export function createPencil(api) {
     linkPlan(doc, geo);
     const svg = sv('svg', { class: 'ink' + (pen.on && pen.tool === 'goma' ? ' erasing' : ''), width: Math.ceil(geo.width), height: Math.ceil(geo.height), 'aria-hidden': 'true' });
     poemEl.append(svg);
+    // hasta dónde puede llegar la tinta a la derecha: el borde de la columna del poema (no pisa los comentarios)
+    const fp = poemEl.closest('.fpoema');
+    if (fp) svg.style.setProperty('--al-borde', Math.max(0, fp.getBoundingClientRect().right - svg.getBoundingClientRect().right) + 'px');
     const order = verseOrder(doc);
     const strokes = doc.strokes.map(migrateStroke);
 
