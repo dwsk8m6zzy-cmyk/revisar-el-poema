@@ -150,8 +150,8 @@ export function createPencil(api) {
     const row = (cls, ...kids) => h('div', { class: 'prow ' + cls }, ...kids);
     const tools = row('tools',
       btn(t('lapiz'), pen.tool === 'lapiz', () => set({ tool: 'lapiz' })),
-      btn(t('sello'), pen.tool === 'sello', () => set({ tool: pen.tool === 'sello' ? 'lapiz' : 'sello' })),
       btn(t('recorte'), pen.tool === 'recorte', () => set({ tool: pen.tool === 'recorte' ? 'lapiz' : 'recorte' })),
+      btn(t('sello'), pen.tool === 'sello', () => set({ tool: pen.tool === 'sello' ? 'lapiz' : 'sello' })),
       btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
       btn(t('borrarTodo'), null, () => clearAll(), null, { disabled: api.doc().strokes.length ? null : true }),
       h('span', { class: 'psp' }),
@@ -228,7 +228,14 @@ export function createPencil(api) {
     if (!pe) return null;
     if (pen.tool === 'signo') return pe; // un signo propio se puede dibujar en cualquier lugar libre
     const r = pe.getBoundingClientRect();
-    return e.clientX > r.left - 160 && e.clientX < r.right + 240 && e.clientY > r.top - 20 && e.clientY < r.bottom + 20 ? pe : null;
+    return e.clientX > r.left - 160 && e.clientX < derecha(r) && e.clientY > r.top - 20 && e.clientY < r.bottom + 20 ? pe : null;
+  };
+
+  // el borde derecho del lápiz: un poco después del poema, y nunca sobre la columna de los comentarios
+  const derecha = (r) => {
+    const col = document.querySelector('.fcol')?.getBoundingClientRect();
+    const tope = r.right + 40;
+    return col && col.width && col.left > r.left ? Math.min(tope, col.left - 6) : tope;
   };
 
   function attach(root) {
@@ -255,8 +262,8 @@ export function createPencil(api) {
       e.stopPropagation();
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       // el lápiz no baja a los recuadros ni al Registro: lo que sale por arriba o por abajo del poema no se dibuja
-      const alto = cur.poemEl.getBoundingClientRect(), tope = alto.top - 20, piso = alto.bottom + 28;
-      for (const q of evs.length ? evs : [e]) if (cur.tool === 'signo' || (q.clientY >= tope && q.clientY <= piso)) cur.pts.push({ x: q.clientX - cur.r.left, y: q.clientY - cur.r.top });
+      const alto = cur.poemEl.getBoundingClientRect(), tope = alto.top - 20, piso = alto.bottom + 28, der = derecha(alto);
+      for (const q of evs.length ? evs : [e]) if (cur.tool === 'signo' || (q.clientY >= tope && q.clientY <= piso && q.clientX <= der)) cur.pts.push({ x: q.clientX - cur.r.left, y: q.clientY - cur.r.top });
       cur.live.setAttribute('d', polyPath(cur.pts));
     }, true);
 
