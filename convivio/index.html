@@ -338,6 +338,30 @@ body.hoja .pie{display:none}
 body.hoja .hilo-tools{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px;padding-bottom:8px;margin-top:0}
 body.hoja #hilo, body.hoja #hilo *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.hoja #hilo textarea, body.hoja #hilo input{-webkit-user-select:text;user-select:text}
+/* Mapa */
+.mapa{position:relative;margin:8px 0 6px;border-radius:16px;background:var(--g1);border:1px solid var(--linea);overflow:hidden;min-height:60px}
+.mapa-svg{display:block;width:100%;height:auto}
+.mapa-elegir .mapa-svg{cursor:crosshair}
+.m-tierra{fill:var(--g2)}
+.m-bordes{fill:none;stroke:var(--bg);stroke-width:.6;vector-effect:non-scaling-stroke}
+.pin{cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
+.pin:focus{outline:none}
+.pin-aro{fill:var(--surf)}
+.pin.on .pin-aro,.pin:focus-visible .pin-aro{fill:var(--yel)}
+.pin-fondo{fill:var(--sel)}
+.pin-ini{fill:var(--ink);text-anchor:middle;font-family:inherit}
+.pin-n{fill:var(--yel)}
+.pin-nt{fill:#1d1d1f;text-anchor:middle;font-weight:600;font-family:inherit}
+.mapa-nota{margin:0;padding:8px 14px 10px}
+.mapa-ficha{padding:0 14px}
+.mapa-ficha:not(:empty){padding-bottom:12px}
+.mapa-p{gap:10px;padding:6px 0}
+.mapa-sec{margin:6px 0 18px}
+.mapa-sec h2{margin:0}
+.salir{background:#fdeeee;color:#a2332b;border:1px solid #f3d2cf;box-shadow:none}
+[data-tema="oscuro"] .salir{background:#3a2222;color:#f2b8b2;border-color:#5a3330}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .salir{background:#3a2222;color:#f2b8b2;border-color:#5a3330}}
+.tam button{flex:none}
 /* Recorrido: como en Partitura */
 #rec{cursor:pointer}.rec-globo{cursor:default}
 .rec-globo .rec-t{margin:0;font-size:17px;font-weight:500}
@@ -603,6 +627,7 @@ function complementa(doy, busco) {
 /** ¿Está corrida la duodécima parte (busco y ofrezco, consultas)? */
 const P12 = () => !!S.perfil && 'ofrece' in S.perfil;
 const P14 = () => !!S.perfil && 'recibe' in S.perfil;
+const P15 = () => !!S.perfil && 'mapa_visible' in S.perfil;
 const LENGUAJES = [['literatura', 'Literatura'], ['musica', 'Música'], ['cine', 'Cine'], ['artes_visuales', 'Artes visuales'], ['teatro', 'Teatro'], ['danza', 'Danza'], ['otro', 'Otro']];
 const GENEROS = [['poesia', 'Poesía'], ['narrativa', 'Narrativa'], ['ensayo', 'Ensayo'], ['dramaturgia', 'Dramaturgia'], ['guion', 'Guion'], ['cancion', 'Canción'], ['critica', 'Crítica'], ['traduccion', 'Traducción']];
 const ROLES_ARTE = [['alumno', 'Estudio'], ['autor', 'Escribo'], ['profesor', 'Enseño'], ['mentor', 'Acompaño procesos'], ['investigador', 'Investigo'], ['visitante', 'Solo leo']];
@@ -891,6 +916,7 @@ function apiSupabase() {
     async seguir(pid) { ok(await sb.from('seguimientos').insert({ usuario_id: yo.id, poema_id: pid })); },
     async dejarDeSeguir(pid) { ok(await sb.from('seguimientos').delete().eq('usuario_id', yo.id).eq('poema_id', pid)); },
     async sigo(pid) { return !!ok(await sb.from('seguimientos').select('poema_id').eq('usuario_id', yo.id).eq('poema_id', pid).maybeSingle()); },
+    async mapa(g) { const r = await sb.rpc('mapa', { g: g || null }); if (r.error) throw r.error; return r.data || []; },
     async seguimientos() { return (ok(await sb.from('seguimientos').select('poema_id, creado_en, poemas(titulo)').eq('usuario_id', yo.id).order('creado_en', { ascending: false })) || []).map((x) => ({ poema_id: x.poema_id, titulo: x.poemas?.titulo || 'Un poema' })); },
     async miContacto() { return (ok(await sb.from('contactos').select('texto').eq('usuario_id', yo.id).maybeSingle()) || {}).texto || ''; },
     async guardarContacto(tx) { if (tx) ok(await sb.from('contactos').upsert({ usuario_id: yo.id, texto: tx })); else ok(await sb.from('contactos').delete().eq('usuario_id', yo.id)); },
@@ -1134,6 +1160,11 @@ function apiDemo() {
     const bo = { luis: [['lectores', 'revista'], ['ilustracion'], 'https://example.org/sonetos-del-puerto'], marta: [['grupo', 'companero'], ['voz'], ''], yo: [[], ['lectores', 'libro'], ''], lis: [[], [], ''] };
     D.perfiles.forEach((p) => { if ('ofrece' in p) return; const e = bo[p.id] || [[], [], '']; p.ofrece = e[0]; p.busca = e[1]; p.obra_url = e[2] || null; if (p.id === 'lis') p.es_admin = true; });
   }
+  // Parte 15: el mapa. Ana en Buenos Aires, Luis en Montevideo, Marta en Madrid; Lisandro no eligió aparecer.
+  if (D.perfiles && D.perfiles.some((p) => !('mapa_visible' in p))) {
+    const lugares = { yo: ['AR', -34.6, -58.4, 'Buenos Aires, Almagro'], luis: ['UY', -34.9, -56.2, 'Montevideo'], marta: ['ES', 40.4, -3.7, 'Madrid'] };
+    D.perfiles.forEach((p) => { if ('mapa_visible' in p) return; const l = lugares[p.id]; Object.assign(p, l ? { mapa_visible: true, pais: l[0], mapa_lat: l[1], mapa_lng: l[2], zona: p.zona || l[3] } : { mapa_visible: false, pais: null, mapa_lat: null, mapa_lng: null }); });
+  }
   // Parte 14: qué recibe cada uno, avisos, arte e institución, Hojas que se siguen.
   if (D.perfiles && D.perfiles.some((p) => !('recibe' in p))) {
     D.perfiles.forEach((p) => { if ('recibe' in p) return; Object.assign(p, { recibe: ['leer', 'convite', 'grupo', 'consulta'], lenguaje: 'literatura', generos: ['poesia'], rol_arte: null, institucion_tipo: null, institucion: null }); });
@@ -1251,6 +1282,7 @@ function apiDemo() {
     async seguir(pid) { D.seguimientos = (D.seguimientos || []).filter((x) => x.poema_id !== pid).concat([{ poema_id: pid, creado_en: new Date().toISOString() }]); save(); },
     async dejarDeSeguir(pid) { D.seguimientos = (D.seguimientos || []).filter((x) => x.poema_id !== pid); save(); },
     async sigo(pid) { return (D.seguimientos || []).some((x) => x.poema_id === pid); },
+    async mapa(g) { const ids = g ? new Set(D.miembros.filter((m) => m.grupo_id === g).map((m) => m.usuario_id)) : null; return t(D.perfiles.filter((p) => p.mapa_visible && p.mapa_lat != null && (!ids || ids.has(p.id))).map((p) => ({ id: p.id, nombre: p.nombre, foto_url: p.foto_url || null, zona: p.zona || '', pais: p.pais, lat: p.mapa_lat, lng: p.mapa_lng }))); },
     async seguimientos() { return (D.seguimientos || []).map((x) => ({ poema_id: x.poema_id, titulo: tituloDe(x.poema_id) || 'Un poema' })); },
     async compartir(x) { D.sobremesa.push({ id: id(), creado_en: new Date().toISOString(), vence: new Date(Date.now() + 30 * 864e5).toISOString(), ...x, autor: yoId }); save(); },
     async retirarSobremesa(sid) { D.sobremesa = D.sobremesa.filter((x) => x.id !== sid); save(); },
@@ -1359,7 +1391,7 @@ function marco(contenido, crumb = '') {
   </div></header>
   <main class="wrap">${contenido}</main>
   <footer class="pie no-print"><div class="wrap pie-fila">
-    <nav class="pie-izq" aria-label="En todo el Convivio">${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}</nav>
+    <nav class="pie-izq" aria-label="En todo el Convivio">${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}${P15() ? `<a ${enlace('mapa')}>El mapa</a>` : ''}</nav>
     <nav class="pie-ayuda" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.html">Cuadernillo</a><a ${enlace('condiciones')}>Condiciones</a>${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
   </div><div class="wrap pie-fila pie-baja">
     <nav class="pie-apps" aria-label="Otras aplicaciones">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}</nav>
@@ -1398,6 +1430,7 @@ const RECORRIDOS = {
     ['[data-smcp]', 'Copiar', 'Copia la pregunta o instrucción para pegarla en la IA que uses.'],
   ],
   personas: [
+    ['#mapaGrupo', 'Dónde estamos', 'Las caras del grupo en el mapa, cada una en su ciudad. Aparece quien lo eligió en su perfil. Tocá una cara para ver quién es.'],
     ['.conste', 'La constelación', 'Quién leyó a quién en el grupo. Las líneas más gruesas son las conversaciones más largas.'],
     ['.person', 'Cada persona', 'Su presentación, qué busca y qué ofrece.'],
     ['details.invitar summary', 'Invitar', 'A leer un poema tuyo, a un convite o a otro grupo tuyo. Solo aparece lo que esa persona acepta recibir.', true],
@@ -1440,6 +1473,9 @@ const RECORRIDOS = {
     ['.consigna', 'La consigna', 'Lo que propone este evento.'],
     ['#apPanel summary', 'Llevar un aporte', 'Un fragmento tuyo, una lectura o una reescritura. Lo ven todos los grupos, con tu nombre.'],
     ['[data-eleg]', 'Elegir', 'Elegí el aporte que más te enseñó, con un porqué. Los conteos se ven al cierre.'],
+  ],
+  mapa: [
+    ['#mapaTodo', 'El mapa del Convivio', 'Cada cara es alguien del Convivio, en su ciudad. Si hay un número, son varias personas de la misma zona: tocala para verlas.'],
   ],
   ofrecen: [
     ['#ofT', 'Qué buscás', 'Tocá un tema y quedan a la vista las personas que lo ofrecen.'],
@@ -1523,6 +1559,7 @@ function mensajeError(e) {
   if (/^Reciprocidad: /.test(m)) return m.replace(/^Reciprocidad: a/, 'A') + '.';
   if (/sobremesa|convite_enlaces|column .*(plataforma|lugar|mapa|evento_url|fecha|zona|salidas)/i.test(m)) return 'Para esto falta correr la octava parte de la base de datos.';
   if (/grupos_reciprocidad|column .*(abierto|etiquetas|intereses|reciprocidad)|pedidos_ingreso|grupos_abiertos|convites_abiertos|pedir_ingreso/i.test(m)) return 'Para esto falta correr la séptima parte de la base de datos.';
+  if (/column .*(mapa_visible|mapa_lat|mapa_lng)|function public\.mapa|public\.mapa\(/i.test(m)) return 'Para esto falta correr la parte 15 de la base de datos.';
   if (/seguimientos|column .*(recibe|lenguaje|generos|rol_arte|institucion_tipo)|sobremesa_tipo_check/i.test(m)) return 'Para esto falta correr la parte 14 de la base de datos.';
   if (/no recibe/i.test(m)) return m + '.';
   if (/row-level security|permission denied|violates.*policy/i.test(m)) return 'No tenés permiso para hacer eso.';
@@ -1553,6 +1590,7 @@ async function render() {
     if (r[0] === 'perfil') return await pantallaPerfil();
     if (r[0] === 'encuentros') return await pantallaEncuentros();
     if (r[0] === 'ofrecen') return await pantallaOfrecen();
+    if (r[0] === 'mapa') return await pantallaMapa();
     if (r[0] === 'consultas') return await pantallaConsultas();
     if (r[0] === 'e' && r[1]) return await pantallaEvento(r[1]);
     if (r[0] === 'avisos') return await pantallaAvisos();
@@ -1700,6 +1738,62 @@ function pantallaCondiciones(soloLeer) {
 async function entrarConInvitacion(codigo) {
   try { const g = await api.usarInvitacion(codigo); S.grupos = []; toast('Ya sos parte del grupo.'); ir('g/' + g, true); }
   catch (e) { error(e); ir('', true); }
+}
+
+/* ---------- mapa ---------- */
+/** El dibujo del mundo vive aparte (convivio/mundo.json) y se carga solo cuando hace falta. */
+let MUNDO = null;
+function mundo() { return MUNDO || (MUNDO = fetch(BASE + '/mundo.json').then((r) => { if (!r.ok) throw new Error('mapa'); return r.json(); }).catch((e) => { MUNDO = null; throw e; })); }
+const NE = (p2) => { const p4 = p2 * p2; return [0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4)), 1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4))]; };
+function proyectar(M, lat, lng) { const l = lng * Math.PI / 180, p = lat * Math.PI / 180, [a, b] = NE(p * p); return [M.tx + M.k * l * a, M.ty - M.k * p * b]; }
+function desproyectar(M, X, Y) {
+  const x = (X - M.tx) / M.k, y = (M.ty - Y) / M.k; let p = y;
+  for (let i = 0; i < 25; i++) { const p2 = p * p, p4 = p2 * p2, f = p * NE(p2)[1] - y, d = 1.007226 + p2 * (3 * 0.015085 + p4 * (-7 * 0.044475 + 9 * 0.028874 * p2 - 11 * 0.005916 * p4)); p -= f / d; if (Math.abs(f) < 1e-9) break; }
+  p = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, p));
+  return [p * 180 / Math.PI, Math.max(-180, Math.min(180, x / NE(p * p)[0] * 180 / Math.PI))];
+}
+const redondo = (v) => Math.round(v * 10) / 10;
+function caraSvg(p, R, id) {
+  return p.foto_url ? `<clipPath id="${id}"><circle r="${R}"/></clipPath><image href="${esc(p.foto_url)}" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`
+    : `<circle r="${R}" class="pin-fondo"/><text class="pin-ini" dy=".35em" font-size="${R}">${esc(((p.nombre || '?').trim()[0] || '?').toUpperCase())}</text>`;
+}
+/** Dibuja el mapa con las caras. Las que caen muy cerca se juntan en una con un número. */
+async function pintarMapa(el, gente, vacio) {
+  let M; try { M = await mundo(); } catch (e) { el.innerHTML = '<p class="tiny muted mapa-nota">No se pudo cargar el mapa. Probá de nuevo más tarde.</p>'; return; }
+  const ps = gente.filter((p) => p.lat != null && p.lng != null), u = M.w / (el.clientWidth || 600), R = 15 * u, gr = [];
+  ps.forEach((p) => { const [x, y] = proyectar(M, +p.lat, +p.lng), g = gr.find((q) => Math.hypot(q.x - x, q.y - y) < R * 1.7); if (g) g.ps.push(p); else gr.push({ x, y, ps: [p] }); });
+  const id = 'm' + Math.random().toString(36).slice(2, 7), paises = new Set(ps.map((p) => p.pais).filter(Boolean));
+  const lugar = (p) => [p.zona, M.paises[p.pais]?.[0]].filter(Boolean).join(' · ');
+  el.innerHTML = `<svg viewBox="0 0 ${M.w} ${M.h}" class="mapa-svg" role="group" aria-label="Mapa: ${ps.length} ${ps.length === 1 ? 'persona' : 'personas'}"><path d="${M.tierra}" class="m-tierra"/><path d="${M.bordes}" class="m-bordes"/>
+    ${gr.map((g, i) => `<g class="pin" tabindex="0" role="button" data-i="${i}" aria-label="${esc(g.ps.map((p) => p.nombre + (lugar(p) ? ', ' + lugar(p) : '')).join('; '))}" transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})"><circle r="${R + 2.2 * u}" class="pin-aro"/>${caraSvg(g.ps[0], R, id + 'c' + i)}${g.ps.length > 1 ? `<g transform="translate(${(R * .85).toFixed(1)} ${(-R * .85).toFixed(1)})"><circle r="${8 * u}" class="pin-n"/><text dy=".35em" font-size="${10 * u}" class="pin-nt">${g.ps.length}</text></g>` : ''}</g>`).join('')}</svg>
+    <p class="tiny muted mapa-nota">${ps.length ? `${ps.length} ${ps.length === 1 ? 'persona' : 'personas'}${paises.size ? ` de ${paises.size} ${paises.size === 1 ? 'país' : 'países'}` : ''}. Tocá una cara para ver quién es.` : vacio}</p><div class="mapa-ficha" aria-live="polite"></div>`;
+  const ficha = el.querySelector('.mapa-ficha');
+  const abrir = (g) => { const i = g.getAttribute('data-i'), ya = ficha.dataset.i === i; el.querySelectorAll('.pin').forEach((x) => x.classList.toggle('on', !ya && x === g)); ficha.dataset.i = ya ? '' : i;
+    ficha.innerHTML = ya ? '' : gr[+i].ps.map((p) => `<div class="row mapa-p">${avatar(p)}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${esc(lugar(p))}</span></div></div>`).join(''); };
+  el.querySelectorAll('.pin').forEach((g) => { g.onclick = () => abrir(g); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(g); } }; });
+}
+/** En el perfil: el país elegido, ampliado, y un toque para marcar la ciudad. */
+async function ligarMapaPerfil(p) {
+  const el = $('#mapaElegir'), sel = $('#pais'); if (!el || !sel) return;
+  let M; try { M = await mundo(); } catch (e) { el.innerHTML = '<p class="tiny muted mapa-nota">No se pudo cargar el mapa. Probá de nuevo más tarde.</p>'; return; }
+  const MP = S.mapaPerfil = { pais: p.pais || '', lat: p.mapa_lat == null ? null : +p.mapa_lat, lng: p.mapa_lng == null ? null : +p.mapa_lng };
+  sel.innerHTML = '<option value="">Elegí tu país</option>' + Object.entries(M.paises).sort((a, b) => a[1][0].localeCompare(b[1][0], 'es')).map(([k, v]) => `<option value="${k}" ${k === MP.pais ? 'selected' : ''}>${esc(v[0])}</option>`).join('');
+  const caja = () => { const b = MP.pais && M.paises[MP.pais]; if (!b) return [0, 0, M.w, M.h]; let [x0, y0, x1, y1] = b[3]; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let w = Math.max(70, (x1 - x0) * 1.25), h = Math.max(44, (y1 - y0) * 1.25); if (w / h > 1.6) h = w / 1.6; else w = h * 1.6; return [cx - w / 2, cy - h / 2, w, h]; };
+  const dibujar = () => {
+    const vb = caja(), u = vb[2] / (el.clientWidth || 500), R = 14 * u, punto = MP.lat != null ? proyectar(M, MP.lat, MP.lng) : null;
+    el.innerHTML = `<svg viewBox="${vb.map((v) => v.toFixed(1)).join(' ')}" class="mapa-svg" role="img" aria-label="${MP.pais ? 'Mapa de ' + esc(M.paises[MP.pais]?.[0] || '') : 'Mapa del mundo'}${punto ? ', con tu marca' : ''}"><path d="${M.tierra}" class="m-tierra"/><path d="${M.bordes}" class="m-bordes"/>${punto ? `<g class="pin on" transform="translate(${punto[0].toFixed(2)} ${punto[1].toFixed(2)})"><circle r="${R + 2.2 * u}" class="pin-aro"/>${caraSvg(S.perfil, R, 'mpYo')}</g>` : ''}</svg>`;
+    $('#mapaPista').textContent = !MP.pais ? 'Elegí tu país y después tocá el mapa donde está tu ciudad.' : MP.lat == null ? 'Tocá el mapa donde está tu ciudad.' : 'Listo. Si no es ahí, tocá otro punto. Se guarda aproximado, nunca la dirección.';
+    el.querySelector('svg').onclick = (e) => { if (!MP.pais) return; const sv = e.currentTarget, q = sv.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; const c = q.matrixTransform(sv.getScreenCTM().inverse()), [la, lo] = desproyectar(M, c.x, c.y); MP.lat = redondo(la); MP.lng = redondo(lo); dibujar(); };
+  };
+  sel.onchange = () => { MP.pais = sel.value; const c = M.paises[MP.pais]; MP.lat = c ? redondo(c[1]) : null; MP.lng = c ? redondo(c[2]) : null; dibujar(); };
+  dibujar();
+}
+async function pantallaMapa() {
+  app.innerHTML = marco(`<h1>El mapa del Convivio</h1><p class="lead">Desde dónde escribe cada uno. Aparece quien lo eligió en <a ${enlace('perfil')}>su perfil</a>, en su ciudad y nunca en su dirección.</p><div class="mapa mapa-grande" id="mapaTodo"></div>`);
+  ligarMarco();
+  const el = $('#mapaTodo');
+  try { pintarMapa(el, await api.mapa(), `Todavía nadie eligió aparecer. Se elige en <a ${enlace('perfil')}>tu perfil</a>, en «En el mapa».`); }
+  catch (e) { el.innerHTML = `<p class="tiny muted mapa-nota">${esc(mensajeError(e))}</p>`; }
 }
 
 /* ---------- saludo y frase del oficio ---------- */
@@ -1874,7 +1968,7 @@ async function pantallaGrupo(gid, tab) {
       <p><button class="pri" id="guardarAjustes">Guardar</button></p></div><div id="pedidos"></div>` : ''}${coord ? `<div class="panel"><b>Invitar al grupo</b><p class="small">Generá un enlace y mandalo por correo o por mensaje. Da acceso solo a este grupo y vence en 30 días.</p>
       <label class="check"><input type="checkbox" id="invPerm"> <span>Enlace fijo, con cerradura: para un correo automático o un evento. Siempre es el mismo enlace; vos lo abrís y lo cerrás.</span></label>
       <button class="pri" id="invitar">Generar enlace</button><div id="invEnlace"></div><div id="invPerms"></div></div>` : ''}
-    ${htmlConstelacion(ms, ps, cs, S.yo.id)}${P12() ? `<p class="small"><a ${enlace('ofrecen')}>Busco y ofrezco: quién ofrece qué en todo el Convivio</a></p>` : ''}
+    ${P15() ? `<section class="mapa-sec" aria-labelledby="mapaT"><div class="row"><h2 class="sp" id="mapaT">Dónde estamos</h2><a class="small" ${enlace('mapa')}>Todo el Convivio</a></div><div class="mapa" id="mapaGrupo"></div></section>` : ''}${htmlConstelacion(ms, ps, cs, S.yo.id)}${P12() ? `<p class="small"><a ${enlace('ofrecen')}>Busco y ofrezco: quién ofrece qué en todo el Convivio</a></p>` : ''}
     <div class="people">${ms.map((m) => { const p = m.perfiles || {}; return `<div class="person"><div class="row">${avatar(p, 'l')}<div><b>${esc(p.nombre)}</b><br><span class="tiny muted">${m.rol === 'participante' ? '' : m.rol === 'coordinador' ? 'coordina' : m.rol}</span></div></div>
       ${p.frase ? `<p class="frase">«${esc(p.frase)}»</p>` : ''}${p.micro ? `<p class="small">${esc(p.micro)}</p>` : ''}${p.espera ? `<p class="small muted">Espera del grupo: ${esc(p.espera)}</p>` : ''}${p.zona || p.salidas ? `<p class="tiny muted">${[p.zona && esc(p.zona), p.salidas && 'le interesan salidas'].filter(Boolean).join(' · ')}</p>` : ''}
       ${p.proyecto ? `<p class="small"><span class="muted">Trabaja en:</span> ${esc(p.proyecto)}</p>` : ''}${p.doy ? `<p class="small"><span class="muted">Da:</span> ${esc(p.doy)}</p>` : ''}${p.busco ? `<p class="small"><span class="muted">Busca:</span> ${esc(p.busco)}</p>` : ''}
@@ -1917,6 +2011,7 @@ async function pantallaGrupo(gid, tab) {
     };
     pintarPedidos();
   }
+  const mg = $('#mapaGrupo'); if (mg) api.mapa(gid).then((xs) => pintarMapa(mg, xs, `Nadie del grupo eligió aparecer todavía. Cada uno lo elige en <a ${enlace('perfil')}>su perfil</a>.`)).catch((e) => { mg.innerHTML = `<p class="tiny muted mapa-nota">${esc(mensajeError(e))}</p>`; });
   const inv = $('#invitar');
   const pintarPermanentes = async () => {
     const box = $('#invPerms'); if (!box) return; let ls = [];
@@ -2343,7 +2438,7 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}${P14() && !esAutor ? '<span class="sp"></span><button class="link" id="seguirHoja" aria-pressed="false" hidden>Seguir</button>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" role="group" aria-label="Deshacer y tamaño de la letra"><button class="ico" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca" title="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ico" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" id="ayudaHoja" aria-label="Recorrido de esta pantalla" title="Recorrido de esta pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" data-tam="-1" aria-label="Letra más chica" title="Letra más chica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg></button><button class="ico" data-tam="1" aria-label="Letra más grande" title="Letra más grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg></button></span></div>
+        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" role="group" aria-label="Deshacer y tamaño de la letra"><button class="ico" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca" title="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ico" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" data-tam="-1" aria-label="Letra más chica" title="Letra más chica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg></button><button class="ico" data-tam="1" aria-label="Letra más grande" title="Letra más grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" id="ayudaHoja" aria-label="Recorrido de esta pantalla" title="Recorrido de esta pantalla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6"/></svg></button></span></div>
       <div class="poem${P.autor_externo ? ' consagrado' : ''}" id="poema">${poema}</div>
       ${V.numero > 1 && H.versiones.find((v) => v.numero === V.numero - 1) ? `<div class="huella">${V.huella ? `<b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)} ` : ''}<button class="link" id="verDif" aria-expanded="${!!H.verDif}">${H.verDif ? 'Ocultar los cambios' : 'Ver qué cambió'}</button>
         ${H.verDif ? `<div class="poem dif" aria-label="Cambios de la versión ${V.numero - 1} a la ${V.numero}">${difVersiones(H.versiones.find((v) => v.numero === V.numero - 1).texto, V.texto)}</div><p class="tiny muted" style="margin:0">Tachado: lo que salió. En amarillo: lo que entró.</p>` : ''}</div>` : ''}
@@ -2804,7 +2899,7 @@ async function pantallaPerfil() {
   S.perfil = await api.perfil();
   const p = S.perfil, cnt = (id, max) => `<div class="cnt"><span id="${id}N">${(p[id] || '').length}</span>/${max}</div>`;
   const llave = (id, t, sub, on, dis) => `<label class="llave"><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}></label>`;
-  const tarjetas = [['pfQuien', 'Quién sos'], P14() && ['pfArte', 'Tu arte'], ['pfGrupo', 'Con tu grupo'], P12() && ['pfBo', 'Busco y ofrezco'], P14() && ['pfRecibe', 'Qué recibís'], ['afuera', 'Avisos'], ['pfLeer', 'Tu forma de leer'], ['pfCuenta', 'Cuenta']].filter(Boolean);
+  const tarjetas = [['pfQuien', 'Quién sos'], P14() && ['pfArte', 'Tu arte'], ['pfGrupo', 'Con tu grupo'], P15() && ['pfMapa', 'En el mapa'], P12() && ['pfBo', 'Busco y ofrezco'], P14() && ['pfRecibe', 'Qué recibís'], ['afuera', 'Avisos'], ['pfLeer', 'Tu forma de leer'], ['pfCuenta', 'Cuenta']].filter(Boolean);
   app.innerHTML = marco(`<h1>Tu perfil</h1>
     <nav class="pf-indice" aria-label="Partes del perfil">${tarjetas.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</nav>
     <form id="fPerfil">
@@ -2828,6 +2923,11 @@ async function pantallaPerfil() {
       ${P8() ? `<label for="zona">Tu zona (opcional)</label><input id="zona" maxlength="80" value="${esc(p.zona || '')}" placeholder="Ciudad y barrio: Buenos Aires, Almagro"><p class="tiny muted" style="margin:2px 0 0">Aproximada, nunca la dirección.</p>
       <label class="check"><input type="checkbox" id="salidas" ${p.salidas ? 'checked' : ''}> <span>Me interesan salidas: lecturas, presentaciones, charlas sin fines de lucro</span></label>` : ''}
     </section>
+    ${P15() ? `<section class="pf-card" id="pfMapa" aria-labelledby="pfMapaT"><h2 id="pfMapaT">En el mapa</h2><p class="lead">Para que se vea desde dónde escribe cada uno. Si no lo elegís, no aparecés.</p>
+      ${llave('mapaVis', 'Aparecer en el mapa', 'Tu foto y tu nombre en tu ciudad, nunca en tu dirección. Lo ve quien tiene cuenta en el Convivio.', !!p.mapa_visible)}
+      <label for="pais">País</label><select id="pais"><option value="">Elegí tu país</option></select>
+      <p class="tiny muted" id="mapaPista" aria-live="polite" style="margin:8px 0 0"></p><div class="mapa mapa-elegir" id="mapaElegir"></div>
+    </section>` : ''}
     ${P12() ? `<section class="pf-card" id="pfBo" aria-labelledby="pfBoT"><h2 id="pfBoT">Busco y ofrezco</h2><p class="lead">Lo que ofrecés lo ve todo el Convivio, en <a ${enlace('ofrecen')}>Busco y ofrezco</a>. La mentoría y los talleres los da el Laboratorio.</p>
       <label>Busco</label>${chipsMulti('pBusca', BUSCA, p.busca || [], 'Busco')}
       <label>Ofrezco, sin costo</label>${chipsMulti('pOfrece', OFRECE, p.ofrece || [], 'Ofrezco')}
@@ -2850,7 +2950,7 @@ async function pantallaPerfil() {
     <section class="pf-card" id="pfCuenta" aria-labelledby="pfCuentaT"><h2 id="pfCuentaT">Cuenta</h2>
       <p class="small" style="margin:8px 0 4px">Apariencia</p><div class="hilo-tools" role="group" aria-label="Apariencia">${[['', 'Automática'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([k, t]) => `<button type="button" data-tema="${k}" class="${(localStorage.getItem('conv-tema') || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <p class="small" style="margin-top:14px"><a ${enlace('como')}>Cómo funciona</a> · <a ${enlace('condiciones')}>Condiciones de participación</a></p>
-      <p><button id="salir">Salir</button></p>
+      <p><button type="button" id="salir" class="salir">Salir de la cuenta</button></p>
     </section>`, 'Tu perfil');
   $$('[data-tema]').forEach((b) => b.onclick = () => ponerTema(b.dataset.tema));
   ligarMarco();
@@ -2859,6 +2959,7 @@ async function pantallaPerfil() {
   // Un solo valor; tocar el elegido lo suelta (menos el lenguaje).
   [['pLeng', 'leng', false], ['pRol', 'rol', true], ['pInstT', 'inst', true]].forEach(([id, at, suelta]) => $$(`#${id} [data-${at}]`).forEach((b) => b.onclick = () => { const on = !(suelta && b.classList.contains('on')); $$(`#${id} [data-${at}]`).forEach((x) => { const y = x === b && on; x.classList.toggle('on', y); x.setAttribute('aria-pressed', y); }); }));
   const uno = (id, at) => $(`#${id} [data-${at}].on`)?.dataset[at] || null;
+  if (P15()) ligarMapaPerfil(p);
   $$('.pf-indice a').forEach((a) => a.onclick = (e) => { e.preventDefault(); $(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if ($('#pfSigo')) api.seguimientos().then((xs) => { const box = $('#pfSigo'); if (!box) return;
     box.innerHTML = xs.length ? xs.map((x) => `<div class="row small" style="margin:4px 0"><a class="sp" ${enlace('h/' + x.poema_id)}>«${esc(x.titulo)}»</a><button type="button" class="link" data-nosigo="${x.poema_id}">Dejar de seguir</button></div>`).join('') : '<p class="tiny muted" style="margin:0">Ninguna. En cualquier Hoja, tocá «Seguir» para recibir avisos de sus comentarios y versiones, aunque no comentes.</p>';
@@ -2887,7 +2988,8 @@ async function pantallaPerfil() {
     const ct = $('#contacto') ? $('#contacto').value.trim() : '';
     if (ct && ct.length < 3) { toast('El contacto es muy corto.'); return; }
     try { if ($('#contacto') && ct !== contactoAntes) { await api.guardarContacto(ct); contactoAntes = ct; }
-      await api.guardarPerfil({ ...(P14() ? { lenguaje: uno('pLeng', 'leng'), generos: leerK('pGen'), rol_arte: uno('pRol', 'rol'), institucion_tipo: uno('pInstT', 'inst'), institucion: $('#institucion').value.trim() || null, recibe: RECIBE.map(([x]) => x).filter((x) => $('#rc-' + x).checked) } : {}), ...(P12() ? { busca: leerK('pBusca'), ofrece: leerK('pOfrece'), obra_url: obra || null } : {}), nombre: $('#nombre').value.trim(), frase: $('#frase').value.trim() || null, micro: $('#micro').value.trim() || null, espera: $('#espera').value.trim() || null, ...(P7() ? { intereses: leerEt('pIntereses') } : {}), ...(P8() ? { zona: $('#zona').value.trim() || null, salidas: $('#salidas').checked } : {}), ...(P9() ? { proyecto: $('#proyecto').value.trim() || null, doy: $('#doy').value.trim() || null, busco: $('#busco').value.trim() || null } : {}) }); S.perfil = await api.perfil(); toast('Guardado.'); }
+      const MP = S.mapaPerfil || {};
+      await api.guardarPerfil({ ...(P15() ? { mapa_visible: $('#mapaVis').checked && MP.lat != null, pais: MP.pais || null, mapa_lat: MP.lat == null ? null : redondo(MP.lat), mapa_lng: MP.lng == null ? null : redondo(MP.lng) } : {}), ...(P14() ? { lenguaje: uno('pLeng', 'leng'), generos: leerK('pGen'), rol_arte: uno('pRol', 'rol'), institucion_tipo: uno('pInstT', 'inst'), institucion: $('#institucion').value.trim() || null, recibe: RECIBE.map(([x]) => x).filter((x) => $('#rc-' + x).checked) } : {}), ...(P12() ? { busca: leerK('pBusca'), ofrece: leerK('pOfrece'), obra_url: obra || null } : {}), nombre: $('#nombre').value.trim(), frase: $('#frase').value.trim() || null, micro: $('#micro').value.trim() || null, espera: $('#espera').value.trim() || null, ...(P7() ? { intereses: leerEt('pIntereses') } : {}), ...(P8() ? { zona: $('#zona').value.trim() || null, salidas: $('#salidas').checked } : {}), ...(P9() ? { proyecto: $('#proyecto').value.trim() || null, doy: $('#doy').value.trim() || null, busco: $('#busco').value.trim() || null } : {}) }); S.perfil = await api.perfil(); toast('Guardado.'); }
     catch (er) { error(er); }
   };
   $('#salir').onclick = async () => { await api.salir(); S.yo = null; S.perfil = null; location.href = BASE + '/'; };
