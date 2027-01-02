@@ -44,5 +44,5 @@ El Convivio está publicado y probado. Para seguir, abrir el chat «Convivio».
 
 ## Decimotercera parte de la base (2 de enero de 2027)
 
-- [ ] Correr `supabase/13-avisos-afuera.sql` y guardar las dos claves (Resend y el bot de Telegram) desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta entonces, el Convivio funciona igual y la opción de recibir avisos por correo o Telegram no aparece. Sin WhatsApp por decisión de Lisandro.
-- [ ] Correr `supabase/14-preferencias-y-seguir.sql` (perfil en tarjetas, qué recibe cada uno, seguir una Hoja, Sobremesa con IA e imagen), desde la página para copiar.
+- [x] Correr `supabase/13-avisos-afuera.sql` y guardar las dos claves (Resend y el bot de Telegram) desde la página para copiar: https://claude.ai/artifact/FG6aoVkcuB3qe1ErGBzvLq. Hasta entonces, el Convivio funciona igual y la opción de recibir avisos por correo o Telegram no aparece. Sin WhatsApp por decisión de Lisandro. (hecho el 2 de enero de 2027: parte 13 corrida y claves guardadas, según Lisandro)
+- [x] Correr `supabase/14-preferencias-y-seguir.sql` (perfil en tarjetas, qué recibe cada uno, seguir una Hoja, Sobremesa con IA e imagen), desde la página para copiar. (hecho el 2 de enero de 2027)
