@@ -80,6 +80,8 @@ En pantalla va el nombre corriente; el término de la teoría, entre paréntesis
 
 **Dos vistas del mismo poema.** «Guiada» y «Completa», con un botón para ir y volver. La guiada es la puerta de entrada: la primera vez se abre sola; quien ya usaba Partitura sigue entrando por los carriles. Cada gesto se explica la primera vez que se entra a un carril que lo usa, y no vuelve (`ui.gestos`).
 
+**El recorrido.** La primera vez que se entra a cada vista se ofrece un recorrido: una luz con borde amarillo muestra un lugar por vez, lo demás queda en una sombra suave y dos renglones dicen para qué sirve. Se avanza con «Siguiente», con un toque en la sombra, con Enter o con la flecha; se vuelve con la flecha; se sale con «Cerrar» o Escape. Seis pasos en la guiada, nueve en la completa y, si se quiere, los demás botones. No insiste: quien dice «Ahora no» ya no lo ve, y el botón «?» («Ayuda» dentro de «Más», en el teléfono) lo repite. Se recuerda en `partitura-recorrido`. Un botón nuevo se suma con un renglón en `PASOS`.
+
 **Vista guiada.** El poema entero, una pregunta por vez y un dibujo que aparece al costado.
 
 - La primera pregunta («¿Cuál es la palabra más fuerte?») aparece sola. Después viene el menú: doce preguntas en cuatro grupos (la fuerza, el camino, la imagen, lo que no se dice).
@@ -364,6 +366,7 @@ La tarjeta de una palabra se cierra con su cruz, tocando afuera o tocando otra v
 - `gramatica.js`: el catálogo de la gramática en español y en inglés, y lo que se propone para cada parte
 - `copia.js`: módulo puro que hace, revisa y suma las copias de resguardo.
 - `escala.js`: módulo puro con la escala única de grados.
+- `recorrido.js`: los pasos del recorrido, dónde va el globo para no tapar lo que explica, y la pantalla. Se pide recién cuando hace falta.
 - `modos.js`: para qué se abre un poema, y las preguntas de cada carril para comentar y para orientar.
 - `hojas.js`: módulo puro con las preguntas del comentario, la devolución y el procedimiento, y la página que sale de ellas; `hojear.js`, esa vista en pantalla; `dedo.js`, el subrayado con el dedo, el mismo para la guiada y las hojas.
 - `glosas.js`: las preguntas de cada carril para revisar y para analizar, cómo se leen sus signos y la glosa de cada valor.

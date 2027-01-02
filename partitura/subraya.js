@@ -87,10 +87,10 @@ export function crearGuiada(caja, A) {
   // ---------- el dedo ----------
   const esta = (w) => us.some((u) => u.s === lado && u.ws.includes(w));
   // lo que sale de esta vista espera el clic: si no, el toque seguiría en lo que aparece debajo
-  const dedo = crearDedo(caja, { puede: () => pant === 'pregunta', pal: () => pal, esta, muestra: (t) => palabras(t), aplicar, hacer: (b) => hacer(b), clic: (b) => ['completa', 'carriles', 'mio', 'escribir'].includes(b.dataset.g) });
+  const dedo = crearDedo(caja, { puede: () => pant === 'pregunta', pal: () => pal, esta, muestra: (t) => palabras(t), aplicar, hacer: (b) => hacer(b), clic: (b) => ['completa', 'carriles', 'mio', 'escribir', 'ayuda'].includes(b.dataset.g) });
 
   const HACE = {
-    completa: () => { cerrar(); A.completa(); }, carriles: () => { const n = ya(); cerrar(); A.carriles(n); }, mio: () => A.mio(), escribir: () => { cerrar(); A.escribir(); }, menu: () => ir('menu'), todo: () => ir('todo'), pregunta: (d) => ir('pregunta', d.k), atras: () => ir('pregunta', 'fuerte'),
+    completa: () => { cerrar(); A.completa(); }, carriles: () => { const n = ya(); cerrar(); A.carriles(n); }, mio: () => A.mio(), ayuda: () => A.ayuda(), escribir: () => { cerrar(); A.escribir(); }, menu: () => ir('menu'), todo: () => ir('todo'), pregunta: (d) => ir('pregunta', d.k), atras: () => ir('pregunta', 'fuerte'),
     sigue: () => { if (pant === 'pregunta' && k === 'fuerte' && us.length) { const w = us.flatMap((u) => u.ws); if (w.length === 1 && !ordenadas(A.doc(), C).length) { A.cambiar(() => ordenar(A.doc(), C, w[0])); hechos++; } return ir('orden'); } ir('menu'); },
     lado: (d) => { lado = d.s; pintar(); }, junto: (d) => { junto = junto === d.k ? null : d.k; nacen.add(junto); pintar(); }, sola: (d) => { sola = sola === d.k ? null : d.k; nacen.add(sola); pintar(); }, dedonde: () => { dedonde = !dedonde; pintar(); }, deshacer: () => { if (!hechos) return; hechos--; A.deshacer(); refrescar(); },
   };
@@ -113,7 +113,7 @@ export function crearGuiada(caja, A) {
     /** x: con qué pregunta; sin ella, la primera, o el menú si esa ya tiene respuesta. */
     abrir(x) {
       const h = A.hoja(); C = A.C(); X = A.X(); hechos = 0; dedo.limpiar(); caja.hidden = false; k = 'fuerte';
-      caja.innerHTML = `<div class="sobre"><div class="vistas" role="group" aria-label="${$t('Qué vista usar')}"><button aria-pressed="true" disabled>${$t('Guiada')}</button><button data-g="completa" aria-pressed="false">${$t('Completa\u200b')}</button></div><button data-g="deshacer" class="desh" aria-label="${$t('Deshacer')}" title="${$t('Deshacer')}"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button></div>
+      caja.innerHTML = `<div class="sobre"><div class="vistas" role="group" aria-label="${$t('Qué vista usar')}"><button aria-pressed="true" disabled>${$t('Guiada')}</button><button data-g="completa" aria-pressed="false">${$t('Completa\u200b')}</button></div><div class="fila"><button data-g="ayuda" class="ayu" aria-label="${$t('Ayuda')}" title="${$t('Para qué es cada cosa')}">?</button><button data-g="deshacer" class="desh" aria-label="${$t('Deshacer')}" title="${$t('Deshacer')}"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button></div></div>
         <header><p class="entra">${$t('Empezá con una pregunta. Las demás se suman cuando quieras.')}</p><h2 tabindex="-1"></h2><p class="bajo" aria-live="polite"></p><div class="lapices" role="group"></div></header>
         <div class="centro"><div class="hojap"><h3>${esc(h.titulo)}</h3><div class="conc"><div class="vers">${enBotones(h.ls, esc)}</div><div class="curva"></div></div></div><div class="menug"></div></div><div class="de" hidden></div><footer></footer>`;
       pal = new Map([...caja.querySelectorAll('[data-w]')].map((b) => [b.dataset.w, b])); if (pal.size) [...pal.values()][0].tabIndex = 0; addEventListener('resize', otra); document.fonts?.ready.then(otra);

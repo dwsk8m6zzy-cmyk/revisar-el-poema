@@ -3852,10 +3852,21 @@ async function abrirGuiada(k) {
   try { const { crearGuiada } = await import('./subraya.js'); guiada ||= crearGuiada($('guiada'), {
     doc: () => doc, C: () => enGuiada(doc), X: laMuestra, hoja: enUnaHoja, escribir: () => { salirGuiada(); dibujar(); abrirHojas(true); },
     cambiar: (fn) => cambiar(fn), deshacer: () => mover(atras, adelante), nid: id, mio: () => { trasPrimero = true; poemaNuevo(); },
-    completa: () => { salirGuiada(); dibujar(); $('aguiada').focus({ preventScroll: true }); }, carriles: (ks) => { salirGuiada(); verRespuestas(ks); },
+    completa: () => { salirGuiada(); dibujar(); $('aguiada').focus({ preventScroll: true }); ofrecer('completa'); }, carriles: (ks) => { salirGuiada(); verRespuestas(ks); ofrecer('completa'); }, ayuda: () => mostrarRecorrido('guiada'),
   }); } catch { guiando = false; $('guiada').hidden = true; return; }
-  conVista('guiada'); guiada.abrir(k);
+  conVista('guiada'); guiada.abrir(k); ofrecer('guiada');
 }
+// El recorrido: la primera vez que se entra a cada vista se ofrece, y el botón de ayuda lo repite.
+const RECORRIDO = 'partitura-recorrido', vistos = () => { try { return (localStorage.getItem(RECORRIDO) || '').split(','); } catch { return ['guiada', 'completa']; } };
+const yaVisto = (k) => { try { localStorage.setItem(RECORRIDO, [...new Set([...vistos(), k])].filter(Boolean).join()); } catch { /* sin almacenamiento */ } };
+const aLaVista = (k) => (k === 'guiada') === !$('guiada').hidden && $('hojas').hidden && $('lectura').hidden && !document.querySelector('dialog[open]');
+async function mostrarRecorrido(k, invita) {
+  const { PASOS, recorrer } = await import('./recorrido.js'); if (!aLaVista(k === 'otros' ? 'completa' : k)) return; const barra = (si) => { if ($('mas').offsetParent && $('barra').classList.contains('abierta') !== si) $('mas').click(); };
+  if (k !== 'guiada') { cerrarFicha(); if (ui.grafo) { ui.grafo = false; dibujar(); } $('mesa').scrollTo(0, 0); barra(k === 'otros'); }
+  recorrer(PASOS[k], { invita: invita && { t: $t('¿Primera vez acá?'), x: k === 'guiada' ? $t('Te muestro dónde está cada cosa. Es menos de un minuto.') : $t('Te muestro los botones principales, de a uno. Es un minuto.') }, otros: k === 'completa' ? { n: $t('Ver el resto'), f: () => mostrarRecorrido('otros') } : null, fin: () => { yaVisto(k); if (k === 'otros') barra(false); } });
+}
+function ofrecer(k) { if (!vistos().includes(k)) setTimeout(() => { if (aLaVista(k)) mostrarRecorrido(k, true).catch(() => { /* se ofrece otra vez al volver */ }); }, 500); }
+$('ayuda').onclick = $('ayuda2').onclick = () => mostrarRecorrido('completa').catch(() => avisar($t('No se pudo abrir la ayuda. Probá otra vez.')));
 function salirGuiada() { guiando = false; conVista('completa'); }
 $('aguiada').onclick = $('aguiada2').onclick = () => abrirGuiada();
 // ---------- las hojas: el comentario, la devolución o el procedimiento, en una página para enviar ----------
@@ -4151,7 +4162,7 @@ window.addEventListener('hashchange', mirarDireccion);
 const dejado = traerDe(LUGAR);
 dibujar(); volverAlLugar(dejado);
 if (entrada(location.hash)) { ui.lee = null; mirarDireccion(); }
-else if (!ui.lee && (verVista() === 'guiada' || (!guardado?.doc && !(() => { try { return localStorage.getItem(PRIMERO); } catch { return '1'; } })()))) abrirGuiada();
+else if (!ui.lee && (verVista() === 'guiada' || (!guardado?.doc && !(() => { try { return localStorage.getItem(PRIMERO); } catch { return '1'; } })()))) abrirGuiada(); else if (!ui.lee) ofrecer('completa');
 setTimeout(recordarCopia, 1500);
 // En el sitio, Partitura abre también sin conexión: se guarda una copia de la página en el aparato, cuando ya terminó de abrir.
 window.addEventListener('offline', () => avisar($t('Sin conexión. Podés seguir: todo queda guardado en este aparato.'))); window.addEventListener('online', () => avisar($t('Volvió la conexión.')));
@@ -4164,5 +4175,5 @@ if (self === top && 'serviceWorker' in navigator && /(^|\.)laboratoriodelpoeta\.
 if (ui.lee) alLector(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
 document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); if (!volvio) volverAlLugar(dejado); });
 // Con la página ya quieta se va trayendo lo demás: así abre enseguida cuando se lo pide, también sin conexión.
-if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
+if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./recorrido.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
 let volvio = false; for (const t of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(t, () => { volvio = true; }, { once: true, capture: true, passive: true });
