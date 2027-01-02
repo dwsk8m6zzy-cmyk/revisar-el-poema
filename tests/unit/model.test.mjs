@@ -159,3 +159,15 @@ test('linesIntoLine: versos enteros entran entre palabras de otro verso y desapa
   assert.equal(M.lineText(d, d.cur[0]), 'uno dos');
   assert.equal(M.linesIntoLine(d, [a.id], a.id, 1), false);
 });
+
+test('mover todas las palabras de un verso a otro no deja un hueco blanco', async () => {
+  const M = await import('../../js/model.js');
+  const d = M.createDoc('uno dos\ntres\ncuatro cinco');
+  const [a, b, c] = d.cur.filter(M.isVerse);
+  assert.ok(M.moveWords(d, [...a.ws], c.id, 1));
+  assert.equal(d.cur.filter(M.isVerse).length, 2);
+  assert.ok(!d.cur.some((l) => M.isVerse(l) && !l.ws.length));
+  assert.ok(M.moveWord(d, b.ws[0], c.id, 0));
+  assert.equal(d.cur.filter(M.isVerse).length, 1);
+  assert.equal(M.lineText(d, d.cur.find(M.isVerse)), 'tres cuatro uno dos cinco');
+});

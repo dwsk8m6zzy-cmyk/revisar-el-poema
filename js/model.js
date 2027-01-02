@@ -305,7 +305,15 @@ export function moveWord(doc, wid, toLineId, index) {
   let at = index;
   if (from.line && from.line.id === toLineId && from.wi < index) at -= 1;
   ws.splice(Math.max(0, Math.min(at, ws.length)), 0, wid);
+  if (from.line) sinVaciados(doc, [from.line.id], toLineId);
   return true;
+}
+
+/** Los versos que un movimiento dejó sin palabras se van: no queda un hueco blanco donde estaban. */
+function sinVaciados(doc, ids, destino) {
+  const antes = doc.cur.length;
+  doc.cur = doc.cur.filter((l) => !(ids.includes(l.id) && l.id !== destino && isVerse(l) && !l.ws.length));
+  if (doc.cur.length !== antes) tidy(doc);
 }
 
 const wordUnit = (wid) => ({ id: uid('u'), kind: 'palabra', lines: [{ id: uid('l'), ws: [wid], ind: 0 }], from: null });
@@ -702,7 +710,9 @@ export function moveWords(doc, wids, toLineId, index) {
   const order = [];
   for (const l of doc.cur) if (isVerse(l)) for (const w of l.ws) if (wids.includes(w)) order.push(w);
   if (!order.length) return false;
-  for (const w of order) takeWord(doc, w);
+  const origen = new Set();
+  for (const w of order) { const f = takeWord(doc, w); if (f?.line) origen.add(f.line.id); }
   target.ws.splice(Math.max(0, Math.min(index - before, target.ws.length)), 0, ...order);
+  sinVaciados(doc, [...origen], toLineId);
   return true;
 }

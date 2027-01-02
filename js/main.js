@@ -2520,7 +2520,8 @@ function desacercar() {
   const m = document.querySelector('meta[name=viewport]');
   if (!m) return;
   const orig = m.getAttribute('content');
-  m.setAttribute('content', 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  // Safari solo se reacomoda si el ajuste cambia de verdad: se pone uno distinto (escala 1.0 escrita de otra forma) y se restituye
+  m.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover');
   setTimeout(() => m.setAttribute('content', orig), 400);
 }
 
