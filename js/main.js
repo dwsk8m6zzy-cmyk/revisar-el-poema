@@ -2671,7 +2671,18 @@ function wire() {
     if (!x || ui.mk.on || e.target.closest('input')) return;
     soloEnLectura(x.dataset.color);
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.lectura) alternarLectura(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (ui.lectura) { alternarLectura(false); return; }
+    // Escape va cerrando de a una cosa: el menú abierto, el puntero, la herramienta, la selección
+    if (document.querySelector('.dlg-fondo') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const menu = document.querySelector('.lleva');
+    if (menu?.cerrar) { menu.cerrar(); return; }
+    if ($('#puntero')?.getAttribute('aria-pressed') === 'true') { $('#puntero').click(); return; }
+    if (pencil?.pen.on) { pencil.toggle(false); return; }
+    if (ui.mk.on) { $('#marcar').click(); return; }
+    if (ui.sel.lines.size || ui.sel.words.size) { clearSel(); draw(); }
+  });
   $('#marcar').onclick = () => { sinPuntero(); abrirMarcar(); };
   $('#cuadernoRail').onclick = () => { sinPuntero(); cuaderno.toggle(); };
   $('#conceptoRail').onclick = () => { sinPuntero(); abrirConcepto(); };
@@ -2696,6 +2707,11 @@ function wire() {
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? hist.redo() : hist.undo(); }
     else if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); hist.redo(); }
     else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); $('#save').click(); }
+    // con teclado (computadora o iPad con teclado): Alt + flechas pasa al poema anterior o siguiente
+    else if (e.altKey && !mod && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+      const b = $(e.key === 'ArrowLeft' ? '#prev' : '#next');
+      if (b && !b.disabled && b.offsetParent) { e.preventDefault(); b.click(); }
+    }
     else if (!mod && !e.altKey && (e.key === 'r' || e.key === 's') && !e.target.closest('select, [contenteditable]') && ui.view !== 'orig') {
       // R resalta, S subraya: con algo seleccionado lo marca ya; si no, abre Marcar con ese tipo
       const type = e.key === 'r' ? 'resaltado' : 'subrayado';
