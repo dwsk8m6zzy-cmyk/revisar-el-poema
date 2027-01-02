@@ -90,8 +90,16 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [], area = () => 
     pedirCuadro();
   }
 
+  // dentro del poema (con su aire), según lo que mide ahora: el poema pudo cambiar desde que se encendió
+  const enPoema = (e) => {
+    const a = area()?.getBoundingClientRect();
+    return !a || !a.width || (e.clientX >= a.left - 12 && e.clientX <= a.right + 12 && e.clientY >= a.top - 12 && e.clientY <= a.bottom + 24);
+  };
+
   function abajo(e) {
     e.preventDefault();
+    medir(); // cada toque vuelve a medir: la capa queda siempre ajustada al poema que se ve
+    if (!enPoema(e)) return;
     if (e.pointerType === 'touch') {
       toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (toques.size >= 2) {
@@ -111,6 +119,7 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [], area = () => 
       if (desplazando != null) { const m = medio(); zona.scrollBy(0, desplazando - m); desplazando = m; return; }
     }
     if (actual) {
+      if (!enPoema(e)) return; // fuera del texto no se dibuja
       const p = punto(e), u = actual.at(-1);
       if (Math.hypot(p.x - u.x, p.y - u.y) >= 1.5) actual.push(p);
       ultimo = performance.now();
@@ -157,6 +166,7 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [], area = () => 
       addEventListener('scroll', alDesplazar, true);
       addEventListener('keydown', tecla);
       ro?.observe(zona);
+      const a0 = area(); if (a0) ro?.observe(a0);
     } else {
       ro?.disconnect();
       cancelAnimationFrame(cuadro); cuadro = 0;

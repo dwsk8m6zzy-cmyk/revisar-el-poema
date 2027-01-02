@@ -194,7 +194,7 @@ export function createPencil(api) {
         if (v && v.trim()) { remember({ texto: v.trim() }); chooseItem({ texto: v.trim() }); }
       }, t('otro'), { class: 'pb wide' }),
       btn(t('dibujarSigno'), pen.tool === 'signo', () => set({ tool: pen.tool === 'signo' ? 'lapiz' : 'signo' }), t('dibujarSigno'), { class: 'pb wide' }));
-    // el color va primero, debajo de las herramientas: es lo que más se cambia
+    // el color va primero, arriba de todo: es lo que más se cambia
     const colors = row('colors', h('span', { class: 'plabel', text: t('color') }),
       btn(t('tinta'), !pen.color, () => set({ color: '' }), h('span', { class: 'sw', style: 'background:var(--ink)' })),
       COLORS.map((c) => btn(c.name.es, pen.color === c.hex, () => set({ color: c.hex }), h('span', { class: 'sw', style: `background:${c.hex}` }))));
@@ -212,7 +212,7 @@ export function createPencil(api) {
         btn(t('fueraTema'), is(OFF_THEME), () => setTheme({ tema: OFF_THEME }), OFF_THEME),
         btn(t('sinTema'), !th, () => setTheme(null), t('sinTema'), { class: 'pb wide' }));
     }
-    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, colors, styles, margen, ends, signs, menu, own);
+    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, colors, tools, styles, margen, ends, signs, menu, own);
   }
 
   // ---------- captura ----------
@@ -246,7 +246,7 @@ export function createPencil(api) {
       const r = poemEl.getBoundingClientRect();
       const live = sv('path', { class: 'live', d: '' });
       poemEl.querySelector('svg.ink')?.append(live);
-      cur = { id: e.pointerId, poemEl, r, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }], live };
+      cur = { id: e.pointerId, tool: pen.tool, poemEl, r, pts: [{ x: e.clientX - r.left, y: e.clientY - r.top }], live };
     }, true);
 
     root.addEventListener('pointermove', (e) => {
@@ -254,7 +254,9 @@ export function createPencil(api) {
       if (!cur || e.pointerId !== cur.id) return;
       e.stopPropagation();
       const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-      for (const q of evs.length ? evs : [e]) cur.pts.push({ x: q.clientX - cur.r.left, y: q.clientY - cur.r.top });
+      // el lápiz no baja a los recuadros ni al Registro: lo que sale por arriba o por abajo del poema no se dibuja
+      const alto = cur.poemEl.getBoundingClientRect(), tope = alto.top - 20, piso = alto.bottom + 28;
+      for (const q of evs.length ? evs : [e]) if (cur.tool === 'signo' || (q.clientY >= tope && q.clientY <= piso)) cur.pts.push({ x: q.clientX - cur.r.left, y: q.clientY - cur.r.top });
       cur.live.setAttribute('d', polyPath(cur.pts));
     }, true);
 
@@ -384,7 +386,8 @@ export function createPencil(api) {
         s.lb = shape.lb;
         break;
       default:
-        s.type = 'libre';
+        // el lápiz es la versión rápida: lo que no es una forma reconocida (un triángulo, un garabato suelto) no queda
+        return;
     }
     if (s.type !== 'nido') fixAuto(s, doc);
     api.apply(t('op_lapiz'), (d) => { d.strokes.push(s); return true; });

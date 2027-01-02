@@ -1903,7 +1903,7 @@ function marcarPanel(doc, lg) {
     k.onchange = () => { const n = M.clone(lg); n.colors[c.id] = { ...n.colors[c.id], kind: k.value }; cambiarLeyenda(n); };
     return h('label', { class: 'nombre' }, h('span', { class: 'sw', style: `background:${c.hex}` }), i, k);
   })) : null;
-  return h('div', { class: 'penpanel mkpanel', role: 'toolbar', 'aria-label': t('marcar') }, tipos, colores, estilos, ley, nombres,
+  return h('div', { class: 'penpanel mkpanel', role: 'toolbar', 'aria-label': t('marcar') }, colores, tipos, estilos, ley, nombres,
     h('p', { class: 'mkayuda', text: t('marcarAyuda') }));
 }
 
@@ -2470,7 +2470,13 @@ function sinZoomDobleToque() {
     if (el.closest('.poem, [data-unit], [data-ecard], .tray, .elab')) return;
     const control = el.closest('button, a[href], label, [role=button]');
     if (control && !control.disabled) control.click();
-  }, { passive: false });
+  }, { passive: false, capture: true }); // en captura: ningún botón que detenga el evento lo deja pasar de largo
+  // respaldo: si la página se agranda sin un pellizco de dos dedos (un doble toque que Safari tomó igual), vuelve sola
+  let pellizco = 0;
+  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) pellizco = e.timeStamp; }, { passive: true, capture: true });
+  window.visualViewport?.addEventListener('resize', () => {
+    if (window.visualViewport.scale > 1.01 && performance.now() - pellizco > 1500) desacercar();
+  });
   // Safari no hace caso de maximum-scale: un segundo dedo o la palma apoyada acercan la página.
   // Sin acercar desde el tamaño normal; si ya quedó acercada, se puede volver a alejar.
   const normal = () => !window.visualViewport || window.visualViewport.scale <= 1.01;
