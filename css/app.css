@@ -820,7 +820,7 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 @media (min-width: 641px) and (max-height: 900px) {
   .rail button { padding: 4px 0; }
   .rail .sep { margin: 2px auto; }
-  .rail #smaller span, .rail #bigger span, .rail #night span, .rail #restore span { display: none; }
+  .rail #smaller span, .rail #bigger span, .rail #night span { display: none; }
 }
 
 /* Blanco (js/capas.js): la palabra conserva su lugar y sale de la vista; elegida, se ve su contorno */
@@ -901,3 +901,7 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 }
 /* en Lectura, Puntero y Salir quedan arriba a la derecha: la columna empieza debajo, sin pisarse */
 body.lectura .fcol { padding-top: 52px; }
+/* En el iPad y el celular el teclado sube desde abajo: los cuadros para escribir van arriba, siempre a la vista */
+@media (pointer: coarse) {
+  .dlg-fondo:has(input, textarea) { align-items: flex-start; padding-top: calc(70px + env(safe-area-inset-top)); }
+}

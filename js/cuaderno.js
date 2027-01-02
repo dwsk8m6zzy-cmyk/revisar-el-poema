@@ -170,6 +170,7 @@ export function createCuaderno(api) {
     lienzo.font = '14px Outfit, system-ui, sans-serif';
     const etiqueta = (n) => (n.t || (n.raiz ? t('esquema') : '…'));
     const ancho = (n) => lienzo.measureText(etiqueta(n)).width + (n.ws?.length ? lienzo.measureText('  ' + E.versosNodo(doc, n)).width : 0);
+    if (e.vista === 'arbol') return arbolVertical(doc, e, D, binarios, fuera, etiqueta, ancho);
     const FILA = 30, GAP = e.vista === 'llaves' ? 40 : 34, PAD = 10;
     const colAncho = Array(D.cols).fill(0);
     D.nodos.forEach((n) => { colAncho[n.col] = Math.max(colAncho[n.col], ancho(n)); });
@@ -204,6 +205,37 @@ export function createCuaderno(api) {
       const g = el('text', { x: nx, y: y + 5, class: 'cu-t' + (n.raiz ? ' raiz' : '') + (fuera.includes(n.id) ? ' fuera' : '') + (n.ws?.length ? ' anclado' : ''), 'data-nodo': n.id }, etiqueta(n));
       if (n.ws?.length) { const v = document.createElementNS(NS, 'tspan'); v.setAttribute('class', 'cu-v'); v.textContent = '  ' + E.versosNodo(doc, n); g.append(v); g.addEventListener('click', () => api.flash(n.ws)); }
       if (binarios.includes(n.id) && e.vista !== 'cadena') el('text', { x: nx, y: y + 17, class: 'cu-bin-t' }, t('binario'));
+    }
+    return h('div', { class: 'cu-dibujo' }, svg);
+  }
+
+  /**
+   * El árbol de arriba abajo, como los diagramas arbóreos de la sintaxis: la raíz arriba, cada nivel
+   * una fila más abajo, las hojas repartidas a lo ancho y cada rama en línea recta (de izquierda a
+   * derecha ya están las llaves).
+   */
+  function arbolVertical(doc, e, D, binarios, fuera, etiqueta, ancho) {
+    const NIVEL = 64, PAD = 14;
+    const hojas = Math.max(1, D.filas);
+    const celda = Math.max(70, ...D.nodos.map((n) => ancho(n) + 18));
+    const W = hojas * celda + PAD * 2, H = D.cols * NIVEL + PAD;
+    const pos = new Map(D.nodos.map((n) => [n.id, { x: PAD + (n.fila + 0.5) * celda, y: PAD + 14 + n.prof * NIVEL, n }]));
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'cu-svg arbol vertical');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', E.esquemaTexto(doc, e));
+    const el = (tag, at, txt) => { const z = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) z.setAttribute(k, v); if (txt != null) z.textContent = txt; svg.append(z); return z; };
+    for (const [pa, hi] of D.aristas) {
+      const a = pos.get(pa), b = pos.get(hi);
+      const abajo = binarios.includes(pa) ? 22 : 10; // debajo del rótulo «binario», si lo tiene
+      el('path', { d: `M${a.x} ${a.y + abajo} L${b.x} ${b.y - 16}`, class: 'cu-arista' });
+    }
+    for (const { x, y, n } of pos.values()) {
+      const g = el('text', { x, y, 'text-anchor': 'middle', class: 'cu-t' + (n.raiz ? ' raiz' : '') + (fuera.includes(n.id) ? ' fuera' : '') + (n.ws?.length ? ' anclado' : ''), 'data-nodo': n.id }, etiqueta(n));
+      if (n.ws?.length) { const v = document.createElementNS(NS, 'tspan'); v.setAttribute('class', 'cu-v'); v.textContent = '  ' + E.versosNodo(doc, n); g.append(v); g.addEventListener('click', () => api.flash(n.ws)); }
+      if (binarios.includes(n.id)) el('text', { x, y: y + 14, 'text-anchor': 'middle', class: 'cu-bin-t' }, t('binario'));
     }
     return h('div', { class: 'cu-dibujo' }, svg);
   }
