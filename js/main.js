@@ -491,6 +491,31 @@ function menuLlevar() {
   b.setAttribute('aria-expanded', 'true');
 }
 
+/** «Restaurar»: tres opciones pegadas al botón, sin llevar la mirada al centro de la pantalla. */
+function menuRestaurar() {
+  const previo = document.querySelector('.lleva.restaura');
+  if (previo) return previo.cerrar();
+  const b = $('#restore');
+  const hacer = (q) => () => {
+    caja.cerrar();
+    if (q === 'texto') apply(t('op_restaurar'), (d) => { M.restore(d); return true; });
+    else if (q === 'marcas') apply(t('op_sinMarcas'), (d) => CA.sinMarcas(d));
+    else apply(t('op_soloOriginal'), (d) => { CA.soloOriginal(d); return true; });
+    toast(t('rest_hecho'));
+  };
+  const opcion = (q, k) => { const x = h('button', { type: 'button', role: 'menuitem', text: t(k) }); x.onclick = hacer(q); return x; };
+  const caja = h('div', { class: 'lleva restaura', role: 'menu', 'aria-label': t('restaurar') },
+    opcion('marcas', 'rest_marcas'), opcion('texto', 'rest_texto'), opcion('ambos', 'rest_ambos'),
+    h('p', { class: 'lleva-nota', text: t('rest_nota') }));
+  const fuera = (e) => { if (!e.target.closest('.lleva, #restore')) caja.cerrar(); };
+  caja.cerrar = () => { caja.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fuera, true); };
+  document.addEventListener('pointerdown', fuera, true);
+  document.body.append(caja);
+  const r = b.getBoundingClientRect(); // en el teléfono el botón está dentro de «Más»: el menú sale abajo, sobre la barra
+  if (r.width) { caja.style.left = `${r.right + 6}px`; caja.style.top = `${Math.max(8, Math.min(r.bottom - caja.offsetHeight, innerHeight - caja.offsetHeight - 8))}px`; caja.style.bottom = 'auto'; }
+  b.setAttribute('aria-expanded', 'true');
+}
+
 async function volverAlConvivio() {
   const v = vueltaGuardada();
   const doc = rootDoc();
@@ -2663,17 +2688,7 @@ function wire() {
   $('#masRail').onclick = () => menuMas();
   // Restaurar: el texto como llegó, sin marcas, o las dos cosas (punto de partida limpio). Todo se deshace.
   for (const id of ['ayuda', 'ayudaRail']) $('#' + id).onclick = () => { document.querySelector('.rail-mas')?.remove(); recorrer(); };
-  $('#restore').onclick = async () => {
-    const q = await elegir(t('rest_titulo'), [
-      { valor: 'marcas', texto: t('rest_marcas') },
-      { valor: 'texto', texto: t('rest_texto') },
-      { valor: 'ambos', texto: t('rest_ambos') },
-    ]);
-    if (q === 'texto') apply(t('op_restaurar'), (d) => { M.restore(d); return true; });
-    else if (q === 'marcas') apply(t('op_sinMarcas'), (d) => CA.sinMarcas(d));
-    else if (q === 'ambos') apply(t('op_soloOriginal'), (d) => { CA.soloOriginal(d); return true; });
-    if (q) toast(t('rest_hecho'));
-  };
+  $('#restore').onclick = menuRestaurar;
 
   addEventListener('keydown', (e) => {
     if (!hist || e.target.closest('input, textarea')) return;
