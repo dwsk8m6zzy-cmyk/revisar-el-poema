@@ -30,7 +30,7 @@ export const PASOS = {
     { p: true, s: '#explorar', t: $t('Explorar'), x: $t('Elegís una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Es la mejor manera de empezar.') },
     { b: true, s: '#verpagina', t: $t('Página'), x: $t('El poema como queda impreso, al lado de los carriles.') },
     { b: true, s: '#verperfil', t: $t('Perfil'), x: $t('Varios carriles en un solo dibujo, para ver por dónde sube y por dónde baja el poema.') },
-    { b: true, s: '#vercomparar', t: $t('Comparar'), x: $t('Dos versos, dos versiones o dos poemas, uno frente al otro.') },
+    { b: true, s: '#vercomparar', t: $t('Comparar'), x: $t('Dos o tres poemas, uno encima del otro: avances, traducciones, un modelo o dos respuestas a la misma consigna.') },
     { b: true, s: '#vergrafo', t: $t('Red'), x: $t('Las palabras en círculo, unidas por sus vínculos. Tocá una y se ven los suyos.') },
     { b: true, s: '#verpanel', t: $t('Panel'), x: $t('La parte de abajo, donde se cambia lo que elegiste. Este botón la abre y la cierra.') },
     { b: true, s: '#glosas', t: $t('Glosas'), x: $t('Con las glosas puestas, al tocar una palabra o un signo una ventanita lo explica.') },

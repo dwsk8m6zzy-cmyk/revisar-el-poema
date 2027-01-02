@@ -483,16 +483,16 @@ function contexto(d) {
   return { doc: { ...d, iso }, usos: d.opes.map((q) => ({ k: q.k, ws: abrirUnidad(q.u, versos, ids) })), abiertos, en, versos, rel: relVivas(d, versos, ids), laz: relVivas(d, versos, ids, d.lazos), ecos: ecos(vs), rimas: rimas(vs), frases: frases(vs) };
 }
 function medir() {
-  const U = ui.U, versos = [], sil = [];
+  const U = ui.U, versos = [], sil = [], L = medir.lugares; // L: dónde va cada verso, cuando comparte la columna con el de otro poema
   let x = 12, n = 0;
   for (const l of doc.lineas) {
     if (l.corte) { x += U * 1.2; continue; }
-    const v = verso(palabrasDe(l), doc), f = { l, n: ++n, v, x, g: sil.length };
+    if (L) x = L.xs[n]; const v = verso(palabrasDe(l), doc), f = { l, n: ++n, v, x, g: sil.length };
     v.sil.forEach((s, i) => sil.push({ x: x + i * U, s, f }));
     versos.push(f);
     x += Math.max(1, v.sil.length) * U + Math.max(34, U * 1.32);
   }
-  M = { versos, sil, ancho: x };
+  M = { versos, sil, ancho: L ? L.ancho : x };
   M.rimas = rimas(versos.map((f) => f.v)); M.ecos = ecos(versos.map((f) => f.v)); M.frases = frases(versos.map((f) => f.v));
   M.hist = historia(versos.map((f) => f.l.hist?.m ?? null));
   M.tx = new Map(vivos().flatMap((l) => l.va.flatMap((v) => v.map((x) => [x.id, x]))));
@@ -1283,15 +1283,19 @@ function calzar(t, ancho) {
   const k = (ancho - 2) / Math.max(1, pincel.measureText(t).width);
   return k < 1 ? `<span style="transform:scaleX(${k.toFixed(3)})">${esc(t)}</span>` : esc(t);
 }
-function voz() {
+/** La fila de los versos, palabra por palabra. */
+function filaVersos() {
   const U = ui.U, lejos = U < LEJOS, muchas = !nadaElegido() && origenes(), uni = unidadDe(ui.sel.w), llenos = !muchas && uni.length > 1 && versosDe(uni, M.c.versos), suyas = new Set(muchas || (llenos || nadaElegido() ? [] : uni)), caja = !muchas && !M.luz && !nadaElegido() && cajaDe(uni);
   const connota = new Set(doc.notas.filter((n) => n.w && !n.ok).map((n) => n.w)), casilla = (f, w, t, x, an, ini, fuerte) => `<button class="s ${ini ? 'ini' : ''} ${ini && connota.has(w) ? 'anotada' : ''} ${fuerte ? 't' : ''} ${suyas.has(w) && !M.luz ? 'sel' : ''} ${M.luz && !M.luz.has(w) ? 'apagada' : ''}" tabindex="${ini ? 0 : -1}" data-l="${f.l.id}" data-w="${w}" style="left:${x}px;width:${an}px">${calzar(t, an)}</button>`;
   /** De lejos, cada palabra entera en el lugar que ocupan sus sílabas. */
   const enteras = (f) => { const t = new Map(); for (const s of f.v.sil) for (const p of s.partes) t.set(p.w, (t.get(p.w) || '') + p.t); return [...t].map(([w, q]) => { const [a, b] = M.caja.get(w); return casilla(f, w, q, a - f.x, b - a, true, false); }).join(''); };
-  const html = M.versos.map((f) => $t`<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}${doc.notas.some((n) => n.l === f.l.id && !n.ok) ? ` · ${$t('nota')}` : ''}</button><div class="verso ${!nadaElegido() && (ui.sel.l === f.l.id || (llenos || []).includes(f.n - 1)) ? 'elegido' : ''}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px;font-size:${cuerpo().toFixed(1)}px">${lejos ? enteras(f) : f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
+  return { caja, html: M.versos.map((f) => $t`<button class="numv" data-l="${f.l.id}" style="left:${f.x}px">v${f.n}${f.l.va.length > 1 ? ` · ${nombreVar(f.l, f.l.act).toLowerCase()}` : ''}${doc.notas.some((n) => n.l === f.l.id && !n.ok) ? ` · ${$t('nota')}` : ''}</button><div class="verso ${!nadaElegido() && (ui.sel.l === f.l.id || (llenos || []).includes(f.n - 1)) ? 'elegido' : ''}" style="left:${f.x}px;width:${Math.max(1, f.v.sil.length) * U}px;font-size:${cuerpo().toFixed(1)}px">${lejos ? enteras(f) : f.v.sil.map((s, i) => s.partes.map((p, k, a) => {
     const u = U / a.length;
     return casilla(f, p.w, p.t, i * U + k * u, u, p.k === 0, s.datos[k].fuerte);
-  }).join('')).join('')}</div>`).join('');
+  }).join('')).join('')}</div>`).join('') };
+}
+function voz() {
+  const { caja, html } = filaVersos();
   return $t`<div class="pista fija"><div class="cab"><button class="nombre" data-a="borrador">Palabras</button><select id="medida" aria-label="Medida de la columna" title="Medida de la columna">${MEDIDAS.map(([k, n]) => `<option value="${k}" ${ui.medida === k && !ui.tramo ? 'selected' : ''}>${n}</option>`).join('')}${ui.tramo ? $t('<option value="" selected>A mano</option>') : ''}</select>${ui.mesas.length ? $t`<select id="orden" aria-label="Orden de los carriles"><option value="">De lectura</option>${ui.mesas.map((m) => `<option value="${m.id}" ${m.id === ui.mesa ? 'selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select>` : ''}<select id="nivel" aria-label="Nivel">${NIVELES.map(([k, n]) => `<option value="${k}" ${nivelDe(ui.orden) === k ? 'selected' : ''}>${n}</option>`).join('')}${nivelDe(ui.orden) ? '' : $t('<option value="" selected>A medida</option>')}</select></div><div class="carril" style="width:${M.ancho}px;height:78px">${html}${caja ? $t`<i class="tirador" data-t="0" title="Estirar la columna" style="left:${caja[0]}px"></i><i class="tirador" data-t="1" title="Estirar la columna" style="left:${caja[1]}px"></i>` : ''}</div></div>`;
 }
 
@@ -3473,7 +3477,7 @@ $('panel').addEventListener('input', (e) => { if (e.target.id === 'pulso') { ui.
 
 $('explorar').onclick = () => { ui.foco = ui.foco === 'explorar' && ui.panel ? null : 'explorar'; ui.panel = !!ui.foco || ui.fijo; dibujar(); };
 const verComo = (v) => { ui.grafo = ui.grafo === v ? false : v; if (v !== 'grafo') { ui.foco = ui.grafo ? v : v === 'comparar' ? null : ui.foco; if (ui.grafo) ui.panel = true; } else if (ui.foco === 'comparar' || ui.foco === 'perfil') ui.foco = null; dibujar(); $('mesa').scrollTo(0, 0); };
-$('vergrafo').onclick = () => verComo('grafo'); $('verperfil').onclick = () => verComo('perfil'); $('vercomparar').onclick = () => verComo('comparar');
+$('vergrafo').onclick = () => verComo('grafo'); $('verperfil').onclick = () => verComo('perfil'); $('vercomparar').onclick = () => (ui.grafo === 'comparar' ? verComo('comparar') : abrirPar());
 new ResizeObserver(() => { const m = $('mesa'); if (ui.grafo && (Math.abs(m.clientWidth - (dibujar.an || 0)) > 8 || (ui.grafo === 'grafo' && Math.abs(m.clientHeight - (dibujar.al || 0)) > 8))) { dibujar.an = m.clientWidth; dibujar.al = m.clientHeight; dibujarPistas(); } }).observe($('mesa'));
 $('glosas').onclick = () => { ACC.glosas(); dibujar(); };
 $('mCerrar').onclick = () => { if (ui.foco === ui.grafo) ui.foco = null; ui.grafo = false; dibujar(); $('mesa').scrollTo(0, 0); };
@@ -3918,6 +3922,40 @@ async function abrirHojas(guiada) {
   hojear.abrir();
 }
 $('ahojas').onclick = () => abrirHojas(false);
+
+// ---------- comparar: dos o tres poemas, uno encima del otro ----------
+/** Dibuja otro poema con los mismos carriles de siempre. Mientras dura, lo de quien escribe queda aparte, y vuelve aunque algo falle. */
+function dibujarOtro(d, ps, U, lug) {
+  const q = { doc, M, ui: { ...ui }, suelta, varias, fuera };
+  try {
+    doc = d; fuera = null; varias = null; medir.lugares = lug || null; Object.assign(ui, { U, orden: [...ps], guia: null, grafo: false, foco: null, solo: null, mudas: [], tramo: null, medida: 'palabra', uniones: false, cerradas: [], abiertas: [], niveles: [], mano: null, marca: null, trazo: null, dist: null, mesa: null });
+    const l0 = vivosDe(d)[0]; ui.sel = { l: l0.id, w: palabrasDe(l0)[0].id }; suelta = claveSel(); medir();
+    const cortes = new Set(d.lineas.flatMap((l, i) => (i && !l.corte && d.lineas[i - 1].corte ? [l.id] : []))), f = firmas(M.c, ps), pals = new Map(M.versos.flatMap((v) => palabrasDe(v.l).map((w) => { const [x0, x1] = M.caja.get(w.id); return [w.id, { t: w.t, x0, x1, verso: v }]; })));
+    return { ancho: M.ancho, fila: filaVersos().html, versos: M.versos.map((v) => ({ id: v.l.id, ws: palabrasDe(v.l), x: v.x, sil: Math.max(1, v.v.sil.length), corte: cortes.has(v.l.id) })), pals, firmas: f,
+      carriles: Object.fromEntries(ps.map((p) => { const L = lateral[p](), N = nidos(p, L.h), sin = p in (f[0] || {}) && f.every((x) => x[p] == null); return [p, { h: (N ? N.h : L.h) + (p === 'isos' ? 20 : 0), html: N ? `<div class="cuerpo" style="top:${N.sube}px;height:${L.h}px">${L.html}</div>${N.html}` : L.html, sin }]; })) };
+  } finally { medir.lugares = null; doc = q.doc; M = q.M; suelta = q.suelta; varias = q.varias; fuera = q.fuera; for (const k in ui) delete ui[k]; Object.assign(ui, q.ui); }
+}
+/** Un ejemplo de avance: la muestra, antes de dos cambios. */
+function muestraAntes() {
+  const d = muestra(), vs = vivosDe(d); vs[0].va[0].splice(LENGUA === 'en' ? 4 : 3, 3); vs[1].va[0].splice(4, 1); d.lineas = d.lineas.filter((l) => l !== vs[5]); vs[4].ten = 'igual'; d.titulo = $t('La costurera, antes'); return completar(d);
+}
+function paraComparar() {
+  releer(); const avs = avances[doc.pid] ? [{ id: 'av:o', n: $t('Original') }, ...avances[doc.pid].lista.map((a) => ({ id: `av:${a.id}`, n: nombreAv(a) }))] : [];
+  return [{ id: '', n: nombreDe(doc), g: $t('El que está abierto') }, ...avs.map((a) => ({ ...a, g: $t('Avances de este poema') })), ...otros().map((q) => ({ id: q.id, n: nombreDe(q.doc), g: $t('Mis poemas') })), ...[['ej:antes', $t('La costurera, antes')], [`ej:${LENGUA}`, $t('La costurera')], ['ej:otra', LENGUA === 'en' ? $t('La costurera, en español') : $t('La costurera, en inglés')]].filter(([i]) => !doc.muestra || i !== `ej:${LENGUA}`).map(([i, n]) => ({ id: i, n, g: $t('Ejemplos') }))];
+}
+let comparador = null;
+async function abrirPar(ids) {
+  cerrarFicha(); $('aviso').textContent = ''; guiando = true;
+  try { const { crearPar } = await import('./par.js'); comparador ||= crearPar($('par'), {
+    poemas: paraComparar, dibuja: dibujarOtro, nombre: (p) => NOMBRES[p], avisar, iguales: (p, a, b) => { if (!a || !b || a[p] == null || b[p] == null) return false; return comparar({ [p]: a[p] }, { [p]: b[p] }).total > 0.999; },
+    doc: (i) => (!i ? doc : i.startsWith('av:') ? completar(volverA(avances, doc, i.slice(3))) : i === 'ej:antes' ? muestraAntes() : i.startsWith('ej:') ? muestra(i === 'ej:otra' ? (LENGUA === 'en' ? 'es' : 'en') : LENGUA) : completar(copia(otros().find((q) => q.id === i).doc))),
+    porCaso: (k) => { const ps = paraComparar(), de = (g) => ps.filter((p) => p.g === g).map((p) => p.id), ej = doc.muestra; if (k === 'avances') { const a = de($t('Avances de este poema')); return a.length && !ej ? [a.at(-1), ''] : ['ej:antes', ej ? '' : `ej:${LENGUA}`]; } const mios = de($t('Mis poemas')); return ['', mios[0] || (k === 'referencia' || k === 'consigna' ? (ej ? 'ej:antes' : `ej:${LENGUA}`) : 'ej:otra')]; },
+    carriles: () => GRUPOS.map(([g, xs]) => [nombreCapa(g), xs.filter((p) => !['perfil', 'cruces', 'hilo', 'fluidez'].includes(p)).map((p) => [p, NOMBRES[p]])]).filter((g) => g[1].length),
+    pegar: (t, x) => { const ls = lineasDe(x); if (!ls.length) return avisar($t('Falta el poema: pegá al menos un verso.')); const d = completar({ titulo: t || $t('Sin título'), metro: 0, lineas: ls }); idiomaDe(d); return anotar(d) ? d.cid : null; },
+    parecido: () => verComo('comparar'), cerrar: () => { guiando = false; dibujar(); $('vercomparar').focus({ preventScroll: true }); },
+  }); } catch { guiando = false; return avisar($t('No se pudo abrir. Probá otra vez.')); }
+  comparador.abrir(ids);
+}
 /** El mismo dibujo, en los carriles: a la vista quedan solo los de las preguntas respondidas, en el orden en que se respondieron. */
 async function verRespuestas(ks) {
   const { carrilesDe } = await import('./guiada.js'), ps = carrilesDe(ks); dejarGuia(); const alto = vivos().flatMap(palabrasDe).filter((w) => doc.oigo[w.id] != null).sort((a, b) => doc.oigo[b.id] - doc.oigo[a.id])[0];
@@ -4203,5 +4241,5 @@ if (self === top && 'serviceWorker' in navigator && /(^|\.)laboratoriodelpoeta\.
 if (ui.lee) alLector(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
 document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); if (!volvio) volverAlLugar(dejado); });
 // Con la página ya quieta se va trayendo lo demás: así abre enseguida cuando se lo pide, también sin conexión.
-if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./recorrido.js'), () => import('./carriles.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
+if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./recorrido.js'), () => import('./carriles.js'), () => import('./par.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
 let volvio = false; for (const t of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(t, () => { volvio = true; }, { once: true, capture: true, passive: true });

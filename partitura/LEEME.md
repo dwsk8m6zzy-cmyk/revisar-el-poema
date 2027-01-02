@@ -270,7 +270,15 @@ En los tres que no son propios el verso queda fijo, se marca solo lo que se oye 
 
 **Soltar la selección.** Un toque entre dos versos, en la fila del poema, deja la mesa sin nada elegido (también Escape). Al tocar una palabra vuelve.
 
-**Comparar** mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
+**Comparar: dos o tres poemas, uno encima del otro.** Se abre con «Comparar». Un menú pregunta qué se compara (dos avances, original y traducción, dos traducciones, dos lecturas, un modelo, dos respuestas a una consigna, dos autores) y de eso salen los carriles, la alineación y la pregunta para empezar; todo se puede cambiar. Cada carril va de a pares: el de A y, pegado, el de B. En el iPad entran tres con dos poemas y dos con tres; en el teléfono, uno. Lo que da igual en los dos versos queda tenue. Solo se mira: no cambia ningún poema.
+
+- *Alinear versos*: cada par empieza en la misma columna. Una sílaba mide siempre lo mismo; lo que le falta al más corto queda en blanco. Entre avances, cada verso va con el que le dio origen.
+- *Por una palabra*: se toca una en cada poema y quedan en la misma columna, con una línea que las une y la diferencia dicha en sílabas, siempre contra el de arriba.
+- *La barra que los cubre*: deslizarla mueve todo. «Fijos» mueve todo desde cualquier fila; «Sueltos», cada poema por su lado. Al alinear quedan fijos.
+
+Los dibujos son los de siempre: `dibujarOtro` presta la pantalla a otro poema y la devuelve aunque algo falle. Las cuentas están en `enpar.js`; la pantalla, en `par.js`.
+
+**Parecido entre versos**, en el mismo menú, mide el parecido entre todos los versos, de este poema o de otro guardado en el cuaderno, y superpone los dos que se elijan. El cuaderno vive en el navegador (`partitura-cuaderno-1`).
 
 **Dos idiomas.** El de la pantalla se elige arriba a la derecha (ES, EN) y queda guardado. El del poema es otra cosa: se reconoce solo, o se fija en el Borrador, y decide cómo se cuentan sílabas, acentos y rimas. En español hay sinalefa y ajuste por el final; en inglés se cuentan las sílabas tal como suenan (pronunciación norteamericana), se nombra el pie que predomina y la rima se busca por el sonido y no por la letra. Un poema en inglés se puede analizar con la pantalla en español, y al revés.
 
