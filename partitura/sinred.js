@@ -5,7 +5,7 @@
  */
 const BASE = new URL('./', self.location).href, DE = 'partitura-sinred-', LISTA = `${BASE}copia-completa`, ESPERA = 6000;
 const ARCHIVOS = ['./', 'estilo.css', 'fuentes/lmroman17-regular.ttf', 'fuentes/lmroman17-latin.woff2', 'fuentes/outfit-latin-400-normal.woff2', 'fuentes/outfit-latin-500-normal.woff2',
-  'antes.js', 'app.js', 'avances.js', 'borrador.js', 'busca.js', 'cadena.js', 'efectos.js', 'quien.js', 'recorrido.js', 'capas.js', 'costumbres.js', 'comparar.js', 'copia.js', 'dedo.js', 'dialogo.js', 'emociones.js', 'en.js',
+  'antes.js', 'app.js', 'avances.js', 'borrador.js', 'busca.js', 'cadena.js', 'efectos.js', 'quien.js', 'recorrido.js', 'carriles.js', 'capas.js', 'costumbres.js', 'comparar.js', 'copia.js', 'dedo.js', 'dialogo.js', 'emociones.js', 'en.js',
   'entero.js', 'enunciado.js', 'escala.js', 'figuras.js', 'forma.js', 'funciones.js', 'glosas.js', 'grafo.js', 'guiada.js', 'gramatica.js', 'hojamapa.js', 'hojas.js', 'hojear.js', 'idioma.js',
   'implicito.js', 'informe.js', 'ingles.js', 'lamina.js', 'lectura.js', 'letras.js', 'mapa.js', 'mesa.js', 'modos.js', 'motor.js', 'notar.js', 'notas.js', 'operaciones.js',
   'pdf.js', 'perfil.js', 'planos.js', 'probar.js', 'puente.js', 'remendar.js', 'renglones.js', 'signos.js', 'subraya.js', 'tono.js', 'trama.js', 'unidades.js', 'varias.js',

@@ -202,7 +202,7 @@ let atras = [], adelante = [];
 
 // Lo que se puede deshacer sigue estando si la página se recarga: en iPad, el navegador la recarga solo cuando necesita memoria.
 const DESHECHOS = 'partitura-deshacer-1';
-function dejarPasos() { try { const corta = (l, n) => { const q = []; for (const x of l.slice(-40).reverse()) { if ((n -= x.length) < 0) break; q.unshift(x); } return q; }; sessionStorage.setItem(DESHECHOS, JSON.stringify({ de: serie(doc), atras: corta(atras, 9e5), adelante: corta(adelante, 3e5) })); } catch { try { sessionStorage.removeItem(DESHECHOS); } catch { /* sin almacenamiento */ } } }
+function dejarPasos() { if (prestado) return; try { const corta = (l, n) => { const q = []; for (const x of l.slice(-40).reverse()) { if ((n -= x.length) < 0) break; q.unshift(x); } return q; }; sessionStorage.setItem(DESHECHOS, JSON.stringify({ de: serie(doc), atras: corta(atras, 9e5), adelante: corta(adelante, 3e5) })); } catch { try { sessionStorage.removeItem(DESHECHOS); } catch { /* sin almacenamiento */ } } }
 function tomarPasos() { try { const p = JSON.parse(sessionStorage.getItem(DESHECHOS)); if (p && p.de === serie(doc) && [p.atras, p.adelante].every((l) => Array.isArray(l) && l.every((x) => typeof x === 'string'))) { atras = p.atras; adelante = p.adelante; } } catch { /* se empieza sin pasos */ } }
 window.addEventListener('pagehide', () => dejarPasos()); document.addEventListener('visibilitychange', () => { if (document.hidden) dejarPasos(); });
 
@@ -225,7 +225,10 @@ function releer() {
   const t = verTurno(); if (t === turno) return; turno = t; porTraer = true;
   if (!fallan.has(CUADERNO)) cuaderno = traerDe(CUADERNO) || []; if (!fallan.has(AVANCES)) avances = traerDe(AVANCES) || {}; if (!fallan.has(LECTURAS)) lecturas = traerDe(LECTURAS) || {};
 }
+// Mientras el recorrido muestra los carriles sobre el poema de ejemplo, no se guarda nada: lo de quien escribe queda como estaba.
+let prestado = null;
 function guardar() {
+  if (prestado) return;
   const d = serie(doc), nuevo = d !== escrito; releer();
   if (porTraer) { // la otra pestaña cambió algo que acá todavía no se ve
     const g = traerDe(CLAVE)?.doc, otro = g && serie(completar(g)) !== escrito;
@@ -243,7 +246,7 @@ function cuidar(g) {
 let espera = 0;
 function alDia() {
   releer(); clearTimeout(espera); if (!porTraer || fallan.has(CLAVE)) return; const g = traerDe(CLAVE)?.doc;
-  if (guiando || document.querySelector('dialog[open]') || !$('lectura').hidden || document.activeElement?.matches?.('input, textarea') || gesto || lleva || valor) { espera = setTimeout(alDia, 700); return; }
+  if (guiando || prestado || document.querySelector('dialog[open]') || !$('lectura').hidden || document.activeElement?.matches?.('input, textarea') || gesto || lleva || valor) { espera = setTimeout(alDia, 700); return; }
   porTraer = false; if (!$('lista').hidden) verPoemas(); if (!g || serie(completar(g)) === escrito) return;
   const mismo = g.pid && g.pid === doc.pid; cerrarFicha(); cerrarAvances(); doc = g; escrito = serie(doc); atras = []; adelante = []; cambiar.ult = null;
   if (!mismo || !lineaDe(ui.sel?.l)) { ui.tramo = null; ui.cmp = { con: '', a: 0, b: 1 }; elegir(vivos()[0].id); } if (!mismo) { ui.grafo = false; $('mesa').scrollTo(0, 0); }
@@ -257,7 +260,7 @@ function abrirFranja(k, t) {
   $('franja').innerHTML = `<p>${esc(t)}</p><div class="grupo"><button type="button" data-f="copia" class="fuerte">${$t('Sacar una copia')}</button><button type="button" data-f="luego">${k === 'falla' ? $t('Cerrar') : $t('Ahora no')}</button></div>`; $('franja').hidden = false;
 }
 function cerrarFranja(k) { if (k && franja !== k) return; franja = ''; $('franja').hidden = true; }
-window.claude?.hot?.snapshot?.(() => ({ doc, ui }));
+window.claude?.hot?.snapshot?.(() => prestado || { doc, ui });
 
 // ---------- grado ----------
 // Una marca es cualidad y grado. La dirección dice de quién es: 'val' (la palabra elegida), 'l.ten' (el verso), 'rel', 'iso', 'rol.sujeto'.
@@ -2758,7 +2761,7 @@ $('pistas').addEventListener('change', (e) => {
   if (e.target.id !== 'nivel' || !e.target.value) return;
   const n = NIVELES.find(([k]) => k === e.target.value); dejarGuia(); ui.mesa = null; ui.orden = n[2].slice(); ui.cerradas = n[0] === 'inicial' ? [] : GRUPOS.map((g) => g[0]).filter((g) => !['Composición', 'Preparación y compleción', 'Musicalidad', 'Página'].includes(g));
   if (ui.foco && NOMBRES[ui.foco] && !ui.orden.includes(ui.foco)) ui.foco = null; if (!ui.orden.includes(ui.solo)) ui.solo = null;
-  dibujar(); avisar($t`${n[1]}: ${n[2].length} carriles.${n[0] === 'experto' ? $t(' Cerrá las capas que no uses.') : $t(' Los demás se suman desde el título de cada parte.')}`);
+  dibujar(); avisar($t`${n[1]}: ${n[2].length} carriles.${n[0] === 'experto' ? $t(' Cerrá las capas que no uses.') : $t(' Los demás se suman desde el título de cada parte.')}`); ofrecerNivel(n[0]).catch(() => { /* queda en la ayuda */ });
 });
 const alVerso = (e) => { const b = e.target.closest('.ln'); if (!b) return false; if (enFiguras()) { ACC.figv({ i: b.dataset.l }); dibujar(); return true; } if (!['fases', 'cuanto', 'estructura', 'operaciones', 'tension', 'extension', 'historia', 'enunciacion', 'transiciones', 'intencion', 'lector', 'actos', 'fluidez', 'comparar', 'union'].includes(ui.foco)) ui.foco = null; elegir(b.dataset.l, b.dataset.w); ui.panel = true; dibujar(); traer(b.dataset.l); return true; };
 $('pagina').addEventListener('click', alVerso);
@@ -3860,13 +3863,38 @@ async function abrirGuiada(k) {
 const RECORRIDO = 'partitura-recorrido', vistos = () => { try { return (localStorage.getItem(RECORRIDO) || '').split(','); } catch { return ['guiada', 'completa']; } };
 const yaVisto = (k) => { try { localStorage.setItem(RECORRIDO, [...new Set([...vistos(), k])].filter(Boolean).join()); } catch { /* sin almacenamiento */ } };
 const aLaVista = (k) => (k === 'guiada') === !$('guiada').hidden && $('hojas').hidden && $('lectura').hidden && !document.querySelector('dialog[open]');
-async function mostrarRecorrido(k, invita) {
+async function mostrarRecorrido(k, invita, parte) {
   const { PASOS, recorrer } = await import('./recorrido.js'), toda = k === 'completa'; if (!aLaVista(k)) return; const barra = (si) => { if (toda && $('mas').offsetParent && $('barra').classList.contains('abierta') !== si) $('mas').click(); };
   if (toda) { cerrarFicha(); if (ui.grafo) { ui.grafo = false; dibujar(); } $('mesa').scrollTo(0, 0); }
-  recorrer(PASOS[k], { prepara: (p) => barra(!!p.b), fin: () => { yaVisto(k); barra(false); }, invita: toda ? { partes: true, t: invita ? $t('¿Primera vez acá?') : $t('Ayuda'), x: $t('Te muestro para qué sirve cada botón, de a uno. Podés ver lo principal, en un minuto, o todos.') } : invita && { t: $t('¿Primera vez acá?'), x: $t('Te muestro dónde está cada cosa. Es menos de un minuto.') } });
+  recorrer(parte === 'p' ? PASOS[k].filter((p) => p.p) : PASOS[k], { prepara: (p) => barra(!!p.b), fin: (todo) => { yaVisto(k); barra(false); if (todo && parte) ayudar(); }, invita: parte ? null : toda ? { partes: true, t: $t('¿Primera vez acá?'), x: $t('Te muestro para qué sirve cada botón, de a uno. Podés ver lo principal, en un minuto, o todos.') } : invita && { t: $t('¿Primera vez acá?'), x: $t('Te muestro dónde está cada cosa. Es menos de un minuto.') } });
+}
+const CARRILES = 'partitura-carriles', vistosC = () => { try { return new Set((localStorage.getItem(CARRILES) || '').split(',').filter(Boolean)); } catch { return new Set(); } };
+/** Muestra los carriles de un nivel, de a uno, sobre el poema de ejemplo. Empieza por el primero que no se vio. */
+async function mostrarCarriles(nivel) {
+  const [{ recorrer }, { pasosDe, conGramatica, DONDE, medidaDe: deMedida }] = await Promise.all([import('./recorrido.js'), import('./carriles.js')]); if (!aLaVista('completa') || prestado) return;
+  const ya = vistosC(), ps = pasosDe(nivel, (p) => laPreguntaDe(p)), m = $('mesa'), x = m.scrollLeft, y = m.scrollTop; cerrarFicha(); guardar(); prestado = { doc, ui: { ...ui } };
+  doc = conGramatica(muestra()); Object.assign(ui, { guia: null, grafo: false, foco: null, panel: false, solo: null, mudas: [], tramo: null, medida: 'palabra', uniones: false, cerradas: [], abiertas: [], niveles: [], mano: null, marca: null, trazo: null, dist: null, mesas: [{ id: 'recorrido', nombre: '', ps: [] }], mesa: 'recorrido', U: Math.min(ui.U, m.clientWidth < 700 ? 30 : 36) }); elegir(vivos()[0].id);
+  const volver = () => { const q = prestado; prestado = null; doc = q.doc; for (const k in ui) delete ui[k]; Object.assign(ui, q.ui); document.body.classList.remove('deacarril'); dibujar(); m.scrollTo(x, y); };
+  document.body.classList.add('deacarril');
+  try {
+    recorrer(ps, { desde: Math.max(0, ps.findIndex((q) => !ya.has(q.p))), prepara: (q) => { ui.medida = deMedida(q.p); ui.orden = q.p === 'cruces' ? [...NIVELES[1][2], 'cruces'] : [q.p]; ui.mesas[0].ps = [q.p]; dibujar(); const [v, n] = DONDE[q.p] || [0], ws = palabrasDe(vivos()[v]), b = M.caja.get((n ? ws.at(-n - 1) || ws[0] : ws[0]).id); m.scrollTo(v || n ? Math.max(0, b[0] - 24) : 0, 0); }, cada: (q) => { ya.add(q.p); try { localStorage.setItem(CARRILES, [...ya].join()); } catch { /* sin almacenamiento */ } }, fin: (todo) => { volver(); if (todo) ayudar(); } });
+  } catch (e) { volver(); throw e; }
+}
+/** El menú de ayuda: la pantalla, o los carriles nivel por nivel, con cuántos ya se vieron. */
+async function ayudar() {
+  const [{ elegir: menu }, { SUMAN }] = await Promise.all([import('./recorrido.js'), import('./carriles.js')]), ya = vistosC(), falla = () => avisar($t('No se pudo abrir la ayuda. Probá otra vez.')); if (!aLaVista('completa')) return;
+  menu({ t: $t('¿Qué querés recorrer?'), x: $t('Elegí por dónde empezar. Podés salir cuando quieras y seguir otro día.'), ops: [
+    { n: $t('Lo principal'), d: $t('un minuto'), fuerte: true, f: () => mostrarRecorrido('completa', false, 'p').catch(falla) }, { n: $t('Todos los botones'), d: $t('unos cuatro minutos'), f: () => mostrarRecorrido('completa', false, 'todo').catch(falla) },
+    ...SUMAN.map(([k, n, ps], i) => { const v = ps.filter((p) => ya.has(p)).length; return { g: i ? '' : $t('Los carriles, de a uno'), n, d: v ? $t`${v} de ${ps.length} vistos` : i ? $t`suma ${ps.length} carriles` : $t`${ps.length} carriles`, f: () => mostrarCarriles(k).catch(falla) }; }),
+  ] });
+}
+/** Al subir de nivel por primera vez, se ofrece conocer lo que ese nivel suma. */
+async function ofrecerNivel(k) {
+  const clave = `nivel-${k}`; if (k === 'inicial' || vistos().includes(clave)) return; const [{ recorrer }, { SUMAN }] = await Promise.all([import('./recorrido.js'), import('./carriles.js')]), [, n, ps] = SUMAN.find((q) => q[0] === k); if (!aLaVista('completa')) return; yaVisto(clave); let va = false;
+  recorrer([{ s: '#nivel', t: n, x: n }], { invita: { t: $t`${n} suma ${ps.length} carriles`, x: $t('Te los puedo mostrar de a uno, con un ejemplo: qué mira cada uno, cómo se lee y qué significa cada marca. Después los encontrás en la ayuda.'), va: () => { va = true; } }, fin: () => { if (va) mostrarCarriles(k).catch(() => avisar($t('No se pudo abrir la ayuda. Probá otra vez.'))); } });
 }
 function ofrecer(k) { if (!vistos().includes(k)) setTimeout(() => { if (aLaVista(k)) mostrarRecorrido(k, true).catch(() => { /* se ofrece otra vez al volver */ }); }, 500); }
-$('ayuda').onclick = $('ayuda2').onclick = () => mostrarRecorrido('completa').catch(() => avisar($t('No se pudo abrir la ayuda. Probá otra vez.')));
+$('ayuda').onclick = $('ayuda2').onclick = () => ayudar().catch(() => avisar($t('No se pudo abrir la ayuda. Probá otra vez.')));
 function salirGuiada() { guiando = false; conVista('completa'); }
 $('aguiada').onclick = $('aguiada2').onclick = () => abrirGuiada();
 // ---------- las hojas: el comentario, la devolución o el procedimiento, en una página para enviar ----------
@@ -4175,5 +4203,5 @@ if (self === top && 'serviceWorker' in navigator && /(^|\.)laboratoriodelpoeta\.
 if (ui.lee) alLector(ui.lee); // al permitir el micrófono la página se recarga: se vuelve a donde se estaba, con las marcas
 document.fonts?.ready.then(() => { if (window.innerWidth > 0) dibujar(); if (!volvio) volverAlLugar(dejado); });
 // Con la página ya quieta se va trayendo lo demás: así abre enseguida cuando se lo pide, también sin conexión.
-if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./recorrido.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
+if (!navigator.connection?.saveData) setTimeout(() => (window.requestIdleCallback || ((f) => f()))(async () => { for (const f of [() => import('./subraya.js'), () => import('./hojear.js'), () => import('./recorrido.js'), () => import('./carriles.js'), () => import('./lectura.js'), traerHojas, () => import('./lamina.js')]) try { await f(); } catch { /* se pide cuando haga falta */ } }), 3500);
 let volvio = false; for (const t of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(t, () => { volvio = true; }, { once: true, capture: true, passive: true });

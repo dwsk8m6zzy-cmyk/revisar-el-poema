@@ -7,7 +7,8 @@ const CLAVE = 'partitura-lengua', GUARDADO = 'pistas-del-poema-1';
 function elegida() {
   if (globalThis.PARTITURA_LENGUA) return globalThis.PARTITURA_LENGUA; // para las pruebas
   try { const g = localStorage.getItem(CLAVE); if (g) return g === 'en' ? 'en' : 'es'; if (localStorage.getItem(GUARDADO)) return 'es'; } catch { /* sin almacenamiento */ }
-  return typeof document === 'undefined' || /^(es|ca|gl|eu)/i.test(navigator.language || 'es') ? 'es' : 'en';
+  if (typeof document === 'undefined' || /^(es|ca|gl|eu)/i.test(navigator.language || 'es')) return 'es';
+  try { localStorage.setItem(CLAVE, 'en'); } catch { /* sin almacenamiento */ } return 'en'; // se recuerda: la próxima vez ya hay un poema guardado, y eso significa español
 }
 export const LENGUA = elegida();
 /** Guarda la elección; true si quedó guardada. */
