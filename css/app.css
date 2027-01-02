@@ -173,12 +173,33 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .estado.e-devuelto { background: var(--rule); border-color: transparent; }
 .btn.seguir { border: 2px solid var(--seal); background: transparent; }
 /* primeros pasos: tarjeta abajo, sin tapar el poema; el botón del paso, señalado en amarillo */
-.guia { position: fixed; z-index: 32; /* sobre el poema y el Cuaderno, debajo de menús, barra de selección y ventanas */ left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom)); width: min(460px, 92vw); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-left: 4px solid var(--seal); border-radius: 12px; padding: 12px 16px; box-shadow: 0 8px 28px #0003; }
-.guia p { margin: 0 0 10px; line-height: 1.45; }
-.guia .guia-cab small { color: var(--mute); }
-.guia .row { margin: 0; }
-.guia-foco { outline: 3px solid var(--seal) !important; outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 700px) { .guia { bottom: calc(64px + env(safe-area-inset-bottom)); } }
+/* el recorrido (js/recorrido.js, el mismo de Partitura y El Convivio): una luz con borde amarillo sobre lo que se explica; lo demás, en una sombra suave */
+#recorrido { position: fixed; inset: 0; z-index: 250; touch-action: none; cursor: pointer; }
+#recorrido .haz { position: fixed; border-radius: 12px; outline: 3px solid var(--seal); box-shadow: 0 0 0 7px color-mix(in srgb, var(--seal) 35%, transparent), 0 0 0 9999px #14120e5c; pointer-events: none; }
+#recorrido .haz.nada { outline: 0; box-shadow: 0 0 0 9999px #14120e5c; }
+:root[data-theme=dark] #recorrido .haz { box-shadow: 0 0 0 7px color-mix(in srgb, var(--seal) 35%, transparent), 0 0 0 9999px #0000009e; }
+:root[data-theme=dark] #recorrido .haz.nada { box-shadow: 0 0 0 9999px #0000009e; }
+#recorrido .globor { position: fixed; padding: 16px 18px 14px; border: 2px solid var(--seal); border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 34px rgb(0 0 0 / .2); cursor: default; font-family: var(--sans); }
+#recorrido h2 { margin: 0 0 6px; font-size: 19px; font-weight: 500; line-height: 1.25; }
+#recorrido p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; }
+#recorrido .fila { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin: 0; }
+#recorrido .cuenta { flex: 1 0 auto; font-size: 14px; color: var(--mute); white-space: nowrap; }
+#recorrido button { min-height: 44px; flex: none; }
+#recorrido [data-r=salir] { border-color: transparent; background: none; padding: 0 10px; }
+#recorrido [data-r=atras] { width: 44px; padding: 0; display: grid; place-items: center; }
+#recorrido [data-r=atras] svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#recorrido [hidden] { display: none; }
+#recorrido .globor > i { position: absolute; width: 14px; height: 14px; background: var(--paper); border: solid var(--seal); border-width: 2px 0 0 2px; display: none; }
+#recorrido [data-lado=abajo] > i { display: block; top: -9px; left: calc(var(--f) - 7px); rotate: 45deg; }
+#recorrido [data-lado=arriba] > i { display: block; bottom: -9px; left: calc(var(--f) - 7px); rotate: 225deg; }
+#recorrido [data-lado=derecha] > i { display: block; left: -9px; top: calc(var(--f) - 7px); rotate: -45deg; }
+#recorrido [data-lado=izquierda] > i { display: block; right: -9px; top: calc(var(--f) - 7px); rotate: 135deg; }
+@media (prefers-reduced-motion: no-preference) { #recorrido .haz:not(.nada), #recorrido .globor { transition: left .26s ease, top .26s ease, width .26s ease, height .26s ease; } }
+/* el signo de pregunta: arriba en el iPad y la computadora; en el celular va en «Más» */
+#ayuda { min-width: 36px; padding: 0 6px; }
+#ayuda svg, #ayudaRail svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+@media (max-width: 700px) { #ayuda { display: none; } }
+@media (min-width: 701px) { .rail #ayudaRail { display: none; } }
 .aviso-copia { border: 1px solid var(--rule); border-left: 4px solid var(--seal); border-radius: 10px; padding: 10px 14px; margin: 0 0 18px; }
 .aviso-copia p { margin: 0 0 8px; }
 .aviso-copia .row { margin: 0; }
@@ -225,7 +246,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
   #devolucion { min-width: 36px; padding: 0 6px; }
   .top .primary { padding: 0 10px; }
   /* la barra de abajo: lo de uso ocasional va en «Más» */
-  .rail #smaller, .rail #bigger, .rail #night, .rail #veil, .rail #restore, .rail #alMentor, .rail #llevar { display: none; }
+  .rail #smaller, .rail #bigger, .rail #night, .rail #veil, .rail #restore, .rail #alMentor, .rail #llevar, .rail #ayudaRail { display: none; }
   .rail { justify-content: space-between; overflow: hidden; }
   .rail button { flex: 1 1 0; min-width: 0; max-width: 40px; width: auto; }
   .rail .sep { width: 1px; height: 24px; margin: 0 1px; align-self: center; }

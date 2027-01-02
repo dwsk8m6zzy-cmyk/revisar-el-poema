@@ -2,6 +2,7 @@
 // de la zona del poema dibuja trazos continuos por donde pasa el dedo, el lápiz o el mouse apretado.
 // Los trazos quedan a pleno unos segundos y después se van transparentando. Cada toque nuevo vuelve a
 // encender todos los que siguen a la vista: así se pueden señalar varias cosas y verlas a la vez.
+// Solo se dibuja sobre el poema (no sobre botones, recuadros ni la columna de la derecha).
 // Con dos dedos se desplaza el poema.
 
 export const PLENO = 3000; // ms a pleno color después del último toque
@@ -15,7 +16,7 @@ export function intensidad(desde) {
   return Math.max(0, 1 - (desde - PLENO) / DESVANECE);
 }
 
-export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
+export function crearPuntero(zona, { alCambiar, evitar = () => [], area = () => null } = {}) {
   let lienzo = null, ctx = null, cuadro = 0;
   let trazos = []; // cada uno, una lista de puntos { x, y }
   let actual = null; // el trazo que se está haciendo
@@ -37,6 +38,9 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
       if (b.width >= b.height) { if (b.top > (top + bottom) / 2) bottom = Math.min(bottom, b.top); else top = Math.max(top, b.bottom); }
       else if (b.left < (left + right) / 2) left = Math.max(left, b.right); else right = Math.min(right, b.left);
     }
+    // y se achica al poema, con un poco de aire para subrayar debajo del último verso
+    const a = area()?.getBoundingClientRect();
+    if (a && a.width) { left = Math.max(left, a.left - 12); top = Math.max(top, a.top - 12); right = Math.min(right, a.right + 12); bottom = Math.min(bottom, a.bottom + 24); }
     const r = { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
     const dpr = window.devicePixelRatio || 1;
     Object.assign(lienzo.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -119,6 +123,19 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
     if (actual) { actual = null; ultimo = performance.now(); pedirCuadro(); }
   }
   const fuera = () => { cursor = null; pedirCuadro(); };
+  // el poema se mueve: el lienzo lo acompaña y los trazos se corren con él, para seguir sobre sus palabras
+  function alDesplazar() {
+    if (!lienzo) return;
+    const antes = lienzo.getBoundingClientRect(), a0 = area()?.getBoundingClientRect();
+    const y0 = alDesplazar.y ?? a0?.top;
+    medir();
+    const despues = lienzo.getBoundingClientRect();
+    const dy = a0 && y0 != null ? a0.top - y0 : 0;
+    alDesplazar.y = a0?.top;
+    const corr = dy - (despues.top - antes.top);
+    if (corr) for (const tr of trazos) for (const q of tr) q.y += corr;
+    pedirCuadro();
+  }
   const rueda = (e) => { e.preventDefault(); zona.scrollBy(0, e.deltaY); };
   const tecla = (e) => { if (e.key === 'Escape') poner(false); };
 
@@ -135,8 +152,9 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
       lienzo.addEventListener('pointerleave', fuera);
       lienzo.addEventListener('wheel', rueda, { passive: false });
       document.body.append(lienzo);
-      medir();
+      medir(); alDesplazar.y = area()?.getBoundingClientRect().top;
       addEventListener('resize', medir);
+      addEventListener('scroll', alDesplazar, true);
       addEventListener('keydown', tecla);
       ro?.observe(zona);
     } else {
@@ -144,6 +162,7 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
       cancelAnimationFrame(cuadro); cuadro = 0;
       lienzo.remove(); lienzo = ctx = null; trazos = []; actual = null; cursor = null; toques.clear(); desplazando = null;
       removeEventListener('resize', medir);
+      removeEventListener('scroll', alDesplazar, true);
       removeEventListener('keydown', tecla);
     }
     alCambiar?.(si);

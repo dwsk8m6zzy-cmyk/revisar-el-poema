@@ -35,12 +35,19 @@ import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
 import * as CV from './convivio.js';
 import { crearPuntero } from './puntero.js';
+import { recorrer } from './recorrido.js';
 
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
-const puntero = crearPuntero(main, { evitar: () => [$('#rail'), document.querySelector('.top')], alCambiar: (si) => { $('#puntero').setAttribute('aria-pressed', String(si)); document.querySelector('.lectura-puntero')?.setAttribute('aria-pressed', String(si)); } });
+const puntero = crearPuntero(main, { area: () => curPoem(), evitar: () => [$('#rail'), document.querySelector('.top')], alCambiar: (si) => { $('#puntero').setAttribute('aria-pressed', String(si)); document.querySelector('.lectura-puntero')?.setAttribute('aria-pressed', String(si)); } });
 /** Otra herramienta que usa el poema (lápiz, marcar, concepto…) apaga el puntero: si no, la capa la tapa. */
 const sinPuntero = () => { if (puntero.activo()) puntero.poner(false); };
+// tocar cualquier otro botón apaga el puntero: no hace falta volver a él para desactivarlo
+document.addEventListener('click', (e) => {
+  if (!puntero.activo()) return;
+  const b = e.target.closest?.('button, select, a, [role=tab]');
+  if (b && !b.matches('#puntero, .lectura-puntero')) sinPuntero();
+}, true);
 const app = $('#app');
 
 // mk: la paleta de Marcar (resaltado y subrayado); legend: la leyenda del navegador
@@ -103,7 +110,7 @@ function menuMas() {
   const previo = document.querySelector('.rail-mas');
   const b = $('#masRail');
   if (previo) { previo.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const ocultos = [...$('#rail').querySelectorAll(':scope > button[id]')].filter((x) => !x.hidden && !['masRail', 'undo', 'redo'].includes(x.id) && !x.hasAttribute('data-nomas') && getComputedStyle(x).display === 'none');
+  const ocultos = [...$('#rail').querySelectorAll(':scope > button[id]')].filter((x) => !x.hidden && !['masRail', 'undo', 'redo'].includes(x.id) && !x.hasAttribute('data-nomas') && !(x.hasAttribute('data-solocelu') && innerWidth > 700) && getComputedStyle(x).display === 'none');
   const items = ocultos.map((x) => [x.id, NOMBRE_MAS[x.id] ? t(NOMBRE_MAS[x.id]) : x.title || x.getAttribute('aria-label'), !QUEDA_ABIERTO.has(x.id)]);
   const caja = h('div', { class: 'rail-mas', role: 'menu' }, items.map(([id, nombre, cierra]) => {
     const orig = $('#' + id);
@@ -143,10 +150,10 @@ function labels() {
   $('#devolucion span').textContent = t('devolucion');
   $('#devolucion').title = t('devolucionAyuda');
   driveState(drive?.on ? 'ok' : 'off');
-  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', repesRail: 'repeticiones', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase', devRail: 'devolucion' };
+  const r = { pen: 'lapiz', marcar: 'marcar', conceptoRail: 'concepto', capasRail: 'capas', cuadernoRail: 'cuaderno', lecturaRail: 'lectura', veil: 'versoAVerso', repesRail: 'repeticiones', smaller: 'letra', bigger: 'letra', night: 'noche', puntero: 'puntero', alMentor: 'am_corto', llevar: 'llevar', restore: 'restaurar', ayuda: 'rc_ayuda_t', ayudaRail: 'rc_ayuda_t', masRail: 'mas', undo: 'deshacer', redo: 'rehacer', claseRail: 'clase', devRail: 'devolucion' };
   for (const [id, k] of Object.entries(r)) {
     const b = $('#' + id);
-    b.querySelector('span').textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
+    const sp = b.querySelector('span'); if (sp) sp.textContent = id === 'smaller' || id === 'bigger' ? '' : t(k);
     b.setAttribute('aria-label', t(k));
     b.title = t(k);
   }
@@ -166,7 +173,7 @@ async function showStart(tipo = ui.tipo, elegido = false) {
   history.replaceState(null, '', location.pathname);
   app.classList.add('norail');
   $('#rail').hidden = true;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = $('#alMentor').hidden = true;
+  $('#views').hidden = $('#save').hidden = $('#ayuda').hidden = $('#toList').hidden = $('#nav').hidden = $('#drive').hidden = $('#clase').hidden = $('#claseRail').hidden = $('#devolucion').hidden = $('#alConvivio').hidden = $('#alMentor').hidden = true;
   puntero.poner(false);
   document.body.classList.remove('con-convivio');
   cerrarClase();
@@ -1002,35 +1009,6 @@ const latex = {
  * Primeros pasos: tres tarjetas cortas, una sola vez por navegador (el del alumno o el visitante),
  * cada una señalando su botón. Se vuelven a ver desde la Biblioteca.
  */
-function primerosPasos() {
-  document.querySelector('.guia')?.remove();
-  const visible = (sel) => { const e = $(sel); return e && !e.hidden && e.offsetParent ? e : null; };
-  // Enviar puede estar a la vista en la barra (iPad y computadora) o en «Más» (celular)
-  const enviar = $('#alMentor') && !$('#alMentor').hidden;
-  const pasos = [
-    { texto: t('guia_1'), foco: () => [...document.querySelectorAll('.poem .w')].find((w) => !w.closest('.l0')) },
-    { texto: t('guia_2'), foco: () => visible('#marcar') },
-    { texto: t('guia_3') + (enviar ? ' ' + t('guia_3b') : ''), foco: () => (enviar && (visible('#alMentor') || visible('#masRail'))) || visible('#save') },
-  ];
-  let i = 0;
-  const caja = h('section', { class: 'guia', role: 'dialog', 'aria-label': t('guia_t') });
-  const cerrar = () => { document.querySelectorAll('.guia-foco').forEach((e) => e.classList.remove('guia-foco')); caja.remove(); store.setSettings({ guiaVista: true, guiaPedida: false }); };
-  const pintar = () => {
-    document.querySelectorAll('.guia-foco').forEach((e) => e.classList.remove('guia-foco'));
-    pasos[i].foco()?.classList.add('guia-foco');
-    const sig = h('button', { class: 'btn primary', text: i < pasos.length - 1 ? t('guia_sig') : t('guia_listo') });
-    sig.onclick = () => { if (i < pasos.length - 1) { i++; pintar(); } else cerrar(); };
-    const saltar = h('button', { class: 'btn', text: t('guia_saltar') });
-    saltar.onclick = cerrar;
-    caja.replaceChildren(
-      h('p', { class: 'guia-cab' }, h('b', { text: t('guia_t') }), ' ', h('small', { text: t('guia_paso', { i: i + 1, n: pasos.length }) })),
-      h('p', { text: pasos[i].texto }),
-      h('div', { class: 'row' }, sig, i < pasos.length - 1 ? saltar : null));
-  };
-  pintar();
-  document.body.append(caja);
-}
-
 /** La copia de todo en un archivo, y se anota cuándo (para el recordatorio de la Biblioteca). */
 async function descargarCopia() {
   download(`revisar-el-poema-copia-${new Date().toISOString().slice(0, 10)}.json`, await store.backup());
@@ -1060,7 +1038,7 @@ function open(doc) {
   tabs?.open(doc.id);
   app.classList.remove('norail');
   $('#rail').hidden = false;
-  $('#views').hidden = $('#save').hidden = $('#toList').hidden = $('#drive').hidden = $('#devolucion').hidden = false;
+  $('#views').hidden = $('#save').hidden = $('#ayuda').hidden = $('#toList').hidden = $('#drive').hidden = $('#devolucion').hidden = false;
   $('#clase').hidden = $('#claseRail').hidden = !MAT.tiene(doc.materiales);
   if (!MAT.tiene(doc.materiales)) cerrarClase();
   ui.tipo = doc.tipo;
@@ -1079,8 +1057,11 @@ function open(doc) {
       toast(t('lista_llego'));
     });
   } else if (!document.body.classList.contains('con-convivio')) {
-    // primeros pasos: el alumno o el visitante la primera vez; cualquiera que los pidió en la Biblioteca
-    store.settings().then((c) => { if ((!ui.esMentor && !c.guiaVista) || c.guiaPedida) primerosPasos(); });
+    // el recorrido: se ofrece una vez a quien entra por primera vez; a quien lo pidió, empieza directo
+    store.settings().then((c) => {
+      if (c.recorridoVisto && !c.guiaPedida) return;
+      setTimeout(() => { if (!document.querySelector('.dlg-fondo')) recorrer({ invita: !c.guiaPedida, fin: () => store.setSettings({ recorridoVisto: true, guiaPedida: false }) }); }, 400);
+    });
   }
   // el índice se pone al día antes de calcular el anterior y el siguiente
   convivioUpdate();
@@ -2670,10 +2651,11 @@ function wire() {
   // en el teléfono no entran trece botones: los de uso ocasional van en «Más», que se abre sobre la barra
   $('#masRail').onclick = () => menuMas();
   // Restaurar: el texto como llegó, sin marcas, o las dos cosas (punto de partida limpio). Todo se deshace.
+  for (const id of ['ayuda', 'ayudaRail']) $('#' + id).onclick = () => { document.querySelector('.rail-mas')?.remove(); recorrer(); };
   $('#restore').onclick = async () => {
     const q = await elegir(t('rest_titulo'), [
-      { valor: 'texto', texto: t('rest_texto') },
       { valor: 'marcas', texto: t('rest_marcas') },
+      { valor: 'texto', texto: t('rest_texto') },
       { valor: 'ambos', texto: t('rest_ambos') },
     ]);
     if (q === 'texto') apply(t('op_restaurar'), (d) => { M.restore(d); return true; });
