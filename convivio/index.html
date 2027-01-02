@@ -62,6 +62,14 @@ header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .crumb a{text-decoration:none}
 .bell{position:relative;border:0;background:none;padding:6px;min-height:40px}
 .bell b{position:absolute;top:2px;right:0;background:var(--act);color:var(--on-act);font-size:11px;border-radius:9px;padding:0 5px;min-width:17px;text-align:center}
+.camp{position:absolute;top:calc(100% + 6px);right:12px;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;background:var(--surf);border:1px solid var(--g2);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.14);padding:12px 14px;z-index:20}
+.camp .row{justify-content:space-between}
+.camp a.aviso{display:block;text-decoration:none;padding:10px 0;border-top:1px solid var(--g2)}
+.camp a.aviso.leido{color:var(--mute)}
+.camp a.aviso:not(.leido){font-weight:600}
+.camp a.aviso .tiny{font-weight:400}
+.camp .todos{display:block;text-align:center;padding:12px 0 4px;border-top:1px solid var(--g2)}
+@media (min-width:800px){.camp{right:calc((100vw - 780px)/2 + 16px)}}
 .av{width:34px;height:34px;border-radius:50%;background:var(--g4);color:var(--on-act);display:inline-grid;place-items:center;font-weight:600;font-size:15px;flex:none;object-fit:cover;border:0;padding:0;min-height:0}
 .av.s{width:24px;height:24px;font-size:12px}
 .av.l{width:72px;height:72px;font-size:28px}
@@ -1188,7 +1196,7 @@ function marco(contenido, crumb = '') {
     <a class="brand" ${enlace('')}>Convivio</a>
     <span class="crumb">${crumb}</span>
     <button class="bell" id="temaBtn" aria-label="${oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}" title="Modo claro u oscuro">${iconoTema()}</button>
-    <button class="bell" id="bell" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
+    <button class="bell" id="bell" aria-expanded="false" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
     <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
   </div></header>
   <main class="wrap">${contenido}</main>
@@ -1274,7 +1282,7 @@ function ligarMarco() {
   document.documentElement.lang = "es";
   const vr = $('#verRecorrido'); if (vr) vr.onclick = () => recorrido(claveRecorrido());
   setTimeout(ofrecerRecorrido, 0);
-  const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
+  const b = $('#bell'); if (b) b.onclick = abrirCampanita;
   const tb = $('#temaBtn'); if (tb) tb.onclick = () => ponerTema(oscuroAhora() ? 'claro' : 'oscuro');
   const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
   const rd = $('#reiniciarDemo'); if (rd) rd.onclick = (e) => { e.preventDefault(); api.reiniciar(); location.reload(); };
@@ -2607,20 +2615,44 @@ function achicar(file, lado) {
 }
 
 /* ---------- avisos ---------- */
+/** La campanita despliega los últimos avisos sin salir de la pantalla. */
+async function abrirCampanita() {
+  const b = $('#bell'); if ($('#camp')) return cerrarCampanita(true);
+  const d = document.createElement('div'); d.className = 'camp'; d.id = 'camp'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Últimos avisos');
+  d.innerHTML = '<p class="muted">Buscando tus avisos…</p>'; $('header.top').appendChild(d); b.setAttribute('aria-expanded', 'true');
+  try { S.avisos = await api.avisos(); } catch (e) { if (d.isConnected) { cerrarCampanita(); error(e); } return; }
+  const tit = await titulosDeAvisos(S.avisos.slice(0, 8)); if (!d.isConnected) return;
+  const pinta = () => {
+    const hay = S.avisos.some((a) => !a.leido);
+    d.innerHTML = `<div class="row"><b>Avisos</b>${hay ? '<button class="link" id="campLeidos">Marcar todo como leído</button>' : ''}</div>
+      ${S.avisos.length ? S.avisos.slice(0, 8).map((a) => `<a class="aviso${a.leido ? ' leido' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${esc(a.texto)}<div class="tiny muted">${tit[pidDeAviso(a)] ? `en «${esc(tit[pidDeAviso(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}
+      ${S.avisos.length ? `<a class="todos" ${enlace('avisos')}>Ver todos</a>` : ''}`;
+    const l = $('#campLeidos'); if (l) l.onclick = async () => { try { await api.leerTodos(); S.avisos.forEach((a) => { a.leido = true; }); pinta(); refrescarAvisos(); } catch (e) { error(e); } };
+    ligarAvisos(d);
+  };
+  pinta();
+}
+function cerrarCampanita(foco) { const d = $('#camp'), b = $('#bell'); if (d) d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); if (foco === true) b.focus(); } }
+document.addEventListener('pointerdown', (e) => { if ($('#camp') && !e.target.closest('#camp, #bell')) cerrarCampanita(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#camp')) cerrarCampanita(true); });
+const pidDeAviso = (a) => (String(a.enlace || '').match(/\/h\/([^/?#]+)/) || [])[1];
+/** Cada aviso dice sobre qué poema es, sin tener que abrirlo. */
+async function titulosDeAvisos(xs) { const tit = {}; try { (await api.titulos([...new Set(xs.map(pidDeAviso).filter(Boolean))])).forEach((x) => { tit[x.id] = x.titulo; }); } catch (e) { /* sin títulos, igual se listan */ } return tit; }
+function ligarAvisos(donde) {
+  donde.querySelectorAll('[data-aviso]').forEach((a) => a.onclick = async (e) => {
+    e.preventDefault(); try { await api.leerAviso(a.dataset.aviso); } catch (er) {}
+    const href = a.getAttribute('href') || ''; cerrarCampanita();
+    ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
+  });
+}
 async function pantallaAvisos() {
   S.avisos = await api.avisos();
-  // Cada aviso dice sobre qué poema es, sin tener que abrirlo.
-  const pidDe = (a) => (String(a.enlace || '').match(/\/h\/([^/?#]+)/) || [])[1];
-  const tit = {}; try { (await api.titulos([...new Set(S.avisos.map(pidDe).filter(Boolean))])).forEach((x) => { tit[x.id] = x.titulo; }); } catch (e) { /* sin títulos, igual se listan */ }
+  const pidDe = pidDeAviso, tit = await titulosDeAvisos(S.avisos);
   app.innerHTML = marco(`<div class="row"><h1 class="sp">Avisos</h1>${S.avisos.some((a) => !a.leido) ? '<button id="todos">Marcar todo como leído</button>' : ''}</div>
     ${S.avisos.length ? S.avisos.map((a) => `<a class="card" style="display:block;text-decoration:none;${a.leido ? 'color:var(--mute)' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${a.leido ? '' : '<b>'}${esc(a.texto)}${a.leido ? '' : '</b>'}<div class="tiny muted">${tit[pidDe(a)] ? `en «${esc(tit[pidDe(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}`, 'Avisos');
   ligarMarco();
   const t = $('#todos'); if (t) t.onclick = async () => { await api.leerTodos(); pantallaAvisos(); };
-  $$('[data-aviso]').forEach((a) => a.onclick = async (e) => {
-    e.preventDefault(); try { await api.leerAviso(a.dataset.aviso); } catch (er) {}
-    const href = a.getAttribute('href') || '';
-    ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
-  });
+  ligarAvisos(app);
 }
 
 /* =====================================================================
