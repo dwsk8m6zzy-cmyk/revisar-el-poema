@@ -11,36 +11,43 @@ export const PASOS = {
     { s: '#guiada .curva', t: $t('El dibujo'), x: $t('Lo que marques aparece acá, a la altura de su verso. Así se ve la forma del poema.') },
     { s: '#guiada footer [data-g=sigue]', t: $t('Para seguir'), x: $t('Te lleva a la próxima pregunta. Respondé solo las que te interesen.') },
     { s: '#guiada footer [data-g=mio]', t: $t('Tu propio poema'), x: $t('Este es de muestra. Cuando quieras, escribí o pegá uno tuyo.') },
+    { s: '#guiada .ayu, #guiada .desh', todos: true, t: $t('Ayuda y deshacer'), x: $t('El signo de pregunta repite este recorrido. La flecha quita lo último que marcaste.') },
     { s: '#guiada .vistas', t: $t('Dos vistas del mismo poema'), x: $t('Guiada va de a una pregunta. Completa muestra todo junto. Podés ir y volver: lo que marcaste está en las dos.') },
   ],
+  // p: principal; b: en el teléfono está dentro de «Más», que se abre para mostrarlo
   completa: [
-    { s: '#pistas .verso', t: $t('El poema, acostado'), x: $t('Corre de izquierda a derecha, como una canción. Tocá una palabra y vas a ver ese mismo lugar en todos los renglones de abajo.') },
-    { s: '#pistas .pista[data-pista]', t: $t('Un carril'), x: $t('Cada renglón mira una sola cosa: el sonido, la tensión, la función de cada verso. Tocá su nombre y te explica qué es y cómo se marca.') },
-    { s: '#nivel', t: $t('Cuántos carriles ves'), x: $t('Conviene empezar por Inicial, que trae pocos. Cuando quieras más, subís de nivel.') },
-    { s: '#explorar', t: $t('Explorar'), x: $t('Elegís una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Es la mejor manera de empezar.') },
-    { s: '#borrador', t: $t('Borrador'), x: $t('El texto entero, para escribir, pegar o corregir.') },
-    { s: '#leerpoema', t: $t('Leer'), x: $t('Leés en voz alta y marcás lo que vas sintiendo.') },
-    { s: '#poemas', t: $t('Tus poemas'), x: $t('Tocá el título para empezar uno nuevo, abrir otro o guardar una copia. Todo queda en este aparato.') },
-    { s: '#modo', t: $t('Para qué lo abrís'), x: $t('Un texto tuyo, el de un compañero, el de un alumno o uno de referencia. Según lo que elijas, cambian las preguntas.') },
-    { s: '#deshacer, #rehacer', todos: true, t: $t('Deshacer y rehacer'), x: $t('Un paso atrás o uno adelante. Podés probar lo que quieras.') },
-  ],
-  otros: [
-    { s: '.vistas', t: $t('Guiada y Completa'), x: $t('Las dos vistas del mismo poema. Guiada hace una pregunta por vez.') },
-    { s: '#aguiada2', t: $t('Guiada'), x: $t('El mismo poema, con una pregunta por vez.') },
-    { s: '#lejos, #cerca', todos: true, t: $t('Alejar y acercar'), x: $t('Más lejos entran más versos; más cerca se ve cada sílaba.') },
-    { s: '#avance', t: $t('Avances'), x: $t('Guardá cómo está el poema hoy, para volver a esa versión o compararla más adelante.') },
-    { s: '#entero', t: $t('El poema entero, en chico'), x: $t('Arrastrá el recuadro para ir a otro verso. La flecha lo agranda.') },
-    { s: '#verpagina', t: $t('Página'), x: $t('El poema como queda impreso, al lado de los carriles.') },
-    { s: '#verperfil', t: $t('Perfil'), x: $t('Varios carriles en un solo dibujo, para ver por dónde sube y por dónde baja el poema.') },
-    { s: '#vercomparar', t: $t('Comparar'), x: $t('Dos versos, dos versiones o dos poemas, uno frente al otro.') },
-    { s: '#vergrafo', t: $t('Red'), x: $t('Las palabras en círculo, unidas por sus vínculos. Tocá una y se ven los suyos.') },
-    { s: '#verpanel', t: $t('Panel'), x: $t('La parte de abajo, donde se cambia lo que elegiste. Este botón la abre y la cierra.') },
-    { s: '#glosas', t: $t('Glosas'), x: $t('Con las glosas puestas, al tocar una palabra o un signo una ventanita lo explica.') },
-    { s: '#verpdf', t: $t('PDF'), x: $t('Una hoja con las capas que elijas, para guardar o imprimir.') },
+    { p: true, s: '#pistas .verso', t: $t('El poema, acostado'), x: $t('Corre de izquierda a derecha, como una canción. Tocá una palabra y vas a ver ese mismo lugar en todos los renglones de abajo.') },
+    { s: '#medida', t: $t('Cuánto abarca un toque'), x: $t('Una palabra, una frase, un verso o una estrofa. Lo que elijas acá es lo que queda marcado al tocar.') },
+    { s: '#pistas .numv', t: $t('El número del verso'), x: $t('Tocalo para trabajar con el verso entero: dejarle una nota, moverlo o escribirle otra variante.') },
+    { p: true, s: '#pistas .pista[data-pista]', t: $t('Un carril'), x: $t('Cada renglón mira una sola cosa: el sonido, la tensión, la función de cada verso. Tocá su nombre y te explica qué es y cómo se marca.') },
+    { s: '#pistas .mano', t: $t('Los tres puntos'), x: $t('Las opciones de ese carril: cambiarlo de lugar, compararlo con otro o sacarlo de la vista.') },
+    { s: '#pistas .asa', t: $t('Mover un carril'), x: $t('Arrastralo desde estos puntos para ponerlo al lado de otro. Juntos se comparan mejor.') },
+    { s: '#pistas .capa .nombre', t: $t('Una familia de carriles'), x: $t('Agrupa los que miran cosas parecidas. Tocá el nombre para plegarlos o desplegarlos.') },
+    { s: '#pistas .mas1', t: $t('Sumar carriles'), x: $t('Muestra los que todavía no ves de esa parte, para agregar solo los que te sirvan.') },
+    { p: true, s: '#nivel', t: $t('Cuántos carriles ves'), x: $t('Conviene empezar por Inicial, que trae pocos. Cuando quieras más, subís de nivel.') },
+    { p: true, s: '#explorar', t: $t('Explorar'), x: $t('Elegís una pregunta y quedan a la vista solo los carriles que ayudan a responderla. Es la mejor manera de empezar.') },
+    { b: true, s: '#verpagina', t: $t('Página'), x: $t('El poema como queda impreso, al lado de los carriles.') },
+    { b: true, s: '#verperfil', t: $t('Perfil'), x: $t('Varios carriles en un solo dibujo, para ver por dónde sube y por dónde baja el poema.') },
+    { b: true, s: '#vercomparar', t: $t('Comparar'), x: $t('Dos versos, dos versiones o dos poemas, uno frente al otro.') },
+    { b: true, s: '#vergrafo', t: $t('Red'), x: $t('Las palabras en círculo, unidas por sus vínculos. Tocá una y se ven los suyos.') },
+    { b: true, s: '#verpanel', t: $t('Panel'), x: $t('La parte de abajo, donde se cambia lo que elegiste. Este botón la abre y la cierra.') },
+    { b: true, s: '#glosas', t: $t('Glosas'), x: $t('Con las glosas puestas, al tocar una palabra o un signo una ventanita lo explica.') },
+    { p: true, s: '#borrador', t: $t('Borrador'), x: $t('El texto entero, para escribir, pegar o corregir.') },
+    { b: true, s: '#verpdf', t: $t('PDF'), x: $t('Una hoja con las capas que elijas, para guardar o imprimir.') },
+    { p: true, s: '#leerpoema', t: $t('Leer'), x: $t('Leés en voz alta y marcás lo que vas sintiendo.') },
     { s: '#ahojas', t: $t('Una hoja para enviar'), x: $t('Tres partes breves, con su lugar en el poema, para mandarle a quien lo escribió o para guardar.') },
+    { p: true, s: '#poemas', t: $t('Tus poemas'), x: $t('Tocá el título para empezar uno nuevo, abrir otro o guardar una copia. Todo queda en este aparato.') },
+    { s: '#avance', t: $t('Avances'), x: $t('Guardá cómo está el poema hoy, para volver a esa versión o compararla más adelante.') },
+    { s: '.vistas', t: $t('Guiada y Completa'), x: $t('Las dos vistas del mismo poema. Guiada hace una pregunta por vez.') },
+    { b: true, s: '#aguiada2', t: $t('Guiada'), x: $t('El mismo poema, con una pregunta por vez.') },
+    { p: true, s: '#modo', t: $t('Para qué lo abrís'), x: $t('Un texto tuyo, el de un compañero, el de un alumno o uno de referencia. Según lo que elijas, cambian las preguntas.') },
+    { p: true, s: '#deshacer, #rehacer', todos: true, t: $t('Deshacer y rehacer'), x: $t('Un paso atrás o uno adelante. Podés probar lo que quieras.') },
+    { s: '#lejos, #cerca', todos: true, t: $t('Alejar y acercar'), x: $t('Más lejos entran más versos; más cerca se ve cada sílaba.') },
+    { s: '#entero', t: $t('El poema entero, en chico'), x: $t('Arrastrá el recuadro para ir a otro verso. La flecha lo agranda.') },
     { s: '#alconvivio', t: $t('Volver al Convivio'), x: $t('Devuelve el poema a su grupo, con lo que marcaste y escribiste.') },
     { s: '#barra .arevisar, #barra .algrupo', todos: true, t: $t('Las otras aplicaciones'), x: $t('Llevan este poema a Revisar o a un grupo del Convivio.') },
-    { s: '#ayuda, #ayuda2', t: $t('Ayuda'), x: $t('Este botón repite el recorrido cuando lo necesites.') },
+    { s: '#lengua', t: $t('Español o inglés'), x: $t('Cambia el idioma de la aplicación. Tu poema queda como está.') },
+    { p: true, b: true, s: '#ayuda, #ayuda2', t: $t('Ayuda'), x: $t('Este botón repite el recorrido cuando lo necesites.') },
   ],
 };
 
@@ -65,31 +72,36 @@ const cosas = (p) => { const es = [...document.querySelectorAll(p.s)].filter(seV
 // de un renglón de texto se ilumina lo escrito, no el ancho entero
 const caja = (e) => { if (!e.matches('h2, p')) return e.getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
 let abierto = null;
-/** pasos: de PASOS; invita: { t, x } para preguntar antes de empezar; otros: { n, f }, lo que se ofrece al final; fin(visto): al cerrar, dice si se llegó al final. */
-export function recorrer(pasos, { invita, otros, fin = () => {} } = {}) {
-  abierto?.(); const van = pasos.filter((p) => cosas(p).length); if (!van.length) return false;
+/**
+ * pasos: de PASOS. invita: { t, x, partes }, lo que se pregunta antes de empezar; con partes se elige entre lo principal y todo.
+ * prepara(paso): deja a la vista lo que ese paso explica. fin(): al cerrar.
+ */
+export function recorrer(pasos, { invita, prepara = () => {}, fin = () => {} } = {}) {
+  abierto?.(); const aVer = (ps) => ps.filter((p) => { prepara(p); return cosas(p).length; }); let van = invita ? [] : aVer(pasos), resto = []; if (!invita && !van.length) return false;
   let i = invita ? -1 : 0; const antes = document.activeElement, capa = document.createElement('div'); capa.id = 'recorrido';
-  capa.innerHTML = `<div class="haz"></div><div class="globor" role="dialog" aria-modal="true" aria-labelledby="recT" aria-describedby="recX"><i></i><h2 id="recT"></h2><p id="recX"></p><div class="fila"><span class="cuenta"></span><button data-r="salir"></button><button data-r="atras" aria-label="${$t('Atrás')}" title="${$t('Atrás')}"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button data-r="sigue" class="fuerte"></button></div></div>`;
-  document.body.append(capa); const $ = (s) => capa.querySelector(s), luz = $('.haz'), globo = $('.globor'), ultimo = () => i === van.length - 1;
+  capa.innerHTML = `<div class="haz"></div><div class="globor" role="dialog" aria-modal="true" aria-labelledby="recT" aria-describedby="recX"><i></i><h2 id="recT"></h2><p id="recX"></p><div class="fila"><span class="cuenta"></span><button data-r="salir"></button><button data-r="atras" aria-label="${$t('Atrás')}" title="${$t('Atrás')}"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button data-r="todo"></button><button data-r="sigue" class="fuerte"></button></div></div>`;
+  document.body.append(capa); const $ = (s) => capa.querySelector(s), haz = $('.haz'), globo = $('.globor'), ultimo = () => i === van.length - 1;
   function poner() {
     const W = innerWidth, H = innerHeight, w = Math.min(350, W - 24); globo.style.width = `${w}px`; const h = globo.offsetHeight, es = i < 0 ? [] : cosas(van[i]);
-    if (!es.length) { Object.assign(luz.style, { left: `${W / 2}px`, top: `${H / 2}px`, width: 0, height: 0 }); luz.classList.add('nada'); Object.assign(globo.style, { left: `${(W - w) / 2}px`, top: `${Math.max(12, (H - h) / 2)}px` }); globo.dataset.lado = ''; return; }
-    const r = abarcar(es.map(caja), W, H), g = lugarGlobo(r, W, H, w, h); luz.classList.remove('nada');
-    Object.assign(luz.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${Math.max(0, r.right - r.left)}px`, height: `${Math.max(0, r.bottom - r.top)}px` }); Object.assign(globo.style, { left: `${g.left}px`, top: `${g.top}px` }); globo.dataset.lado = g.lado; globo.style.setProperty('--f', `${g.flecha}px`);
+    if (!es.length) { Object.assign(haz.style, { left: `${W / 2}px`, top: `${H / 2}px`, width: 0, height: 0 }); haz.classList.add('nada'); Object.assign(globo.style, { left: `${(W - w) / 2}px`, top: `${Math.max(12, (H - h) / 2)}px` }); globo.dataset.lado = ''; return; }
+    const r = abarcar(es.map(caja), W, H), g = lugarGlobo(r, W, H, w, h); haz.classList.remove('nada');
+    Object.assign(haz.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${Math.max(0, r.right - r.left)}px`, height: `${Math.max(0, r.bottom - r.top)}px` }); Object.assign(globo.style, { left: `${g.left}px`, top: `${g.top}px` }); globo.dataset.lado = g.lado; globo.style.setProperty('--f', `${g.flecha}px`);
   }
   function mostrar() {
-    const p = i < 0 ? invita : van[i]; if (i >= 0) { const e = cosas(p)[0], r = e?.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight) && r.height < innerHeight) e.scrollIntoView({ block: 'nearest' }); }
+    const p = i < 0 ? invita : van[i]; if (i >= 0) { prepara(p); const e = cosas(p)[0], r = e?.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight) && r.height < innerHeight) e.scrollIntoView({ block: 'nearest' }); }
     $('h2').textContent = p.t; $('p').textContent = p.x; $('.cuenta').textContent = i < 0 ? '' : $t`${i + 1} de ${van.length}`; $('[data-r=atras]').hidden = i < 1;
-    const s = $('[data-r=salir]'), q = $('[data-r=sigue]'); s.textContent = i < 0 ? $t('Ahora no') : ultimo() && otros ? otros.n : $t('Cerrar'); s.hidden = ultimo() && !otros; q.textContent = i < 0 ? $t('Mostrame') : ultimo() ? $t('Listo') : $t('Siguiente'); poner(); q.focus({ preventScroll: true });
+    const s = $('[data-r=salir]'), q = $('[data-r=sigue]'), o = $('[data-r=todo]'), elige = i < 0 && invita.partes; s.textContent = i < 0 ? $t('Ahora no') : $t('Cerrar'); s.hidden = i >= 0 && ultimo(); o.hidden = !(elige || (i >= 0 && ultimo() && resto.length)); o.textContent = i < 0 ? $t('Todos') : $t('Ver el resto');
+    q.textContent = elige ? $t('Lo principal') : i < 0 ? $t('Mostrame') : ultimo() ? $t('Listo') : $t('Siguiente'); poner(); q.focus({ preventScroll: true });
   }
-  function cerrar(f) { abierto = null; capa.remove(); removeEventListener('resize', poner); removeEventListener('keydown', tecla, true); fin(); if (f) f(); else if (antes?.isConnected) antes.focus?.({ preventScroll: true }); }
-  const sigue = () => { if (ultimo()) return cerrar(); i++; mostrar(); }, atras = () => { if (i > 0) { i--; mostrar(); } };
+  function cerrar() { abierto = null; capa.remove(); removeEventListener('resize', poner); removeEventListener('keydown', tecla, true); fin(); if (antes?.isConnected) antes.focus?.({ preventScroll: true }); }
+  const empezar = (ps, otros = []) => { van = aVer(ps); resto = otros; i = 0; if (van.length) mostrar(); else cerrar(); };
+  const sigue = () => { if (i < 0) return invita.partes ? empezar(pasos.filter((p) => p.p), pasos.filter((p) => !p.p)) : empezar(pasos); if (ultimo()) return cerrar(); i++; mostrar(); }, atras = () => { if (i > 0) { i--; mostrar(); } };
   function tecla(e) {
     e.stopImmediatePropagation(); const k = e.key, b = document.activeElement; if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (k === 'Tab') { e.preventDefault(); const bs = [...globo.querySelectorAll('button')].filter((x) => !x.hidden); bs[(bs.indexOf(b) + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus(); return; }
     if (k === 'Escape') { e.preventDefault(); cerrar(); } else if (k === 'ArrowRight') { e.preventDefault(); sigue(); } else if (k === 'ArrowLeft') { e.preventDefault(); atras(); } else if ((k === 'Enter' || k === ' ') && !globo.contains(b)) { e.preventDefault(); sigue(); }
   }
   // un toque en la sombra pasa al siguiente; en la invitación no, para que empezar sea una decisión
-  capa.onclick = (e) => { e.stopPropagation(); const r = e.target.closest('[data-r]')?.dataset.r; if (r === 'salir') return cerrar(i >= 0 && ultimo() && otros ? otros.f : null); if (r === 'atras') return atras(); if (r === 'sigue' || (i >= 0 && !e.target.closest('.globor'))) sigue(); };
+  capa.onclick = (e) => { e.stopPropagation(); const r = e.target.closest('[data-r]')?.dataset.r; if (r === 'salir') return cerrar(); if (r === 'atras') return atras(); if (r === 'todo') return empezar(i < 0 ? pasos : resto); if (r === 'sigue' || (i >= 0 && !e.target.closest('.globor'))) sigue(); };
   addEventListener('resize', poner); addEventListener('keydown', tecla, true); abierto = cerrar; mostrar(); document.fonts?.ready.then(() => { if (capa.isConnected) poner(); }); return true;
 }

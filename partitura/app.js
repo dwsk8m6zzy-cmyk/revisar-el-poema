@@ -3861,9 +3861,9 @@ const RECORRIDO = 'partitura-recorrido', vistos = () => { try { return (localSto
 const yaVisto = (k) => { try { localStorage.setItem(RECORRIDO, [...new Set([...vistos(), k])].filter(Boolean).join()); } catch { /* sin almacenamiento */ } };
 const aLaVista = (k) => (k === 'guiada') === !$('guiada').hidden && $('hojas').hidden && $('lectura').hidden && !document.querySelector('dialog[open]');
 async function mostrarRecorrido(k, invita) {
-  const { PASOS, recorrer } = await import('./recorrido.js'); if (!aLaVista(k === 'otros' ? 'completa' : k)) return; const barra = (si) => { if ($('mas').offsetParent && $('barra').classList.contains('abierta') !== si) $('mas').click(); };
-  if (k !== 'guiada') { cerrarFicha(); if (ui.grafo) { ui.grafo = false; dibujar(); } $('mesa').scrollTo(0, 0); barra(k === 'otros'); }
-  recorrer(PASOS[k], { invita: invita && { t: $t('¿Primera vez acá?'), x: k === 'guiada' ? $t('Te muestro dónde está cada cosa. Es menos de un minuto.') : $t('Te muestro los botones principales, de a uno. Es un minuto.') }, otros: k === 'completa' ? { n: $t('Ver el resto'), f: () => mostrarRecorrido('otros') } : null, fin: () => { yaVisto(k); if (k === 'otros') barra(false); } });
+  const { PASOS, recorrer } = await import('./recorrido.js'), toda = k === 'completa'; if (!aLaVista(k)) return; const barra = (si) => { if (toda && $('mas').offsetParent && $('barra').classList.contains('abierta') !== si) $('mas').click(); };
+  if (toda) { cerrarFicha(); if (ui.grafo) { ui.grafo = false; dibujar(); } $('mesa').scrollTo(0, 0); }
+  recorrer(PASOS[k], { prepara: (p) => barra(!!p.b), fin: () => { yaVisto(k); barra(false); }, invita: toda ? { partes: true, t: invita ? $t('¿Primera vez acá?') : $t('Ayuda'), x: $t('Te muestro para qué sirve cada botón, de a uno. Podés ver lo principal, en un minuto, o todos.') } : invita && { t: $t('¿Primera vez acá?'), x: $t('Te muestro dónde está cada cosa. Es menos de un minuto.') } });
 }
 function ofrecer(k) { if (!vistos().includes(k)) setTimeout(() => { if (aLaVista(k)) mostrarRecorrido(k, true).catch(() => { /* se ofrece otra vez al volver */ }); }, 500); }
 $('ayuda').onclick = $('ayuda2').onclick = () => mostrarRecorrido('completa').catch(() => avisar($t('No se pudo abrir la ayuda. Probá otra vez.')));
