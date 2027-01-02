@@ -484,8 +484,10 @@ function menuLlevar() {
   caja.cerrar = () => { caja.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fuera, true); };
   document.addEventListener('pointerdown', fuera, true);
   document.body.append(caja);
-  const r = b.getBoundingClientRect(); // en el teléfono el botón está dentro de «Más»: el menú sale abajo, sobre la barra
-  if (r.width) { caja.style.left = `${r.right + 6}px`; caja.style.top = `${Math.min(r.top, innerHeight - caja.offsetHeight - 8)}px`; }
+  // si «Llevar» está dentro de «Más», el menú sale al lado de «Más»; en el teléfono, abajo, sobre la barra
+  let r = b.getBoundingClientRect();
+  if (!r.width && innerWidth > 700) r = $('#masRail').getBoundingClientRect();
+  if (r.width) { caja.style.left = `${r.right + 6}px`; caja.style.top = `${Math.max(8, Math.min(r.top, innerHeight - caja.offsetHeight - 8))}px`; caja.style.bottom = 'auto'; }
   b.setAttribute('aria-expanded', 'true');
 }
 
