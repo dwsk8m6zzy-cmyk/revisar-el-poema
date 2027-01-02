@@ -67,3 +67,12 @@ test('unir: las páginas de la lámina van al final de la devolución', async ()
   assert.equal(pdf.getPageCount(), 3);
   assert.equal(pdf.getTitle(), 'Avances de «A»');
 });
+
+test('avancesConAhora: lo de pantalla se suma solo si cambió después del último guardado', async () => {
+  const { avancesConAhora } = await import('../../js/avancespdf.js');
+  const f = (d) => d.v;
+  const saves = [{ n: 1, doc: { v: 'a' } }, { n: 2, doc: { v: 'a' } }, { n: 3, doc: { v: 'b' } }];
+  assert.deepEqual(avancesConAhora(saves, { v: 'b' }, f).map((x) => x.n ?? 'ahora'), [1, 3]);
+  assert.deepEqual(avancesConAhora(saves, { v: 'c' }, f).map((x) => x.n ?? 'ahora'), [1, 3, 'ahora']);
+  assert.deepEqual(avancesConAhora([], { v: 'c' }, f).map((x) => x.n ?? 'ahora'), ['ahora']);
+});

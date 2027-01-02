@@ -30,7 +30,7 @@ import { cargarPDF, nombrePDF, cargarLibreria, revisionTieneAlgo } from './entre
 import { lecturaVisual, escritoPorMentor, lecturaTexto, tareasDevolucion } from './lectura.js';
 import { agregarTarea } from './lista.js';
 import { repeticiones } from './repeticiones.js';
-import { avancesPDF, avancesDistintos, huella, nombreAvances, unirPDF } from './avancespdf.js';
+import { avancesPDF, avancesConAhora, huella, nombreAvances, unirPDF } from './avancespdf.js';
 import { capturar } from './escena.js';
 import { crearEjemplario } from './ejemplariovista.js';
 import * as CV from './convivio.js';
@@ -666,8 +666,9 @@ async function pdfDevolucion(doc = rootDoc()) {
  * PDF, Compartir o Enviar ya está. Se rehace solo si el poema o la devolución cambiaron.
  */
 let pdfListo = null; // { clave, promesa }
+let guardadosVer = 0; // cambia con cada guardado: el PDF de la devolución los incluye
 let pasoVisible = false; // el mentor está esperando: se le dice por qué página va
-const claveDev = (doc) => JSON.stringify([doc.cur, doc.orig, doc.tit, doc.marks, doc.strokes, doc.notes, doc.entrega, doc.legend, doc.title, doc.author, doc.tipo, getLang()]);
+const claveDev = (doc) => JSON.stringify([guardadosVer, doc.cur, doc.orig, doc.tit, doc.marks, doc.strokes, doc.notes, doc.entrega, doc.legend, doc.title, doc.author, doc.tipo, getLang()]);
 function pdfDevolucionRapido(doc = rootDoc()) {
   const clave = claveDev(doc);
   if (pdfListo?.clave === clave) return pdfListo.promesa;
@@ -2052,20 +2053,21 @@ const nombreCapa = (c) => t('capa_' + c).split(' (')[0];
  */
 async function avancesDe(doc = rootDoc()) {
   const saves = await store.saves(doc.id);
-  const lista = avancesDistintos(saves, (d) => huella(d));
+  // los guardados y, si cambió algo después del último (o no hay ninguno), lo que está en pantalla
+  const lista = avancesConAhora(saves, M.clone(doc), (d) => huella(M.normalize(M.clone(d))));
   const paginas = [];
-  const fecha = (iso) => fechaLarga(iso);
+  const ahora = new Date().toISOString();
+  const nombre = (sv) => (sv.ahora ? t('sinGuardar') : t('avanceN', { n: sv.n }));
   // entre página y página la pantalla respira: el armado no la deja congelada de un tirón
   const respirar = () => new Promise((r) => setTimeout(r, 30));
-  for (const sv of lista) { await respirar(); paginas.push({ titulo: t('avanceN', { n: sv.n }), sub: fecha(sv.at), escena: await escenaDe(M.normalize(sv.doc)) }); }
-  const ult = lista.length ? M.normalize(lista.at(-1).doc) : M.normalize(M.clone(doc));
-  if (!lista.length) paginas.push({ titulo: t('sinGuardar'), sub: fecha(new Date().toISOString()), escena: await escenaDe(ult) });
+  for (const sv of lista) { await respirar(); paginas.push({ titulo: nombre(sv), sub: fechaLarga(sv.at || ahora), escena: await escenaDe(M.normalize(sv.doc)) }); }
+  const ult = M.normalize(lista.at(-1).doc);
   const n = CA.cuantas(ult);
   const hay = CA.CAPAS.filter((c) => n[c]);
   if (hay.length > 1) {
     for (const c of hay) {
       await respirar();
-      paginas.push({ titulo: (lista.length ? t('avanceN', { n: lista.at(-1).n }) : t('sinGuardar')) + ' · ' + nombreCapa(c), sub: t('vistaPorCapas'), escena: await escenaDe(ult, CA.CAPAS.filter((x) => x !== c)) });
+      paginas.push({ titulo: nombre(lista.at(-1)) + ' · ' + nombreCapa(c), sub: t('vistaPorCapas'), escena: await escenaDe(ult, CA.CAPAS.filter((x) => x !== c)) });
     }
   }
   const bytes = await avancesPDF({ titulo: doc.title || t('sinTitulo'), autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
@@ -2099,6 +2101,13 @@ async function laminaDe(doc, { conRevision = false } = {}) {
       if (pasoVisible) toast(t('dvv_paso', { n: i + 2, m: hay.length + 1 }));
       paginas.push({ titulo: nombreCapa(c), sub: fecha, escena: await escenaDe(d, CA.CAPAS.filter((x) => x !== c)), rotulo: t('dvv_vista'), notas: L[c].length ? L[c] : [t('vp_soloVista')] });
     }
+  }
+  // al final, cada guardado del mentor como se veía: el recorrido de la revisión. Lo de pantalla ya
+  // está en las primeras páginas, así que no se repite (ni el guardado que coincide con él).
+  const previos = avancesConAhora(await store.saves(doc.id).catch(() => []), d, (x) => huella(M.normalize(M.clone(x)))).filter((x) => !x.ahora && huella(M.normalize(M.clone(x.doc))) !== huella(d));
+  for (const [i, sv] of previos.entries()) {
+    await new Promise((r) => setTimeout(r, 30));
+    paginas.push({ titulo: t('avanceN', { n: sv.n }), sub: fechaLarga(sv.at), escena: await escenaDe(M.normalize(sv.doc), fuera.length ? fuera : undefined), rotulo: i ? undefined : t('dvv_avances'), notas: i ? undefined : [t(previos.length === 1 ? 'dvv_avances1' : 'dvv_avancesN', { n: previos.length })] });
   }
   return avancesPDF({ titulo: doc.title || t('sinTitulo'), nombre: `Devolución de «${doc.title || t('sinTitulo')}»`, autor: doc.author || '', anio: new Date().getFullYear(), paginas }, await cargarLibreria());
 }
@@ -2624,7 +2633,7 @@ function wire() {
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) { ui.view = b.dataset.view; draw(); } };
   $('#save').onclick = async () => {
     drive.preparar();
-    try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); } catch (e) { return report(e); }
+    try { if (ui.stack.length) writeBack(); toast(t('guardadoN', { n: await store.save(rootDoc()) })); guardadosVer++; } catch (e) { return report(e); }
     if (drive.on) { avancesPendientes = true; drive.guardar(M.clone(rootDoc()), { toque: true }).catch(driveError); }
   };
   $('#drive').onclick = async () => {

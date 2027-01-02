@@ -39,6 +39,16 @@ export function avancesDistintos(saves, firma) {
   return out;
 }
 
+/**
+ * Los avances de un PDF: los guardados distintos y, al final, lo que está en pantalla si no coincide
+ * con el último guardado (o si no hay ninguno). El de pantalla lleva { ahora: true }.
+ */
+export function avancesConAhora(saves, ahora, firma) {
+  const out = avancesDistintos(saves, firma);
+  if (ahora && (!out.length || firma(out.at(-1).doc) !== firma(ahora))) out.push({ doc: ahora, ahora: true });
+  return out;
+}
+
 /** Huella de un guardado: lo que se ve en la página. */
 export function huella(doc) {
   const ws = (l) => (l?.ws || []).map((w) => doc.words?.[w]?.t ?? '').join(' ');
