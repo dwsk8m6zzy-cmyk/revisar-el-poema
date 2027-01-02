@@ -912,3 +912,5 @@ body.lectura .fcol { padding-top: 52px; }
 }
 /* nada del lápiz (flechas, puntas libres) se dibuja sobre la columna de los comentarios */
 .final-dividida .fpoema svg.ink { clip-path: inset(-100vh calc(-1 * var(--al-borde, 100vw)) -100vh -100vw); }
+/* herramienta Blanco del lápiz: las palabras en blanco se ven con un contorno suave, para encontrarlas y quitarles el blanco */
+.poem.herr-blanco .w.blanco { outline: 1px dashed var(--mute); outline-offset: 1px; }

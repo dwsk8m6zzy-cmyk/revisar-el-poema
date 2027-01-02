@@ -365,7 +365,8 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f
   if (pasos.length) {
     const sv0 = { x: s.x, y: s.y + sg * Math.min(4, Math.abs(e.y - s.y) * 0.1) };
     let d = `M${r1(s.x)} ${r1(s.y)} L${r1(sv0.x)} ${r1(sv0.y)}`, cur = sv0;
-    const curva = (p, q) => { const k = Math.abs(q.y - p.y) * 0.5; return ` C${r1(p.x)} ${r1(p.y + sg * k)} ${r1(q.x)} ${r1(q.y - sg * k)} ${r1(q.x)} ${r1(q.y)}`; };
+    // cambio de columna en el blanco entre versos: una curva suave (los controles se acercan al otro lado)
+    const curva = (p, q) => { const k = Math.abs(q.y - p.y) * 0.4, m = (q.x - p.x) * 0.2; return ` C${r1(p.x + m)} ${r1(p.y + sg * k)} ${r1(q.x - m)} ${r1(q.y - sg * k)} ${r1(q.x)} ${r1(q.y)}`; };
     for (const ps of pasos) {
       const ent = { x: ps.x, y: (down ? ps.t : ps.u) - sg * 3 }, sal = { x: ps.x, y: (down ? ps.u : ps.t) + sg * 3 };
       d += (Math.abs(cur.x - ent.x) < 0.5 ? ` L${r1(ent.x)} ${r1(ent.y)}` : curva(cur, ent)) + ` L${r1(sal.x)} ${r1(sal.y)}`;
@@ -382,8 +383,14 @@ export function wordLink(a, b, { level = 0, gap = 6, base = 6, x0, x1, f0 = 0, f
   // carril: las líneas que pasan por un mismo blanco entre versos hacen su tramo de costado cada
   // una a su altura (0 = la más cercana al verso de abajo), así no se tocan
   let c1y, c2y;
-  if (carril == null) { const k = (e2.y - s2.y) * 0.55; c1y = s2.y + k; c2y = e2.y - k; }
-  else {
+  if (carril == null) {
+    // economía: sin nada que esquivar, casi recta; sale en la dirección de la palabra de destino y se
+    // endereza al final, lo justo para que la cabeza llegue vertical (una curva suave, no una S)
+    const dx = e2.x - s2.x, dyy = e2.y - s2.y;
+    const c1 = { x: s2.x + dx * 0.4, y: s2.y + dyy * 0.3 }, c2 = { x: e2.x, y: e2.y - dyy * 0.35 };
+    const d = `M${r1(s.x)} ${r1(s.y)} L${r1(s2.x)} ${r1(s2.y)} C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${r1(e2.x)} ${r1(e2.y)} L${r1(e.x)} ${r1(e.y)}`;
+    return { d, p0: s, p1: e, dir0: [0, down ? -1 : 1], dir1: [0, down ? 1 : -1], bottom: Math.max(s.y, e.y) };
+  } else {
     const lim = Math.abs(e2.y - s2.y), bajo = Math.max(s2.y, e2.y);
     const ym = bajo - Math.min(lim * 0.85, 5 + carril * paso);
     c1y = c2y = ym;

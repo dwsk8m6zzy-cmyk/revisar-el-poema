@@ -151,6 +151,7 @@ export function createPencil(api) {
     const tools = row('tools',
       btn(t('lapiz'), pen.tool === 'lapiz', () => set({ tool: 'lapiz' })),
       btn(t('recorte'), pen.tool === 'recorte', () => set({ tool: pen.tool === 'recorte' ? 'lapiz' : 'recorte' })),
+      btn(t('blancoHerr'), pen.tool === 'blanco', () => set({ tool: pen.tool === 'blanco' ? 'lapiz' : 'blanco' }), null, { title: t('blancoHerrAyuda') }),
       btn(t('sello'), pen.tool === 'sello', () => set({ tool: pen.tool === 'sello' ? 'lapiz' : 'sello' })),
       btn(t('goma'), pen.tool === 'goma', () => set({ tool: 'goma' })),
       btn(t('borrarTodo'), null, () => clearAll(), null, { disabled: api.doc().strokes.length ? null : true }),
@@ -325,6 +326,27 @@ export function createPencil(api) {
       if (verse) st.line = verse; else st.w = w.id;
       fixAuto(st, api.doc());
       api.apply(t('op_lapiz'), (d) => { d.strokes.push(st); return true; });
+      api.redraw();
+      return;
+    }
+    if (pen.tool === 'blanco') {
+      // blanco: las palabras por las que pasa el dedo quedan en blanco (conservan su lugar). Si el trazo
+      // empieza sobre una palabra en blanco, el trazo es para sacar el blanco: solo se lo quita a las que
+      // lo tenían, sin poner en blanco las demás.
+      const doc = api.doc();
+      let ws = tocadas(geo, c.pts);
+      if (!ws.length) { const a = nearestWord(geo, c.pts[0]); if (!a || Math.hypot(Math.max(a.x0 - c.pts[0].x, 0, c.pts[0].x - a.x1), Math.max(a.y0 - c.pts[0].y, 0, c.pts[0].y - a.y1)) > geo.em) return; ws = [a.id]; }
+      const B = new Set(doc.blancos || []);
+      const primera = nearestWord(geo, c.pts[0]);
+      const quitar = primera ? B.has(primera.id) : ws.every((w) => B.has(w));
+      const cambian = ws.filter((w) => B.has(w) === quitar);
+      if (!cambian.length) return;
+      api.apply(t('op_blanco'), (d) => {
+        const S = new Set(d.blancos || []);
+        for (const w of cambian) quitar ? S.delete(w) : S.add(w);
+        d.blancos = [...S];
+        return true;
+      });
       api.redraw();
       return;
     }
@@ -717,6 +739,8 @@ export function createPencil(api) {
         const c = cands.reduce((m, x) => (Math.abs(x.x - ideal) < Math.abs(m.x - ideal) ? x : m));
         return { ...c, ideal, line: f.line, y0: f.y0, t: f.t, u: f.u, clave: f.line + '|' + Math.round(f.y0) + '|' + (c.izq || (c.fuera ? 'fuera' : '')) };
       });
+      // economía: si por donde pasaría derecha no hay palabras en ningún verso intermedio, va derecha (sin escalones)
+      if (ps.every((p) => p.fuera && Math.abs(p.x - p.ideal) < 1)) continue;
       for (const p of ps) { if (!uso.has(p.clave)) uso.set(p.clave, []); uso.get(p.clave).push(p); }
       geo.pasos.set(s.id, ps);
     }
@@ -962,6 +986,7 @@ export function createPencil(api) {
     poemEl.classList.toggle('penon', pen.on);
     poemEl.classList.toggle('inked', doc.strokes.length > 0);
     poemEl.classList.toggle('pen-finger', pen.on && !pen.sawPen);
+    poemEl.classList.toggle('herr-blanco', pen.on && pen.tool === 'blanco');
     // aire debajo de los versos con líneas: se recalcula en cada dibujo
     for (const w of poemEl.querySelectorAll('.w[data-lugar]')) { w.style.marginLeft = w.style.marginRight = ''; delete w.dataset.lugar; }
     for (const le of poemEl.querySelectorAll('.line[data-aire], .l0[data-aire]')) { le.style.paddingBottom = ''; const ws = le.querySelector('.ws'); if (ws) { ws.style.lineHeight = ws.style.marginTop = ws.style.marginBottom = ''; delete ws.dataset.add; } delete le.dataset.aire; }
