@@ -1,13 +1,26 @@
-// Puntero con estela (para señalar en clase, como el de la vieja). No escribe nada en el poema:
-// una capa encima de la zona del poema dibuja por donde pasa el dedo, el lápiz o el mouse,
-// y el trazo se desvanece en menos de un segundo. Con dos dedos se desplaza el poema.
+// Puntero para señalar en clase, como el de PDF Expert. No escribe nada en el poema: una capa encima
+// de la zona del poema dibuja trazos continuos por donde pasa el dedo, el lápiz o el mouse apretado.
+// Los trazos quedan a pleno unos segundos y después se van transparentando. Cada toque nuevo vuelve a
+// encender todos los que siguen a la vista: así se pueden señalar varias cosas y verlas a la vez.
+// Con dos dedos se desplaza el poema.
 
-const VIDA = 750; // ms que tarda en desvanecerse un punto de la estela
+export const PLENO = 3000; // ms a pleno color después del último toque
+export const DESVANECE = 1500; // ms que tarda en transparentarse del todo
 const COLOR = '224, 80, 58'; // rojo cálido, como un puntero láser
+const ANCHO = 4;
+
+/** Intensidad (0 a 1) de los trazos, según el tiempo desde el último toque. */
+export function intensidad(desde) {
+  if (desde <= PLENO) return 1;
+  return Math.max(0, 1 - (desde - PLENO) / DESVANECE);
+}
 
 export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
   let lienzo = null, ctx = null, cuadro = 0;
-  let puntos = []; // { x, y, t, corte }
+  let trazos = []; // cada uno, una lista de puntos { x, y }
+  let actual = null; // el trazo que se está haciendo
+  let ultimo = 0; // momento del último toque o movimiento con el dedo apoyado
+  let cursor = null; // dónde está el mouse o el lápiz sin apretar (un punto chico)
   const toques = new Map();
   let desplazando = null;
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => medir()) : null;
@@ -29,63 +42,83 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
     Object.assign(lienzo.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     lienzo.width = Math.round(r.width * dpr); lienzo.height = Math.round(r.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pedirCuadro();
+  }
+
+  /** Un trazo como una sola línea suave (curvas por los puntos medios): sin cortes ni puntitos. */
+  function linea(pts) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    if (pts.length === 1) { ctx.lineTo(pts[0].x + 0.01, pts[0].y); return ctx.stroke(); }
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts.at(-1).x, pts.at(-1).y);
+    ctx.stroke();
   }
 
   function dibujar() {
     cuadro = 0;
     if (!ctx) return;
-    const ahora = performance.now();
-    puntos = puntos.filter((p) => ahora - p.t < VIDA);
+    const k = actual ? 1 : intensidad(performance.now() - ultimo);
+    if (k <= 0 && !actual) trazos = [];
     ctx.clearRect(0, 0, lienzo.width, lienzo.height);
     ctx.lineCap = ctx.lineJoin = 'round';
-    for (let i = 1; i < puntos.length; i++) {
-      const a = puntos[i - 1], b = puntos[i];
-      if (b.corte) continue;
-      const k = 1 - (ahora - b.t) / VIDA;
-      ctx.strokeStyle = `rgba(${COLOR}, ${0.75 * k})`;
-      ctx.lineWidth = 2 + 5 * k;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    }
-    const u = puntos.at(-1);
-    if (u && ahora - u.t < VIDA) {
-      ctx.fillStyle = `rgba(${COLOR}, ${0.9 * (1 - (ahora - u.t) / VIDA)})`;
-      ctx.beginPath(); ctx.arc(u.x, u.y, 6, 0, Math.PI * 2); ctx.fill();
-    }
-    if (puntos.length) cuadro = requestAnimationFrame(dibujar);
+    ctx.lineWidth = ANCHO;
+    // un solo valor de transparencia para todo: los trazos que se cruzan no se oscurecen en el cruce
+    ctx.globalAlpha = 0.85 * k;
+    ctx.strokeStyle = `rgb(${COLOR})`;
+    for (const t of trazos) linea(t);
+    ctx.globalAlpha = 1;
+    if (cursor) { ctx.fillStyle = `rgba(${COLOR}, .7)`; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, 4, 0, Math.PI * 2); ctx.fill(); }
+    if (trazos.length && (actual || k > 0)) pedirCuadro();
   }
+  function pedirCuadro() { if (!cuadro && ctx) cuadro = requestAnimationFrame(dibujar); }
 
-  function anotar(e, corte = false) {
-    const r = lienzo.getBoundingClientRect();
-    puntos.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), corte });
-    if (!cuadro) cuadro = requestAnimationFrame(dibujar);
-  }
-
+  const punto = (e) => { const r = lienzo.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const medio = () => { let y = 0; for (const p of toques.values()) y += p.y; return y / toques.size; };
+
+  function empezar(e) {
+    actual = [punto(e)];
+    trazos.push(actual);
+    ultimo = performance.now(); // el toque vuelve a encender todos los trazos a la vista
+    pedirCuadro();
+  }
 
   function abajo(e) {
     e.preventDefault();
     if (e.pointerType === 'touch') {
       toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (toques.size >= 2) { desplazando = medio(); return; }
+      if (toques.size >= 2) {
+        // el segundo dedo es para desplazar: el trazo que empezó el primero no cuenta
+        if (actual) { trazos = trazos.filter((t) => t !== actual); actual = null; }
+        desplazando = medio(); return;
+      }
     }
     lienzo.setPointerCapture?.(e.pointerId);
-    anotar(e, true);
+    cursor = null;
+    empezar(e);
   }
   function mueve(e) {
     if (e.pointerType === 'touch') {
       if (!toques.has(e.pointerId)) return;
       toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (desplazando != null) { const m = medio(); zona.scrollBy(0, desplazando - m); desplazando = m; return; }
-      anotar(e);
-      return;
     }
-    // mouse y lápiz: la estela sigue también sin apretar (sirve con un proyector)
-    anotar(e);
+    if (actual) {
+      const p = punto(e), u = actual.at(-1);
+      if (Math.hypot(p.x - u.x, p.y - u.y) >= 1.5) actual.push(p);
+      ultimo = performance.now();
+      pedirCuadro();
+    } else if (e.pointerType !== 'touch') { cursor = punto(e); pedirCuadro(); }
   }
   function arriba(e) {
     toques.delete(e.pointerId);
     if (!toques.size) desplazando = null;
+    if (actual) { actual = null; ultimo = performance.now(); pedirCuadro(); }
   }
+  const fuera = () => { cursor = null; pedirCuadro(); };
   const rueda = (e) => { e.preventDefault(); zona.scrollBy(0, e.deltaY); };
   const tecla = (e) => { if (e.key === 'Escape') poner(false); };
 
@@ -99,7 +132,7 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
       lienzo.addEventListener('pointermove', mueve);
       lienzo.addEventListener('pointerup', arriba);
       lienzo.addEventListener('pointercancel', arriba);
-      lienzo.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && puntos.length) puntos.push({ ...puntos.at(-1), corte: true }); });
+      lienzo.addEventListener('pointerleave', fuera);
       lienzo.addEventListener('wheel', rueda, { passive: false });
       document.body.append(lienzo);
       medir();
@@ -109,7 +142,7 @@ export function crearPuntero(zona, { alCambiar, evitar = () => [] } = {}) {
     } else {
       ro?.disconnect();
       cancelAnimationFrame(cuadro); cuadro = 0;
-      lienzo.remove(); lienzo = ctx = null; puntos = []; toques.clear(); desplazando = null;
+      lienzo.remove(); lienzo = ctx = null; trazos = []; actual = null; cursor = null; toques.clear(); desplazando = null;
       removeEventListener('resize', medir);
       removeEventListener('keydown', tecla);
     }
