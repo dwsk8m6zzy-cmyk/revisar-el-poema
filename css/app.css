@@ -871,6 +871,12 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
   .penpanel .prow + .prow { padding-top: 10px; border-top: 1px solid var(--rule); }
   .penpanel .prow.menu { border-top: 1px solid var(--rule); }
   .penpanel select { max-width: 100%; }
+  /* el color, arriba y a la vista: círculos grandes, en grilla, el elegido con un anillo */
+  .penpanel .prow.colors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; justify-items: center; }
+  .penpanel .prow.colors .plabel { grid-column: 1 / -1; justify-self: start; }
+  .penpanel .prow.colors .pb { width: 34px; height: 34px; min-width: 0; padding: 0; border-radius: 50%; border-color: transparent; background: none; }
+  .penpanel .prow.colors .pb .sw { width: 24px; height: 24px; }
+  .penpanel .prow.colors .pb[aria-pressed=true] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
   /* los colores con nombre, uno debajo del otro, como una lista */
   .mkpanel .prow.colores { flex-direction: column; align-items: stretch; }
   .mkpanel .pb.color { justify-content: start; height: 34px; }
@@ -887,3 +893,9 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 :root[data-theme=dark] .repes-lista .repes-p { filter: brightness(1.6); }
 :root[data-theme=dark] .poem .w.rep { outline-color: color-mix(in srgb, var(--rep) 60%, white); }
 @media (max-width: 700px) { #repesRail { display: none; } } /* en el celular va en «Más» */
+
+/* En el iPad y el celular, Safari agranda la página al tocar un campo de texto con letra de menos de 16 px:
+   con 16 px no hay zoom automático. */
+@media (pointer: coarse) {
+  input, select, textarea, [contenteditable=true] { font-size: 16px !important; }
+}

@@ -159,9 +159,8 @@ export function createPencil(api) {
       btn(t('cerrarLapiz'), null, () => set({ on: false })));
     if (pen.compact) return h('div', { class: 'penpanel compact', role: 'toolbar', 'aria-label': t('lapiz') }, tools);
     const styles = row('styles', h('span', { class: 'plabel', text: t('estilo') }),
-      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: pen.tool === 'goma' ? 'lapiz' : pen.tool }), icon(STYLE_ICON[s]))),
-      h('span', { class: 'psep' }),
-      h('span', { class: 'plabel', text: t('margen') }),
+      STYLES.map((s) => btn(t('st_' + s), pen.style === s, () => set({ style: s, tool: pen.tool === 'goma' ? 'lapiz' : pen.tool }), icon(STYLE_ICON[s]))));
+    const margen = row('margen', h('span', { class: 'plabel', text: t('margen') }),
       ['corchete', 'llave', 'parentesis'].map((k) => btn(t('nk_' + k), pen.nestKind === k, () => set({ nestKind: k }), icon(NEST_ICON[k]))));
     const ends = row('ends', h('span', { class: 'plabel', text: t('punta') }),
       [['inicio', 'alPrincipio'], ['final', 'alFinal'], ['ambos', 'enLosDos'], ['medio', 'enElMedio']].map(([k, l]) => btn(t(l), pen.end === k, () => set({ end: k }), t(l), { class: 'pb wide' })));
@@ -195,7 +194,8 @@ export function createPencil(api) {
         if (v && v.trim()) { remember({ texto: v.trim() }); chooseItem({ texto: v.trim() }); }
       }, t('otro'), { class: 'pb wide' }),
       btn(t('dibujarSigno'), pen.tool === 'signo', () => set({ tool: pen.tool === 'signo' ? 'lapiz' : 'signo' }), t('dibujarSigno'), { class: 'pb wide' }));
-    const colors = row('colors',
+    // el color va primero, debajo de las herramientas: es lo que más se cambia
+    const colors = row('colors', h('span', { class: 'plabel', text: t('color') }),
       btn(t('tinta'), !pen.color, () => set({ color: '' }), h('span', { class: 'sw', style: 'background:var(--ink)' })),
       COLORS.map((c) => btn(c.name.es, pen.color === c.hex, () => set({ color: c.hex }), h('span', { class: 'sw', style: `background:${c.hex}` }))));
     let menu = null;
@@ -212,7 +212,7 @@ export function createPencil(api) {
         btn(t('fueraTema'), is(OFF_THEME), () => setTheme({ tema: OFF_THEME }), OFF_THEME),
         btn(t('sinTema'), !th, () => setTheme(null), t('sinTema'), { class: 'pb wide' }));
     }
-    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, styles, ends, signs, menu, own, colors);
+    return h('div', { class: 'penpanel', role: 'toolbar', 'aria-label': t('lapiz') }, tools, colors, styles, margen, ends, signs, menu, own);
   }
 
   // ---------- captura ----------
