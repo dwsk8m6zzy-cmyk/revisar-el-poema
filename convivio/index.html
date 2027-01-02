@@ -311,12 +311,35 @@ a.btn:hover{box-shadow:var(--sombra-alta)}
 header.top{border-bottom-color:var(--linea)}
 /* Pie: todo centrado, en dos renglones */
 .pie{border-top-color:var(--linea)}
-.pie .wrap{flex-direction:column;align-items:center;text-align:center;gap:6px}
-.pie nav,.pie-der{justify-content:center;margin-left:0}
+.pie{padding:0 0 calc(18px + env(safe-area-inset-bottom));background:var(--panel)}
+.pie .wrap.pie-fila{display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 24px;padding-top:14px;padding-bottom:10px}
+.pie .pie-baja{border-top:1px solid var(--linea);padding-top:12px}
+.pie nav{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center}
+.pie-ayuda{margin-left:auto}
+.pie-marca{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.pie-logo{width:20px;height:20px;flex:none;border-radius:5px}
+@media (max-width:560px){.pie .wrap.pie-fila{flex-direction:column;align-items:flex-start}.pie-ayuda,.pie-marca{margin-left:0}.pie-marca{align-self:flex-end}}
 /* Para todos los grupos: un renglón por evento */
 .ev-ini .ronda-p{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--linea);color:var(--ink);text-decoration:none}
 .ev-ini .ronda-p:first-of-type{margin-top:8px}.ev-ini .ronda-p b{font-weight:500}.ev-ini .ronda-p .small{color:var(--mute)}.ev-ini .ronda-p>.tiny{flex:none;padding-top:2px}
 .ev-ini .ronda-p:hover b{text-decoration:underline}
+.ev-tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px}
+.ev-t{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--surf);box-shadow:var(--sombra);color:var(--ink);text-decoration:none;transition:box-shadow .15s}
+.ev-t:hover{box-shadow:var(--sombra-alta)}
+.ev-tipo{align-self:flex-start;font-size:12px;color:var(--mute);border:1px solid var(--linea);border-radius:999px;padding:1px 9px}
+.ev-tit{font-size:16px;font-weight:500;line-height:1.3;margin-top:4px}
+.ev-con{font-size:14px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ev-fin{font-size:12px;color:var(--mute);margin-top:auto;padding-top:6px}
+.ev-ini h2{margin:0}
+.frase-dia{margin:2px 0 22px;font-size:16px;line-height:1.5;color:var(--mute);max-width:560px}
+/* Recorrido: como en Partitura */
+#rec{cursor:pointer}.rec-globo{cursor:default}
+.rec-globo .rec-t{margin:0;font-size:17px;font-weight:500}
+.rec-globo p{margin:6px 0 10px;font-size:15px;line-height:1.45}
+.rec-fila{display:flex;align-items:center;gap:10px}
+.rec-atras{width:40px;height:40px;min-height:0;padding:0;display:inline-grid;place-items:center;border:1px solid var(--linea);border-radius:10px;background:var(--surf);color:var(--ink)}
+.rec-atras svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rec-atras[hidden]{display:none}
 /* Deshacer, rehacer y tamaño: los mismos íconos que Revisar el poema */
 .tam{gap:4px;align-items:center}
 .tam button.ico{width:38px;height:38px;min-height:0;padding:0;display:inline-grid;place-items:center;border:1px solid var(--linea);border-radius:10px;background:var(--surf);color:var(--ink);box-shadow:var(--sombra)}
@@ -791,9 +814,9 @@ async function pintarEncuentros() {
   const box = $('#encuentros'); if (!box) return;
   let es = []; try { es = (await api.eventos()).filter(evAbierto); } catch (e) { return; }
   if (!$('#encuentros')) return;
-  if (S.p10 && $('.pie-izq') && !$('.pie-izq').textContent.includes('Mesa abierta')) { const a = document.createElement('a'); a.setAttribute('href', BASE + '/encuentros' + (DEMO ? '?demo' : '')); a.textContent = 'Mesa abierta y Simposio'; a.onclick = (ev) => { ev.preventDefault(); ir('encuentros'); }; $('.pie-izq a:nth-of-type(3)')?.after(a); }
+  if (S.p10 && $('.pie-izq') && !$('.pie-izq').textContent.includes('Mesa abierta')) { const a = document.createElement('a'); a.setAttribute('href', BASE + '/encuentros' + (DEMO ? '?demo' : '')); a.textContent = 'Mesa abierta y Simposio'; a.onclick = (ev) => { ev.preventDefault(); ir('encuentros'); }; $('.pie-izq').prepend(a); }
   if (!es.length) return;
-  box.innerHTML = `<div class="panel ev-ini"><div class="row"><b class="sp">Para todos los grupos</b><a class="small" ${enlace('encuentros')}>Ver todo</a></div>${es.slice(0, 3).map((e) => `<a class="ronda-p" ${enlace('e/' + e.id)}><span class="sp"><span class="tiny muted">${TIPOS_EV[e.tipo]}</span><br><b>${esc(e.titulo)}</b>${e.consigna ? `<br><span class="small">${esc(e.consigna)}</span>` : ''}</span>${e.cierra ? `<span class="tiny muted">hasta el ${new Date(e.cierra).getDate()}/${new Date(e.cierra).getMonth() + 1}</span>` : ''}</a>`).join('')}</div>`;
+  box.innerHTML = `<section class="ev-ini" aria-labelledby="evIniT"><div class="row"><h2 class="sp" id="evIniT">Para todos los grupos</h2><a class="small" ${enlace('encuentros')}>Ver todo</a></div><div class="ev-tarjetas">${es.slice(0, 3).map((e) => `<a class="ev-t" ${enlace('e/' + e.id)}><span class="ev-tipo">${TIPOS_EV[e.tipo]}</span><span class="ev-tit">${esc(e.titulo)}</span>${e.consigna ? `<span class="ev-con">${esc(e.consigna)}</span>` : ''}${e.cierra ? `<span class="ev-fin">Hasta el ${esc(fechaCorta(e.cierra))}</span>` : ''}</a>`).join('')}</div></section>`;
 }
 /** Próximos: convites con fecha y eventos de la Sobremesa de todos mis grupos. */
 async function pintarProximos() {
@@ -1329,39 +1352,103 @@ function marco(contenido, crumb = '') {
     <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
   </div></header>
   <main class="wrap">${contenido}</main>
-  <footer class="pie no-print"><div class="wrap">
-    <nav class="pie-izq" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.html">Cuadernillo</a><a ${enlace('condiciones')}>Condiciones</a>${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
-    <div class="pie-der">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}<a href="https://laboratoriodelpoeta.com" rel="noopener">© ${new Date().getFullYear()} Laboratorio del Poeta</a></div>
+  <footer class="pie no-print"><div class="wrap pie-fila">
+    <nav class="pie-izq" aria-label="En todo el Convivio">${S.p10 ? `<a ${enlace('encuentros')}>Mesa abierta y Simposio</a>` : ''}${P12() ? `<a ${enlace('ofrecen')}>Busco y ofrezco</a>` : ''}</nav>
+    <nav class="pie-ayuda" aria-label="Ayuda"><a ${enlace('como')}>Cómo funciona</a><a href="${BASE}/cuadernillo.html">Cuadernillo</a><a ${enlace('condiciones')}>Condiciones</a>${claveRecorrido() ? '<button class="link" id="verRecorrido">Recorrido de esta pantalla</button>' : ''}</nav>
+  </div><div class="wrap pie-fila pie-baja">
+    <nav class="pie-apps" aria-label="Otras aplicaciones">${herramientasListas() ? `<a href="${CFG.partitura}">Partitura</a><a href="${CFG.revisar}">Revisar el poema</a>` : ''}</nav>
+    <a class="pie-marca" href="https://laboratoriodelpoeta.com" rel="noopener"><svg class="pie-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F6DA4A"/><path d="M7.2 8.4h2.2v11.1h5.7v2.15H7.2V8.4Z" fill="#1D1D1F"/><path fill-rule="evenodd" d="M17.1 8.4h4.55c2.85 0 4.55 1.7 4.55 4.05 0 2.4-1.7 4.05-4.5 4.05h-2.4v5.15h-2.2V8.4Zm2.2 2.05v4.05h2.05c1.25 0 2.05-.65 2.05-2.02 0-1.35-.8-2.03-2.05-2.03H19.3Z" fill="#1D1D1F"/></svg><span>© ${new Date().getFullYear()} Laboratorio del Poeta</span></a>
   </div></footer>`;
 }
 /* ---------- recorrido guiado ---------- */
 const RECORRIDOS = {
+  // [dónde, cómo se llama, para qué es, todos]: con todos, la luz abarca todo lo que coincide. Lo que no está a la vista se saltea.
   inicio: [
-    ['.grupos a.card', 'Tus grupos', 'Tocá un grupo para entrar: adentro están sus poemas, sus convites y quiénes son.'],
+    ['#traido', 'Un poema que traés', 'Viene de Revisar el poema o de Partitura. Elegí a qué grupo subirlo; hasta entonces no lo ve nadie.'],
+    ['.grupos a.card', 'Tus grupos', 'Tocá un grupo para entrar: adentro están sus poemas, sus convites, la Sobremesa y quiénes son.'],
     ['#crearBtn', 'Crear un grupo', 'Abre un grupo nuevo. Después invitás a quienes quieras con un enlace.'],
+    ['.ev-ini', 'Para todos los grupos', 'La Mesa abierta, el Simposio y los microproyectos: lo que une a todos los grupos. Participa quien quiere.'],
+    ['#proximos .card', 'Próximos', 'Los convites con fecha y los eventos que se compartieron en tus grupos.'],
     ['#temaBtn', 'Claro u oscuro', 'Un toque cambia entre el modo claro y el oscuro.'],
-    ['#bell', 'Avisos', 'Te cuenta cuando alguien comenta tus poemas o te responde.'],
-    ['header.top a[aria-label="Tu perfil"]', 'Tu perfil', 'Tu presentación, tu forma de leer y la apariencia.'],
+    ['#bell', 'Avisos', 'Te cuenta cuando alguien comenta tus poemas, te invita o te responde. Tocala para ver los últimos.'],
+    ['header.top a[aria-label="Tu perfil"]', 'Tu perfil', 'Tu presentación, qué recibís, los avisos por correo o Telegram y las Hojas que seguís.'],
+    ['.pie-ayuda', 'Ayuda', 'Cómo funciona, el cuadernillo y las condiciones. «Recorrido de esta pantalla» repite esta guía cuando quieras.'],
   ],
   grupo: [
-    ['.tabs', 'Tres lugares', 'Los poemas del grupo, los convites (invitaciones a hacer algo juntos), la sobremesa (lo que se comparte) y quiénes son.'],
+    ['.tabs', 'Cuatro lugares', 'Los poemas del grupo, los convites (invitaciones a hacer algo juntos), la Sobremesa (lo que se comparte) y quiénes son.'],
     ['.ronda', 'Tu ronda', 'Cada semana, dos poemas para leer. Así todos reciben lecturas.'],
-    ['a.btn[data-ir^="subir/"]', 'Subir un poema', 'Lo lee solo el grupo. Podés decir en qué querés que se fijen.'],
-    ['.list a.card', 'Un poema', 'Tocalo para abrir su Hoja y conversar verso a verso.'],
+    ['main a.btn[data-ir^="subir/"]', 'Subir un poema', 'Lo lee solo el grupo. Podés decir en qué querés que se fijen.'],
+    ['[data-og]', 'Ordenar', 'Los más recientes, o los que esperan lectura: así ningún poema queda sin leer.', true],
+    ['.list a.card', 'Un poema', 'Tocalo para abrir su Hoja y conversar verso a verso. El amarillo marca lo nuevo desde tu última visita.'],
+  ],
+  convites: [
+    ['#kPanel summary', 'Proponer un convite', 'Elegís qué hacer (escribir juntos, revisar, leer en voz alta…), cómo y cuándo. Se suman quienes quieran.'],
+    ['.list .card', 'Un convite', 'Tocá «Me sumo» para participar. Quien lo propuso coordina.'],
+  ],
+  sobremesa: [
+    ['#fSm summary', 'Compartir algo', 'Una noticia, un libro, un evento, una convocatoria, una pregunta para la IA o una imagen. Se retira solo al mes.'],
+    ['[data-smi]', 'Me interesa', 'Así quien compartió sabe que le sirvió a alguien.'],
+    ['[data-smc]', 'Proponer ir juntos', 'Para un evento: abre un convite para ir con el grupo.'],
+    ['[data-smcp]', 'Copiar', 'Copia la pregunta o instrucción para pegarla en la IA que uses.'],
+  ],
+  personas: [
+    ['.conste', 'La constelación', 'Quién leyó a quién en el grupo. Las líneas más gruesas son las conversaciones más largas.'],
+    ['.person', 'Cada persona', 'Su presentación, qué busca y qué ofrece.'],
+    ['details.invitar summary', 'Invitar', 'A leer un poema tuyo, a un convite o a otro grupo tuyo. Solo aparece lo que esa persona acepta recibir.', true],
+    ['a[data-ir="ofrecen"]', 'Busco y ofrezco', 'Quién ofrece qué en todo el Convivio, sin costo.'],
   ],
   hoja: [
-    ['#poema', 'El poema', 'Tocá una palabra, o deslizá hacia el costado para marcar varias. Sobre los números de la izquierda, versos enteros.'],
-    ['.types', 'Qué querés decir', 'Elegí: funciona, no funciona, pregunta, reescribir… Escribí y enviá.'],
+    ['#poema', 'El poema', 'Tocá una palabra, o deslizá de costado para marcar varias. Sobre los números de la izquierda, versos enteros.'],
+    ['#selAtras, #selAdelante', 'Deshacer y rehacer', 'Un paso atrás o uno adelante en lo que marcaste. Podés probar sin miedo.', true],
+    ['[data-tam]', 'Tamaño de la letra', 'Achica o agranda el poema. Queda así para la próxima vez.', true],
+    ['.vers button[data-ver]', 'Versiones', 'El autor sube versiones nuevas; cada una cuenta en una línea por qué cambió: la Huella.', true],
+    ['#verDif', 'Ver qué cambió', 'Muestra lo que salió tachado y lo que entró en amarillo.'],
+    ['#abrirRevisar, #abrirPartitura', 'Las otras aplicaciones', 'Llevan este poema a Revisar el poema o a Partitura, y después vuelve con lo que hiciste.', true],
+    ['#nuevaVersion', 'Nueva versión', 'Para el autor: escribí la versión siguiente y contá por qué cambió.'],
+    ['#seguirHoja', 'Seguir', 'Te avisa de cada comentario y versión nueva de este poema, aunque no comentes.'],
+    ['#todoPoema', 'El poema entero', 'Para comentar el poema completo, sin marcar una parte.'],
+    ['.types', 'Qué querés decir', 'Funciona, no funciona, interesante, pregunta, explicación… Elegí uno, escribí y enviá.'],
+    ['#cEnviar', 'Enviar', 'Tu lectura queda en la conversación, anclada a lo que marcaste.'],
     ['#hilo', 'La conversación', 'Acá quedan las lecturas. Podés responder, coincidir o probar una reescritura con «Probalo».'],
-    ['.vers', 'Versiones', 'El autor sube versiones nuevas; cada una cuenta en una línea por qué cambió.'],
+  ],
+  perfil: [
+    ['.pf-indice', 'Las partes de tu perfil', 'Tocá una para ir directo. Todo se guarda con el botón amarillo de abajo.'],
+    ['#pfQuien', 'Quién sos', 'Tu foto, tu nombre, una frase y una microbiografía. Las ven solo las personas de tus grupos.'],
+    ['#pfArte', 'Tu arte', 'Desde dónde llegás: lenguaje, géneros, qué hacés e institución.'],
+    ['#pfBo', 'Busco y ofrezco', 'Lo que buscás y lo que podés dar sin costo. Lo que ofrecés lo ve todo el Convivio.'],
+    ['#pfRecibe', 'Qué recibís', 'Prendé o apagá las invitaciones y consultas. Abajo, las Hojas que seguís.'],
+    ['#afuera', 'Avisos afuera', 'Si querés, tus avisos llegan también por correo o por Telegram.'],
+    ['.guardar-fijo button', 'Guardar', 'Guarda todo lo que cambiaste en el perfil.'],
+    ['#pfCuenta', 'Cuenta', 'La apariencia, la ayuda y salir.'],
+  ],
+  avisos: [
+    ['.card[data-aviso]', 'Un aviso', 'Tocalo para ir a lo que pasó. Los que no leíste se ven más marcados.'],
+    ['#todos', 'Marcar todo como leído', 'Limpia la campanita de una vez.'],
+  ],
+  encuentros: [
+    ['.list.grupos .card', 'Un evento', 'Tocalo para ver la consigna, llevar un aporte o anotarte.'],
+    ['#fEv', 'Abrir un evento', 'Para quien coordina el Convivio: una Mesa abierta, un Simposio o un microproyecto. A todos les llega un aviso.'],
+  ],
+  evento: [
+    ['.consigna', 'La consigna', 'Lo que propone este evento.'],
+    ['#apPanel summary', 'Llevar un aporte', 'Un fragmento tuyo, una lectura o una reescritura. Lo ven todos los grupos, con tu nombre.'],
+    ['[data-eleg]', 'Elegir', 'Elegí el aporte que más te enseñó, con un porqué. Los conteos se ven al cierre.'],
+  ],
+  ofrecen: [
+    ['#ofT', 'Qué buscás', 'Tocá un tema y quedan a la vista las personas que lo ofrecen.'],
+    ['details.invitar summary', 'Consultarle', 'Le llega tu consulta. Si la acepta, ven el contacto de cada uno.', true],
+  ],
+  consultas: [
+    ['main .card', 'Una consulta', 'Las que recibiste y las que enviaste. Aceptá o declinala; al aceptar, comparten el contacto.'],
   ],
 };
 function claveRecorrido() {
   const r = ruta();
   if (!r[0]) return 'inicio';
-  if (r[0] === 'g' && r[1] && (!r[2] || r[2] === 'poemas')) return 'grupo';
+  if (r[0] === 'g' && r[1]) return { undefined: 'grupo', poemas: 'grupo', convites: 'convites', sobremesa: 'sobremesa', personas: 'personas' }[r[2]] || null;
   if (r[0] === 'h' && r[1] && !r[2]) return 'hoja';
-  return null;
+  if (r[0] === 'e' && r[1]) return 'evento';
+  return RECORRIDOS[r[0]] ? r[0] : null;
 }
 function ofrecerRecorrido() {
   const k = claveRecorrido(); if (!k || localStorage.getItem('conv-rec-' + k) || $('#recOferta') || $('#rec')) return;
@@ -1374,19 +1461,21 @@ function ofrecerRecorrido() {
   $('#recNo').onclick = cerrar;
 }
 function recorrido(k) {
-  const pasos = (RECORRIDOS[k] || []).filter(([sel]) => { const el = $(sel); return el && el.getClientRects().length; });
+  const cosas = (p) => { const es = [...document.querySelectorAll(p[0])].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); return p[3] ? es : es.slice(0, 1); };
+  const pasos = (RECORRIDOS[k] || []).filter((p) => cosas(p).length);
   if (!pasos.length || $('#rec')) return;
   let i = 0; const antes = document.activeElement;
   const capa = document.createElement('div'); capa.id = 'rec';
-  capa.innerHTML = `<div class="rec-luz"></div><div class="rec-globo" role="dialog" aria-modal="true" aria-labelledby="recT" aria-describedby="recX"><i class="rec-flecha"></i><b id="recT"></b><p id="recX"></p><div class="row"><span class="tiny muted sp" id="recN"></span><button class="link" id="recSaltar">Saltar</button><button class="pri" id="recSig">Siguiente</button></div></div>`;
+  capa.innerHTML = `<div class="rec-luz"></div><div class="rec-globo" role="dialog" aria-modal="true" aria-labelledby="recT" aria-describedby="recX"><i class="rec-flecha"></i><p class="rec-t" id="recT"></p><p id="recX"></p><div class="rec-fila"><span class="tiny muted sp" id="recN"></span><button class="link" id="recSaltar">Cerrar</button><button class="rec-atras" id="recAtras" aria-label="Atrás" title="Atrás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="pri" id="recSig">Siguiente</button></div></div>`;
   document.body.appendChild(capa);
   const luz = capa.querySelector('.rec-luz'), globo = capa.querySelector('.rec-globo'), flecha = capa.querySelector('.rec-flecha');
   const pon = () => {
-    const el = $(pasos[i][0]); if (!el) return;
-    const r = el.getBoundingClientRect(), m = 6, H = innerHeight, W = innerWidth;
+    const es = cosas(pasos[i]); if (!es.length) return;
+    const rs = es.map((e) => e.getBoundingClientRect()), m = 6, H = innerHeight, W = innerWidth;
+    const r = { left: Math.min(...rs.map((x) => x.left)), top: Math.min(...rs.map((x) => x.top)), right: Math.max(...rs.map((x) => x.right)), bottom: Math.max(...rs.map((x) => x.bottom)) }; r.width = r.right - r.left; r.height = r.bottom - r.top;
     const top = Math.max(4, r.top - m), bot = Math.min(H - 4, r.bottom + m);
     Object.assign(luz.style, { top: top + 'px', left: Math.max(4, r.left - m) + 'px', width: Math.min(W - 8, r.width + 2 * m) + 'px', height: Math.max(0, bot - top) + 'px' });
-    const gw = Math.min(330, W - 24), gh = globo.offsetHeight || 150;
+    const gw = Math.min(340, W - 24), gh = globo.offsetHeight || 150;
     const gl = Math.min(Math.max(12, r.left + r.width / 2 - gw / 2), W - gw - 12);
     let gt, dir;
     if (H - bot >= gh + 18) { gt = bot + 14; dir = 'arriba'; } else if (top >= gh + 18) { gt = top - gh - 14; dir = 'abajo'; } else { gt = H - gh - 16; dir = ''; }
@@ -1394,16 +1483,17 @@ function recorrido(k) {
     flecha.className = 'rec-flecha ' + dir; flecha.style.left = Math.min(Math.max(16, r.left + r.width / 2 - gl - 7), gw - 30) + 'px';
   };
   const mostrar = () => {
-    const [sel, t, x] = pasos[i]; const el = $(sel);
-    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 190) el.scrollIntoView({ block: r.height > innerHeight * 0.5 ? 'start' : 'center' });
+    const [, t, x] = pasos[i]; const el = cosas(pasos[i])[0];
+    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 200) el.scrollIntoView({ block: r.height > innerHeight * 0.5 ? 'start' : 'center' });
     $('#recT').textContent = t; $('#recX').textContent = x; $('#recN').textContent = `${i + 1} de ${pasos.length}`;
-    $('#recSig').textContent = i === pasos.length - 1 ? 'Listo' : 'Siguiente';
-    requestAnimationFrame(() => { pon(); requestAnimationFrame(pon); }); $('#recSig').focus();
+    $('#recSig').textContent = i === pasos.length - 1 ? 'Listo' : 'Siguiente'; $('#recAtras').hidden = i === 0;
+    requestAnimationFrame(() => { pon(); requestAnimationFrame(pon); }); $('#recSig').focus({ preventScroll: true });
   };
-  const fin = () => { capa.remove(); removeEventListener('resize', pon); removeEventListener('scroll', pon, true); document.removeEventListener('keydown', tecla, true); localStorage.setItem('conv-rec-' + k, '1'); antes?.focus?.(); };
-  const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); fin(); } else if (e.key === 'ArrowRight') { e.preventDefault(); $('#recSig').click(); } else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); i--; mostrar(); } };
-  $('#recSig').onclick = () => { if (i === pasos.length - 1) return fin(); i++; mostrar(); };
-  $('#recSaltar').onclick = fin;
+  const fin = () => { capa.remove(); removeEventListener('resize', pon); removeEventListener('scroll', pon, true); document.removeEventListener('keydown', tecla, true); localStorage.setItem('conv-rec-' + k, '1'); antes?.focus?.({ preventScroll: true }); };
+  const sigue = () => { if (i === pasos.length - 1) return fin(); i++; mostrar(); }, atras = () => { if (i > 0) { i--; mostrar(); } };
+  const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); fin(); } else if (e.key === 'ArrowRight') { e.preventDefault(); sigue(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); atras(); } };
+  // Un toque en la sombra pasa al siguiente, como en Partitura.
+  capa.onclick = (e) => { const b = e.target.closest('button'); if (b?.id === 'recSaltar') return fin(); if (b?.id === 'recAtras') return atras(); if (b?.id === 'recSig' || !e.target.closest('.rec-globo')) sigue(); };
   addEventListener('resize', pon); addEventListener('scroll', pon, { passive: true, capture: true }); document.addEventListener('keydown', tecla, true);
   mostrar();
 }
@@ -1605,6 +1695,25 @@ async function entrarConInvitacion(codigo) {
   catch (e) { error(e); ir('', true); }
 }
 
+/* ---------- saludo y frase del oficio ---------- */
+/** Frases del Laboratorio sobre el oficio: una nueva en cada visita, sin repetir hasta agotarlas. */
+const FRASES = ["Un poema no se termina: se deja en su mejor versión.", "La primera versión dice qué querías; la segunda, qué encontraste.", "Leé en voz alta: el oído corrige lo que el ojo perdona.", "Cada palabra que sobra le quita luz a la que queda.", "Un verso bueno no explica: muestra.", "La imagen concreta convence más que el adjetivo.", "Si dudás de una palabra, probá el poema sin ella.", "Escribir es elegir; revisar es volver a elegir.", "El silencio también es parte del verso.", "Un buen comienzo promete; un buen cierre cumple o sorprende.", "Hoy alcanza con un verso que valga la pena.", "Leer a otros con cuidado también es escribir.", "Lo que funciona en un poema ajeno puede enseñarte el tuyo.", "El ritmo se escucha antes de entenderse.", "No hace falta saber adónde va el poema para empezarlo.", "Una metáfora es una pregunta que el lector contesta.", "La Huella guarda por qué cambiaste: después vas a agradecerla.", "Escribí hoy. Corregí mañana.", "Un poema pequeño y vivo vale más que uno largo y tibio.", "Mirá lo cotidiano dos veces: la segunda aparece el poema.", "El lector completa lo que el poema sugiere.", "Donde respira el verso, respira quien lo lee.", "La sencillez es una forma difícil de la precisión.", "Cada versión es un paso, no un juicio.", "Decir «funciona» también enseña: muestra qué conservar.", "Una pregunta bien hecha vale más que un consejo.", "El poema sabe cosas que vos todavía no sabés.", "Lo extraño y lo exacto pueden convivir en la misma línea.", "Escribir en grupo es prestarse los ojos.", "Hay poemas que piden tiempo: dejalos descansar y volvé.", "El final de un verso es un lugar de privilegio: cuidá qué palabra lo ocupa.", "La repetición, bien usada, es música.", "Un sustantivo preciso ahorra tres adjetivos.", "Probá decir lo mismo con la mitad de las palabras.", "La emoción del poema está en cómo lo decís, no en nombrarla.", "Cada lectura nueva descubre un poema distinto.", "El primer verso abre una puerta; el último decide si queda abierta.", "Lo que te cuesta escribir suele ser lo que más importa.", "Una coma puede cambiar la respiración de todo el poema.", "Hoy podés leer un poema de alguien que espera lectores.", "El oficio se aprende poema a poema.", "Nadie escribe solo: escribimos con todo lo que leímos.", "Mirá el poema como si lo hubiera escrito otro.", "Si el poema te sorprende a vos, va a sorprender al lector.", "Los verbos mueven el poema; elegilos con cuidado.", "Un detalle verdadero vale más que una generalidad bella.", "El poema se hace también con lo que dejás afuera.", "Una buena lectura señala, pregunta y explica el porqué.", "Escribir cada día, aunque sea poco, afina el oído.", "Cambiá el orden de dos versos y mirá qué pasa.", "Volver a un poema viejo es conversar con quien fuiste.", "El espacio en blanco es parte de la página.", "El tono es la voz del poema: que sea uno, aunque varíe.", "Lo claro no es lo simple: es lo que llega.", "Una imagen que se ve, se recuerda.", "Hoy es un buen día para una segunda versión.", "La lectura atenta es una forma de generosidad.", "Los poemas breves exigen cada palabra.", "Un poema puede empezar por un sonido antes que por una idea.", "El título es la primera línea del poema.", "Cuando un verso te gusta demasiado, revisalo dos veces.", "Lo que el lector siente es lo que el poema logra.", "Aprendé del poema que no salió: también enseña.", "Cada comentario tuyo puede ser el que destrabe un verso ajeno.", "Leer despacio es leer dos veces.", "Una palabra exacta ilumina todo el verso.", "La poesía mira lo que todos ven y lo muestra por primera vez.", "No corrijas para agradar: corregí para decir mejor.", "Un poema es una forma de atención.", "La métrica es un molde; el poema es lo que lo habita.", "Una buena pregunta sobre tu poema vale oro.", "Si algo no funciona, preguntá por qué, no solo qué.", "El poema crece con cada lector que lo acompaña.", "Lo que no se dice también se escucha.", "El verso libre también tiene leyes: las del oído.", "El poema no es el tema: es cómo lo mirás.", "Escribir es escuchar con la mano.", "Hoy, un verso. Mañana, el siguiente.", "Empezar es la parte más valiente del poema.", "Cada revisión acerca el poema a lo que quería ser.", "Leer poesía en voz alta es devolverle el cuerpo.", "El lector no necesita todo: necesita lo justo.", "Un buen poema deja algo para la segunda lectura.", "El asombro se entrena mirando.", "Una palabra común, bien puesta, se vuelve nueva.", "El poema es un lugar donde el tiempo se detiene un poco.", "Lo que escribís hoy puede ser el borrador de tu mejor poema.", "Preguntarle al poema qué quiere es parte del oficio.", "Un comentario generoso es también un comentario preciso.", "La musicalidad no es adorno: es sentido.", "Tachar es una forma de escribir.", "La mejor versión todavía puede estar por venir.", "El poema se lee con los ojos y se comprende con el oído.", "Lo íntimo, bien dicho, se vuelve de todos.", "Si el poema es un viaje, el lector tiene que querer subir.", "Escribí lo que viste, no lo que pensaste que debías ver.", "Dos imágenes juntas pueden crear una tercera.", "Cada poema que leés amplía los poemas que podés escribir.", "El ritmo nace de alternar lo largo y lo breve.", "Confiá en el lector: no le expliques el poema.", "Hoy alguien puede necesitar tu lectura.", "La paciencia también es un recurso poético.", "Un verso que se sostiene solo es un buen verso.", "El poema vive en la tensión entre lo dicho y lo callado.", "La claridad es una cortesía con el lector.", "Volvé a leer el final: ¿deja resonando algo?", "Un poema cambia cuando cambia una sola palabra.", "Lo concreto abre más puertas que lo abstracto.", "La revisión es una segunda inspiración.", "No hay poema pequeño si está vivo.", "Observá cómo terminan los versos de los poetas que admirás.", "El lector recuerda imágenes, no conceptos.", "Escribir juntos multiplica los caminos del poema.", "Una mirada ajena ve lo que la propia ya no ve.", "Probá empezar por el final.", "Lo que sobra en un poema suele estar al principio.", "La voz propia aparece trabajando, no buscándola.", "El poema es más sabio que su autor.", "Cada lectura deja una huella en el poema.", "La belleza necesita precisión.", "El verso pide lo necesario, no lo posible.", "Hoy podés regalarle a alguien una lectura atenta.", "La poesía es el arte de decir mucho con poco.", "Leé tu poema en otro momento del día: va a sonar distinto.", "Una buena imagen no se explica: se ofrece.", "Los poemas que más duran son los que más se revisaron.", "Escribir es también esperar la palabra justa.", "Un verso vale por lo que suena y por lo que muestra.", "El poema respira en sus pausas.", "La conversación sobre un poema también es poesía.", "El cuidado de los detalles es lo que hace memorable un poema.", "Dejá que el poema te lleve, y después guialo vos.", "La sorpresa bien preparada es el corazón del poema.", "Cada verso es una decisión.", "Lo que hoy parece terminado mañana puede mejorar.", "Escuchar cómo leen tu poema otros es aprender a escribirlo.", "La poesía convierte lo visto en mirada.", "Un buen cierre no concluye: resuena.", "Leer mucho es la mejor escuela de escritura.", "El poema no es un mensaje: es una experiencia.", "El oído se afina leyendo en voz alta a los clásicos.", "Lo esencial cabe en pocos versos.", "Tu próxima versión empieza con una pregunta.", "La emoción verdadera prefiere la sobriedad.", "Una lectura honesta es la mejor ayuda.", "La forma no encierra al poema: lo sostiene.", "El misterio del poema vive en lo que no se agota.", "Hoy, mirá una cosa pequeña hasta que se vuelva poema.", "Los buenos poemas se construyen, no solo se inspiran.", "Cada palabra tiene un peso, un sonido y una sombra.", "Revisar es aprender a leerse.", "La poesía está en el modo de decir.", "Un poema puede nacer de una sola palabra que suena bien.", "Leer poemas ajenos con atención afina la mirada propia.", "El lector agradece el verso justo.", "La imaginación trabaja mejor con materiales concretos.", "Hoy alguien subió un poema esperando tu mirada.", "El poema encuentra su forma en el camino.", "La mejor crítica empieza por entender qué quiso hacer el poema.", "Cada voz del grupo enriquece el poema de todos.", "No temas simplificar: lo simple bien hecho es raro.", "El poema vive en la memoria de quien lo lee.", "Volver al poema es parte de escribirlo.", "La precisión es una forma de ternura con las palabras.", "Lo que un poema calla lo completa quien lo escucha.", "Escribí como quien conversa con alguien que escucha bien.", "El oficio poético es un aprendizaje sin final.", "Una imagen nueva puede nacer de dos palabras que nunca se tocaron.", "Dale tiempo al poema y tiempo a vos.", "La lectura en grupo descubre lo que la lectura solitaria no ve.", "El poema es una casa: cada verso, una ventana.", "La revisión no borra la inspiración: la aclara.", "Todo poema es un comienzo.", "Hoy podés intentar un poema de tres versos.", "La palabra justa llega cuando se la busca con paciencia.", "El lector no ve lo que escribiste: ve lo que lograste mostrar.", "El poema se parece a quien lo cuida.", "Cada verso puede ser más claro sin ser más pobre.", "La poesía es también un modo de estar en el mundo.", "Lo que se escribe con atención se lee con atención.", "Un poema es una invitación a mirar.", "Corregir es confiar en que el poema puede más.", "Cada lectura tuya deja el poema un poco mejor.", "El poema sabe esperar.", "Escribir es encontrar la forma de lo que todavía no tiene nombre.", "La buena poesía hace visible lo invisible.", "Un verso puede contener un mundo si está bien hecho.", "Hoy es un buen día para leer y ser leído.", "Lo que aprendés en un poema lo llevás a todos los siguientes.", "El poema es un diálogo entre lo que quisiste decir y lo que dijiste.", "La mirada atenta es el primer instrumento del poeta.", "Bienvenido el verso que llega sin aviso: anotalo.", "Cada poema que subís es una conversación que empieza.", "La escritura se vuelve más clara cuando se comparte.", "El poema es un lugar de encuentro.", "Verso a verso se hace el camino."];
+function fraseDelDia() {
+  try {
+    let orden = JSON.parse(localStorage.getItem('conv-frases') || 'null');
+    if (!orden || orden.n !== FRASES.length) { const xs = FRASES.map((_, k) => k); for (let k = xs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [xs[k], xs[j]] = [xs[j], xs[k]]; } orden = { n: FRASES.length, xs, i: -1 }; }
+    if (!sessionStorage.getItem('conv-frase')) { orden.i = (orden.i + 1) % orden.xs.length; localStorage.setItem('conv-frases', JSON.stringify(orden)); sessionStorage.setItem('conv-frase', '1'); }
+    return FRASES[orden.xs[Math.max(0, orden.i)]];
+  } catch (e) { return FRASES[new Date().getDate() % FRASES.length]; }
+}
+function saludo(nombre) {
+  const h = new Date().getHours(), n = esc(nombre);
+  if (h < 5) return ['Trabajando de noche, ' + n, 'Desvelo con poemas, ' + n, 'A esta hora también se escribe, ' + n][new Date().getDate() % 3];
+  if (h < 12) return 'Buen día, ' + n;
+  if (h < 20) return 'Buenas tardes, ' + n;
+  return 'Buenas noches, ' + n;
+}
+
 /* ---------- inicio ---------- */
 async function pantallaInicio() {
   S.grupos = await api.grupos();
@@ -1612,7 +1721,7 @@ async function pantallaInicio() {
   if (T && S.grupos.length === 1) return ir('subir/' + S.grupos[0].id, true);
   if (S.grupos.length === 1 && !S.perfil.es_admin && !sessionStorage.getItem('conv-inicio')) { sessionStorage.setItem('conv-inicio', '1'); return ir('g/' + S.grupos[0].id, true); }
   app.innerHTML = marco(`
-    <h1>Hola, ${esc(nombreCorto(S.perfil.nombre))}</h1>
+    <h1>${saludo(nombreCorto(S.perfil.nombre))}</h1><p class="frase-dia">${esc(fraseDelDia())}</p>
     ${T && S.grupos.length ? `<div class="panel" id="traido"><p class="traido-t">Traés «${esc(T.titulo || 'un poema')}»</p><p class="small">¿A qué grupo lo querés subir? Todavía no lo ve nadie.</p><div class="list">${S.grupos.map((g) => `<a class="btn" ${enlace('subir/' + g.id)}>${esc(g.nombre)}</a>`).join(' ')}</div><button class="link" id="noTraer">No subirlo</button></div>` : ''}
     ${S.grupos.length || S.perfil.es_admin ? `<div class="row" style="align-items:center;margin-top:20px"><h2 class="sp" style="margin:0">Tus grupos</h2>${S.perfil.es_admin ? '<button id="crearBtn" aria-expanded="false" aria-controls="fGrupo">+ Crear un grupo</button>' : ''}</div>` : ''}
     ${S.perfil.es_admin ? `<form id="fGrupo" class="card" hidden><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200">${P7() ? htmlEntrada('gE', false, []) : ''}<p class="row" style="margin-top:12px"><button class="pri">Crear el grupo</button><button type="button" class="link" id="crearNo">Cancelar</button></p></form>` : ''}
