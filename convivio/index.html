@@ -140,7 +140,7 @@ body.cargando::before{content:'';position:fixed;top:0;left:0;height:3px;width:10
 @media print{header.top,.demo,.no-print,#toast{display:none!important}body{font-size:12pt}.resumen .item{break-inside:avoid}.reesc{background:none;border:1px solid #ccc}a{color:inherit;text-decoration:none}}
 .dif del{color:var(--g4);text-decoration:line-through;text-decoration-color:var(--g3)}.dif ins{background:var(--yel2);text-decoration:none;border-radius:3px}
 .dif{font-size:calc(var(--tam-poema,19px) - 1px);margin:6px 0 2px}
-.pend{border-color:var(--yel);background:var(--surf)df3}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
+.pend{border-color:var(--yel);background:var(--pend-bg)}.pend ul{margin:6px 0 0;padding:0;list-style:none}.pend li{margin:4px 0}.pend li button{text-align:left;white-space:normal;font-size:14px}
 .chip.nuevo{background:var(--yel);border-color:transparent;font-weight:600}
 .editc textarea{width:100%;margin:4px 0 6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--g3);border-radius:10px;resize:vertical}
 .ronda .ronda-p{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--g2);color:var(--ink);text-decoration:none}
@@ -259,7 +259,7 @@ body.hoja{overflow:hidden}
 .pie nav,.pie-der{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.pie-der{margin-left:auto;justify-content:flex-end}
 .pie a,.pie .link{color:var(--mute);text-decoration:none;font-size:13px;padding:6px 0;min-height:0}
 .pie a:hover,.pie .link:hover{color:var(--ink);text-decoration:underline}
-@media (max-width:560px){.pie .wrap{flex-direction:column}.pie-der{margin-left:0;justify-content:flex-start}}
+
 .rec-oferta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:12px 0 4px;padding:8px 14px;border-left:3px solid var(--yel);background:var(--surf);border-radius:0 10px 10px 0;font-size:14px}
 .rec-oferta .link{font-size:14px}
 #rec{position:fixed;inset:0;z-index:60}
@@ -276,6 +276,53 @@ pre.vt{white-space:pre-wrap;font-family:var(--serif);font-size:17px;background:v
 .check input{width:20px;height:20px;flex:none;margin-top:2px}
 @media (min-width:700px){.poem{font-size:var(--tam-poema,20px)}h1{font-size:32px}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* ---------- Estética: más aire, menos peso (2 de enero de 2027) ---------- */
+:root{--sel:#e8e8ed;--on-sel:#1d1d1f;--linea:#ececf0;--panel:#f9f9fb;--sombra:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05);--sombra-alta:0 2px 4px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.08)}
+:root[data-tema="oscuro"]{--sel:#3a3a40;--on-sel:#f2f2f5;--linea:#2c2c31;--panel:#1a1a1d;--sombra:0 1px 2px rgba(0,0,0,.4);--sombra-alta:0 2px 10px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--sel:#3a3a40;--on-sel:#f2f2f5;--linea:#2c2c31;--panel:#1a1a1d;--sombra:0 1px 2px rgba(0,0,0,.4);--sombra-alta:0 2px 10px rgba(0,0,0,.5)}}
+/* Títulos y negritas más livianos */
+h1{font-weight:500;letter-spacing:-.01em;margin-top:28px}
+h2{font-weight:500}
+b,strong{font-weight:500}
+button.link.on,.chip.nuevo,.tabs a.on{font-weight:500}
+/* El botón principal: el amarillo del Laboratorio, sin negro */
+button.pri{background:var(--yel);border-color:var(--yel);color:#1d1d1f;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+button.pri:hover{filter:brightness(.97)}
+/* Botones de enlace: claros, con una sombra apenas */
+a.btn{background:var(--surf);border:1px solid var(--linea);color:var(--ink);font-weight:400;box-shadow:var(--sombra);border-radius:12px;padding:9px 16px;display:inline-flex;align-items:center;text-decoration:none}
+a.btn:hover{box-shadow:var(--sombra-alta)}
+.btn.suave{box-shadow:none;border-color:var(--yel2)}
+/* Lo elegido: gris suave, no negro */
+.asp button.on,.vers button.on,.hilo-tools button.on,.types button.on{background:var(--sel);color:var(--on-sel);border-color:var(--sel)}
+.tabs a.on{border-color:var(--ink)}
+/* Paneles y tarjetas: gris más sutil, sombra leve */
+.panel{background:var(--panel);border-color:var(--linea)}
+.card{border-color:var(--linea);box-shadow:var(--sombra)}
+.list a.card{transition:box-shadow .15s}
+.list a.card:hover{border-color:var(--linea);box-shadow:var(--sombra-alta)}
+.grupos .g-nom{display:block;font-size:17px;font-weight:500;line-height:1.3;margin-bottom:8px}
+.grupos .card .chip{margin:2px 6px 2px 0}
+.chip{border-color:var(--linea);padding:2px 9px}
+#traido .traido-t{margin:0 0 2px;font-size:17px}
+#traido .list{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+.asp{gap:8px}
+/* Encabezado: línea más suave */
+header.top{border-bottom-color:var(--linea)}
+/* Pie: todo centrado, en dos renglones */
+.pie{border-top-color:var(--linea)}
+.pie .wrap{flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pie nav,.pie-der{justify-content:center;margin-left:0}
+/* Para todos los grupos: un renglón por evento */
+.ev-ini .ronda-p{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--linea);color:var(--ink);text-decoration:none}
+.ev-ini .ronda-p:first-of-type{margin-top:8px}.ev-ini .ronda-p b{font-weight:500}.ev-ini .ronda-p .small{color:var(--mute)}.ev-ini .ronda-p>.tiny{flex:none;padding-top:2px}
+.ev-ini .ronda-p:hover b{text-decoration:underline}
+/* Deshacer, rehacer y tamaño: los mismos íconos que Revisar el poema */
+.tam{gap:4px;align-items:center}
+.tam button.ico{width:38px;height:38px;min-height:0;padding:0;display:inline-grid;place-items:center;border:1px solid var(--linea);border-radius:10px;background:var(--surf);color:var(--ink);box-shadow:var(--sombra)}
+.tam button.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tam button.ico:disabled{opacity:.35;box-shadow:none}
+.tam-sep{width:1px;height:22px;background:var(--linea);margin:0 4px}
 </style>
 </head>
 <body>
@@ -1566,10 +1613,10 @@ async function pantallaInicio() {
   if (S.grupos.length === 1 && !S.perfil.es_admin && !sessionStorage.getItem('conv-inicio')) { sessionStorage.setItem('conv-inicio', '1'); return ir('g/' + S.grupos[0].id, true); }
   app.innerHTML = marco(`
     <h1>Hola, ${esc(nombreCorto(S.perfil.nombre))}</h1>
-    ${T && S.grupos.length ? `<div class="panel" id="traido"><b>Traés «${esc(T.titulo || 'un poema')}»</b><p class="small">¿A qué grupo lo querés subir? Todavía no lo ve nadie.</p><div class="list">${S.grupos.map((g) => `<a class="btn" ${enlace('subir/' + g.id)}>${esc(g.nombre)}</a>`).join(' ')}</div><button class="link" id="noTraer">No subirlo</button></div>` : ''}
+    ${T && S.grupos.length ? `<div class="panel" id="traido"><p class="traido-t">Traés «${esc(T.titulo || 'un poema')}»</p><p class="small">¿A qué grupo lo querés subir? Todavía no lo ve nadie.</p><div class="list">${S.grupos.map((g) => `<a class="btn" ${enlace('subir/' + g.id)}>${esc(g.nombre)}</a>`).join(' ')}</div><button class="link" id="noTraer">No subirlo</button></div>` : ''}
     ${S.grupos.length || S.perfil.es_admin ? `<div class="row" style="align-items:center;margin-top:20px"><h2 class="sp" style="margin:0">Tus grupos</h2>${S.perfil.es_admin ? '<button id="crearBtn" aria-expanded="false" aria-controls="fGrupo">+ Crear un grupo</button>' : ''}</div>` : ''}
     ${S.perfil.es_admin ? `<form id="fGrupo" class="card" hidden><label for="gn" style="margin-top:0">Nombre</label><input id="gn" required maxlength="80" placeholder="Grupo de poesía, jueves"><label for="gd">Descripción (opcional)</label><input id="gd" maxlength="200">${P7() ? htmlEntrada('gE', false, []) : ''}<p class="row" style="margin-top:12px"><button class="pri">Crear el grupo</button><button type="button" class="link" id="crearNo">Cancelar</button></p></form>` : ''}
-    ${S.grupos.length ? `<div class="list grupos">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><b>${esc(g.nombre)}</b>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}<span class="nov-g" data-nov="${g.id}"></span></a>`).join('')}</div>`
+    ${S.grupos.length ? `<div class="list grupos">${S.grupos.map((g) => `<a class="card" ${enlace('g/' + g.id)}><span class="g-nom">${esc(g.nombre)}</span>${g.descripcion ? `<p class="small muted">${esc(g.descripcion)}</p>` : ''}${g.rol !== 'participante' ? '<span class="chip">coordinás</span>' : ''}<span class="nov-g" data-nov="${g.id}"></span></a>`).join('')}</div>`
       : `<div class="card"><p>Todavía no estás en ningún grupo.</p><p class="small muted">Entrá con el enlace de invitación que te mandó quien coordina tu grupo${P7() ? ', o pedí sumarte a uno de los de abajo' : ''}.</p></div>`}
     <div id="encuentros"></div>
     <div id="proximos"></div>
@@ -2180,13 +2227,12 @@ function pintarHoja() {
       <div class="row"><h1 class="sp">${esc(P.titulo)}</h1></div>
       <div class="row small muted">${P.autor_externo ? '' : avatar(P.autorPerfil, 's')} <span>${firma(P)}${P.fuente ? ` <span class="tiny">· ${esc(P.fuente)}</span>` : ''}</span>${P.reservado ? ' · <span class="chip st">reservado</span>' : ''}${P14() && !esAutor ? '<span class="sp"></span><button class="link" id="seguirHoja" aria-pressed="false" hidden>Seguir</button>' : ''}</div>
       <div class="vers">${H.versiones.length > 1 ? H.versiones.map((v) => `<button data-ver="${v.numero}" class="${v.numero === V.numero ? 'on' : ''}" aria-pressed="${v.numero === V.numero}">v${v.numero}</button>`).join('') : ''}
-        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" aria-label="Tamaño de la letra del poema"><button data-tam="-1" aria-label="Letra más chica">A−</button><button data-tam="1" aria-label="Letra más grande">A+</button></span></div>
+        ${(esAutor && H.versiones.length > 1 && localStorage.setItem('conv-herr', '1')) || herramientasListas() ? '<button id="abrirRevisar">Abrir en Revisar el poema</button><button id="abrirPartitura">Abrir en Partitura</button>' : ''}${esAutor && !H.editando ? '<button id="nuevaVersion">Nueva versión</button>' : ''}<span class="tam" role="group" aria-label="Deshacer y tamaño de la letra"><button class="ico" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca" title="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="ico" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer" title="Rehacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="tam-sep" aria-hidden="true"></span><button class="ico" data-tam="-1" aria-label="Letra más chica" title="Letra más chica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18l5-12 5 12M7 14h6M17 12h4"/></svg></button><button class="ico" data-tam="1" aria-label="Letra más grande" title="Letra más grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l6-14 6 14M6.5 14h7M19 9v6M16 12h6"/></svg></button></span></div>
       <div class="poem${P.autor_externo ? ' consagrado' : ''}" id="poema">${poema}</div>
       ${V.numero > 1 && H.versiones.find((v) => v.numero === V.numero - 1) ? `<div class="huella">${V.huella ? `<b>Huella v${V.numero - 1}→v${V.numero}:</b> ${esc(V.huella)} ` : ''}<button class="link" id="verDif" aria-expanded="${!!H.verDif}">${H.verDif ? 'Ocultar los cambios' : 'Ver qué cambió'}</button>
         ${H.verDif ? `<div class="poem dif" aria-label="Cambios de la versión ${V.numero - 1} a la ${V.numero}">${difVersiones(H.versiones.find((v) => v.numero === V.numero - 1).texto, V.texto)}</div><p class="tiny muted" style="margin:0">Tachado: lo que salió. En amarillo: lo que entró.</p>` : ''}</div>` : ''}
       ${htmlPide(P, V, esAutor, top)}
       ${htmlPendientes(P, esAutor, top)}
-      ${H.hist?.length || H.fut?.length ? `<div class="row tiny" style="gap:6px;margin:0"><button class="link" id="selAtras" ${H.hist?.length ? '' : 'disabled'} aria-label="Deshacer la última marca">↶ deshacer</button><button class="link" id="selAdelante" ${H.fut?.length ? '' : 'disabled'} aria-label="Rehacer">rehacer ↷</button></div>` : ''}
       <p class="tiny" style="margin:4px 0"><button class="${H.todo && !H.sel?.size ? 'pri' : ''}" id="todoPoema" style="min-height:32px;padding:2px 12px;font-size:14px">Comentar el poema entero</button></p>
       <div class="hint" id="anclaHint">${H.sel?.size ? `Marcaste: ${textoAncla(V.texto, tramos(H.sel))} <button class="link" id="quitarAncla">quitar</button>` : H.todo ? 'Comentás el poema entero. Elegí abajo qué tipo de comentario es y escribilo.' : `Tocá o deslizá sobre el poema para marcar lo que comentás. <details class="ayuda"><summary>Cómo marcar</summary>Deslizá hacia el costado sobre las palabras, con el dedo o con el lápiz: se marcan de una. Hacia arriba o abajo, la página se mueve. Sobre los números de la izquierda, deslizá para marcar versos enteros. Cada marca se suma, aunque esté en otro verso. Para borrar, tocá o empezá a deslizar sobre algo ya marcado. ↶ deshace y ↷ rehace.</details>`}</div>
     </div>
