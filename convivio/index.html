@@ -54,13 +54,22 @@ h1{font-size:28px;line-height:1.15;margin:8px 0 6px;font-weight:600}
 h2{font-size:20px;margin:18px 0 8px;font-weight:600}
 p{margin:6px 0}
 .wrap{max-width:780px;margin:0 auto;padding:0 16px}
-header.top{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
+/* --corre: lo que el iPad deja corrida la pantalla al cerrar el teclado (ver acomodarPantalla); normalmente, 0. */
+header.top{position:sticky;top:var(--corre,0px);z-index:10;background:var(--surf);border-bottom:1px solid var(--g2);padding-top:env(safe-area-inset-top)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .brand{font-weight:600;text-decoration:none;white-space:nowrap}
 .crumb{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .crumb a{text-decoration:none}
 .bell{position:relative;border:0;background:none;padding:6px;min-height:40px}
 .bell b{position:absolute;top:2px;right:0;background:var(--act);color:var(--on-act);font-size:11px;border-radius:9px;padding:0 5px;min-width:17px;text-align:center}
+.camp{position:absolute;top:calc(100% + 6px);right:12px;width:min(400px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;background:var(--surf);border:1px solid var(--g2);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.14);padding:12px 14px;z-index:20}
+.camp .row{justify-content:space-between}
+.camp a.aviso{display:block;text-decoration:none;padding:10px 0;border-top:1px solid var(--g2)}
+.camp a.aviso.leido{color:var(--mute)}
+.camp a.aviso:not(.leido){font-weight:600}
+.camp a.aviso .tiny{font-weight:400}
+.camp .todos{display:block;text-align:center;padding:12px 0 4px;border-top:1px solid var(--g2)}
+@media (min-width:800px){.camp{right:calc((100vw - 780px)/2 + 16px)}}
 .av{width:34px;height:34px;border-radius:50%;background:var(--g4);color:var(--on-act);display:inline-grid;place-items:center;font-weight:600;font-size:15px;flex:none;object-fit:cover;border:0;padding:0;min-height:0}
 .av.s{width:24px;height:24px;font-size:12px}
 .av.l{width:72px;height:72px;font-size:28px}
@@ -78,7 +87,7 @@ main{padding:12px 0 40px}
 .chip.anc{background:var(--yel2);border-color:transparent;cursor:pointer;white-space:normal;max-width:100%;overflow-wrap:anywhere}
 .chip.ok{color:var(--ok)} .chip.no{color:var(--no)} .chip.st{background:var(--g1)}
 .poem-head{background:var(--surf);border-bottom:1px solid var(--g2);padding:10px 16px 8px;margin:0 -16px}
-@media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:56px;z-index:5;max-height:52vh;overflow:auto}}
+@media (min-width:900px) and (min-height:760px){.poem-head{position:sticky;top:calc(56px + var(--corre,0px));z-index:5;max-height:52vh;overflow:auto}}
 .poem-head h1{font-family:var(--serif);font-weight:400;font-size:24px;margin:2px 0}
 .vers{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .vers button{min-height:32px;padding:3px 10px;font-size:14px}
@@ -146,7 +155,7 @@ fieldset.entrada{border:0;padding:0;margin:14px 0 0}
 fieldset.entrada legend{padding:0;margin-bottom:4px}
 @media (any-hover:hover){.poem .w:hover{background:var(--yel2);border-radius:3px}.poem .vn:hover{color:var(--ink)}}
 .nov-version{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--act);color:var(--on-act);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.2);cursor:pointer;max-width:calc(100% - 32px)}
-.nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
+.nov-hoja{position:sticky;top:calc(62px + env(safe-area-inset-top) + var(--corre,0px));z-index:9;display:block;margin:0 auto 10px;background:var(--yel);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);box-shadow:0 2px 12px rgba(0,0,0,.14);cursor:pointer}
 article.cm.mira{background:var(--yel2);transition:background .8s;border-radius:10px}
 .poem .w.mira{background:var(--yel);transition:background .8s}
 .poem .gap{height:.8em}
@@ -185,7 +194,7 @@ a.ext{overflow-wrap:anywhere;word-break:break-word}
 .rep{display:flex;gap:8px;padding:6px 0;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
 .invite{background:var(--g1);border-radius:10px;padding:10px;margin-top:6px;font-size:15px}
-.composer{position:sticky;bottom:0;background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
+.composer{position:sticky;bottom:calc(0px - var(--corre,0px));background:var(--surf);border-top:1px solid var(--g2);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:0 -16px;padding-left:16px;padding-right:16px;z-index:6}
 .types{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 @media (max-width:600px){.types{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.types::-webkit-scrollbar{display:none}}
 .types button{flex:none;white-space:nowrap;min-height:36px;padding:4px 12px;font-size:15px}
@@ -1161,14 +1170,33 @@ function ponerTema(t) {
   const b = $('#temaBtn'); if (b) { b.innerHTML = iconoTema(); b.setAttribute('aria-label', oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'); }
   $$('[data-tema]').forEach((x) => x.classList.toggle('on', (localStorage.getItem('conv-tema') || '') === x.dataset.tema));
 }
+/* ---------- teclado del iPad y del iPhone ----------
+   Si se redibuja la página mientras un campo tiene el foco, el sistema cierra el teclado sin devolver
+   la pantalla a su lugar: el poema y la barra para escribir quedan corridos hacia arriba. Por eso se
+   suelta el campo antes de redibujar y, si igual quedó corrida, se compensa hasta que vuelva sola. */
+const escribiendo = () => { const a = document.activeElement; return !!a && a !== document.body && a.matches('input,textarea,select,[contenteditable]'); };
+function soltarCampo() { if (escribiendo()) document.activeElement.blur(); }
+function acomodarPantalla() {
+  const v = window.visualViewport, raiz = document.documentElement; if (!v) return;
+  // Sin zoom y sin teclado, lo visible no puede pasarse del borde de la página: si se pasa, quedó corrida.
+  const sobra = v.offsetTop + v.height - raiz.clientHeight;
+  const corre = !escribiendo() && Math.abs(v.scale - 1) < 0.01 && v.offsetTop > 1 && sobra > 1 ? Math.round(Math.min(v.offsetTop, sobra)) : 0;
+  if (corre) raiz.style.setProperty('--corre', corre + 'px'); else raiz.style.removeProperty('--corre');
+}
+if (window.visualViewport) {
+  ['resize', 'scroll'].forEach((t) => visualViewport.addEventListener(t, acomodarPantalla));
+  document.addEventListener('focusin', acomodarPantalla);
+  document.addEventListener('focusout', () => [60, 400, 900].forEach((ms) => setTimeout(acomodarPantalla, ms)));
+}
 function marco(contenido, crumb = '') {
+  soltarCampo();
   const sinLeer = S.avisos.filter((a) => !a.leido).length;
   return `${api.demo ? `<div class="demo" role="region" aria-label="Modo de prueba">Modo de prueba: datos inventados, guardados solo en este navegador. <a href="#" id="salirDemo">Salir</a> · <a href="#" id="reiniciarDemo">Empezar de nuevo</a></div>` : ''}
   <header class="top"><div class="wrap">
     <a class="brand" ${enlace('')}>Convivio</a>
     <span class="crumb">${crumb}</span>
     <button class="bell" id="temaBtn" aria-label="${oscuroAhora() ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}" title="Modo claro u oscuro">${iconoTema()}</button>
-    <button class="bell" id="bell" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
+    <button class="bell" id="bell" aria-expanded="false" aria-label="Avisos${sinLeer ? ', ' + sinLeer + ' sin leer' : ''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${sinLeer ? `<b>${sinLeer}</b>` : ''}</button>
     <a ${enlace('perfil')} aria-label="Tu perfil">${avatar(S.perfil, 's')}</a>
   </div></header>
   <main class="wrap">${contenido}</main>
@@ -1254,7 +1282,7 @@ function ligarMarco() {
   document.documentElement.lang = "es";
   const vr = $('#verRecorrido'); if (vr) vr.onclick = () => recorrido(claveRecorrido());
   setTimeout(ofrecerRecorrido, 0);
-  const b = $('#bell'); if (b) b.onclick = () => ir('avisos');
+  const b = $('#bell'); if (b) b.onclick = abrirCampanita;
   const tb = $('#temaBtn'); if (tb) tb.onclick = () => ponerTema(oscuroAhora() ? 'claro' : 'oscuro');
   const sd = $('#salirDemo'); if (sd) sd.onclick = (e) => { e.preventDefault(); sessionStorage.removeItem('conv-demo'); location.href = BASE + '/'; };
   const rd = $('#reiniciarDemo'); if (rd) rd.onclick = (e) => { e.preventDefault(); api.reiniciar(); location.reload(); };
@@ -2587,20 +2615,44 @@ function achicar(file, lado) {
 }
 
 /* ---------- avisos ---------- */
+/** La campanita despliega los últimos avisos sin salir de la pantalla. */
+async function abrirCampanita() {
+  const b = $('#bell'); if ($('#camp')) return cerrarCampanita(true);
+  const d = document.createElement('div'); d.className = 'camp'; d.id = 'camp'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Últimos avisos');
+  d.innerHTML = '<p class="muted">Buscando tus avisos…</p>'; $('header.top').appendChild(d); b.setAttribute('aria-expanded', 'true');
+  try { S.avisos = await api.avisos(); } catch (e) { if (d.isConnected) { cerrarCampanita(); error(e); } return; }
+  const tit = await titulosDeAvisos(S.avisos.slice(0, 8)); if (!d.isConnected) return;
+  const pinta = () => {
+    const hay = S.avisos.some((a) => !a.leido);
+    d.innerHTML = `<div class="row"><b>Avisos</b>${hay ? '<button class="link" id="campLeidos">Marcar todo como leído</button>' : ''}</div>
+      ${S.avisos.length ? S.avisos.slice(0, 8).map((a) => `<a class="aviso${a.leido ? ' leido' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${esc(a.texto)}<div class="tiny muted">${tit[pidDeAviso(a)] ? `en «${esc(tit[pidDeAviso(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}
+      ${S.avisos.length ? `<a class="todos" ${enlace('avisos')}>Ver todos</a>` : ''}`;
+    const l = $('#campLeidos'); if (l) l.onclick = async () => { try { await api.leerTodos(); S.avisos.forEach((a) => { a.leido = true; }); pinta(); refrescarAvisos(); } catch (e) { error(e); } };
+    ligarAvisos(d);
+  };
+  pinta();
+}
+function cerrarCampanita(foco) { const d = $('#camp'), b = $('#bell'); if (d) d.remove(); if (b) { b.setAttribute('aria-expanded', 'false'); if (foco === true) b.focus(); } }
+document.addEventListener('pointerdown', (e) => { if ($('#camp') && !e.target.closest('#camp, #bell')) cerrarCampanita(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#camp')) cerrarCampanita(true); });
+const pidDeAviso = (a) => (String(a.enlace || '').match(/\/h\/([^/?#]+)/) || [])[1];
+/** Cada aviso dice sobre qué poema es, sin tener que abrirlo. */
+async function titulosDeAvisos(xs) { const tit = {}; try { (await api.titulos([...new Set(xs.map(pidDeAviso).filter(Boolean))])).forEach((x) => { tit[x.id] = x.titulo; }); } catch (e) { /* sin títulos, igual se listan */ } return tit; }
+function ligarAvisos(donde) {
+  donde.querySelectorAll('[data-aviso]').forEach((a) => a.onclick = async (e) => {
+    e.preventDefault(); try { await api.leerAviso(a.dataset.aviso); } catch (er) {}
+    const href = a.getAttribute('href') || ''; cerrarCampanita();
+    ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
+  });
+}
 async function pantallaAvisos() {
   S.avisos = await api.avisos();
-  // Cada aviso dice sobre qué poema es, sin tener que abrirlo.
-  const pidDe = (a) => (String(a.enlace || '').match(/\/h\/([^/?#]+)/) || [])[1];
-  const tit = {}; try { (await api.titulos([...new Set(S.avisos.map(pidDe).filter(Boolean))])).forEach((x) => { tit[x.id] = x.titulo; }); } catch (e) { /* sin títulos, igual se listan */ }
+  const pidDe = pidDeAviso, tit = await titulosDeAvisos(S.avisos);
   app.innerHTML = marco(`<div class="row"><h1 class="sp">Avisos</h1>${S.avisos.some((a) => !a.leido) ? '<button id="todos">Marcar todo como leído</button>' : ''}</div>
     ${S.avisos.length ? S.avisos.map((a) => `<a class="card" style="display:block;text-decoration:none;${a.leido ? 'color:var(--mute)' : ''}" href="${esc(a.enlace || BASE)}" data-aviso="${a.id}">${a.leido ? '' : '<b>'}${esc(a.texto)}${a.leido ? '' : '</b>'}<div class="tiny muted">${tit[pidDe(a)] ? `en «${esc(tit[pidDe(a)])}» · ` : ''}${cuando(a.creado_en)}</div></a>`).join('') : '<p class="muted">No tenés avisos. Cuando alguien comente tus poemas o te responda, aparece acá.</p>'}`, 'Avisos');
   ligarMarco();
   const t = $('#todos'); if (t) t.onclick = async () => { await api.leerTodos(); pantallaAvisos(); };
-  $$('[data-aviso]').forEach((a) => a.onclick = async (e) => {
-    e.preventDefault(); try { await api.leerAviso(a.dataset.aviso); } catch (er) {}
-    const href = a.getAttribute('href') || '';
-    ir(href.startsWith(BASE) ? href.slice(BASE.length + 1) : '');
-  });
+  ligarAvisos(app);
 }
 
 /* =====================================================================
