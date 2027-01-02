@@ -51,14 +51,14 @@ test('línea entre palabras, y con una punta libre', () => {
   assert.deepEqual(classify(seg([90, 30], [150, 50], [400, 220]), ctx), { type: 'linea', w0: 'w00', w1: null });
 });
 
-test('figuras cerradas: óvalo, rectángulo y triángulo alrededor de palabras', () => {
+test('figuras cerradas: óvalo y rectángulo alrededor de palabras (un triángulo queda óvalo)', () => {
   const ov = arc(90, 60, 40, 16, 0, Math.PI * 2);
   assert.deepEqual(classify(ov, ctx), { type: 'figura', shape: 'ovalo', ws: ['w10'] });
   const re = seg([50, 44], [200, 44], [200, 76], [50, 76], [50, 45]);
   assert.equal(classify(re, ctx).shape, 'rect');
   assert.deepEqual(classify(re, ctx).ws, ['w10', 'w11']);
   const tr = seg([95, 30], [150, 80], [40, 80], [94, 31]);
-  assert.equal(classify(tr, ctx).shape, 'triangulo');
+  assert.equal(classify(tr, ctx).shape, 'ovalo');
 });
 
 test('lazo con cola que lleva a otra palabra', () => {
@@ -101,7 +101,7 @@ test('geometría', () => {
   assert.equal(wordLink({ x0: 0, x1: 40, y0: 0, y1: 20 }, { x0: 200, x1: 240, y0: 0, y1: 20 }, { x1: 226 }).p1.x, 226);
   const lv = linkLevels([{ id: 'ancha', x0: 0, x1: 300 }, { id: 'a', x0: 0, x1: 100 }, { id: 'b', x0: 150, x1: 250 }, { id: 'cruza', x0: 80, x1: 180 }]);
   assert.deepEqual([lv.get('a'), lv.get('b'), lv.get('cruza'), lv.get('ancha')], [0, 0, 1, 2]);
-  assert.match(figurePath('rect', { x0: 0, x1: 10, y0: 0, y1: 10 }), /^M-4 -4 H14 V14 H-4Z$/);
+  assert.match(figurePath('rect', { x0: 0, x1: 10, y0: 0, y1: 10 }), /^M0.5 -4 H9.5 Q14 -4 14 0.5 V9.5 Q14 14 9.5 14 H0.5 Q-4 14 -4 9.5 V0.5 Q-4 -4 0.5 -4Z$/); // esquinas apenas curvadas
   assert.ok(simplify(seg([0, 0], [100, 0])).length === 2);
   assert.ok(wave(seg([0, 0], [100, 0])).some((p) => Math.abs(p.y) > 1.5));
   assert.ok(resample(seg([0, 0], [40, 0]), 4).length >= 10);
@@ -135,4 +135,24 @@ test('línea que salta un verso: lo cruza en vertical por el paso, sin tocar sus
   const k = wordLink(a, b, { pasos: [{ x: 100, t: 47, u: 65 }] });
   assert.match(k.d, / 100 44 L100 68 /); // entra 3 px antes de la tinta del verso y sale 3 px después
   assert.equal(k.p1.x, 220);
+});
+
+test('lápiz: un triángulo queda como óvalo (solo hay óvalos y rectángulos)', async () => {
+  const { classify } = await import('../../js/ink.js');
+  const w = { id: 'a', line: 'L', x0: 100, x1: 160, y0: 100, y1: 124, base: 118, xh: 9, iy0: 104, iy1: 118 };
+  const ctx = { em: 20, words: [w], lines: [{ id: 'L', mid: 112, right: 160 }], textLeft: 90 };
+  const tri = []; const P = [[130, 70], [200, 140], [60, 140], [130, 70]];
+  for (let k = 0; k < 3; k++) for (let i = 0; i <= 20; i++) { const a = P[k], b = P[k + 1]; tri.push({ x: a[0] + (b[0] - a[0]) * i / 20, y: a[1] + (b[1] - a[1]) * i / 20 }); }
+  assert.equal(classify(tri, ctx).shape, 'ovalo');
+  const rect = []; const R = [[90, 95], [170, 95], [170, 130], [90, 130], [90, 95]];
+  for (let k = 0; k < 4; k++) for (let i = 0; i <= 20; i++) { const a = R[k], b = R[k + 1]; rect.push({ x: a[0] + (b[0] - a[0]) * i / 20, y: a[1] + (b[1] - a[1]) * i / 20 }); }
+  assert.equal(classify(rect, ctx).shape, 'rect');
+});
+
+test('lápiz: una raya recta justo debajo de las letras subraya', async () => {
+  const { classify } = await import('../../js/ink.js');
+  const w = { id: 'a', line: 'L', x0: 100, x1: 160, y0: 100, y1: 124, base: 118, xh: 9, iy0: 104, iy1: 118 };
+  const ctx = { em: 20, words: [w], lines: [{ id: 'L', mid: 112, right: 160 }], textLeft: 90 };
+  const pts = []; for (let i = 0; i <= 20; i++) pts.push({ x: 98 + i * 3.2, y: 121 });
+  assert.deepEqual(classify(pts, ctx), { type: 'subrayar', ws: ['a'] });
 });

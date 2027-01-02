@@ -376,7 +376,7 @@ export function createPencil(api) {
         s.ws = shape.ws;
         s.w1 = shape.w1;
         break;
-      case 'tachar':
+      case 'tachar': case 'subrayar':
         s.ws = shape.ws;
         break;
       case 'corte':
@@ -1169,16 +1169,20 @@ export function createPencil(api) {
       }
       return g;
     }
-    if (s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') {
+    if (s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar' || s.type === 'subrayar') {
       const ws = (s.ws || []).map(W).filter(Boolean);
       if (!ws.length) return false;
       const g = group(svg, s);
-      if (s.type === 'tachar') {
+      if (s.type === 'tachar' || s.type === 'subrayar') {
         const byLine = new Map();
         for (const w of ws) { const k = w.line; if (!byLine.has(k)) byLine.set(k, []); byLine.get(k).push(w); }
         for (const list of byLine.values()) {
-          // por el medio del cuerpo de las letras (la mitad de la x), como se tacha a mano
-          const w0 = list[0], y = w0.base != null ? w0.base - w0.xh * 0.5 : (w0.y0 + w0.y1) / 2 + 1;
+          // tachar: por el medio del cuerpo de las letras (la mitad de la x), como se tacha a mano;
+          // subrayar: apenas debajo del pie de las letras
+          const w0 = list[0];
+          const y = s.type === 'subrayar'
+            ? (w0.base != null ? w0.base + 3 : w0.y1 - 2)
+            : w0.base != null ? w0.base - w0.xh * 0.5 : (w0.y0 + w0.y1) / 2 + 1;
           stroke(g, `M${Math.min(...list.map((w) => w.x0)) - 2} ${y} H${Math.max(...list.map((w) => w.x1)) + 2}`, s);
         }
         return g;

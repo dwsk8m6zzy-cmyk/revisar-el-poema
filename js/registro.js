@@ -64,7 +64,7 @@ export function strokeRegister(doc) {
     }
     if (s.type === 'conexion' && has(s.w0) && has(s.w1)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ⌒ v${v(s.w1)} ${q(doc, s.w1)}` + (endText(s.look?.h0) || endText(s.look?.h1) ? '  ' + arrow(s.look) : ''); at = Math.min(v(s.w0), v(s.w1)); }
     else if (s.type === 'linea' && has(s.w0) && (s.w1 ? has(s.w1) : true)) { line = `v${v(s.w0)} ${q(doc, s.w0)} ${arrow(s.look)} ${s.w1 ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`; at = v(s.w0); }
-    else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar') && (s.ws || []).some(has)) {
+    else if ((s.type === 'figura' || s.type === 'lazo' || s.type === 'tachar' || s.type === 'subrayar') && (s.ws || []).some(has)) {
       const ws = s.ws.filter(has);
       // versos enteros se dicen por sus números; parte de un verso, por sus palabras
       const vs = [...new Set(ws.map(v))].sort((x, y) => x - y);
@@ -73,6 +73,7 @@ export function strokeRegister(doc) {
       const shape = { ovalo: '◯', rect: '▭', triangulo: '△' }[s.shape] || '◯';
       at = v(ws[0]);
       if (s.type === 'tachar') line = `v${at} tachado: ${names}`, aplicable = true;
+      else if (s.type === 'subrayar') line = `v${at} subrayado: ${names}`;
       else if (s.type === 'figura') line = `v${at} ${shape}(${names})` + marks(s.look);
       else line = `v${at} ◯(${names}) ${arrow(s.look)} ${s.w1 && has(s.w1) ? `v${v(s.w1)} ${q(doc, s.w1)}` : '(punta libre)'}`;
     } else if (s.type === 'sello' && s.line && order.has(s.line)) { at = order.get(s.line); line = `v${at} ${endText(s.items)} (todo el verso)`; }

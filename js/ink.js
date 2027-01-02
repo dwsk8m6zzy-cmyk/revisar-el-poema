@@ -138,7 +138,8 @@ export function nestKind(pts) {
  *   garabato  → { type: 'tachar', ws }
  *   margen izq. con las dos puntas hacia el texto → { type: 'nido', kind, la, lb }
  *   ida a la derecha y vuelta entre dos palabras  → { type: 'conexion', w0, w1 }
- *   cerrado   → { type: 'figura', shape: 'ovalo'|'rect'|'triangulo', ws }
+ *   cerrado   → { type: 'figura', shape: 'ovalo'|'rect', ws }
+ *   raya recta justo debajo de las letras → { type: 'subrayar', ws }
  *   lazo con cola → { type: 'lazo', ws, w1 }
  *   abierto entre palabras → { type: 'linea', w0, w1 } (w1 null: punta libre)
  */
@@ -172,6 +173,12 @@ export function classify(pts, ctx) {
     const ws = ctx.words.filter((w) => { const [t, u] = cuerpo(w); return y > t && y < u && b.x1 > w.x0 + Math.min(4, (w.x1 - w.x0) / 3) && b.x0 < w.x1 - Math.min(4, (w.x1 - w.x0) / 3); });
     const fila = ws.length ? ws.filter((w) => w.line === ws[0].line) : [];
     if (fila.length) return { type: 'tachar', ws: fila.map((w) => w.id) };
+    // justo debajo de las letras (del pie hasta media x más abajo): subraya las palabras que recorre
+    const pie = (w) => (w.base != null ? w.base : w.y0 + (w.y1 - w.y0) * 0.78);
+    const xh = (w) => w.xh || (w.y1 - w.y0) * 0.3;
+    const bajo = ctx.words.filter((w) => y >= pie(w) - 1 && y <= pie(w) + Math.max(6, xh(w) * 0.9) && b.x1 > w.x0 + Math.min(4, (w.x1 - w.x0) / 3) && b.x0 < w.x1 - Math.min(4, (w.x1 - w.x0) / 3));
+    const renglon = bajo.length ? bajo.filter((w) => w.line === bajo[0].line) : [];
+    if (renglon.length) return { type: 'subrayar', ws: renglon.map((w) => w.id) };
   }
 
   // margen izquierdo: todo a la izquierda del texto, las dos puntas hacia el texto
@@ -198,11 +205,12 @@ export function classify(pts, ctx) {
   if (closed) {
     const ws = wordsIn(ctx, b);
     if (ws.length) {
-      // cuánto llena su cuadro: rectángulo ≈ 1, óvalo ≈ π/4, triángulo ≈ 1/2
+      // cuánto llena su cuadro: rectángulo ≈ 1, óvalo ≈ π/4. Solo hay óvalos y rectángulos (lo que no es
+      // un rectángulo, aunque tenga puntas, queda como óvalo): el lápiz es la versión rápida
       let area = 0;
       for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) area += (pts[j].x + pts[i].x) * (pts[j].y - pts[i].y);
       const fill = Math.abs(area / 2) / Math.max(1, b.w * b.h);
-      const shape = fill >= 0.86 ? 'rect' : fill <= 0.64 ? 'triangulo' : 'ovalo';
+      const shape = fill >= 0.82 ? 'rect' : 'ovalo';
       return { type: 'figura', shape, ws: ws.map((w) => w.id) };
     }
   }
@@ -305,7 +313,9 @@ export function figurePath(shape, box, pad = 4) {
     const cx = (x0 + x1) / 2, h = y1 - y0;
     return `M${r1(cx)} ${r1(y0 - h * 0.6)} L${r1(x1 + h * 0.6)} ${r1(y1)} L${r1(x0 - h * 0.6)} ${r1(y1)}Z`;
   }
-  return `M${r1(x0)} ${r1(y0)} H${r1(x1)} V${r1(y1)} H${r1(x0)}Z`;
+  // rectángulo con las esquinas apenas curvadas, como el recorte
+  const r = Math.min(5, (x1 - x0) / 4, (y1 - y0) / 4);
+  return `M${r1(x0 + r)} ${r1(y0)} H${r1(x1 - r)} Q${r1(x1)} ${r1(y0)} ${r1(x1)} ${r1(y0 + r)} V${r1(y1 - r)} Q${r1(x1)} ${r1(y1)} ${r1(x1 - r)} ${r1(y1)} H${r1(x0 + r)} Q${r1(x0)} ${r1(y1)} ${r1(x0)} ${r1(y1 - r)} V${r1(y0 + r)} Q${r1(x0)} ${r1(y0)} ${r1(x0 + r)} ${r1(y0)}Z`;
 }
 
 /**
