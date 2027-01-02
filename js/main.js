@@ -2474,9 +2474,11 @@ function sinZoomDobleToque() {
   // respaldo: si la página se agranda sin un pellizco de dos dedos (un doble toque que Safari tomó igual), vuelve sola
   let pellizco = 0;
   document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) pellizco = e.timeStamp; }, { passive: true, capture: true });
-  window.visualViewport?.addEventListener('resize', () => {
-    if (window.visualViewport.scale > 1.01 && performance.now() - pellizco > 1500) desacercar();
-  });
+  const revisar = () => { if (window.visualViewport.scale > 1.01 && performance.now() - pellizco > 1500) desacercar(); };
+  window.visualViewport?.addEventListener('resize', revisar);
+  window.visualViewport?.addEventListener('scroll', revisar);
+  // si el trackpad o un doble clic acercan la página, también vuelve
+  document.addEventListener('dblclick', (e) => { if (!e.target.closest?.('.poem, [data-unit], [data-ecard], input, textarea')) e.preventDefault(); setTimeout(revisar, 350); }, true);
   // Safari no hace caso de maximum-scale: un segundo dedo o la palma apoyada acercan la página.
   // Sin acercar desde el tamaño normal; si ya quedó acercada, se puede volver a alejar.
   const normal = () => !window.visualViewport || window.visualViewport.scale <= 1.01;

@@ -146,6 +146,8 @@ export function recorrer({ invita = false, pasos = PASOS, fin = () => {} } = {})
   };
   capa.addEventListener('pointerdown', (e) => e.stopPropagation());
   addEventListener('resize', poner); addEventListener('keydown', tecla, true); addEventListener('scroll', poner, true);
+  // si la página quedó agrandada, vuelve a su tamaño: el recorrido necesita verla entera
+  if (window.visualViewport && window.visualViewport.scale > 1.01) { const m = document.querySelector('meta[name=viewport]'); if (m) { const o = m.content; m.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'; setTimeout(() => { m.content = o; poner(); }, 400); } }
   abierto = cerrar; mostrar();
   document.fonts?.ready.then(() => { if (capa.isConnected) poner(); });
   return true;

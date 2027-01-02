@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; }
 /* página acercada (Safari acerca aunque se le pida que no): el poema deja pellizcar y desplazar para volver */
 body.ampliado .poem, body.ampliado .poem .line, body.ampliado .poem .w, body.ampliado .poem .num, body.ampliado .unit, body.ampliado .ecard { touch-action: pan-x pan-y pinch-zoom !important; }
 body.arrastrando .selbar { opacity: 0; pointer-events: none; }
-.zoom-volver { position: absolute; left: 0; top: 0; z-index: 90; transform-origin: 0 0; width: 40px; height: 40px; padding: 0; border: 1px solid var(--rule); border-radius: 50%;
+.zoom-volver { position: absolute; left: 0; top: 0; z-index: 300; transform-origin: 0 0; width: 40px; height: 40px; padding: 0; border: 1px solid var(--rule); border-radius: 50%;
   background: var(--paper); color: var(--ink); opacity: .75; box-shadow: 0 2px 8px #0002; display: grid; place-items: center; }
 .zoom-volver svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 /* nada se sale por la derecha: la página no se corre de costado */
@@ -174,7 +174,7 @@ main { padding: 18px clamp(12px, 4vw, 48px) 140px; }
 .btn.seguir { border: 2px solid var(--seal); background: transparent; }
 /* primeros pasos: tarjeta abajo, sin tapar el poema; el botón del paso, señalado en amarillo */
 /* el recorrido (js/recorrido.js, el mismo de Partitura y El Convivio): una luz con borde amarillo sobre lo que se explica; lo demás, en una sombra suave */
-#recorrido { position: fixed; inset: 0; z-index: 250; touch-action: none; cursor: pointer; }
+#recorrido { position: fixed; inset: 0; z-index: 250; touch-action: pan-x pan-y; cursor: pointer; } /* se puede desplazar la página aunque el recorrido esté abierto */
 #recorrido .haz { position: fixed; border-radius: 12px; outline: 3px solid var(--seal); box-shadow: 0 0 0 7px color-mix(in srgb, var(--seal) 35%, transparent), 0 0 0 9999px #14120e5c; pointer-events: none; }
 #recorrido .haz.nada { outline: 0; box-shadow: 0 0 0 9999px #14120e5c; }
 :root[data-theme=dark] #recorrido .haz { box-shadow: 0 0 0 7px color-mix(in srgb, var(--seal) 35%, transparent), 0 0 0 9999px #0000009e; }
@@ -897,6 +897,10 @@ canvas.puntero { position: fixed; z-index: 30; touch-action: none; cursor: cross
 /* En el iPad y el celular, Safari agranda la página al tocar un campo de texto con letra de menos de 16 px:
    con 16 px no hay zoom automático. */
 @media (pointer: coarse) {
+  input, select, textarea, [contenteditable=true] { font-size: 16px !important; }
+}
+/* lo mismo en todo iPad o iPhone, aunque se use con teclado y trackpad (ahí el puntero no es «coarse») */
+@supports (-webkit-touch-callout: none) {
   input, select, textarea, [contenteditable=true] { font-size: 16px !important; }
 }
 /* en Lectura, Puntero y Salir quedan arriba a la derecha: la columna empieza debajo, sin pisarse */
