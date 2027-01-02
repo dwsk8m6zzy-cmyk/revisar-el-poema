@@ -95,7 +95,7 @@ function setBack(x) {
 
 /**
  * «Más»: las herramientas que la barra no muestra ahora, con su nombre a la vista. En el teléfono, las de
- * uso ocasional; en el iPad y la computadora, las de las otras etapas (Leer · Marcar · Devolver).
+ * uso ocasional; en el iPad y la computadora, repeticiones, letra, noche, llevar y restaurar.
  */
 const NOMBRE_MAS = { smaller: 'letraMenos', bigger: 'letraMas', alMentor: 'am_enviar' };
 const QUEDA_ABIERTO = new Set(['smaller', 'bigger']); // la letra se ajusta de a varios toques
@@ -128,29 +128,6 @@ function menuMas() {
   b.setAttribute('aria-expanded', 'true');
 }
 
-/** La etapa de la barra lateral: Leer, Marcar o Devolver. Cada una deja a la vista sus herramientas. */
-const ETAPAS = ['leer', 'marcar', 'devolver'];
-function ponerEtapa(e, guardar = true) {
-  if (!ETAPAS.includes(e)) e = 'marcar';
-  // al pasar a Leer, se apagan las herramientas de revisar que quedaban activas (no quedan escondidas funcionando)
-  if (e === 'leer' && guardar) for (const id of ['pen', 'marcar', 'conceptoRail']) if ($('#' + id).getAttribute('aria-pressed') === 'true') $('#' + id).click();
-  ui.etapa = e;
-  $('#rail').dataset.etapa = e;
-  document.querySelectorAll('.etapas button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.etapa === e)));
-  document.querySelector('.rail-mas')?.remove();
-  $('#masRail').setAttribute('aria-expanded', 'false');
-  if (guardar) store?.setSettings({ etapa: e });
-}
-/** Los nombres de las etapas; la última, para el alumno que trabaja su poema, es «Enviar». */
-function nombresEtapas() {
-  const alumno = !$('#alMentor').hidden;
-  const k = { leer: 'etapa_leer', marcar: 'etapa_marcar', devolver: alumno ? 'etapa_enviar' : 'etapa_devolver' };
-  document.querySelectorAll('.etapas button').forEach((b) => {
-    const x = t(k[b.dataset.etapa]);
-    b.querySelector('span').textContent = x; b.title = x; b.setAttribute('aria-label', x);
-  });
-}
-
 function labels() {
   setBack(t('biblioteca'));
   $('#prev').setAttribute('aria-label', t('poemaAnterior')); $('#prev').title = t('poemaAnterior');
@@ -174,7 +151,6 @@ function labels() {
     b.title = t(k);
   }
   $('#alMentor').title = t('am_enviar'); $('#alMentor').setAttribute('aria-label', t('am_enviar'));
-  nombresEtapas();
 }
 
 // ---------- pantalla de inicio ----------
@@ -414,7 +390,6 @@ const AL_MENTOR = '/api/entregas/herramienta';
 function mentorUpdate() {
   const doc = hist && rootDoc();
   $('#alMentor').hidden = !(doc && envioDisponible() && !ui.esMentor && doc.origen !== 'sitio' && !document.body.classList.contains('con-convivio'));
-  nombresEtapas();
 }
 const correoValido = (x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
 
@@ -1030,12 +1005,12 @@ const latex = {
 function primerosPasos() {
   document.querySelector('.guia')?.remove();
   const visible = (sel) => { const e = $(sel); return e && !e.hidden && e.offsetParent ? e : null; };
-  // Enviar puede estar a la vista, dentro de la etapa Enviar (iPad y computadora) o en «Más» (celular)
+  // Enviar puede estar a la vista en la barra (iPad y computadora) o en «Más» (celular)
   const enviar = $('#alMentor') && !$('#alMentor').hidden;
   const pasos = [
     { texto: t('guia_1'), foco: () => [...document.querySelectorAll('.poem .w')].find((w) => !w.closest('.l0')) },
     { texto: t('guia_2'), foco: () => visible('#marcar') },
-    { texto: t('guia_3') + (enviar ? ' ' + t('guia_3b') : ''), foco: () => (enviar && (visible('#alMentor') || visible('.etapas [data-etapa=devolver]') || visible('#masRail'))) || visible('#save') },
+    { texto: t('guia_3') + (enviar ? ' ' + t('guia_3b') : ''), foco: () => (enviar && (visible('#alMentor') || visible('#masRail'))) || visible('#save') },
   ];
   let i = 0;
   const caja = h('section', { class: 'guia', role: 'dialog', 'aria-label': t('guia_t') });
@@ -2660,7 +2635,6 @@ function wire() {
   $('#capasRail').onclick = () => { sinPuntero(); panelCapas(); };
   $('#lecturaRail').onclick = () => alternarLectura();
   $('#devRail').onclick = () => $('#devolucion').click();
-  document.querySelectorAll('.etapas button').forEach((b) => { b.onclick = () => ponerEtapa(b.dataset.etapa); });
   // Enfoque: en Inicio, doble toque sobre el poema; el encabezado sube, la botonera baja y queda
   // solo el texto con su numeración. Otro doble toque los devuelve.
   let previo = null;
@@ -2849,7 +2823,6 @@ async function boot() {
   if (Array.isArray(s.capasOcultas)) ui.capasOcultas = s.capasOcultas.filter((c) => CA.CAPAS.includes(c));
   // la primera vez en un navegador sin poemas (un alumno o un visitante que abre el enlace): Visitante;
   // donde ya hay poemas (el mentor), queda Mentor, como siempre
-  ponerEtapa(s.etapa || 'marcar', false);
   if (B.tipoValido(s.tipo)) ui.tipo = s.tipo;
   else ui.tipo = (await store.list()).length ? B.TIPO_INICIAL : 'visitante';
   tabs = watchTabs(() => toast(t('otraPestana')));
